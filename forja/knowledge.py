@@ -1,123 +1,152 @@
-"""Conhecimento Π do agente sobre os fatos escondidos e as regras Υ.
+"""Conhecimento Π do agente (v1: quadrantes com objetos contáveis).
 
-Π atribui a cada fato escondido V (True), F (False) ou ? (None). O agente
-conhece as regras do gerador de mundos (Υ) e as usa para concluir fatos que
-não observou diretamente:
+Para cada quadrante q, Π guarda:
+  - o terreno dominante e se há água: V / F / ? (três valores);
+  - para cada tipo de objeto, um intervalo [mín, máx] de quantidades possíveis.
 
-  U1  cada região tem exatamente um terreno dominante (oneof campo/floresta/rocha)
-  U2  ferro(r)  ⇒ rocha(r)
-  U3  carvao(r) ⇒ rocha(r)
-  U4  argila(r) ⇒ agua(r) ∨ agua(r') para algum vizinho r'
-  U5  região toda observada: fato de presença sem ocorrência vista ⇒ F
+Percepção: o agente vê por inteiro o quadrante onde está (terreno, água,
+objetos e suas posições) e, dos quadrantes vizinhos, só o terreno e a água.
+
+Regras Υ que o agente conhece (ver world.COUNT_RULES):
+  U1  cada quadrante tem exatamente um terreno dominante
+  U2  terreno (e água) limitam a faixa de cada tipo de objeto
+  U3  o mapa tem pelo menos `min_iron_total` ferros no total
 """
 from __future__ import annotations
 
-from typing import Dict, Iterable, List, Optional, Tuple
+import math
+from typing import Dict, List, Optional, Tuple
 
-import numpy as np
+from .world import DOMINANT, OBJECT_TYPES, TERRAIN_NAMES, World, allowed_range
 
-from .world import AGUA, DOMINANT, TERRAIN_NAMES, World
-
-Fact = Tuple[str, int, int]
-TERR = [TERRAIN_NAMES[t] for t in DOMINANT]   # campo, floresta, rocha
-PRESENCE = {"ferro": "ferro", "carvao": "carvao", "argila": "argila"}
+TERR = [TERRAIN_NAMES[t] for t in DOMINANT]
+Q = Tuple[int, int]
 
 
 class Knowledge:
     def __init__(self, world: World, use_rules: bool = True):
         self.world = world
         self.use_rules = use_rules
-        self.value: Dict[Fact, Optional[bool]] = {f: None for f in world.facts}
-        n = world.size
-        self.seen = np.zeros((n, n), dtype=bool)
-        self.log: List[Tuple[Fact, bool, str]] = []   # (fato, valor, motivo)
-
-    # -- consulta ----------------------------------------------------------
-    def get(self, f: Fact) -> Optional[bool]:
-        return self.value[f]
-
-    def known_count(self) -> int:
-        return sum(v is not None for v in self.value.values())
-
-    def unknown(self) -> List[Fact]:
-        return [f for f, v in self.value.items() if v is None]
-
-    def consistent_with(self, world: World) -> bool:
-        """Π só contém fatos verdadeiros no mundo real (correção, H1)."""
-        return all(v is None or world.facts[f] == v for f, v in self.value.items())
-
-    # -- atualização -------------------------------------------------------
-    def _set(self, f: Fact, v: bool, why: str) -> bool:
-        cur = self.value[f]
-        if cur is None:
-            self.value[f] = v
-            self.log.append((f, v, why))
-            return True
-        if cur != v:
-            raise ValueError(f"Inconsistência em {f}: {cur} vs {v} ({why})")
-        return False
-
-    def enter_region(self, reg: Tuple[int, int]) -> None:
-        """Evento entrar(r): o agente reconhece o terreno dominante."""
-        a, b = reg
-        for name in TERR:
-            self._set((name, a, b), self.world.facts[(name, a, b)], "obs:entrar")
+        self.terrain: Dict[Q, Dict[str, Optional[bool]]] = {
+            q: {n: None for n in TERR} for q in world.regions()}
+        self.water: Dict[Q, Optional[bool]] = {q: None for q in world.regions()}
+        hi = {o: max(allowed_range(t, w, o)[1] for t in TERR for w in (True, False))
+              for o in OBJECT_TYPES}
+        # sem regras: o agente só sabe que a quantidade é ≥ 0 e ≤ o máximo global
+        self.count: Dict[Q, Dict[str, List[int]]] = {
+            q: {o: [0, hi[o]] for o in OBJECT_TYPES} for q in world.regions()}
+        self.visited: set = set()
+        self.objects: Dict[Tuple[int, int], str] = {}   # objetos conhecidos (células)
         self.close()
 
-    def observe_cells(self, cells: Iterable[Tuple[int, int]]) -> None:
-        """Φ no nível das células: terreno e recurso das células visíveis."""
+    # -- percepção ----------------------------------------------------------
+    def perceive(self, q: Q) -> None:
+        """Agente em q: vê q por inteiro e o terreno/água dos vizinhos."""
         w = self.world
-        touched = set()
-        for c in cells:
-            if self.seen[c]:
-                continue
-            self.seen[c] = True
-            reg = w.region_of(c)
-            touched.add(reg)
-            res = w.resource[c]
-            if res in PRESENCE:
-                self._set((PRESENCE[res], *reg), True, "obs:celula")
-            if w.terrain[c] == AGUA:
-                self._set(("agua", *reg), True, "obs:celula")
-        # U5: região inteiramente vista
-        for reg in touched:
-            if all(self.seen[c] for c in w.region_cells(reg)):
-                for name in ("ferro", "carvao", "argila", "agua"):
-                    if self.value[(name, *reg)] is None:
-                        self._set((name, *reg), False, "U5:regiao-vista")
+        for x in [q] + w.neighbors_region(q):
+            for n in TERR:
+                self.terrain[x][n] = w.facts[(n, *x)]
+            self.water[x] = w.facts[("agua", *x)]
+        if q not in self.visited:
+            self.visited.add(q)
+            for c in w.region_cells(q):
+                if c in w.objects:
+                    self.objects[c] = w.objects[c]
+            for o in OBJECT_TYPES:
+                k = sum(1 for c in w.region_cells(q) if self.objects.get(c) == o)
+                self.count[q][o] = [k, k]
         self.close()
+
+    # -- dinâmica conhecida (o próprio agente mexe nos objetos) --------------
+    def picked(self, cell, obj):
+        q = self.world.region_of(cell)
+        self.objects.pop(cell, None)
+        self.count[q][obj] = [self.count[q][obj][0] - 1, self.count[q][obj][1] - 1]
+
+    def dropped(self, cell, obj):
+        q = self.world.region_of(cell)
+        self.objects[cell] = obj
+        self.count[q][obj] = [self.count[q][obj][0] + 1, self.count[q][obj][1] + 1]
+
+    # -- regras Υ -----------------------------------------------------------
+    def _terrains_possible(self, q) -> List[str]:
+        tv = self.terrain[q]
+        if any(v is True for v in tv.values()):
+            return [n for n, v in tv.items() if v is True]
+        return [n for n, v in tv.items() if v is not False]
 
     def close(self) -> None:
-        """Fecho de Π pelas regras Υ (aplicadas até o ponto fixo)."""
         if not self.use_rules:
             return
         w = self.world
-        changed = True
-        while changed:
-            changed = False
-            for (a, b) in w.regions():
-                tv = {n: self.value[(n, a, b)] for n in TERR}
-                # U1: oneof
-                if any(v is True for v in tv.values()):
-                    for n, v in tv.items():
-                        if v is None:
-                            changed |= self._set((n, a, b), False, "U1")
-                elif sum(v is False for v in tv.values()) == len(TERR) - 1:
-                    for n, v in tv.items():
-                        if v is None:
-                            changed |= self._set((n, a, b), True, "U1")
-                # U2/U3: ferro, carvão só em rocha (e contrapositiva)
-                for res, rule in (("ferro", "U2"), ("carvao", "U3")):
-                    if self.value[(res, a, b)] is True:
-                        changed |= self._set(("rocha", a, b), True, rule)
-                    if self.value[("rocha", a, b)] is False and self.value[(res, a, b)] is None:
-                        changed |= self._set((res, a, b), False, rule)
-                # U4: argila precisa de água na região ou num vizinho
-                ws = [(a, b)] + w.neighbors_region((a, b))
-                wv = [self.value[("agua", *x)] for x in ws]
-                if self.value[("argila", a, b)] is None and all(v is False for v in wv):
-                    changed |= self._set(("argila", a, b), False, "U4")
-                if self.value[("argila", a, b)] is True:
-                    unk = [x for x, v in zip(ws, wv) if v is None]
-                    if not any(v is True for v in wv) and len(unk) == 1:
-                        changed |= self._set(("agua", *unk[0]), True, "U4")
+        for q in w.regions():
+            # U1
+            poss = self._terrains_possible(q)
+            if len(poss) == 1:
+                for n in TERR:
+                    self.terrain[q][n] = (n == poss[0])
+            if q in self.visited:
+                continue
+            # U2: interseção das faixas permitidas pelos terrenos/água possíveis
+            waters = [self.water[q]] if self.water[q] is not None else [True, False]
+            for o in OBJECT_TYPES:
+                rs = [allowed_range(t, wt, o) for t in poss for wt in waters]
+                lo, hi = min(r[0] for r in rs), max(r[1] for r in rs)
+                cur = self.count[q][o]
+                self.count[q][o] = [max(cur[0], lo), min(cur[1], hi)]
+        # U3: total mínimo de ferro (os quadrantes visitados já são exatos)
+        need = w.params.min_iron_total
+        his = {q: self.count[q]["ferro"][1] for q in w.regions()}
+        total_hi = sum(his.values())
+        for q in w.regions():
+            if q in self.visited:
+                continue
+            lo_needed = need - (total_hi - his[q])
+            if lo_needed > self.count[q]["ferro"][0]:
+                self.count[q]["ferro"][0] = min(lo_needed, self.count[q]["ferro"][1])
+
+    # -- consultas ----------------------------------------------------------
+    def has(self, q: Q, obj: str) -> Optional[bool]:
+        lo, hi = self.count[q][obj]
+        return True if lo >= 1 else (False if hi == 0 else None)
+
+    def log10_worlds(self) -> float:
+        """log10 do número de mundos (contagens por quadrante) compatíveis com Π.
+
+        Conta só as quantidades iniciais por quadrante não visitado; aproxima
+        ignorando a restrição global U3.
+        """
+        total = 0.0
+        for q in self.world.regions():
+            if q in self.visited:
+                continue
+            poss = self._terrains_possible(q) if self.use_rules else TERR
+            waters = [self.water[q]] if self.water[q] is not None else [True, False]
+            n = 0
+            for t in poss:
+                for wt in waters:
+                    prod = 1
+                    for o in OBJECT_TYPES:
+                        lo, hi = self.count[q][o]
+                        if self.use_rules:
+                            a, b = allowed_range(t, wt, o)
+                            lo, hi = max(lo, a), min(hi, b)
+                        prod *= max(0, hi - lo + 1)
+                    n += prod
+            total += math.log10(max(n, 1))
+        return total
+
+    def consistent_with(self, world: World, current: Dict[Q, Dict[str, int]]) -> bool:
+        """Π nunca contradiz o mundo: terreno, água e contagens atuais."""
+        for q in world.regions():
+            for n in TERR:
+                v = self.terrain[q][n]
+                if v is not None and v != world.facts[(n, *q)]:
+                    return False
+            if self.water[q] is not None and self.water[q] != world.facts[("agua", *q)]:
+                return False
+            for o in OBJECT_TYPES:
+                lo, hi = self.count[q][o]
+                if not lo <= current[q][o] <= hi:
+                    return False
+        return True

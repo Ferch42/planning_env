@@ -5,42 +5,64 @@ com terrenos, rios e recursos, e uma árvore de fabricação com caminhos
 alternativos. O agente conhece as ações e as regras do gerador de mundos,
 mas não o mapa sorteado. Todo o código está nesta pasta.
 
-Estado: **v0**. Já existem o gerador, as receitas, o conhecimento Π com regras Υ,
+Estado: **v1**. Já existem o gerador, as receitas, o conhecimento Π com regras Υ,
 o ambiente e o desenho do mapa. Ainda **não** existem agentes, baselines nem
 experimentos.
+
+A v1 troca a visão local por **quadrantes**: o mapa é dividido em quadrantes,
+o agente percebe por inteiro o quadrante onde está, e cada quadrante tem uma
+quantidade escondida de objetos de cada tipo. Os objetos se esgotam e o agente
+segura um número limitado deles. A ideia é aumentar a complexidade do nível
+simbólico sem explodir o número de fatos.
 
 ## O domínio
 
 ### Nível numérico (x)
 - Grade `size × size` (padrão 100×100 = 10⁴ células).
 - Terrenos: campo, floresta, rocha, areia, água; ponte (colocada pelo agente).
-- Ações: mover N/S/L/O (água bloqueia), coletar, fabricar, colocar.
-- Visão local: raio `view` (padrão 4, janela 9×9).
+- Movimento N/S/L/O; água bloqueia até receber uma ponte.
 
 ### Nível simbólico
-- A grade é dividida em regiões `region × region` (padrão 10×10 → 100 regiões).
-- **Fatos escondidos por região** (7 por região, 700 no padrão):
-  `campo(r)`, `floresta(r)`, `rocha(r)` (terreno dominante), `ferro(r)`,
-  `carvao(r)`, `argila(r)`, `agua(r)`. São estáticos: definem qual mundo é.
-- **Conhecido:** inventário, estações colocadas, pontes.
+- Quadrantes `region × region` (padrão 20×20 → 5×5 = 25 quadrantes).
+- **Objetos:** madeira, fibra, pedra, argila, carvão, ferro. Cada um ocupa uma
+  célula; o agente precisa ir até ela para pegar. Pegar esgota o objeto.
+- **Carga:** o agente segura no máximo `capacity` unidades (padrão 6), contando
+  objetos e itens fabricados. Pode largar objetos em qualquer célula vazia, que
+  passam a ser objetos daquele quadrante (depósitos).
+- **Fabricar** usa o que está nas mãos; algumas receitas exigem estar ao lado de
+  uma estação (bancada, forno) já colocada no mapa.
+- **Fatos escondidos por quadrante:** terreno dominante (oneof), água, e a
+  quantidade inicial de cada tipo de objeto, `qtd(tipo, q)`.
+
+### Percepção (Φ)
+- No quadrante atual: tudo (terreno, água, objetos e posições).
+- Nos 4 quadrantes vizinhos: só terreno dominante e água (dá para ver de longe).
+- Nos demais: nada.
 
 ### Regras Υ (o que o agente sabe sobre o gerador)
 | | Regra |
 |---|---|
-| U1 | cada região tem exatamente um terreno dominante |
-| U2 | `ferro(r) ⇒ rocha(r)` |
-| U3 | `carvao(r) ⇒ rocha(r)` |
-| U4 | `argila(r) ⇒ agua(r) ∨ agua(r′)` para algum vizinho r′ |
-| U5 | região toda vista sem ocorrência ⇒ fato de presença falso |
+| U1 | cada quadrante tem exatamente um terreno dominante |
+| U2 | terreno e água limitam a quantidade de cada tipo (tabela abaixo) |
+| U3 | o mapa tem pelo menos 3 ferros no total |
 
-O gerador obedece U1–U4 por construção (testado em `test_forja.py`).
-Com as regras ligadas o agente conhece cerca de 30% mais fatos após o
-mesmo passeio aleatório (ex.: 128 contra 96 fatos, semente 0, 600 passos).
+| terreno | madeira | fibra | pedra | carvão | ferro |
+|---|---|---|---|---|---|
+| campo | 0–2 | 3–6 | 0–2 | 0 | 0 |
+| floresta | 4–8 | 0–3 | 0–1 | 0 | 0 |
+| rocha | 0–1 | 0 | 4–8 | 0–3 | 0–3 |
+
+Argila: 1–4 se o quadrante tem água, 0 se não tem.
+
+Π guarda três valores para terreno e água e um **intervalo** [mín, máx] para cada
+quantidade. Ver um vizinho de longe já estreita os intervalos dele: um vizinho de
+campo tem ferro = 0 com certeza. Medida do que o agente não sabe: o número de
+mundos compatíveis com Π. Na semente 0, com regras: 10⁷⁰ no início e 10²² depois de
+1500 passos aleatórios. Sem regras: 10¹²⁹ e 10⁵².
 
 ### Eventos (ponte entre os níveis)
-`entrar(r)` revela o terreno dominante de r; `coletar(recurso)`;
-`fabricar(receita)`; `colocar(item)`. Fora dos eventos só x muda.
-As células vistas revelam recursos e água (Φ no nível das células).
+`entrar(q)` (percepção do quadrante), `pegar(objeto)`, `largar(objeto)`,
+`fabricar(receita)`, `colocar(item)`. Fora dos eventos só x muda.
 
 ### Árvore de fabricação (E/OU)
 15 receitas, 11 itens. Quatro pontos de escolha (OU):
@@ -52,7 +74,8 @@ As células vistas revelam recursos e água (Φ no nível das células).
 | ponte | tábua×2 + corda | pedra×3 | sem campo (fibra) por perto |
 | recipiente | tijolo×3 | lingote×2 | sem ferro acessível |
 
-Ferro e carvão exigem picareta. Profundidade máxima: 5 (serra, lanterna,
+Ferro e carvão exigem picareta. Com carga limitada e objetos finitos, a ordem importa:
+levar 6 pedras para o forno enche as mãos, e gastar ferro num caminho pode faltar para outro. Profundidade máxima: 5 (serra, lanterna,
 recipiente). O melhor caminho depende do mapa, então o plano ramifica
 de acordo com o que o agente observa.
 
