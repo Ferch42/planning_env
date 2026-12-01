@@ -17,7 +17,7 @@ from __future__ import annotations
 import math
 from typing import Dict, List, Optional, Tuple
 
-from .world import DOMINANT, OBJECT_TYPES, TERRAIN_NAMES, World, allowed_range
+from .world import DOMINANT, OBJECT_TYPES, TERRAIN_NAMES, World
 
 TERR = [TERRAIN_NAMES[t] for t in DOMINANT]
 Q = Tuple[int, int]
@@ -30,7 +30,7 @@ class Knowledge:
         self.terrain: Dict[Q, Dict[str, Optional[bool]]] = {
             q: {n: None for n in TERR} for q in world.regions()}
         self.water: Dict[Q, Optional[bool]] = {q: None for q in world.regions()}
-        hi = {o: max(allowed_range(t, w, o)[1] for t in TERR for w in (True, False))
+        hi = {o: max(world.allowed(t, w, o)[1] for t in TERR for w in (True, False))
               for o in OBJECT_TYPES}
         # sem regras: o agente só sabe que a quantidade é ≥ 0 e ≤ o máximo global
         self.count: Dict[Q, Dict[str, List[int]]] = {
@@ -90,7 +90,7 @@ class Knowledge:
             # U2: interseção das faixas permitidas pelos terrenos/água possíveis
             waters = [self.water[q]] if self.water[q] is not None else [True, False]
             for o in OBJECT_TYPES:
-                rs = [allowed_range(t, wt, o) for t in poss for wt in waters]
+                rs = [w.allowed(t, wt, o) for t in poss for wt in waters]
                 lo, hi = min(r[0] for r in rs), max(r[1] for r in rs)
                 cur = self.count[q][o]
                 self.count[q][o] = [max(cur[0], lo), min(cur[1], hi)]
@@ -129,7 +129,7 @@ class Knowledge:
                     for o in OBJECT_TYPES:
                         lo, hi = self.count[q][o]
                         if self.use_rules:
-                            a, b = allowed_range(t, wt, o)
+                            a, b = self.world.allowed(t, wt, o)
                             lo, hi = max(lo, a), min(hi, b)
                         prod *= max(0, hi - lo + 1)
                     n += prod

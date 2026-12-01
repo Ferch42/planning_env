@@ -45,6 +45,9 @@ class WorldParams:
     p_sand: float = 0.7
     min_rock: int = 3               # mínimo de quadrantes de rocha
     min_iron_total: int = 3         # mínimo de ferro no mapa inteiro
+    object_types: Tuple[str, ...] = ("madeira", "fibra", "pedra", "argila", "carvao", "ferro")
+    max_count: int = 99             # teto das quantidades por tipo e quadrante
+    fixed_slots: bool = False       # posições dos objetos fixas (dadas as quantidades)
 
     @property
     def n_regions_side(self) -> int:
@@ -91,8 +94,39 @@ class World:
     def counts(self, reg) -> Dict[str, int]:
         return {t: self.facts[("qtd", t, *reg)] for t in OBJECT_TYPES}
 
+    def allowed(self, terrain_name: str, has_water: bool, obj: str) -> Tuple[int, int]:
+        """Υ com os parâmetros desta família de mundos (tipos ativos, teto)."""
+        if obj not in self.params.object_types:
+            return (0, 0)
+        lo, hi = allowed_range(terrain_name, has_water, obj)
+        m = self.params.max_count
+        return (min(lo, m), min(hi, m))
+
     def terrain_name(self, reg) -> str:
         return TERRAIN_NAMES[int(self.region_terrain[reg])]
+
+
+def fixed_start(params: WorldParams) -> Tuple[int, int]:
+    return (params.size // 2, params.size // 2)
+
+
+def slot_order(params: WorldParams, q) -> List[Tuple[int, int]]:
+    """Ordem fixa (independente da semente) das células de um quadrante."""
+    r, R = params.region, params.n_regions_side
+    cells = [(i, j) for i in range(q[0] * r, q[0] * r + r) for j in range(q[1] * r, q[1] * r + r)
+             if (i, j) != fixed_start(params)]
+    perm = np.random.default_rng(10_000 + q[0] * R + q[1]).permutation(len(cells))
+    return [cells[int(k)] for k in perm]
+
+
+def layout(params: WorldParams, q, counts: Dict[str, int]) -> Dict[Tuple[int, int], str]:
+    """Posições dos objetos de um quadrante quando `fixed_slots` está ligado."""
+    order, out, k = slot_order(params, q), {}, 0
+    for obj in OBJECT_TYPES:
+        for _ in range(counts.get(obj, 0)):
+            out[order[k]] = obj
+            k += 1
+    return out
 
 
 def allowed_range(terrain_name: str, has_water: bool, obj: str) -> Tuple[int, int]:
@@ -163,7 +197,7 @@ def generate(params: WorldParams = WorldParams(), seed: int = 0) -> World:
         rng.shuffle(free)
         sand = [c for c in free if terrain[c] == AREIA]
         for obj in OBJECT_TYPES:
-            lo, hi = allowed_range(tname, has_water, obj)
+            lo, hi = world.allowed(tname, has_water, obj)
             n = int(rng.integers(lo, hi + 1))
             pool = sand if obj == "argila" and sand else free
             placed = 0
@@ -179,13 +213,21 @@ def generate(params: WorldParams = WorldParams(), seed: int = 0) -> World:
     rock_q = [q for q in world.regions() if reg[q] == ROCHA]
     while sum(world.facts[("qtd", "ferro", *q)] for q in world.regions()) < params.min_iron_total:
         q = rock_q[int(rng.integers(len(rock_q)))]
-        if world.facts[("qtd", "ferro", *q)] >= COUNT_RULES["rocha"]["ferro"][1]:
+        if world.facts[("qtd", "ferro", *q)] >= world.allowed("rocha", False, "ferro")[1]:
             continue
         free = [c for c in world.region_cells(q) if terrain[c] in PASSABLE and c not in world.objects]
         if not free:
             continue
         world.objects[free[int(rng.integers(len(free)))]] = "ferro"
         world.facts[("qtd", "ferro", *q)] += 1
+
+    if params.fixed_slots:
+        assert params.n_rivers == 0, "fixed_slots exige mapa sem rios"
+        world.objects = {}
+        for q in world.regions():
+            world.objects.update(layout(params, q, {o: world.facts[("qtd", o, *q)] for o in OBJECT_TYPES}))
+        world.start = fixed_start(params)
+        return world
 
     # 7. Início perto do centro, em campo ou floresta
     cand = [(i, j) for i in range(N) for j in range(N)

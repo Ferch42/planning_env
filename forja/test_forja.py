@@ -20,7 +20,7 @@ def test_generator_follows_rules(seeds=range(30)):
                     real[w.objects[c]] += 1
             for o in OBJECT_TYPES:
                 assert real[o] == w.facts[("qtd", o, *q)], (s, q, o)
-                lo, hi = allowed_range(t, wat, o)
+                lo, hi = w.allowed(t, wat, o)
                 assert real[o] <= hi, (s, q, o, real[o], hi)
         assert w.passable(w.start)
 
