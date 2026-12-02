@@ -1,252 +1,269 @@
 <title>Forja-base</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wg@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: coluna de leitura (~1000px); o ambiente em cena principal com painel lateral; diagramas em SVG largos com rolagem própria */
+/* Layout: coluna de leitura larga; o ambiente com painel de estado ao lado; diagramas SVG com rolagem própria */
 :root{
   --bg:#f4f6f8; --surface:#ffffff; --fg:#17202b; --muted:#5d6877; --line:#d8dee6; --grid:#e8ecf1; --learned:#dde9f6;
-  --accent:#c4621c; --accent-soft:#f7e3d3; --explore:#7a8696; --plan:#c4621c; --hier:#2f6fb3; --flat:#b8452e; --other:#6b5ca8;
+  --accent:#c4621c; --accent-soft:#f7e3d3; --explore:#7a8696; --plan:#c4621c; --hier:#2f6fb3; --hier-soft:#e2edf9; --flat:#b8452e; --other:#6b5ca8;
+  --ok:#2c7a51; --ok-soft:#e1f2e8;
   --madeira:#8b6234; --pedra:#8d949c; --ferro:#3f78a8; --carvao:#2b2e33; --vazio:#b7bec8; --unknown:#c9d0d9;
   --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#11161c; --surface:#19212a; --fg:#e3e8ee; --muted:#9aa6b4; --line:#2b3541; --grid:#202934; --learned:#1f3349;
-  --accent:#ec8a44; --accent-soft:#3b2616; --explore:#8f9bab; --plan:#ec8a44; --hier:#6fa8e6; --flat:#e2765f; --other:#a596e0;
+  --accent:#ec8a44; --accent-soft:#3b2616; --explore:#8f9bab; --plan:#ec8a44; --hier:#6fa8e6; --hier-soft:#1b2c40; --flat:#e2765f; --other:#a596e0;
+  --ok:#5fc48f; --ok-soft:#163326;
   --madeira:#b08452; --pedra:#a3aab2; --ferro:#6aa2d2; --carvao:#0b0d10; --vazio:#56606c; --unknown:#3a4552; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#11161c; --surface:#19212a; --fg:#e3e8ee; --muted:#9aa6b4; --line:#2b3541; --grid:#202934; --learned:#1f3349;
-  --accent:#ec8a44; --accent-soft:#3b2616; --explore:#8f9bab; --plan:#ec8a44; --hier:#6fa8e6; --flat:#e2765f; --other:#a596e0;
+  --accent:#ec8a44; --accent-soft:#3b2616; --explore:#8f9bab; --plan:#ec8a44; --hier:#6fa8e6; --hier-soft:#1b2c40; --flat:#e2765f; --other:#a596e0;
+  --ok:#5fc48f; --ok-soft:#163326;
   --madeira:#b08452; --pedra:#a3aab2; --ferro:#6aa2d2; --carvao:#0b0d10; --vazio:#56606c; --unknown:#3a4552; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--body);margin:0}
-.wrap{max-width:1040px;margin:0 auto;padding-block:28px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1,h2,h3{font-family:var(--display);line-height:1.2;text-wrap:balance}
 h1{font-size:2.1rem;margin:.2rem 0 .5rem}
-h2{font-size:1.4rem;margin:3rem 0 .6rem}
-h3{font-size:1.02rem;margin:0 0 .3rem}
-p{max-width:70ch}
+h2{font-size:1.45rem;margin:3.2rem 0 .5rem}
+h3{font-size:1.02rem;margin:0 0 .35rem}
+p{max-width:74ch}
+code,.mono{font-family:var(--mono);font-size:.86em}
 .eyebrow{font:600 .72rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.lede{color:var(--muted);font-size:1.02rem}
-.did{display:flex;flex-wrap:wrap;gap:8px;margin:1rem 0 0;padding:0;list-style:none}
-.did li{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:.84rem}
-.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;margin-top:1rem;align-items:start}
-@media (max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.lede{color:var(--muted);font-size:1.03rem}
+.note{font-size:.86rem;color:var(--muted);max-width:80ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:.8rem}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:.8rem}
+@media (max-width:900px){.grid3{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.k{font:600 .7rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lit{display:inline-block;font:500 .78rem var(--mono);border-radius:5px;padding:1px 7px;margin:2px 3px 2px 0;border:1px solid var(--line)}
+.lit.v{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.lit.f{background:var(--grid);color:var(--muted);text-decoration:line-through}
+.lit.add{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.lit.rem{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);text-decoration:line-through}
+.lit.pre{background:var(--hier-soft);border-color:var(--hier);color:var(--hier)}
+.warn{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin-top:12px}
+.warn p{margin:.2rem 0;font-size:.92rem}
+/* player */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:16px;margin-top:1rem;align-items:start}
+@media (max-width:980px){.stage{grid-template-columns:minmax(0,1fr)}}
 .board{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
-canvas{display:block;width:100%;height:auto;touch-action:manipulation}
-#strip{margin-top:10px;cursor:pointer;border-radius:4px}
+canvas{display:block;width:100%;height:auto}
+#strip{margin-top:10px;cursor:pointer}
 .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 button,select{font:500 .85rem var(--body);background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 11px;cursor:pointer}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
 input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
 label.chk{display:inline-flex;gap:6px;align-items:center;font-size:.85rem;color:var(--muted)}
-.panel{display:grid;gap:12px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.k{font:600 .7rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.v{font-family:var(--display);font-size:1.15rem;font-weight:600}
-.mode{display:inline-block;padding:2px 10px;border-radius:999px;font:600 .8rem var(--mono)}
-.mode.explore{background:var(--grid);color:var(--explore)}
-.mode.plan{background:var(--accent-soft);color:var(--plan)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;min-height:26px}
-.chip{font:500 .8rem var(--mono);border:1px solid var(--line);border-radius:6px;padding:1px 8px}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.jump button{font-size:.78rem;padding:3px 9px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--muted);margin-top:8px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.panel{display:grid;gap:12px;min-width:0}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.v{font-family:var(--display);font-size:1.1rem;font-weight:600}
+.mode{display:inline-block;padding:2px 10px;border-radius:999px;font:600 .8rem var(--mono)}
+.mode.explore{background:var(--grid);color:var(--explore)}
+.mode.plan{background:var(--accent-soft);color:var(--plan)}
+.say{font-size:.9rem;margin:.35rem 0 0}
+.say b{font-weight:600}
+.pis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.pt{border:1px solid var(--line);border-radius:6px;padding:4px 5px}
+.pt.chg{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok-soft)}
+.pt .id{font:600 .66rem var(--mono);color:var(--muted)}
+.opts{display:flex;gap:2px;margin-top:2px}
+.o{flex:1;height:16px;border-radius:3px;font:600 .6rem var(--mono);display:flex;align-items:center;justify-content:center;color:var(--muted);background:var(--grid)}
+.o.v{color:#fff}
+.o.f{background:transparent;color:var(--vazio);text-decoration:line-through}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:8px}
+.seg{font:500 .76rem var(--mono);border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+.seg.mv{border-style:dashed;color:var(--muted)}
+.seg.ev{border-color:var(--hier);color:var(--hier);background:var(--hier-soft)}
+.seg.now{outline:2px solid var(--accent);outline-offset:1px}
+.arrow{color:var(--muted);font-size:.8rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;min-height:24px}
+.chip{font:500 .8rem var(--mono);border:1px solid var(--line);border-radius:6px;padding:1px 8px}
 .num{font-variant-numeric:tabular-nums}
+/* figures */
 .fig{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:.8rem;overflow-x:auto}
-.fig svg{display:block;width:100%;min-width:720px;height:auto}
+.fig svg{display:block;width:100%;min-width:760px;height:auto}
 .fig.narrow svg{min-width:0}
 svg text{font-family:var(--body);fill:var(--fg)}
-svg .t-muted{fill:var(--muted)}
-svg .t-mono{font-family:var(--mono)}
+svg .t-muted{fill:var(--muted)} svg .t-mono{font-family:var(--mono)}
 svg .box{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
-svg .box-hier{fill:var(--surface);stroke:var(--hier);stroke-width:2}
-svg .box-flat{fill:var(--surface);stroke:var(--flat);stroke-width:2}
-svg .box-other{fill:var(--surface);stroke:var(--other);stroke-width:2}
+svg .box-h{fill:var(--hier-soft);stroke:var(--hier);stroke-width:1.8}
+svg .box-o{fill:var(--surface);stroke:var(--other);stroke-width:2}
 svg .box-acc{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
 svg .ln{stroke:var(--muted);stroke-width:1.4;fill:none}
 svg .ln-h{stroke:var(--hier);stroke-width:2;fill:none}
 svg .ln-f{stroke:var(--flat);stroke-width:1.1;fill:none}
 svg .ln-o{stroke:var(--other);stroke-width:1.6;fill:none}
-svg .dot-h{fill:var(--hier)} svg .dot-f{fill:var(--flat)} svg .dot-o{fill:var(--other)} svg .dot-m{fill:var(--muted)}
+svg .dot-f{fill:var(--flat)} svg .dot-o{fill:var(--other)}
 svg .gridl{stroke:var(--grid);stroke-width:1}
-svg .cell{fill:var(--grid);stroke:var(--surface);stroke-width:2}
+svg .cell{fill:var(--grid)}
 svg .res-m{fill:var(--madeira)} svg .res-p{fill:var(--pedra)} svg .res-f{fill:var(--ferro)} svg .res-c{fill:var(--carvao)} svg .res-u{fill:var(--unknown)}
-.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:.8rem}
-@media (max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
-.note{font-size:.86rem;color:var(--muted);max-width:75ch}
-ul.open{padding-left:18px} ul.open li{margin:.3rem 0;max-width:72ch}
+ul.open{padding-left:18px} ul.open li{margin:.35rem 0;max-width:78ch}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
 <div class="wrap">
-<div class="eyebrow">Tese · domínio experimental · dez 2026</div>
+<div class="eyebrow">Tese · domínio experimental Forja-base · dez 2026</div>
 <h1>Forja-base</h1>
-<p class="lede">Implementei o ambiente do artigo no modelo da qualificação: estado (c, x), eventos que ligam os dois níveis, base de conhecimento Π atualizada pelas regras Υ, e o laço "se há plano, executa; senão, explora". Abaixo está uma execução real do agente, como ele decide, como ele se compara às outras abordagens e os primeiros números.</p>
-<ul class="did">
-<li>ambiente com raio de visão</li><li>Π e regras Υ</li><li>busca hierárquica (sua)</li><li>busca achatada</li><li>exploração por contagem</li><li>oráculo e ablações</li><li>5 testes passando</li><li>primeiro E1 e E2</li>
-</ul>
+<p class="lede">Implementei o ambiente do artigo exatamente no modelo da qualificação (cap. 4 e 5). Esta página mostra, com uma execução real do agente: o que é cada peça do modelo neste ambiente, o que o agente sabe e faz em cada passo, como a busca monta um plano, e como isso se compara à versão achatada e a outras abordagens.</p>
 
-<h2>O ambiente, passo a passo</h2>
-<p>Grade 12×12, 16 pontos de coleta em posições fixas e a oficina no centro. O agente só vê o conteúdo dos pontos dentro do quadrado tracejado (raio 2). Ele também não conhece o mapa de movimentos: as células azuladas são as que ele já percorreu e pode usar para planejar. Esta é a execução real, semente 3, com 6 metas.</p>
+<h2>1. O modelo, peça por peça</h2>
+<p>O estado do ambiente é o par (c, x). O agente vê x inteiro, mas só vê partes de c. As duas partes só se encontram nos eventos.</p>
+<div class="grid3">
+  <div class="card"><div class="k">x · fator observável</div>
+    <p class="say">A <b>posição</b> do agente na grade 12×12. Movimentos: norte, sul, leste, oeste. Só as bordas bloqueiam, então o movimento <b>não depende de c</b>, como a qualificação exige (TX: X × A → X).</p>
+    <p class="say">O agente <b>não conhece</b> TX. Ele guarda cada transição que já fez num buffer <b>H</b> e só planeja rotas por H.</p></div>
+  <div class="card"><div class="k">c · fator oculto (teoria completa)</div>
+    <p class="say">Proposições verdadeiras ou falsas:</p>
+    <p class="say"><span class="lit">tem(p, madeira)</span> <span class="lit">tem(p, pedra)</span> <span class="lit">tem(p, ferro)</span> <span class="lit">tem(p, carvão)</span> <span class="lit">vazio(p)</span> para cada um dos 16 pontos p. Exatamente uma é verdadeira por ponto. Elas não mudam: cada ponto é uma fonte inesgotável.</p>
+    <p class="say"><span class="lit">qtd(item, k)</span> <span class="lit">carga(L)</span>: o que o agente carrega. Muda pelos eventos.</p></div>
+  <div class="card"><div class="k">Φ(c, x) · observação</div>
+    <p class="say">A cada passo, o agente recebe a verdade sobre os <b>5 fatos</b> de todo ponto a até 2 células de distância (o quadrado tracejado), e a <b>carga inteira</b>.</p>
+    <p class="say">Φ ⊆ c: a observação nunca mente. Ex.: ao chegar perto do ponto 8, recebe <span class="lit v">tem(8, madeira)</span> <span class="lit f">tem(8, pedra)</span> <span class="lit f">tem(8, ferro)</span> <span class="lit f">tem(8, carvão)</span> <span class="lit f">vazio(8)</span>.</p></div>
+  <div class="card"><div class="k">Eventos e operadores</div>
+    <p class="say">Um evento é (x<sub>e</sub>, a<sub>e</sub>, x′<sub>e</sub>, ω<sub>e</sub>): fazer a ação a<sub>e</sub> na célula x<sub>e</sub> dispara o operador ω<sub>e</sub> sobre c. Fora dos eventos, c não muda.</p>
+    <p class="say"><b>coletar</b> num ponto: pré <span class="lit pre">tem(8, madeira)</span> <span class="lit pre">qtd(madeira, 0)</span> <span class="lit pre">carga(0)</span> → efeito <span class="lit add">qtd(madeira, 1)</span> <span class="lit add">carga(1)</span>.</p>
+    <p class="say"><b>fabricar</b> e <b>descartar</b> só na oficina. São 1.024 operadores de coletar, 1.190 de fabricar e 120 de descartar (aterrados).</p></div>
+  <div class="card"><div class="k">Π · o que o agente sabe</div>
+    <p class="say">Π = (Π+, Π−): o que ele sabe ser <span class="lit v">verdadeiro</span>, o que sabe ser <span class="lit f">falso</span>, e o resto é desconhecido. Começa só com o que vê no início.</p>
+    <p class="say">Π é atualizado pelas regras <b>Υ</b>, cada uma no formato ρ = (Γ<sub>kb</sub>, Γ<sub>obs</sub>, Γ<sub>new</sub>): se Π já contém Γ<sub>kb</sub> e a observação contém Γ<sub>obs</sub>, acrescenta Γ<sub>new</sub>.</p></div>
+  <div class="card"><div class="k">Regras Υ implementadas</div>
+    <p class="say"><b>R1 cópia:</b> o que se observa entra em Π.</p>
+    <p class="say"><b>R2 carga:</b> se vê qtd(i, k), os outros k viram falsos.</p>
+    <p class="say"><b>R3 exatamente um:</b> se tem(p, ferro), as outras 4 opções de p são falsas.</p>
+    <p class="say"><b>R4 exclusão:</b> se 4 opções de p são falsas, a quinta é verdadeira.</p></div>
+</div>
+<div class="warn"><p><b>Achado:</b> nesta execução, R3 e R4 nunca acrescentaram nada. Como Φ entrega os 5 fatos de um ponto de uma vez, não sobra nada para deduzir. Para as regras de dedução terem papel, a observação precisa ser parcial, por exemplo ver de longe só se o ponto está vazio ou o terreno, e de perto o recurso.</p></div>
+<p class="note">Meta: "o agente sabe que carrega o item g" (Γ<sub>G</sub> ⊆ Π). Ao cumprir, o item é entregue (sai da carga) e chega a meta seguinte, a partir de onde ele parou. Receitas: tábua = 1 madeira; ferramenta de pedra = tábua + pedra; lingote = ferro + carvão <b>ou</b> ferro + 2 madeiras; ferramenta de ferro = tábua + lingote. Capacidade de carga 4.</p>
+
+<h2>2. A execução, passo a passo</h2>
+<p>Mundo da semente 3, metas: tábua, lingote, ferramenta de pedra, ferramenta de ferro, lingote, tábua. À direita está o estado interno do agente no passo escolhido. Use os atalhos para ir aos momentos importantes.</p>
 <div class="stage">
   <div class="board">
-    <canvas id="map" width="720" height="720" aria-label="Grade do ambiente com o agente, os pontos de coleta e a oficina"></canvas>
-    <canvas id="strip" width="720" height="34" aria-label="Linha do tempo: cinza explorando, laranja executando plano; clique para ir a um passo"></canvas>
+    <canvas id="map" width="720" height="720" aria-label="Grade do ambiente"></canvas>
+    <canvas id="strip" width="720" height="34" aria-label="Linha do tempo: cinza explorando, laranja executando plano"></canvas>
     <div class="controls">
       <button id="play" class="primary" type="button">Reproduzir</button>
       <button id="back" type="button" aria-label="Passo anterior">‹</button>
       <button id="fwd" type="button" aria-label="Próximo passo">›</button>
       <input id="seek" type="range" min="0" value="0" aria-label="Passo">
-      <select id="speed" aria-label="Velocidade"><option value="120">lento</option><option value="45" selected>normal</option><option value="12">rápido</option></select>
+      <select id="speed" aria-label="Velocidade"><option value="160">lento</option><option value="60" selected>normal</option><option value="15">rápido</option></select>
       <label class="chk"><input id="reveal" type="checkbox"> mostrar o mundo real</label>
     </div>
+    <div class="jump" id="jump"></div>
     <div class="legend">
-      <span><i class="sw" style="background:var(--madeira)"></i>madeira</span>
-      <span><i class="sw" style="background:var(--pedra)"></i>pedra</span>
-      <span><i class="sw" style="background:var(--ferro)"></i>ferro</span>
-      <span><i class="sw" style="background:var(--carvao)"></i>carvão</span>
-      <span><i class="sw" style="background:var(--surface);border:1.5px solid var(--vazio)"></i>vazio</span>
-      <span><i class="sw" style="background:var(--unknown)"></i>? ainda não visto</span>
-      <span><i class="sw" style="background:var(--learned)"></i>mapa aprendido (buffer H)</span>
+      <span><i class="sw" style="background:var(--madeira)"></i>madeira</span><span><i class="sw" style="background:var(--pedra)"></i>pedra</span>
+      <span><i class="sw" style="background:var(--ferro)"></i>ferro</span><span><i class="sw" style="background:var(--carvao)"></i>carvão</span>
+      <span><i class="sw" style="background:var(--surface);border:1.5px solid var(--vazio)"></i>vazio</span><span><i class="sw" style="background:var(--unknown)"></i>? não visto</span>
+      <span><i class="sw" style="background:var(--learned)"></i>célula já percorrida (está em H)</span>
+      <span><i class="sw" style="background:var(--surface);border:2px solid var(--explore);border-radius:50%"></i>agente explorando</span>
+      <span><i class="sw" style="background:var(--plan);border-radius:50%"></i>agente seguindo plano</span>
     </div>
   </div>
   <div class="panel">
-    <div class="card"><div class="k">Passo</div><div class="v num" id="stepv">0</div></div>
-    <div class="card"><div class="k">Meta atual</div><div class="v" id="goalv">—</div><div class="note" id="goalprog"></div></div>
-    <div class="card"><div class="k">O que está fazendo</div><div id="modev" style="margin-top:4px"></div><div class="note" id="evv" style="margin-top:6px"></div></div>
+    <div class="card"><div class="row"><div><div class="k">Passo</div><div class="v num" id="stepv"></div></div><div><div class="k">Meta</div><div class="v" id="goalv"></div></div><div id="modev"></div></div>
+      <div class="say" id="whyv"></div></div>
+    <div class="card"><div class="k">Neste passo</div><div id="nowv"></div></div>
+    <div class="card"><div class="k">Plano em execução</div><div id="planv"></div></div>
+    <div class="card"><div class="row"><div class="k">Π sobre os 16 pontos</div><div class="note num" id="knowv"></div></div>
+      <div class="note">M P F C ∅ = madeira, pedra, ferro, carvão, vazio. Cheio = sabe verdadeiro; riscado = sabe falso; cinza = não sabe.</div>
+      <div class="pis" id="pis"></div></div>
     <div class="card"><div class="k">Carga (capacidade 4)</div><div class="chips" id="invv"></div></div>
-    <div class="card"><div class="k">Conhecimento Π sobre os pontos</div><div class="v num" id="knowv">0 / 16</div><div class="note">pontos com conteúdo conhecido</div></div>
   </div>
 </div>
-<p class="note">Repare no padrão: na primeira meta o agente explora 268 passos até ter, ao mesmo tempo, madeira conhecida e um caminho aprendido até ela e até a oficina. Depois disso as metas seguintes saem direto do plano, com 16 a 35 passos cada.</p>
 
-<h2>Como o agente decide</h2>
-<p>É o Algoritmo 5 da qualificação, com uma troca: a exploração aleatória virou a escolha do par (x, a) menos executado.</p>
-<div class="fig"><svg viewBox="0 0 980 250" role="img" aria-label="Laço de decisão do agente">
-  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs>
-  <rect class="box" x="20" y="90" width="170" height="70" rx="10"/>
-  <text x="105" y="118" text-anchor="middle" font-weight="600">Observa Φ(c, x)</text>
-  <text x="105" y="140" text-anchor="middle" class="t-muted" font-size="12">pontos no raio + carga</text>
-  <rect class="box" x="240" y="90" width="180" height="70" rx="10"/>
-  <text x="330" y="118" text-anchor="middle" font-weight="600">Atualiza Π com Υ</text>
-  <text x="330" y="140" text-anchor="middle" class="t-muted" font-size="12">cópia, exatamente um, exclusão</text>
-  <polygon class="box-acc" points="560,60 660,125 560,190 460,125"/>
-  <text x="560" y="120" text-anchor="middle" font-weight="600">Existe plano</text>
-  <text x="560" y="138" text-anchor="middle" font-weight="600">sobre (x, Π)?</text>
-  <rect class="box-hier" x="720" y="22" width="240" height="78" rx="10"/>
-  <text x="840" y="50" text-anchor="middle" font-weight="600">Sim: executa o plano</text>
-  <text x="840" y="70" text-anchor="middle" class="t-muted" font-size="12">eventos encadeados, rotas pelo buffer H</text>
-  <text x="840" y="87" text-anchor="middle" class="t-muted" font-size="12">usa só o que Π já sabe</text>
-  <rect class="box" x="720" y="150" width="240" height="78" rx="10"/>
-  <text x="840" y="178" text-anchor="middle" font-weight="600">Não: explora</text>
-  <text x="840" y="198" text-anchor="middle" class="t-muted" font-size="12">par (x, a) menos executado</text>
-  <text x="840" y="215" text-anchor="middle" class="t-muted" font-size="12">guarda a transição em H</text>
-  <path class="ln" d="M190,125 H236" marker-end="url(#ar)"/>
-  <path class="ln" d="M420,125 H456" marker-end="url(#ar)"/>
-  <path class="ln" d="M640,110 L716,62" marker-end="url(#ar)"/>
-  <path class="ln" d="M640,140 L716,188" marker-end="url(#ar)"/>
-  <path class="ln" d="M960,61 H972 V242 H105 V164" marker-end="url(#ar)"/>
-  <path class="ln" d="M960,189 H972"/>
-  <text x="520" y="238" text-anchor="middle" class="t-muted" font-size="12">próximo passo: TX move o agente; um evento dispara o operador e muda c</text>
-</svg></div>
-
-<h2>Sua abordagem, a achatada e as outras</h2>
-<p>As cinco olham para o mesmo problema. Elas mudam o que é um nó da busca e de onde vem a incerteza. A sua e a achatada usam exatamente a mesma informação; a única diferença é pular de evento em evento.</p>
-
-<div class="cols">
-<div class="fig narrow"><svg viewBox="0 0 460 330" role="img" aria-label="Busca hierárquica: nós são eventos">
-  <text x="16" y="28" font-family="var(--display)" font-weight="700" font-size="17" style="fill:var(--hier)">Hierárquica (sua)</text>
-  <text x="16" y="48" class="t-muted" font-size="12">nó = (lugar de evento, Π). Rotas em x vêm do buffer H.</text>
-  <rect class="cell" x="40" y="70" width="380" height="180" rx="8"/>
-  <g>
-    <rect x="70" y="95" width="34" height="34" rx="6" class="res-m"/><text x="87" y="117" text-anchor="middle" font-size="12" font-weight="600" style="fill:#fff">M</text>
-    <rect x="320" y="90" width="34" height="34" rx="6" class="res-f"/><text x="337" y="112" text-anchor="middle" font-size="12" font-weight="600" style="fill:#fff">F</text>
-    <rect x="300" y="195" width="34" height="34" rx="6" class="res-c"/><text x="317" y="217" text-anchor="middle" font-size="12" font-weight="600" style="fill:#fff">C</text>
-    <rect x="190" y="150" width="44" height="34" rx="6" class="box-acc"/><text x="212" y="172" text-anchor="middle" font-size="11" font-weight="600">oficina</text>
-    <circle cx="70" cy="225" r="11" style="fill:var(--accent)"/><text x="92" y="229" font-size="11" class="t-muted">início</text>
-  </g>
-  <path class="ln-h" d="M76,214 C76,170 80,150 85,132" marker-end="url(#ah)"/>
-  <path class="ln-h" d="M104,118 C160,130 185,150 190,160" marker-end="url(#ah)"/>
-  <path class="ln-h" d="M234,160 C270,140 300,125 318,118" marker-end="url(#ah)"/>
-  <path class="ln-h" d="M337,124 C345,160 330,185 320,193" marker-end="url(#ah)"/>
-  <path class="ln-h" d="M300,210 C270,200 250,190 232,184" marker-end="url(#ah)"/>
-  <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--hier)"/></marker></defs>
-  <text x="16" y="280" font-size="13">Nós da busca: lugares de evento × estados de Π.</text>
-  <text x="16" y="300" font-size="13">Grade maior com os mesmos pontos: <tspan font-weight="600" style="fill:var(--hier)">quase não cresce</tspan>.</text>
-  <text x="16" y="320" class="t-muted" font-size="12">E1: 1.152 nós na grade 12, 985 na grade 36.</text>
-</svg></div>
-
-<div class="fig narrow"><svg viewBox="0 0 460 330" role="img" aria-label="Busca achatada: nós são células">
-  <text x="16" y="28" font-family="var(--display)" font-weight="700" font-size="17" style="fill:var(--flat)">Achatada</text>
-  <text x="16" y="48" class="t-muted" font-size="12">nó = (célula, Π). Expande ação a ação.</text>
-  <rect class="cell" x="40" y="70" width="380" height="180" rx="8"/>
-  <g id="flatgrid"></g>
-  <rect x="70" y="95" width="34" height="34" rx="6" class="res-m"/><text x="87" y="117" text-anchor="middle" font-size="12" font-weight="600" style="fill:#fff">M</text>
-  <rect x="320" y="90" width="34" height="34" rx="6" class="res-f"/><text x="337" y="112" text-anchor="middle" font-size="12" font-weight="600" style="fill:#fff">F</text>
-  <rect x="300" y="195" width="34" height="34" rx="6" class="res-c"/><text x="317" y="217" text-anchor="middle" font-size="12" font-weight="600" style="fill:#fff">C</text>
-  <rect x="190" y="150" width="44" height="34" rx="6" class="box-acc"/><text x="212" y="172" text-anchor="middle" font-size="11" font-weight="600">oficina</text>
-  <circle cx="70" cy="225" r="11" style="fill:var(--accent)"/>
-  <text x="16" y="280" font-size="13">Nós da busca: todas as células × estados de Π.</text>
-  <text x="16" y="300" font-size="13">Grade maior: <tspan font-weight="600" style="fill:var(--flat)">cresce com a área</tspan> (o produto).</text>
-  <text x="16" y="320" class="t-muted" font-size="12">E1: 8.100 nós na grade 12, 38.999 na grade 36.</text>
-</svg></div>
+<h2>3. Como a busca monta um plano</h2>
+<p>Exemplo real: a 4ª meta, ferramenta de ferro, no passo 337. O agente já sabe onde estão madeira (ponto 8) e ferro (ponto 4) e já percorreu 86 das 144 células. A busca hierárquica trata cada evento como um único passo da busca; o trecho até ele sai pronto de uma BFS no buffer H.</p>
+<div class="fig"><svg id="planfig" viewBox="0 0 1120 300" role="img" aria-label="Plano real para a ferramenta de ferro"></svg></div>
+<div class="grid2">
+  <div class="card"><div class="k">Busca hierárquica (sua)</div>
+    <p class="say">Nó = (lugar de evento, Π). A partir de cada nó, a busca olha <b>só os eventos aplicáveis</b>: coletar nos pontos que Π já sabe ter recurso, fabricar ou descartar na oficina. Cada filho custa "comprimento da rota em H + 1".</p>
+    <p class="say" id="hiercount"></p></div>
+  <div class="card"><div class="k">Busca achatada</div>
+    <p class="say">Nó = (célula, Π). A partir de cada nó, a busca olha <b>cada movimento</b> de H e os eventos da própria célula. Mesma informação, mesmo custo ótimo, mas percorre as células uma a uma entre um evento e outro.</p>
+    <p class="say" id="flatcount"></p></div>
 </div>
+<div class="fig narrow"><svg id="callsfig" viewBox="0 0 1120 270" role="img" aria-label="Nós gerados em cada plano da execução"></svg></div>
 
-<div class="fig"><svg viewBox="0 0 980 360" role="img" aria-label="Outras abordagens da literatura">
-  <defs><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--other)"/></marker></defs>
-  <text x="16" y="28" font-family="var(--display)" font-weight="700" font-size="17" style="fill:var(--other)">Outras abordagens</text>
-  <!-- contingente -->
-  <rect class="box-other" x="16" y="48" width="300" height="296" rx="10"/>
-  <text x="32" y="74" font-weight="600">Contingente / FOND</text>
-  <text x="32" y="92" class="t-muted" font-size="12">Bonet &amp; Geffner 2011, PO-PRP</text>
-  <circle cx="166" cy="124" r="11" class="dot-o"/><text x="186" y="128" font-size="11" class="t-muted">ir ver ponto 3</text>
-  <path class="ln-o" d="M160,134 L80,178"/><path class="ln-o" d="M163,135 L135,178"/><path class="ln-o" d="M169,135 L197,178"/><path class="ln-o" d="M172,134 L252,178"/>
-  <rect x="64" y="180" width="30" height="24" rx="5" class="res-m"/><rect x="120" y="180" width="30" height="24" rx="5" class="res-p"/><rect x="182" y="180" width="30" height="24" rx="5" class="res-f"/><rect x="237" y="180" width="30" height="24" rx="5" class="res-u"/>
-  <path class="ln-o" d="M79,204 L60,240"/><path class="ln-o" d="M79,204 L98,240"/><path class="ln-o" d="M197,204 L178,240"/><path class="ln-o" d="M197,204 L216,240"/>
-  <circle cx="60" cy="246" r="6" class="dot-o"/><circle cx="98" cy="246" r="6" class="dot-o"/><circle cx="178" cy="246" r="6" class="dot-o"/><circle cx="216" cy="246" r="6" class="dot-o"/><text x="135" y="250" text-anchor="middle" class="t-muted">…</text>
-  <text x="32" y="284" font-size="12.5">Um ramo por conteúdo possível de</text>
-  <text x="32" y="302" font-size="12.5">cada ponto (oneof). Política completa,</text>
-  <text x="32" y="320" font-size="12.5">mas a posição vai junto no PDDL.</text>
-  <!-- RL hierárquico -->
-  <rect class="box-other" x="340" y="48" width="300" height="296" rx="10"/>
-  <text x="356" y="74" font-weight="600">RL hierárquico com options</text>
-  <text x="356" y="92" class="t-muted" font-size="12">options, PaRL, PO-PaRL</text>
-  <rect class="box" x="400" y="110" width="180" height="40" rx="8"/><text x="490" y="135" text-anchor="middle" font-size="12.5">Q(Π, meta, option)</text>
-  <path class="ln-o" d="M430,150 L400,196" marker-end="url(#ao)"/><path class="ln-o" d="M490,150 L490,196" marker-end="url(#ao)"/><path class="ln-o" d="M550,150 L580,196" marker-end="url(#ao)"/>
-  <rect class="box" x="356" y="198" width="86" height="34" rx="6"/><text x="399" y="219" text-anchor="middle" font-size="11.5">ir a M</text>
-  <rect class="box" x="447" y="198" width="86" height="34" rx="6"/><text x="490" y="219" text-anchor="middle" font-size="11.5">ir à oficina</text>
-  <rect class="box" x="538" y="198" width="86" height="34" rx="6"/><text x="581" y="219" text-anchor="middle" font-size="11.5">ir a F</text>
-  <text x="356" y="268" font-size="12.5">Mesma ponte por eventos, mas o nível</text>
-  <text x="356" y="286" font-size="12.5">alto é aprendido por tentativa e erro,</text>
-  <text x="356" y="304" font-size="12.5">não planejado. Próxima baseline</text>
-  <text x="356" y="322" font-size="12.5">a implementar.</text>
-  <!-- POMDP -->
-  <rect class="box-other" x="664" y="48" width="300" height="296" rx="10"/>
-  <text x="680" y="74" font-weight="600">POMDP / MOMDP</text>
-  <text x="680" y="92" class="t-muted" font-size="12">Ong et al. 2010, SARSOP, POMCP</text>
-  <g id="belief"></g>
-  <text x="680" y="268" font-size="12.5">Crença sobre todos os mundos</text>
-  <text x="680" y="286" font-size="12.5">possíveis, para cada posição. Com 16</text>
-  <text x="680" y="304" font-size="12.5">pontos e 5 opções: 5¹⁶ ≈ 1,5 × 10¹¹</text>
-  <text x="680" y="322" font-size="12.5">mundos. Probabilístico.</text>
+<h2>4. Sua abordagem frente às outras</h2>
+<p>Todas atacam o mesmo problema. Muda o que é um nó da busca e o que se faz com o que é desconhecido.</p>
+<div class="fig"><svg viewBox="0 0 1120 430" role="img" aria-label="Comparação das abordagens">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--hier)"/></marker>
+    <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--other)"/></marker>
+  </defs>
+  <!-- hier -->
+  <rect class="box" x="10" y="10" width="265" height="410" rx="10" style="stroke:var(--hier);stroke-width:2"/>
+  <text x="26" y="38" font-family="var(--display)" font-weight="700" font-size="16" style="fill:var(--hier)">Hierárquica (sua)</text>
+  <rect class="cell" x="26" y="56" width="233" height="150" rx="6"/>
+  <rect x="44" y="72" width="28" height="28" rx="5" class="res-m"/><rect x="214" y="70" width="28" height="28" rx="5" class="res-f"/><rect x="128" y="120" width="38" height="28" rx="5" class="box-acc"/>
+  <circle cx="44" cy="186" r="9" style="fill:var(--accent)"/>
+  <path class="ln-h" d="M46,176 C46,140 52,118 56,102" marker-end="url(#ah)"/><path class="ln-h" d="M74,90 C100,100 118,112 128,124" marker-end="url(#ah)"/>
+  <path class="ln-h" d="M166,128 C190,112 205,100 212,94" marker-end="url(#ah)"/><path class="ln-h" d="M226,100 C226,130 200,140 168,140" marker-end="url(#ah)"/>
+  <text x="26" y="232" font-size="12.5" font-weight="600">Nó da busca</text><text x="26" y="250" font-size="12.5">(lugar de evento, Π)</text>
+  <text x="26" y="276" font-size="12.5" font-weight="600">Desconhecido</text><text x="26" y="294" font-size="12.5">não entra no plano; se</text><text x="26" y="312" font-size="12.5">não há plano, explora</text>
+  <text x="26" y="338" font-size="12.5" font-weight="600">Informação usada</text><text x="26" y="356" font-size="12.5">eventos + Υ + buffer H</text>
+  <text x="26" y="388" font-size="12.5" font-weight="600" style="fill:var(--hier)">cresce com o nº de eventos</text>
+  <!-- flat -->
+  <rect class="box" x="287" y="10" width="265" height="410" rx="10" style="stroke:var(--flat);stroke-width:2"/>
+  <text x="303" y="38" font-family="var(--display)" font-weight="700" font-size="16" style="fill:var(--flat)">Achatada</text>
+  <rect class="cell" x="303" y="56" width="233" height="150" rx="6"/><g id="flatgrid"></g>
+  <text x="303" y="232" font-size="12.5" font-weight="600">Nó da busca</text><text x="303" y="250" font-size="12.5">(célula, Π)</text>
+  <text x="303" y="276" font-size="12.5" font-weight="600">Desconhecido</text><text x="303" y="294" font-size="12.5">igual à sua</text>
+  <text x="303" y="338" font-size="12.5" font-weight="600">Informação usada</text><text x="303" y="356" font-size="12.5">igual à sua</text>
+  <text x="303" y="388" font-size="12.5" font-weight="600" style="fill:var(--flat)">cresce com nº de células ×</text><text x="303" y="406" font-size="12.5" font-weight="600" style="fill:var(--flat)">estados de Π (o produto)</text>
+  <!-- contingent -->
+  <rect class="box-o" x="564" y="10" width="265" height="410" rx="10"/>
+  <text x="580" y="38" font-family="var(--display)" font-weight="700" font-size="16" style="fill:var(--other)">Contingente / FOND</text>
+  <text x="580" y="56" font-size="11.5" class="t-muted">Bonet &amp; Geffner 2011; PO-PRP</text>
+  <circle cx="696" cy="84" r="9" class="dot-o"/><text x="712" y="88" font-size="11" class="t-muted">ver ponto 3</text>
+  <path class="ln-o" d="M690,92 L620,140"/><path class="ln-o" d="M693,93 L668,140"/><path class="ln-o" d="M699,93 L724,140"/><path class="ln-o" d="M702,92 L772,140"/>
+  <rect x="606" y="142" width="28" height="22" rx="4" class="res-m"/><rect x="654" y="142" width="28" height="22" rx="4" class="res-p"/><rect x="710" y="142" width="28" height="22" rx="4" class="res-f"/><rect x="758" y="142" width="28" height="22" rx="4" class="res-u"/>
+  <path class="ln-o" d="M620,164 L604,196"/><path class="ln-o" d="M620,164 L636,196"/><path class="ln-o" d="M724,164 L708,196"/><path class="ln-o" d="M724,164 L740,196"/>
+  <circle cx="604" cy="200" r="5" class="dot-o"/><circle cx="636" cy="200" r="5" class="dot-o"/><circle cx="708" cy="200" r="5" class="dot-o"/><circle cx="740" cy="200" r="5" class="dot-o"/>
+  <text x="580" y="232" font-size="12.5" font-weight="600">Nó da busca</text><text x="580" y="250" font-size="12.5">estado de conhecimento</text><text x="580" y="268" font-size="12.5">(posição incluída)</text>
+  <text x="580" y="294" font-size="12.5" font-weight="600">Desconhecido</text><text x="580" y="312" font-size="12.5">um ramo para cada valor</text><text x="580" y="330" font-size="12.5">possível (oneof)</text>
+  <text x="580" y="356" font-size="12.5" font-weight="600">Informação usada</text><text x="580" y="374" font-size="12.5">modelo completo em PDDL</text>
+  <text x="580" y="404" font-size="12.5" font-weight="600" style="fill:var(--other)">política para todos os casos</text>
+  <!-- RL options -->
+  <rect class="box-o" x="841" y="10" width="269" height="410" rx="10"/>
+  <text x="857" y="38" font-family="var(--display)" font-weight="700" font-size="16" style="fill:var(--other)">RL com options</text>
+  <text x="857" y="56" font-size="11.5" class="t-muted">options; PaRL; PO-PaRL</text>
+  <rect class="box" x="900" y="72" width="150" height="34" rx="7"/><text x="975" y="94" text-anchor="middle" font-size="12">Q(Π, meta, option)</text>
+  <path class="ln-o" d="M930,106 L900,146" marker-end="url(#ao)"/><path class="ln-o" d="M975,106 L975,146" marker-end="url(#ao)"/><path class="ln-o" d="M1020,106 L1050,146" marker-end="url(#ao)"/>
+  <rect class="box" x="857" y="148" width="72" height="30" rx="6"/><text x="893" y="168" text-anchor="middle" font-size="11">ir a M</text>
+  <rect class="box" x="939" y="148" width="72" height="30" rx="6"/><text x="975" y="168" text-anchor="middle" font-size="11">oficina</text>
+  <rect class="box" x="1021" y="148" width="72" height="30" rx="6"/><text x="1057" y="168" text-anchor="middle" font-size="11">ir a F</text>
+  <text x="857" y="232" font-size="12.5" font-weight="600">Nó da busca</text><text x="857" y="250" font-size="12.5">não há busca: tabela Q</text><text x="857" y="268" font-size="12.5">aprendida por tentativa</text>
+  <text x="857" y="294" font-size="12.5" font-weight="600">Desconhecido</text><text x="857" y="312" font-size="12.5">aprendido pela recompensa</text>
+  <text x="857" y="356" font-size="12.5" font-weight="600">Informação usada</text><text x="857" y="374" font-size="12.5">mesmos eventos (options)</text>
+  <text x="857" y="404" font-size="12.5" font-weight="600" style="fill:var(--other)">próxima baseline a implementar</text>
 </svg></div>
-<p class="note">A sua e a achatada encontram o mesmo plano e dão os mesmos passos no ambiente; a diferença é o custo de achar esse plano. A contingente se protege contra todo conteúdo possível. A sua planeja só com o que já sabe e explora quando não há plano.</p>
+<p class="note">Fora do diagrama: POMDP/MOMDP (Ong et al. 2010) guarda uma crença probabilística sobre todos os mundos possíveis para cada posição. Aqui seriam 5<sup>16</sup> ≈ 1,5 × 10<sup>11</sup> mundos. O modelo da tese é um caso particular do MOMDP, em que o movimento não depende do oculto.</p>
 
-<h2>Primeiros números</h2>
-<div class="cols">
-<div class="fig narrow"><svg id="e1" viewBox="0 0 470 330" role="img" aria-label="E1: nós gerados por tamanho da grade"></svg></div>
-<div class="fig narrow"><svg id="e2" viewBox="0 0 470 330" role="img" aria-label="E2: passos na primeira meta e nas metas seguintes"></svg></div>
+<h2>5. Primeiros números</h2>
+<div class="grid2">
+<div class="fig narrow"><svg id="e1" viewBox="0 0 520 340" role="img" aria-label="E1"></svg></div>
+<div class="fig narrow"><svg id="e2" viewBox="0 0 520 340" role="img" aria-label="E2"></svg></div>
 </div>
-<p class="note">E1: planejar a ferramenta de ferro a partir do início, com o mundo conhecido, média de 5 mundos. Com 16 pontos fixos, a sua busca fica constante e a achatada cresce com a área. Com pontos proporcionais à área, os eventos crescem junto e a vantagem vira uma razão de cerca de 6 vezes. E2: grade 12, 15 metas, 10 mundos.</p>
+<p class="note">E1: planejar a ferramenta de ferro do início com o mundo conhecido, média de 5 mundos. Linha cheia: sempre 16 pontos, só a grade cresce. Tracejada: 4 pontos por região de 6×6, então os eventos crescem junto com a grade e a vantagem fica numa razão de cerca de 6 vezes. E2: grade 12, 15 metas, 10 mundos.</p>
 
-<h2>O que ainda falta</h2>
+<h2>6. O que a execução mostra e o que falta</h2>
 <ul class="open">
-<li>A primeira meta custa cerca de 300 passos porque o agente não conhece o movimento: ver a madeira não basta, ele precisa já ter percorrido o caminho. Isso precisa aparecer no texto.</li>
-<li>Na grade 12 o conhecimento satura logo depois da primeira meta, que é a crítica do revisor I-R3. O E2 do artigo precisa de grades de 24 ou mais, e de mundos novos para a primeira meta.</li>
-<li>Implementar a baseline de RL hierárquico com options.</li>
-<li>Decisões provisórias para confirmar: carga como qtd(item, k), raio 2, sem correlações por terreno, e o item entregue sai da carga ao cumprir a meta.</li>
+<li><b>A primeira meta é quase toda exploração.</b> 268 dos 282 passos, com 243 tentativas de planejar sem sucesso. O agente vê a madeira logo, mas só consegue planejar quando já percorreu um caminho até ela e até a oficina, porque não conhece o movimento.</li>
+<li><b>Depois da primeira meta, ele nunca mais explora.</b> Na grade 12 o mapa satura cedo. É a crítica do revisor I-R3, e pede grades de 24 ou mais e mundos novos.</li>
+<li><b>As regras de dedução não fazem nada</b> com a observação atual (seção 1). É preciso uma observação parcial para o Υ mostrar valor.</li>
+<li><b>O agente usa a receita OU:</b> para o lingote, usa ferro + 2 madeiras porque o carvão conhecido fica mais longe.</li>
+<li><b>Falta</b> a baseline de RL com options.</li>
 </ul>
 </div>
 
@@ -255,146 +272,164 @@ ul.open{padding-left:18px} ul.open li{margin:.3rem 0;max-width:72ch}
 (function(){
 const D = JSON.parse(document.getElementById('data').textContent);
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const N = D.size, P = D.points, T = D.steps.length;
-const ACT = {N:'norte',S:'sul',L:'leste',O:'oeste',coletar:'coletar'};
-const NAMES = {tabua:'tábua',ferr_pedra:'ferramenta de pedra',lingote:'lingote',ferr_ferro:'ferramenta de ferro',madeira:'madeira',pedra:'pedra',ferro:'ferro',carvao:'carvão'};
+const N = D.size, PTS = D.points, T = D.steps.length, NS='http://www.w3.org/2000/svg';
+const NAMES = {tabua:'tábua',ferr_pedra:'ferramenta de pedra',lingote:'lingote',ferr_ferro:'ferramenta de ferro',madeira:'madeira',pedra:'pedra',ferro:'ferro',carvao:'carvão',vazio:'vazio'};
+const ACT = {N:'mover para o norte',S:'mover para o sul',L:'mover para o leste',O:'mover para o oeste',coletar:'coletar'};
 const RES = {madeira:['--madeira','M'],pedra:['--pedra','P'],ferro:['--ferro','F'],carvao:['--carvao','C']};
-// reconstruct
-const known = [], visited = new Map();
-let cur = Array(P.length).fill('?');
+const OPTL = ['M','P','F','C','∅'], OPTC = ['--madeira','--pedra','--ferro','--carvao','--vazio'];
+const evName = s => s.replace(/coletar\((\d+),(\w+)\)/,(m,p,t)=>`coletar ${NAMES[t]} no ponto ${p}`).replace(/fabricar\((\w+)\)/,(m,r)=>'fabricar '+({tabua:'tábua',ferr_pedra:'ferramenta de pedra',lingote_carvao:'lingote (com carvão)',lingote_madeira:'lingote (com madeira)',ferr_ferro:'ferramenta de ferro'}[r]||r)).replace(/descartar\((\w+)\)/,(m,i)=>'descartar '+(NAMES[i]||i));
+
+// reconstrução por passo
+const pstate=[], visited=new Map(); let cur=Array(PTS.length).fill('?????');
 visited.set(D.start.join(','), -1);
-for (let t=0;t<T;t++){ const s=D.steps[t]; (s.kd||[]).forEach(([p,v])=>cur[p]=v); known.push(cur.slice()); const key=s.x.join(','); if(!visited.has(key)) visited.set(key,t); }
-const goalIdx = []; let gi=0, cnt=0; const starts=[0];
-for (let t=0;t<T;t++){ goalIdx.push(gi); cnt++; if (cnt===D.records[gi].steps){ gi++; cnt=0; if(gi<D.records.length) starts.push(t+1);} }
-const invAt = []; let inv = {}; for (let t=0;t<T;t++){ if (D.steps[t].inv) inv=D.steps[t].inv; invAt.push(inv); }
+D.steps.forEach((s,t)=>{ (s.pd||[]).forEach(([p,v])=>cur[p]=v); pstate.push(cur.slice()); const k=s.x.join(','); if(!visited.has(k)) visited.set(k,t); });
+const goalIdx=[], starts=[0]; let gi=0,c=0;
+for(let t=0;t<T;t++){ goalIdx.push(gi); c++; if(c===D.records[gi].steps){ gi++; c=0; if(gi<D.records.length) starts.push(t+1);} }
+const invAt=[]; let inv={}; D.steps.forEach(s=>{ if(s.inv) inv=s.inv; invAt.push(inv); });
+// plano ativo por passo
+const planAt=Array(T).fill(null);
+D.plans.forEach((p,pi)=>{ for(let t=p.step;t<Math.min(T,p.step+p.cost);t++) planAt[t]=pi; });
 
-const map = document.getElementById('map'), strip = document.getElementById('strip');
-const seek = document.getElementById('seek'); seek.max = T-1;
-let t = 0, timer = null;
-
-function sizeCanvas(c, h){ const w = c.parentElement.clientWidth - 0; const dpr = window.devicePixelRatio||1; const W = Math.max(240, Math.min(w, 720)); c.style.height = (h? h : W)+'px'; c.width = Math.round(W*dpr); c.height = Math.round((h? h : W)*dpr); return dpr; }
-function draw(){
-  const dpr = sizeCanvas(map), ctx = map.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
-  const W = map.width/dpr, cs = W/N;
-  ctx.fillStyle = css('--surface'); ctx.fillRect(0,0,W,W);
-  for (let i=0;i<N;i++) for (let j=0;j<N;j++){
-    const v = visited.get(i+','+j); ctx.fillStyle = (v!==undefined && v<=t) ? css('--learned') : css('--grid');
-    ctx.fillRect(j*cs+1,i*cs+1,cs-2,cs-2);
-  }
-  // region lines
-  ctx.strokeStyle = css('--line'); ctx.lineWidth = 2;
-  for (let k=D.region;k<N;k+=D.region){ ctx.beginPath(); ctx.moveTo(k*cs,0); ctx.lineTo(k*cs,W); ctx.moveTo(0,k*cs); ctx.lineTo(W,k*cs); ctx.stroke(); }
-  // trail
-  ctx.strokeStyle = css('--accent'); ctx.globalAlpha = .35; ctx.lineWidth = Math.max(2,cs*.12); ctx.beginPath();
-  for (let k=Math.max(0,t-25);k<=t;k++){ const [i,j]=D.steps[k].x; const X=j*cs+cs/2, Y=i*cs+cs/2; if(k===Math.max(0,t-25)) ctx.moveTo(X,Y); else ctx.lineTo(X,Y); }
-  ctx.stroke(); ctx.globalAlpha = 1;
-  // workshop
-  const [wi,wj] = D.workshop; ctx.fillStyle = css('--accent-soft'); ctx.strokeStyle = css('--accent'); ctx.lineWidth=2;
-  ctx.beginPath(); ctx.roundRect(wj*cs+3,wi*cs+3,cs-6,cs-6,5); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = css('--accent'); ctx.font = `600 ${Math.max(9,cs*.3)}px ${css('--mono')}`; ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText('OF', wj*cs+cs/2, wi*cs+cs/2);
-  // points
-  const reveal = document.getElementById('reveal').checked;
-  P.forEach(([i,j],p)=>{
-    const v = known[t][p], x0=j*cs+cs*.14, y0=i*cs+cs*.14, s=cs*.72;
+const map=document.getElementById('map'), strip=document.getElementById('strip'), seek=document.getElementById('seek'); seek.max=T-1;
+let t=0, timer=null;
+function fit(cv,h){ const w=cv.parentElement.clientWidth-24; const dpr=window.devicePixelRatio||1; const W=Math.max(240,Math.min(w,720)); const H=h||W; cv.style.height=H+'px'; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return [ctx,W,H]; }
+function drawMap(){
+  const [ctx,W]=fit(map), cs=W/N; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillStyle=css('--surface'); ctx.fillRect(0,0,W,W);
+  for(let i=0;i<N;i++) for(let j=0;j<N;j++){ const v=visited.get(i+','+j); ctx.fillStyle=(v!==undefined&&v<=t)?css('--learned'):css('--grid'); ctx.fillRect(j*cs+1,i*cs+1,cs-2,cs-2); }
+  ctx.strokeStyle=css('--line'); ctx.lineWidth=2; for(let k=D.region;k<N;k+=D.region){ ctx.beginPath(); ctx.moveTo(k*cs,0); ctx.lineTo(k*cs,W); ctx.moveTo(0,k*cs); ctx.lineTo(W,k*cs); ctx.stroke(); }
+  ctx.strokeStyle=css('--accent'); ctx.globalAlpha=.35; ctx.lineWidth=Math.max(2,cs*.12); ctx.beginPath();
+  for(let k=Math.max(0,t-30);k<=t;k++){ const [i,j]=D.steps[k].x; const X=j*cs+cs/2,Y=i*cs+cs/2; if(k===Math.max(0,t-30)) ctx.moveTo(X,Y); else ctx.lineTo(X,Y);} ctx.stroke(); ctx.globalAlpha=1;
+  const [wi,wj]=D.workshop; ctx.fillStyle=css('--accent-soft'); ctx.strokeStyle=css('--accent'); ctx.lineWidth=2; ctx.beginPath(); ctx.roundRect(wj*cs+3,wi*cs+3,cs-6,cs-6,5); ctx.fill(); ctx.stroke();
+  ctx.fillStyle=css('--accent'); ctx.font=`600 ${Math.max(8,cs*.26)}px ${css('--mono')}`; ctx.fillText('OFIC',wj*cs+cs/2,wi*cs+cs/2);
+  const reveal=document.getElementById('reveal').checked;
+  PTS.forEach(([i,j],p)=>{ const st=pstate[t][p], vi=st.indexOf('V'), x0=j*cs+cs*.12,y0=i*cs+cs*.12,s=cs*.76;
     ctx.beginPath(); ctx.roundRect(x0,y0,s,s,cs*.14);
-    if (RES[v]){ ctx.fillStyle = css(RES[v][0]); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = `600 ${cs*.34}px ${css('--mono')}`; ctx.fillText(RES[v][1], x0+s/2, y0+s/2+1); }
-    else if (v==='vazio'){ ctx.fillStyle = css('--surface'); ctx.fill(); ctx.strokeStyle = css('--vazio'); ctx.lineWidth=2; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x0+s*.25,y0+s*.25); ctx.lineTo(x0+s*.75,y0+s*.75); ctx.moveTo(x0+s*.75,y0+s*.25); ctx.lineTo(x0+s*.25,y0+s*.75); ctx.stroke(); }
-    else { ctx.fillStyle = css('--unknown'); ctx.fill(); ctx.fillStyle = css('--muted'); ctx.font = `600 ${cs*.34}px ${css('--mono')}`; ctx.fillText('?', x0+s/2, y0+s/2+1);
-      if (reveal){ const r = D.content[p]; ctx.beginPath(); ctx.arc(x0+s*.85,y0+s*.15,cs*.13,0,7); ctx.fillStyle = RES[r]? css(RES[r][0]) : css('--surface'); ctx.fill(); ctx.strokeStyle=css('--vazio'); ctx.lineWidth=1.2; ctx.stroke(); } }
+    if(vi>=0&&vi<4){ ctx.fillStyle=css(OPTC[vi]); ctx.fill(); ctx.fillStyle='#fff'; ctx.font=`600 ${cs*.32}px ${css('--mono')}`; ctx.fillText(OPTL[vi],x0+s/2,y0+s/2+1); }
+    else if(vi===4){ ctx.fillStyle=css('--surface'); ctx.fill(); ctx.strokeStyle=css('--vazio'); ctx.lineWidth=2; ctx.stroke(); ctx.beginPath(); ctx.moveTo(x0+s*.28,y0+s*.28); ctx.lineTo(x0+s*.72,y0+s*.72); ctx.moveTo(x0+s*.72,y0+s*.28); ctx.lineTo(x0+s*.28,y0+s*.72); ctx.stroke(); }
+    else { ctx.fillStyle=css('--unknown'); ctx.fill(); ctx.fillStyle=css('--muted'); ctx.font=`600 ${cs*.32}px ${css('--mono')}`; ctx.fillText('?',x0+s/2,y0+s/2+1);
+      if(reveal){ const r=D.content[p]; ctx.beginPath(); ctx.arc(x0+s*.84,y0+s*.16,cs*.13,0,7); ctx.fillStyle=RES[r]?css(RES[r][0]):css('--surface'); ctx.fill(); ctx.strokeStyle=css('--vazio'); ctx.lineWidth=1.2; ctx.stroke(); } }
+    ctx.fillStyle=css('--muted'); ctx.font=`500 ${Math.max(7,cs*.2)}px ${css('--mono')}`; ctx.fillText(String(p), x0+s*.12, y0+s+cs*.06);
   });
-  // agent + radius
-  const [ai,aj] = D.steps[t].x, r = D.radius;
-  ctx.setLineDash([5,4]); ctx.strokeStyle = css('--fg'); ctx.globalAlpha=.55; ctx.lineWidth=1.5;
-  ctx.strokeRect(Math.max(0,aj-r)*cs+1, Math.max(0,ai-r)*cs+1, (Math.min(N-1,aj+r)-Math.max(0,aj-r)+1)*cs-2, (Math.min(N-1,ai+r)-Math.max(0,ai-r)+1)*cs-2);
-  ctx.setLineDash([]); ctx.globalAlpha=1;
-  const exp = D.steps[t].e;
-  ctx.beginPath(); ctx.arc(aj*cs+cs/2, ai*cs+cs/2, cs*.3, 0, 7);
-  ctx.fillStyle = exp ? css('--surface') : css('--plan'); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = exp ? css('--explore') : css('--plan'); ctx.stroke();
-  drawStrip(); panel();
+  const [ai,aj]=D.steps[t].x, r=D.radius;
+  ctx.setLineDash([5,4]); ctx.strokeStyle=css('--fg'); ctx.globalAlpha=.55; ctx.lineWidth=1.5;
+  ctx.strokeRect(Math.max(0,aj-r)*cs+1,Math.max(0,ai-r)*cs+1,(Math.min(N-1,aj+r)-Math.max(0,aj-r)+1)*cs-2,(Math.min(N-1,ai+r)-Math.max(0,ai-r)+1)*cs-2); ctx.setLineDash([]); ctx.globalAlpha=1;
+  const e=D.steps[t].e; ctx.beginPath(); ctx.arc(aj*cs+cs/2,ai*cs+cs/2,cs*.3,0,7); ctx.fillStyle=e?css('--surface'):css('--plan'); ctx.fill(); ctx.lineWidth=3; ctx.strokeStyle=e?css('--explore'):css('--plan'); ctx.stroke();
 }
 function drawStrip(){
-  const dpr = sizeCanvas(strip, 34), ctx = strip.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
-  const W = strip.width/dpr, w = W/T;
-  ctx.fillStyle = css('--surface'); ctx.fillRect(0,0,W,34);
-  for (let k=0;k<T;k++){ ctx.fillStyle = D.steps[k].e ? css('--explore') : css('--plan'); ctx.globalAlpha = k<=t ? 1 : .3; ctx.fillRect(k*w,6,Math.max(1,w),16); }
-  ctx.globalAlpha=1; ctx.fillStyle = css('--fg');
-  starts.forEach(s=>{ ctx.fillRect(s*w-1,2,2,24); });
-  ctx.fillStyle = css('--fg'); ctx.fillRect(t*w-1,0,3,34);
+  const [ctx,W]=fit(strip,34), w=W/T; ctx.fillStyle=css('--surface'); ctx.fillRect(0,0,W,34);
+  for(let k=0;k<T;k++){ ctx.fillStyle=D.steps[k].e?css('--explore'):css('--plan'); ctx.globalAlpha=k<=t?1:.3; ctx.fillRect(k*w,8,Math.max(1,w),16);} ctx.globalAlpha=1;
+  ctx.fillStyle=css('--fg'); starts.forEach(s=>ctx.fillRect(s*w-1,3,2,26)); ctx.fillRect(t*w-1,0,3,34);
 }
+const esc = s => String(s).replace(/[&<>]/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch]));
+function litHTML([p,o,v]){ const f = o==='vazio' ? `vazio(${p})` : `tem(${p}, ${NAMES[o]})`; return `<span class="lit ${v?'v':'f'}">${esc(f)}</span>`; }
 function panel(){
-  const s = D.steps[t], g = goalIdx[t];
-  document.getElementById('stepv').textContent = (t+1)+' / '+T;
-  document.getElementById('goalv').textContent = NAMES[D.goals[g]] || D.goals[g];
-  document.getElementById('goalprog').textContent = `meta ${g+1} de ${D.goals.length}`;
-  document.getElementById('modev').innerHTML = s.e ? '<span class="mode explore">explorando</span>' : '<span class="mode plan">executando plano</span>';
-  let ev = 'ação: ' + (ACT[s.a] || s.a.replace('fabricar:','fabricar ').replace('descartar:','descartar '));
-  if (s.ev) ev += ' · evento disparado: ' + s.ev.replace(/\(.*\)/, m => ' ' + m);
-  document.getElementById('evv').textContent = ev;
-  const inv = invAt[t], box = document.getElementById('invv'); box.innerHTML='';
-  const ks = Object.keys(inv); if (!ks.length) box.innerHTML = '<span class="note">vazia</span>';
-  ks.forEach(k=>{ const c=document.createElement('span'); c.className='chip'; c.textContent = (NAMES[k]||k)+' ×'+inv[k]; box.appendChild(c); });
-  document.getElementById('knowv').textContent = known[t].filter(v=>v!=='?' && v[0]!=='?').length + ' / ' + P.length;
-  seek.value = t;
+  const s=D.steps[t], g=goalIdx[t], rec=D.records[g];
+  document.getElementById('stepv').textContent=(t+1)+' / '+T;
+  document.getElementById('goalv').textContent=`${g+1}. ${NAMES[D.goals[g]]}`;
+  document.getElementById('modev').innerHTML=s.e?'<span class="mode explore">explorando</span>':'<span class="mode plan">seguindo plano</span>';
+  const pl=planAt[t]!==null?D.plans[planAt[t]]:null;
+  document.getElementById('whyv').innerHTML = s.e
+    ? `Ainda não existe plano com o que Π sabe e as rotas que H conhece. Escolheu o movimento menos usado nesta célula. Nesta meta: ${rec.explore} passos explorando, ${rec.calls} buscas de plano.`
+    : `Existe plano (encontrado no passo ${pl.step+1}). Executa o plano até o fim, sem replanejar.`;
+  let h=`<p class="say"><b>Ação:</b> ${esc(ACT[s.a]||s.a.replace('fabricar:','fabricar ').replace('descartar:','descartar '))}</p>`;
+  if(s.obs) h+=`<p class="say"><b>Observou e copiou para Π (R1):</b><br>${s.obs.map(litHTML).join('')}</p>`;
+  else h+=`<p class="say"><b>Observação:</b> nada novo sobre os pontos; a carga foi conferida (R2).</p>`;
+  h+=`<p class="say"><b>Deduziu (R3, R4):</b> ${s.ded? s.ded.map(litHTML).join('') : 'nada'}</p>`;
+  if(s.op){ h+=`<p class="say"><b>Evento disparado:</b> ${esc(evName(s.ev))}<br><span class="k">pré</span> ${s.op.pre.map(x=>`<span class="lit pre">${esc(x)}</span>`).join('')}<br><span class="k">efeito</span> ${s.op.add.filter(x=>!s.op.pre.includes(x)).map(x=>`<span class="lit add">${esc(x)}</span>`).join('')}${s.op.rem.map(x=>`<span class="lit rem">${esc(x)}</span>`).join('')}</p>`; }
+  document.getElementById('nowv').innerHTML=h;
+  if(pl){ let acc=pl.step, html=`<p class="say">Custo ${pl.cost} passos. A busca hierárquica gerou <b>${pl.hier.generated}</b> nós; a achatada, no mesmo estado, geraria <b>${pl.flat.generated}</b>.</p><div class="chain">`;
+    pl.segments.forEach((sg,i)=>{ const a0=acc, a1=acc+sg.moves; if(sg.moves) html+=`<span class="seg mv ${t>=a0&&t<a1?'now':''}">${sg.moves} mov.</span><span class="arrow">→</span>`; acc=a1;
+      html+=`<span class="seg ev ${t===acc?'now':''}">${esc(evName(sg.event))}</span>${i<pl.segments.length-1?'<span class="arrow">→</span>':''}`; acc+=1; });
+    document.getElementById('planv').innerHTML=html+'</div>';
+  } else document.getElementById('planv').innerHTML='<p class="say">Nenhum: o agente está explorando.</p>';
+  const prev=t>0?pstate[t-1]:null, box=document.getElementById('pis'); box.innerHTML='';
+  pstate[t].forEach((st,p)=>{ const d=document.createElement('div'); d.className='pt'+(prev&&prev[p]!==st?' chg':''); let o='';
+    for(let k=0;k<5;k++){ const ch=st[k]; o+=`<span class="o ${ch==='V'?'v':ch==='F'?'f':''}" style="${ch==='V'?`background:var(${OPTC[k]})`:''}">${OPTL[k]}</span>`; }
+    d.innerHTML=`<div class="id">ponto ${p}</div><div class="opts">${o}</div>`; box.appendChild(d); });
+  const known=pstate[t].filter(s=>s.includes('V')).length;
+  document.getElementById('knowv').textContent=`${known} conhecidos, ${PTS.length-known} desconhecidos`;
+  const ib=document.getElementById('invv'); const ks=Object.keys(invAt[t]); ib.innerHTML=ks.length?'':'<span class="note">vazia</span>';
+  ks.forEach(k=>{ const c=document.createElement('span'); c.className='chip'; c.textContent=`${NAMES[k]} ×${invAt[t][k]}`; ib.appendChild(c); });
+  seek.value=t;
 }
-function go(nt){ t = Math.max(0, Math.min(T-1, nt)); draw(); }
-function play(){ if (timer){ clearInterval(timer); timer=null; document.getElementById('play').textContent='Reproduzir'; return; }
-  if (t>=T-1) t=0; document.getElementById('play').textContent='Pausar';
-  timer = setInterval(()=>{ if (t>=T-1){ play(); return; } go(t+1); }, +document.getElementById('speed').value); }
-document.getElementById('play').onclick = play;
-document.getElementById('back').onclick = ()=>go(t-1);
-document.getElementById('fwd').onclick = ()=>go(t+1);
-document.getElementById('speed').onchange = ()=>{ if (timer){ play(); play(); } };
-seek.oninput = ()=>go(+seek.value);
-document.getElementById('reveal').onchange = draw;
-strip.onclick = e => { const r = strip.getBoundingClientRect(); go(Math.round((e.clientX-r.left)/r.width*(T-1))); };
-window.addEventListener('resize', draw);
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+function draw(){ drawMap(); drawStrip(); panel(); }
+function go(n){ t=Math.max(0,Math.min(T-1,n)); draw(); }
+function play(){ const b=document.getElementById('play'); if(timer){ clearInterval(timer); timer=null; b.textContent='Reproduzir'; return; } if(t>=T-1) t=0; b.textContent='Pausar';
+  timer=setInterval(()=>{ if(t>=T-1){ play(); return;} go(t+1); }, +document.getElementById('speed').value); }
+document.getElementById('play').onclick=play; document.getElementById('back').onclick=()=>go(t-1); document.getElementById('fwd').onclick=()=>go(t+1);
+document.getElementById('speed').onchange=()=>{ if(timer){ play(); play(); } }; seek.oninput=()=>go(+seek.value);
+document.getElementById('reveal').onchange=draw;
+strip.onclick=e=>{ const r=strip.getBoundingClientRect(); go(Math.round((e.clientX-r.left)/r.width*(T-1))); };
+const firstObs=D.steps.findIndex(s=>s.obs), firstPlan=D.plans[0].step;
+[['início',0],['primeira observação',firstObs],['primeiro plano encontrado',firstPlan],['primeira coleta',D.steps.findIndex(s=>s.ev)],['meta 2: lingote',starts[1]],['meta 4: ferr. de ferro',starts[3]]]
+ .forEach(([l,s])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=l; b.onclick=()=>go(s); document.getElementById('jump').appendChild(b); });
+window.addEventListener('resize',draw);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{draw();});
 new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-go(Math.min(T-1, 300));
+go(firstPlan);
 
-// flat grid nodes
-const fg = document.getElementById('flatgrid'); const NS='http://www.w3.org/2000/svg';
-for (let i=0;i<9;i++) for (let j=0;j<19;j++){ const c=document.createElementNS(NS,'circle'); c.setAttribute('cx',52+j*20); c.setAttribute('cy',84+i*20); c.setAttribute('r',3.2); c.setAttribute('class','dot-f'); c.setAttribute('opacity','.75'); fg.appendChild(c);
-  if (j<18){ const l=document.createElementNS(NS,'line'); l.setAttribute('x1',55+j*20); l.setAttribute('y1',84+i*20); l.setAttribute('x2',69+j*20); l.setAttribute('y2',84+i*20); l.setAttribute('class','ln-f'); l.setAttribute('opacity','.45'); fg.appendChild(l);}
-  if (i<8){ const l=document.createElementNS(NS,'line'); l.setAttribute('x1',52+j*20); l.setAttribute('y1',87+i*20); l.setAttribute('x2',52+j*20); l.setAttribute('y2',101+i*20); l.setAttribute('class','ln-f'); l.setAttribute('opacity','.45'); fg.appendChild(l);} }
-// belief stacks
-const bg = document.getElementById('belief'); const cls=['res-m','res-p','res-f','res-c','res-u'];
-for (let k=0;k<5;k++){ for (let i=0;i<3;i++) for (let j=0;j<6;j++){ const r=document.createElementNS(NS,'rect'); r.setAttribute('x',700+k*14+j*30); r.setAttribute('y',112+k*14+i*26); r.setAttribute('width',24); r.setAttribute('height',20); r.setAttribute('rx',3); r.setAttribute('class', cls[(i*7+j*3+k*2)%5]); r.setAttribute('opacity', String(.35+.13*k)); bg.appendChild(r);} }
-
-// charts
-function lineChart(svg, cfg){
-  const W=470,H=330,l=62,r=16,tp=44,b=50; const xs=cfg.xs, ymin=cfg.ymin, ymax=cfg.ymax;
-  const X=v=>l+(v-xs[0])/(xs[xs.length-1]-xs[0])*(W-l-r); const Y=v=>tp+(1-(Math.log10(v)-Math.log10(ymin))/(Math.log10(ymax)-Math.log10(ymin)))*(H-tp-b);
+// figura do plano real (meta 4)
+(function(){
+  const pl=D.plans[3], svg=document.getElementById('planfig'); let s='', x=20, y=150;
+  s+=`<defs><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs>`;
+  s+=`<text x="20" y="28" font-family="var(--display)" font-weight="700" font-size="16">Plano para a ferramenta de ferro · ${pl.cost} passos · ${pl.segments.length} eventos</text>`;
+  s+=`<text x="20" y="48" font-size="12.5" class="t-muted">Cada caixa azul é um nó da busca hierárquica. Embaixo, a carga depois do evento. As setas tracejadas são rotas no buffer H, com o número de movimentos.</text>`;
+  s+=`<circle cx="${x+18}" cy="${y}" r="14" style="fill:var(--accent)"/><text x="${x+18}" y="${y+36}" text-anchor="middle" font-size="12">início</text><text x="${x+18}" y="${y+52}" text-anchor="middle" font-size="11" class="t-muted">carga vazia</text>`;
+  x+=36; const bw=118, gap=22;
+  pl.segments.forEach(sg=>{ const g = sg.moves ? 58 : gap;
+    s+=`<path d="M${x},${y} H${x+g-4}" style="stroke:var(--muted);stroke-width:1.6;fill:none" ${sg.moves?'stroke-dasharray="5 4"':''} marker-end="url(#am)"/>`;
+    if(sg.moves) s+=`<text x="${x+g/2}" y="${y-8}" text-anchor="middle" font-size="11.5" class="t-mono">${sg.moves} mov.</text>`;
+    x+=g; const lab=evName(sg.event).replace(' no ponto',' · p.'); const parts=lab.split(' ');
+    s+=`<rect class="box-h" x="${x}" y="${y-26}" width="${bw}" height="52" rx="8"/>`;
+    const l1=parts.slice(0,2).join(' '), l2=parts.slice(2).join(' ');
+    s+=`<text x="${x+bw/2}" y="${y-5}" text-anchor="middle" font-size="12" font-weight="600">${l1}</text><text x="${x+bw/2}" y="${y+13}" text-anchor="middle" font-size="11.5">${l2}</text>`;
+    const inv=Object.entries(sg.inv).map(([k,v])=>`${(NAMES[k]||k).replace('ferramenta de','ferr.')} ${v}`);
+    inv.forEach((tx,i)=>{ s+=`<text x="${x+bw/2}" y="${y+46+i*15}" text-anchor="middle" font-size="11" class="t-muted t-mono">${tx}</text>`; });
+    x+=bw; });
+  svg.setAttribute('viewBox',`0 0 ${x+20} 260`); svg.innerHTML=s;
+  document.getElementById('hiercount').innerHTML=`Neste plano: <b>${pl.hier.expanded}</b> nós expandidos, <b>${pl.hier.generated}</b> gerados.`;
+  document.getElementById('flatcount').innerHTML=`No mesmo estado: <b>${pl.flat.expanded}</b> nós expandidos, <b>${pl.flat.generated}</b> gerados. Mesmo custo: ${pl.flat.cost} passos.`;
+})();
+// nós gerados por plano
+(function(){
+  const svg=document.getElementById('callsfig'), W=1120, l=60, r=20, tp=56, b=46, H=270; const ps=D.plans; const max=Math.max(...ps.map(p=>p.flat.generated));
+  const Y=v=>tp+(1-Math.log10(v)/Math.log10(max*1.4))*(H-tp-b); const bw=(W-l-r)/ps.length;
+  let s=`<text x="16" y="26" font-family="var(--display)" font-weight="700" font-size="16">Nós gerados em cada plano desta execução</text><text x="16" y="44" font-size="12" class="t-muted">mesma informação, mesmo plano final; escala log</text>`;
+  [10,100,1000].forEach(v=>{ s+=`<line class="gridl" x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" class="t-muted t-mono">${v}</text>`; });
+  ps.forEach((p,i)=>{ const cx=l+i*bw+bw/2;
+    [[p.hier.generated,'--hier',-22],[p.flat.generated,'--flat',4]].forEach(([v,c,o])=>{ s+=`<rect x="${cx+o}" y="${Y(v)}" width="18" height="${H-b-Y(v)}" style="fill:var(${c})" rx="2"/><text x="${cx+o+9}" y="${Y(v)-5}" text-anchor="middle" font-size="10.5" class="t-mono">${v}</text>`; });
+    s+=`<text x="${cx}" y="${H-b+16}" text-anchor="middle" font-size="11.5">${i+1}. ${(NAMES[p.goal]||p.goal).replace('ferramenta de','ferr.')}</text><text x="${cx}" y="${H-b+31}" text-anchor="middle" font-size="10.5" class="t-muted">${p.cost} passos</text>`; });
+  s+=`<rect x="${W-250}" y="16" width="12" height="12" style="fill:var(--hier)"/><text x="${W-232}" y="27" font-size="12">hierárquica (sua)</text><rect x="${W-120}" y="16" width="12" height="12" style="fill:var(--flat)"/><text x="${W-102}" y="27" font-size="12">achatada</text>`;
+  svg.innerHTML=s;
+})();
+// grade achatada (desenho)
+const fg=document.getElementById('flatgrid');
+for(let i=0;i<7;i++) for(let j=0;j<11;j++){ const cx=318+j*20.5, cy=68+i*20.5;
+  const c=document.createElementNS(NS,'circle'); c.setAttribute('cx',cx); c.setAttribute('cy',cy); c.setAttribute('r',3); c.setAttribute('class','dot-f'); fg.appendChild(c);
+  if(j<10){ const ln=document.createElementNS(NS,'line'); ln.setAttribute('x1',cx+3); ln.setAttribute('y1',cy); ln.setAttribute('x2',cx+17.5); ln.setAttribute('y2',cy); ln.setAttribute('class','ln-f'); ln.setAttribute('opacity','.5'); fg.appendChild(ln); }
+  if(i<6){ const ln=document.createElementNS(NS,'line'); ln.setAttribute('x1',cx); ln.setAttribute('y1',cy+3); ln.setAttribute('x2',cx); ln.setAttribute('y2',cy+17.5); ln.setAttribute('class','ln-f'); ln.setAttribute('opacity','.5'); fg.appendChild(ln); } }
+// E1 e E2
+function lineChart(svg,cfg){ const W=520,H=340,l=62,r=16,tp=44,b=50,xs=cfg.xs; const X=v=>l+(v-xs[0])/(xs[xs.length-1]-xs[0])*(W-l-r); const Y=v=>tp+(1-(Math.log10(v)-Math.log10(cfg.ymin))/(Math.log10(cfg.ymax)-Math.log10(cfg.ymin)))*(H-tp-b);
   let s=`<text x="16" y="26" font-family="var(--display)" font-weight="700" font-size="16">${cfg.title}</text>`;
   cfg.ticks.forEach(v=>{ s+=`<line class="gridl" x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" class="t-muted t-mono">${v.toLocaleString('pt-BR')}</text>`; });
   xs.forEach(v=>{ s+=`<text x="${X(v)}" y="${H-b+18}" text-anchor="middle" font-size="11" class="t-muted t-mono">${v}</text>`; });
-  s+=`<text x="${(l+W-r)/2}" y="${H-12}" text-anchor="middle" font-size="12" class="t-muted">lado da grade (escala log no eixo vertical)</text>`;
+  s+=`<text x="${(l+W-r)/2}" y="${H-12}" text-anchor="middle" font-size="12" class="t-muted">lado da grade</text>`;
   cfg.series.forEach(se=>{ const pts=se.x.map((x,i)=>[X(x),Y(se.y[i])]); s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" style="fill:none;stroke:var(${se.c});stroke-width:2.2" ${se.dash?'stroke-dasharray="6 4"':''}/>`;
-    pts.forEach(p=>{ s+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.6" style="fill:var(${se.c})"/>`; });
-    const lp=pts[pts.length-1]; s+=`<text x="${Math.min(lp[0],W-r)-4}" y="${lp[1]+(se.dy||-9)}" text-anchor="end" font-size="11.5" style="fill:var(${se.c})" font-weight="600">${se.name}</text>`; });
-  svg.innerHTML=s;
-}
-lineChart(document.getElementById('e1'), {title:'E1 · nós gerados para planejar', xs:[12,18,24,30,36], ymin:700, ymax:60000, ticks:[1000,3000,10000,30000],
-  series:[
-    {name:'achatada, pontos ∝ área', c:'--flat', dash:true, dy:-22, x:[12,18,24,30], y:[8100,18362,28413,41692]},
-    {name:'achatada, 16 pontos', c:'--flat', dy:18, x:[12,18,24,30,36], y:[8100,14725,20836,27733,38999]},
-    {name:'sua, pontos ∝ área', c:'--hier', dash:true, x:[12,18,24,30], y:[1152,3001,5046,7627]},
-    {name:'sua, 16 pontos', c:'--hier', x:[12,18,24,30,36], y:[1152,1058,1015,1002,985]}]});
-(function(){
-  const svg=document.getElementById('e2'); const rows=[['sua',308.1,24.6,'--hier'],['achatada',308.1,24.6,'--flat'],['sua, exploração aleatória',378.4,26.8,'--hier'],['sua, sem memória',308.1,171.6,'--hier'],['oráculo (mapa conhecido)',14.8,14.3,'--muted']];
-  const W=470,l=170,r=24,tp=64,rowH=48; const X=v=>l+Math.log10(v/10)/Math.log10(50)*(W-l-r);
-  let s=`<text x="16" y="26" font-family="var(--display)" font-weight="700" font-size="16">E2 · passos por meta</text>`;
-  s+=`<circle cx="22" cy="44" r="5" style="fill:var(--muted)"/><text x="32" y="48" font-size="11.5" class="t-muted">1ª meta</text><circle cx="100" cy="44" r="5" style="fill:var(--accent)"/><text x="110" y="48" font-size="11.5" class="t-muted">média das metas 6 a 15</text>`;
-  [10,30,100,300].forEach(v=>{ s+=`<line class="gridl" x1="${X(v)}" x2="${X(v)}" y1="${tp-10}" y2="${tp+rows.length*rowH-14}"/><text x="${X(v)}" y="${tp+rows.length*rowH+4}" text-anchor="middle" font-size="11" class="t-muted t-mono">${v}</text>`; });
-  rows.forEach((rw,i)=>{ const y=tp+i*rowH+10; s+=`<text x="${l-12}" y="${y+4}" text-anchor="end" font-size="12" style="fill:var(${rw[3]})" font-weight="600">${rw[0]}</text>`;
-    s+=`<line x1="${X(rw[2])}" x2="${X(rw[1])}" y1="${y}" y2="${y}" style="stroke:var(--line);stroke-width:3"/>`;
-    s+=`<circle cx="${X(rw[1])}" cy="${y}" r="6" style="fill:var(--muted)"/><circle cx="${X(rw[2])}" cy="${y}" r="6" style="fill:var(--accent)"/>`;
-    s+=`<text x="${X(rw[2])}" y="${y-11}" text-anchor="middle" font-size="10.5" class="t-mono">${rw[2]}</text>`;
-    if (Math.abs(rw[1]-rw[2])>3) s+=`<text x="${X(rw[1])}" y="${y-11}" text-anchor="middle" font-size="10.5" class="t-mono t-muted">${rw[1]}</text>`; });
-  s+=`<text x="${(l+W-r)/2}" y="${tp+rows.length*rowH+24}" text-anchor="middle" font-size="12" class="t-muted">passos (escala log)</text>`;
-  svg.innerHTML=s;
-})();
+    pts.forEach(p=>{ s+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.6" style="fill:var(${se.c})"/>`; }); const lp=pts[pts.length-1];
+    s+=`<text x="${lp[0]-4}" y="${lp[1]+(se.dy||-9)}" text-anchor="end" font-size="11.5" style="fill:var(${se.c})" font-weight="600">${se.name}</text>`; });
+  svg.innerHTML=s; }
+lineChart(document.getElementById('e1'),{title:'E1 · nós gerados para planejar',xs:[12,18,24,30,36],ymin:700,ymax:60000,ticks:[1000,3000,10000,30000],series:[
+  {name:'achatada, pontos ∝ área',c:'--flat',dash:true,dy:-22,x:[12,18,24,30],y:[8100,18362,28413,41692]},
+  {name:'achatada, 16 pontos',c:'--flat',dy:18,x:[12,18,24,30,36],y:[8100,14725,20836,27733,38999]},
+  {name:'sua, pontos ∝ área',c:'--hier',dash:true,x:[12,18,24,30],y:[1152,3001,5046,7627]},
+  {name:'sua, 16 pontos',c:'--hier',x:[12,18,24,30,36],y:[1152,1058,1015,1002,985]}]});
+(function(){ const svg=document.getElementById('e2'); const rows=[['sua',308.1,24.6,'--hier'],['achatada',308.1,24.6,'--flat'],['sua, exploração aleatória',378.4,26.8,'--hier'],['sua, sem memória',308.1,171.6,'--hier'],['oráculo (mapa conhecido)',14.8,14.3,'--muted']];
+  const W=520,l=180,r=24,tp=70,rowH=50; const X=v=>l+Math.log10(v/10)/Math.log10(50)*(W-l-r);
+  let s=`<text x="16" y="26" font-family="var(--display)" font-weight="700" font-size="16">E2 · passos por meta</text><circle cx="22" cy="46" r="5" style="fill:var(--muted)"/><text x="32" y="50" font-size="11.5" class="t-muted">1ª meta</text><circle cx="100" cy="46" r="5" style="fill:var(--accent)"/><text x="110" y="50" font-size="11.5" class="t-muted">média das metas 6 a 15</text>`;
+  [10,30,100,300].forEach(v=>{ s+=`<line class="gridl" x1="${X(v)}" x2="${X(v)}" y1="${tp-12}" y2="${tp+rows.length*rowH-16}"/><text x="${X(v)}" y="${tp+rows.length*rowH+2}" text-anchor="middle" font-size="11" class="t-muted t-mono">${v}</text>`; });
+  rows.forEach((rw,i)=>{ const y=tp+i*rowH+8; s+=`<text x="${l-12}" y="${y+4}" text-anchor="end" font-size="12" style="fill:var(${rw[3]})" font-weight="600">${rw[0]}</text><line x1="${X(rw[2])}" x2="${X(rw[1])}" y1="${y}" y2="${y}" style="stroke:var(--line);stroke-width:3"/><circle cx="${X(rw[1])}" cy="${y}" r="6" style="fill:var(--muted)"/><circle cx="${X(rw[2])}" cy="${y}" r="6" style="fill:var(--accent)"/><text x="${X(rw[2])}" y="${y-11}" text-anchor="middle" font-size="10.5" class="t-mono">${rw[2]}</text>`;
+    if(Math.abs(rw[1]-rw[2])>3) s+=`<text x="${X(rw[1])}" y="${y-11}" text-anchor="middle" font-size="10.5" class="t-mono t-muted">${rw[1]}</text>`; });
+  s+=`<text x="${(l+W-r)/2}" y="${tp+rows.length*rowH+22}" text-anchor="middle" font-size="12" class="t-muted">passos (escala log)</text>`; svg.innerHTML=s; })();
 })();
 </script>

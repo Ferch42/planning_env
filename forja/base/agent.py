@@ -84,6 +84,10 @@ class Agent:
                     return res
                 if plan is None and dirty:
                     r = search(x, self.pi, goal, env.ops, self.H, self.mode, self.plan_limit, self.bfs_cache)
+                    if trace is not None:
+                        trace.append(dict(kind="plan", step=steps, x=x, pi=self.pi, goal=g, found=r.actions is not None,
+                                          actions=r.actions, cost=r.cost, expanded=r.expanded, generated=r.generated,
+                                          H={u: dict(v) for u, v in self.H.items()} if r.actions is not None else None))
                     calls += 1
                     g_secs += r.seconds
                     expanded += r.expanded
@@ -112,7 +116,7 @@ class Agent:
                 if check:
                     assert consistent(self.pi, env.c), "Π deixou de ser consistente com c"
                 if trace is not None:
-                    trace.append(dict(x=x2, a=a, explore=explored, goal=g, pi=self.pi,
+                    trace.append(dict(kind="step", x=x2, a=a, explore=explored, goal=g, pi=self.pi, obs=obs,
                                       event=fired.name if fired else None, inv=env.inventory(),
                                       plan_len=len(plan) if plan else 0))
                 x = x2
