@@ -10,6 +10,7 @@
   --ok:#2c7a51; --ok-soft:#e1f2e8;
   --madeira:#4c8a3f; --pedra:#98a1ab; --ferro:#4d76a6; --carvao:#2a2c31; --vazio:#b9a58a; --unknown:#c9d0d9;
   --ground:#e3eed6; --ground2:#d9e8ca; --fog:#cdd3da; --fog2:#c3cad2; --trunk:#7a5230; --leaf:#4c8a3f; --leaf2:#6aab55; --rock:#a9b1ba; --rockhi:#d3d8de; --ore:#59636f; --orespec:#9cc8f2; --coal:#26282c; --coalhi:#5a5f66; --dirt:#c9b08e; --anvil:#3a3f47; --spark:#f08a2c; --robot:#e07a2a; --robot2:#ffffff; --view:#fff8d6;
+  --fwc:#c2417f; --fwx:#3a6fd8; --fwa:#a67c00; --fwpsi:#2c8a5a; --fwk:#0f7fa8;
   --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -17,13 +18,13 @@
   --accent:#ec8a44; --accent-soft:#3b2616; --explore:#8f9bab; --plan:#ec8a44; --hier:#6fa8e6; --hier-soft:#1b2c40; --flat:#e2765f; --other:#a596e0;
   --ok:#5fc48f; --ok-soft:#163326;
   --madeira:#6cb259; --pedra:#a7b0ba; --ferro:#6f9fd6; --carvao:#0c0d0f; --vazio:#8a7a64; --unknown:#3a4552;
-  --ground:#22331f; --ground2:#1e2e1b; --fog:#171c22; --fog2:#14191e; --trunk:#9a6b42; --leaf:#5fa34d; --leaf2:#7cc067; --rock:#8e97a1; --rockhi:#b9c0c8; --ore:#4a535e; --orespec:#a8d4ff; --coal:#0c0d0f; --coalhi:#4c5157; --dirt:#6f5d47; --anvil:#c9ced6; --spark:#ffa24d; --robot:#f08a3c; --robot2:#1a2129; --view:#3a3a22; color-scheme:dark}}
+  --ground:#22331f; --ground2:#1e2e1b; --fog:#171c22; --fog2:#14191e; --trunk:#9a6b42; --leaf:#5fa34d; --leaf2:#7cc067; --rock:#8e97a1; --rockhi:#b9c0c8; --ore:#4a535e; --orespec:#a8d4ff; --coal:#0c0d0f; --coalhi:#4c5157; --dirt:#6f5d47; --anvil:#c9ced6; --spark:#ffa24d; --robot:#f08a3c; --robot2:#1a2129; --view:#3a3a22; --fwc:#f08ac0; --fwx:#86a8ff; --fwa:#f3c74b; --fwpsi:#6bd6a4; --fwk:#62cdf6; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#11161c; --surface:#19212a; --fg:#e3e8ee; --muted:#9aa6b4; --line:#2b3541; --grid:#202934; --learned:#1f3349;
   --accent:#ec8a44; --accent-soft:#3b2616; --explore:#8f9bab; --plan:#ec8a44; --hier:#6fa8e6; --hier-soft:#1b2c40; --flat:#e2765f; --other:#a596e0;
   --ok:#5fc48f; --ok-soft:#163326;
   --madeira:#6cb259; --pedra:#a7b0ba; --ferro:#6f9fd6; --carvao:#0c0d0f; --vazio:#8a7a64; --unknown:#3a4552;
-  --ground:#22331f; --ground2:#1e2e1b; --fog:#171c22; --fog2:#14191e; --trunk:#9a6b42; --leaf:#5fa34d; --leaf2:#7cc067; --rock:#8e97a1; --rockhi:#b9c0c8; --ore:#4a535e; --orespec:#a8d4ff; --coal:#0c0d0f; --coalhi:#4c5157; --dirt:#6f5d47; --anvil:#c9ced6; --spark:#ffa24d; --robot:#f08a3c; --robot2:#1a2129; --view:#3a3a22; color-scheme:dark}
+  --ground:#22331f; --ground2:#1e2e1b; --fog:#171c22; --fog2:#14191e; --trunk:#9a6b42; --leaf:#5fa34d; --leaf2:#7cc067; --rock:#8e97a1; --rockhi:#b9c0c8; --ore:#4a535e; --orespec:#a8d4ff; --coal:#0c0d0f; --coalhi:#4c5157; --dirt:#6f5d47; --anvil:#c9ced6; --spark:#ffa24d; --robot:#f08a3c; --robot2:#1a2129; --view:#3a3a22; --fwc:#f08ac0; --fwx:#86a8ff; --fwa:#f3c74b; --fwpsi:#6bd6a4; --fwk:#62cdf6; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--body);margin:0}
 .wrap{max-width:1180px;margin:0 auto;padding-block:28px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -111,6 +112,23 @@ svg .dot-f{fill:var(--flat)} svg .dot-o{fill:var(--other)}
 svg .gridl{stroke:var(--grid);stroke-width:1}
 svg .cell{fill:var(--grid)}
 svg .res-m{fill:var(--madeira)} svg .res-p{fill:var(--pedra)} svg .res-f{fill:var(--ferro)} svg .res-c{fill:var(--carvao)} svg .res-u{fill:var(--unknown)}
+.fwgrid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;margin-top:.8rem;align-items:stretch}
+@media (max-width:980px){.fwgrid{grid-template-columns:minmax(0,1fr)}}
+.fwbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto}
+.fwbox svg{display:block;width:100%;min-width:720px;height:auto}
+#fw text{font-family:var(--body)}
+.fwside{display:flex;flex-direction:column;gap:10px}
+.fwside h3{font-size:1.35rem}
+.fwf{font-family:var(--mono);font-size:.86rem;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;white-space:pre-wrap}
+.fwe{font-size:.9rem;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.alts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:.8rem}
+.alt h3{display:flex;gap:8px;align-items:center}
+.alt .knobs{display:flex;flex-wrap:wrap;gap:5px;margin:.5rem 0}
+.knob{font:500 .74rem var(--mono);border:1px solid var(--line);border-radius:5px;padding:1px 7px;color:var(--muted)}
+.knob.diff{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);font-weight:600}
+.alt .q{font-size:.86rem;color:var(--muted);margin:0}
+.badge{font:600 .66rem var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:1px 7px;border-radius:999px;background:var(--hier-soft);color:var(--hier)}
+.badge.todo{background:var(--grid);color:var(--muted)}
 ul.open{padding-left:18px} ul.open li{margin:.35rem 0;max-width:78ch}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -122,6 +140,17 @@ ul.open{padding-left:18px} ul.open li{margin:.35rem 0;max-width:78ch}
 
 <h2>1. O modelo, peça por peça</h2>
 <p>O estado do ambiente é o par (c, x). O agente vê x inteiro, mas só vê partes de c. As duas partes só se encontram nos eventos.</p>
+<p class="note">Diagrama da Fig. 4 da qualificação, com os dados reais do Forja. Siga passo a passo ou clique num bloco. Os mapas pequenos mostram os 16 pontos de coleta: o que existe (c), o que o agente vê agora (ψ) e o que ele sabe (Π).</p>
+<div class="fwgrid">
+  <div class="fwbox"><svg id="fw" viewBox="95 -14 830 494" role="img" aria-label="Diagrama da interação entre agente e ambiente"></svg></div>
+  <div class="card fwside">
+    <div class="k" id="fw-k"></div><h3 id="fw-t"></h3><p class="say" id="fw-d"></p>
+    <div class="fwf" id="fw-f"></div>
+    <div class="fwe" id="fw-e"></div>
+    <div class="row" style="margin-top:auto;justify-content:flex-start;gap:8px"><button type="button" id="fw-p">← anterior</button><button type="button" class="primary" id="fw-n">próximo →</button><span class="note" id="fw-pos"></span></div>
+  </div>
+</div>
+<p class="say" style="margin-top:1.2rem"><b>As peças em detalhe:</b></p>
 <div class="grid3">
   <div class="card"><div class="k">x · fator observável</div>
     <p class="say">A <b>posição</b> do agente na grade 12×12. Movimentos: norte, sul, leste, oeste. Só as bordas bloqueiam, então o movimento <b>não depende de c</b>, como a qualificação exige (TX: X × A → X).</p>
@@ -260,14 +289,48 @@ ul.open{padding-left:18px} ul.open li{margin:.35rem 0;max-width:78ch}
 </svg></div>
 <p class="note">Fora do diagrama: POMDP/MOMDP (Ong et al. 2010) guarda uma crença probabilística sobre todos os mundos possíveis para cada posição. Aqui seriam 5<sup>16</sup> ≈ 1,5 × 10<sup>11</sup> mundos. O modelo da tese é um caso particular do MOMDP, em que o movimento não depende do oculto.</p>
 
-<h2>5. Primeiros números</h2>
+<h2>5. Procedimento experimental</h2>
+<p>Até agora rodei dois experimentos. Os dois usam o mesmo ambiente e o mesmo código do agente; o que muda entre as alternativas são só os "botões" marcados em laranja.</p>
+
+<h3 style="margin-top:1.4rem">As alternativas testadas</h3>
+<div class="alts">
+  <div class="card alt"><h3>Sua <span class="badge">proposta</span></h3>
+    <div class="knobs"><span class="knob">busca hierárquica</span><span class="knob">exploração por contagem</span><span class="knob">guarda Π e H entre metas</span><span class="knob">sabe só o que vê</span></div>
+    <p class="q">O Algoritmo 5 da qualificação, com a exploração por contagem.</p></div>
+  <div class="card alt"><h3>Achatada <span class="badge">baseline</span></h3>
+    <div class="knobs"><span class="knob diff">busca célula a célula</span><span class="knob">exploração por contagem</span><span class="knob">guarda Π e H entre metas</span><span class="knob">sabe só o que vê</span></div>
+    <p class="q">Responde: quanto a decomposição por eventos economiza na busca, com a mesma informação?</p></div>
+  <div class="card alt"><h3>Sem memória <span class="badge">ablação</span></h3>
+    <div class="knobs"><span class="knob">busca hierárquica</span><span class="knob">exploração por contagem</span><span class="knob diff">zera Π e H a cada meta</span><span class="knob">sabe só o que vê</span></div>
+    <p class="q">Responde: quanto vale acumular conhecimento entre metas, já que o mundo é estático?</p></div>
+  <div class="card alt"><h3>Exploração aleatória <span class="badge">ablação</span></h3>
+    <div class="knobs"><span class="knob">busca hierárquica</span><span class="knob diff">exploração aleatória</span><span class="knob">guarda Π e H entre metas</span><span class="knob">sabe só o que vê</span></div>
+    <p class="q">É a versão da qualificação. Responde: a contagem explora melhor que o acaso?</p></div>
+  <div class="card alt"><h3>Oráculo <span class="badge">limite</span></h3>
+    <div class="knobs"><span class="knob">busca hierárquica</span><span class="knob diff">nunca explora</span><span class="knob diff">conhece c e o mapa</span></div>
+    <p class="q">Menor número de passos possível. Responde: quanto custa não saber?</p></div>
+  <div class="card alt"><h3>RL com options <span class="badge todo">a fazer</span></h3>
+    <div class="knobs"><span class="knob diff">aprende o nível alto (Q)</span><span class="knob diff">options por evento</span><span class="knob">sabe só o que vê</span></div>
+    <p class="q">Baseline de outra comunidade, pedida pelos revisores do BRACIS. Ainda não implementada.</p></div>
+</div>
+
+<h3 style="margin-top:1.6rem">E1 · tamanho da busca</h3>
+<p class="say">Mede só a busca, sem andar no mundo. Pergunta: quantos nós cada busca gera para achar o mesmo plano, conforme a grade cresce?</p>
+<div class="fig"><svg id="p-e1" viewBox="0 0 1120 210" role="img" aria-label="Procedimento do E1"></svg></div>
+
+<h3 style="margin-top:1.6rem">E2 · várias metas no mesmo mundo</h3>
+<p class="say">O agente vive no mundo e recebe metas em sequência. Pergunta: quantos passos cada alternativa gasta por meta, e como isso evolui?</p>
+<div class="fig"><svg id="p-e2" viewBox="0 0 1120 230" role="img" aria-label="Procedimento do E2"></svg></div>
+<div class="warn"><p><b>Limites desta rodada:</b></p><p>O E1 só mede com o mundo conhecido. O E2 usa só a grade 12, onde o mapa satura na primeira meta. São 10 mundos, ainda sem intervalo de confiança. O RL ainda não foi implementado.</p><p>Para o artigo: grades de 24 ou mais, mundos novos para medir a primeira meta (E2b), 50 sementes com IC de 95% e a baseline de RL.</p></div>
+
+<h2>6. Primeiros números</h2>
 <div class="grid2">
 <div class="fig narrow"><svg id="e1" viewBox="0 0 520 340" role="img" aria-label="E1"></svg></div>
 <div class="fig narrow"><svg id="e2" viewBox="0 0 520 340" role="img" aria-label="E2"></svg></div>
 </div>
 <p class="note">E1: planejar a ferramenta de ferro do início com o mundo conhecido, média de 5 mundos. Linha cheia: sempre 16 pontos, só a grade cresce. Tracejada: 4 pontos por região de 6×6, então os eventos crescem junto com a grade e a vantagem fica numa razão de cerca de 6 vezes. E2: grade 12, 15 metas, 10 mundos.</p>
 
-<h2>6. O que a execução mostra e o que falta</h2>
+<h2>7. O que a execução mostra e o que falta</h2>
 <ul class="open">
 <li><b>A primeira meta é quase toda exploração.</b> 268 dos 282 passos, com 243 tentativas de planejar sem sucesso. O agente vê a madeira logo, mas só consegue planejar quando já percorreu um caminho até ela e até a oficina, porque não conhece o movimento.</li>
 <li><b>Depois da primeira meta, ele nunca mais explora.</b> Na grade 12 o mapa satura cedo. É a crítica do revisor I-R3, e pede grades de 24 ou mais e mundos novos.</li>
@@ -417,6 +480,156 @@ window.addEventListener('resize',draw);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{draw();});
 new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 go(firstPlan);
+
+
+// ---------- helpers SVG
+const elS=(tag,attrs,parent)=>{ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; };
+const txS=(t,attrs,parent)=>{ const e=elS('text',attrs,parent); e.textContent=t; return e; };
+// ---------- diagrama do framework (Fig. 4 da qualificação, adaptado ao Forja)
+(function(){
+  const sv=document.getElementById('fw');
+  const CV=n=>`var(--fw${n})`, COL={c:CV('c'),x:CV('x'),a:CV('a'),psi:CV('psi'),k:CV('k')};
+  const t0=D.steps.findIndex((s,i)=>i>0&&s.obs&&'NSLO'.includes(s.a)), sA=D.steps[t0-1], sB=D.steps[t0];
+  const near=(x,p)=>Math.max(Math.abs(PTS[p][0]-x[0]),Math.abs(PTS[p][1]-x[1]))<=D.radius;
+  const KEYS=['madeira','pedra','ferro','carvao','vazio'];
+  const fromPi=st=>{ const o={}; st.forEach((v,p)=>{ const i=v.indexOf('V'); if(i>=0) o[p]=KEYS[i]; }); return o; };
+  const fromPsi=x=>{ const o={}; PTS.forEach((_,p)=>{ if(near(x,p)) o[p]=D.content[p]; }); return o; };
+  const all={}; D.content.forEach((v,p)=>all[p]=v);
+  const MAP={c0:all,c1:all,p0:fromPsi(sA.x),p1:fromPsi(sB.x),P0:fromPi(pstate[t0-1]),P1:fromPi(pstate[t0])};
+  const ARROW={N:'↑',S:'↓',L:'→',O:'←'}, aSym=ARROW[sB.a]||sB.a;
+  const evStep=D.steps.find(s=>s.ev&&s.ev.startsWith('coletar')), pl=D.plans[3];
+  const fmtPos=x=>`(${x[0]}, ${x[1]})`;
+  const newSeen=(sB.obs||[]).filter(l=>l[2]).map(l=>`tem(${l[0]}, ${NAMES[l[1]]||l[1]})`).join(', ')||'—';
+  const LY={vb:'95 -14 830 494',L:250,R:770,M:510,W:230,NH:72,c:40,x:156,XH:40,ay:226,ar:24,ev:290,p:252,P:380,plan:[450,120,390],del:[570,120,436],zones:[[28,98],[140,198],[362,108]]};
+  const S=[
+    {k:'visão geral',t:'Fig. 4: dois fatores e o agente',n:'all',a:'all',
+     d:'O estado do ambiente é o par (c, x). O fator c é escondido; x, a ação e a observação são observáveis. Embaixo, o que o agente mantém e decide.',
+     f:'(cₜ, xₜ) —aₜ→ (cₜ₊₁, xₜ₊₁)\nψₜ = Φ(cₜ, xₜ)',
+     e:`Passo ${t0} da execução: o robô em ${fmtPos(sA.x)} anda ${aSym} para ${fmtPos(sB.x)} e passa a ver ${newSeen}.`},
+    {k:'1 · fator escondido',t:'c: a teoria completa',n:['c0','c1'],a:['cc'],
+     d:'c diz o valor de toda proposição: o conteúdo de cada um dos 16 pontos e a carga. O agente nunca lê c diretamente.',
+     f:'c ∈ C_S,  Γ⁺ ∪ Γ⁻ = P',
+     e:'c = { '+D.content.slice(0,6).map((v,p)=>v==='vazio'?`vazio(${p})`:`tem(${p}, ${NAMES[v]})`).join(', ')+', …, qtd(madeira, 0), carga(0) }'},
+    {k:'2 · fator observável',t:'x e a ação de baixo nível',n:['x0','x1','a'],a:['xx','ax'],
+     d:'x é a posição do robô na grade, que ele vê por inteiro. A ação é de baixo nível: um passo, coletar, fabricar. O movimento não depende de c.',
+     f:'xₜ₊₁ = T_X(xₜ, aₜ)',
+     e:`x = ${fmtPos(sA.x)}, a = ${aSym}, x′ = ${fmtPos(sB.x)}<br>grade 12 × 12; o agente não conhece T_X e guarda as transições no buffer H`},
+    {k:'3 · eventos',t:'Só eventos mudam c',n:['c0','c1','x0','a','ev'],a:['cc','xc','ac'],
+     d:'Um evento liga uma ação de baixo nível num lugar a um operador. Coletar num ponto, ou fabricar e descartar na oficina, disparam operadores; andar nunca muda c.',
+     f:'T_S(c, x, a) = δ_Γ(c, ω_e)  se (x, a) é evento\n           = c              senão',
+     e:`e = ( ${fmtPos(evStep.x)}, coletar, ${fmtPos(evStep.x)}, ${evStep.ev} )<br>pré: ${evStep.op.pre.join(', ')}<br>efeito: ${evStep.op.add.filter(x=>!evStep.op.pre.includes(x)).join(', ')}`},
+    {k:'4 · observação',t:'ψ: parcial e verdadeira',n:['c0','x0','p0','c1','x1','p1'],a:['cp0','xp0','cp1','xp1'],
+     d:'A cada passo o agente recebe ψ = Φ(c, x) sem escolher observar: o conteúdo dos pontos a até 2 células e a carga. ψ é parte de c: nunca mente.',
+     f:'ψₜ = Φ(cₜ, xₜ) ⊆ cₜ',
+     e:`em ${fmtPos(sA.x)} vê ${Object.keys(MAP.p0).length} pontos; em ${fmtPos(sB.x)} vê ${Object.keys(MAP.p1).length} pontos.<br>novo: ${newSeen}`},
+    {k:'5 · base e regras',t:'Π: sei, vejo, anoto',n:['P0','P1','p1','del'],a:['Pd','dP','pd'],
+     d:'O agente guarda uma teoria parcial Π. Depois de cada passo aplica as regras de Υ que casam com o que sabe e o que vê.',
+     f:'ρ = (Γ_kb, Γ_obs, Γ_new)\nΠₜ₊₁ = Δ(Πₜ, ψₜ₊₁, Υ)',
+     e:`cópia: vejo tem(p, t) → anoto tem(p, t)<br>exatamente um / exclusão: implementadas, mas nesta execução nunca acrescentaram nada<br>Π conhecia ${Object.keys(MAP.P0).length} pontos; passa a conhecer ${Object.keys(MAP.P1).length}`},
+    {k:'6 · planejamento',t:'Buscar sobre (x, Π)',n:['P0','x0','plan','a'],a:['Pp','pa'],
+     d:'A busca encadeia eventos aplicáveis em Π; para cada um, acha no buffer H uma rota até o lugar do evento. Sem plano, o agente explora pelo par (x, a) menos usado.',
+     f:'ξ = (x, Π)  →  ξ′ = (x′_e, δ_Γ(Π, ω_e))\nmeta: Γ_G ⊆ Π',
+     e:`meta: ferramenta de ferro<br>plano: ${pl.segments.map(sg=>(sg.moves?sg.moves+' mov. → ':'')+evName(sg.event)).join(' → ')}`},
+    {k:'7 · muitos ambientes',t:'Um domínio, muitos θ',n:['c0','c1','x0','x1'],a:[],
+     d:'Cada semente gera outro conteúdo dos pontos, com a mesma física, as mesmas receitas e as mesmas regras. Operadores e regras se transferem; Π e o buffer H, não.',
+     f:'Env^θ = (C_S, X, A, T_S, T_X, Φ),  θ ∈ Θ',
+     e:'outra semente: outros recursos em cada ponto, mesmo mapa de pontos e mesma oficina'}];
+  let k=0, G;
+  function mini(g,cx,y,spec,s){ const ox=cx-2*s;
+    for(let p=0;p<16;p++){ const i=Math.floor(p/4), j=p%4; // pontos em ordem de região: reorganiza para a geografia
+      const [pi,pj]=PTS[p]; const gi=(Math.floor(pi/6))*2+(pi%6>2?1:0), gj=(Math.floor(pj/6))*2+(pj%6>2?1:0);
+      const x0=ox+gj*s, y0=y+gi*s, v=spec[p];
+      const r=elS('rect',{x:x0+1,y:y0+1,width:s-2,height:s-2,rx:2.5},g);
+      if(v===undefined){ r.setAttribute('style','fill:var(--bg);stroke:var(--line);stroke-dasharray:2 2'); }
+      else if(v==='vazio'){ r.setAttribute('style','fill:var(--surface);stroke:var(--vazio)'); }
+      else r.setAttribute('style',`fill:var(--${v})`); } }
+  function build(){
+    const Y=LY, {L,R,M,W}=Y; sv.replaceChildren(); G={n:{},a:{},l:{}};
+    const defs=elS('defs',{},sv);
+    const mk=(id,c)=>{ const m=elS('marker',{id,viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:6,markerHeight:6,orient:'auto-start-reverse'},defs); elS('path',{d:'M0,0 L10,5 L0,10 z',style:'fill:'+c},m); };
+    mk('fwa','var(--muted)'); mk('fwh','var(--fg)');
+    const zx=L-W/2-25, zw=R+W/2+25-zx;
+    const zone=(y,h,c,t)=>{ elS('rect',{x:zx,y,width:zw,height:h,rx:14,style:`fill:none;stroke:${c};stroke-opacity:.55;stroke-dasharray:3 5;stroke-width:1.6`},sv);
+      elS('rect',{x:zx+14,y:y-12,width:t.length*8.2+22,height:24,rx:12,style:`fill:var(--surface);stroke:${c};stroke-width:1.2`},sv);
+      txS(t,{x:zx+25,y:y+5,style:`font-size:12.5px;font-weight:600;letter-spacing:1.2px;fill:${c}`},sv); };
+    const Z=Y.zones; zone(Z[0][0],Z[0][1],COL.c,'FATOR ESCONDIDO'); zone(Z[1][0],Z[1][1],COL.x,'FATORES OBSERVÁVEIS'); zone(Z[2][0],Z[2][1],COL.k,'AGENTE');
+    txS('t',{x:L,y:4,'text-anchor':'middle',style:'font-size:15px;font-weight:600;fill:var(--muted);font-style:italic'},sv);
+    txS('t + 1',{x:R,y:4,'text-anchor':'middle',style:'font-size:15px;font-weight:600;fill:var(--muted);font-style:italic'},sv);
+    const arrows=elS('g',{},sv), labels=elS('g',{},sv), nodes=elS('g',{},sv);
+    const node=(id,x,y,w,h,col,step,draw)=>{ const g=elS('g',{style:'cursor:pointer;transition:opacity .3s',tabindex:0,role:'button'},nodes); G.n[id]=g;
+      g.r=elS('rect',{x,y,width:w,height:h,rx:12,style:`fill:var(--surface);stroke:${col};stroke-width:1.6`},g);
+      g.onclick=()=>go(step); g.onkeydown=e=>{ if(e.key==='Enter') go(step); }; draw(g); return g; };
+    const NH=Y.NH, XH=Y.XH, AR=Y.ar;
+    const mapNode=(id,cx,y,col,title,sub,step)=>node(id,cx-W/2,y,W,NH,col,step,g=>{
+      txS(title,{x:cx-W/2+14,y:y+30,style:`font-size:15px;font-weight:600;fill:${col}`},g);
+      txS(sub,{x:cx-W/2+14,y:y+52,style:'font-size:11px;fill:var(--muted)'},g); mini(g,cx+W/2-42,y+8,MAP[id],14); });
+    mapNode('c0',L,Y.c,COL.c,'cₜ','teoria completa',1); mapNode('c1',R,Y.c,COL.c,'cₜ₊₁','teoria completa',1);
+    const xo=60, xw=W-xo, xcL=L-W/2+xo+xw/2, xcR=R-W/2+xw/2;
+    node('x0',L-W/2+xo,Y.x,xw,XH,COL.x,2,g=>{ txS('xₜ = '+fmtPos(sA.x),{x:xcL,y:Y.x+XH/2+5,'text-anchor':'middle',style:`font-size:13.5px;font-weight:600;fill:${COL.x}`},g); });
+    node('x1',R-W/2,Y.x,xw,XH,COL.x,2,g=>{ txS('xₜ₊₁ = '+fmtPos(sB.x),{x:xcR,y:Y.x+XH/2+5,'text-anchor':'middle',style:`font-size:13.5px;font-weight:600;fill:${COL.x}`},g); });
+    { const g=elS('g',{style:'cursor:pointer;transition:opacity .3s',tabindex:0,role:'button'},nodes); G.n.a=g; g.onclick=()=>go(2);
+      g.r=elS('circle',{cx:M,cy:Y.ay,r:AR,style:`fill:var(--surface);stroke:${COL.a};stroke-width:1.6`},g);
+      txS('aₜ',{x:M,y:Y.ay-2,'text-anchor':'middle',style:`font-size:13px;font-weight:600;fill:${COL.a}`},g); txS(aSym,{x:M,y:Y.ay+13,'text-anchor':'middle',style:`font-size:13px;font-weight:700;fill:${COL.a}`},g); }
+    { const g=elS('g',{style:'transition:opacity .3s'},nodes); G.n.ev=g;
+      txS('evento ⇒',{x:M,y:Y.ev,'text-anchor':'middle',style:`font-size:12.5px;font-weight:600;fill:${COL.c}`},g);
+      txS(evStep.ev,{x:M,y:Y.ev+17,'text-anchor':'middle',style:`font-size:12px;fill:${COL.c};font-family:var(--mono)`},g); }
+    mapNode('p0',L,Y.p,COL.psi,'ψₜ','Φ(cₜ, xₜ) ⊆ cₜ',4); mapNode('p1',R,Y.p,COL.psi,'ψₜ₊₁','Φ(cₜ₊₁, xₜ₊₁)',4);
+    mapNode('P0',L,Y.P,COL.k,'Πₜ','(Π⁺, Π⁻) · tracejado = não sei',5); mapNode('P1',R,Y.P,COL.k,'Πₜ₊₁','(Π⁺, Π⁻)',5);
+    const [pc,pw,py]=Y.plan, [dc,dw,dy]=Y.del;
+    node('plan',pc-pw/2,py-23,pw,46,COL.k,6,g=>{ txS('Buscar',{x:pc,y:py-3,'text-anchor':'middle',style:'font-size:13.5px;font-weight:600;fill:var(--fg)'},g); txS('(Π, x, Γ_G, H)',{x:pc,y:py+14,'text-anchor':'middle',style:'font-size:10.5px;fill:var(--muted);font-family:var(--mono)'},g); });
+    node('del',dc-dw/2,dy-23,dw,46,COL.k,5,g=>{ txS('regras Υ',{x:dc,y:dy-3,'text-anchor':'middle',style:'font-size:13.5px;font-weight:600;fill:var(--fg)'},g); txS('Δ(Π, ψ, Υ)',{x:dc,y:dy+14,'text-anchor':'middle',style:'font-size:10.5px;fill:var(--muted);font-family:var(--mono)'},g); });
+    const xl=L-W/2+20, xr=R+W/2-20, c=Y.c, x=Y.x, p=Y.p, PP=Y.P, ay=Y.ay;
+    const P={
+      cc:[`M${L+W/2},${c+NH/2} L${R-W/2-2},${c+NH/2}`,'T_S',M,c+NH/2-9],
+      xc:[`M${L+W/2},${x+10} L${R-W/2-2},${c+NH-8}`], ac:[`M${M+AR*.5},${ay-AR*.87} L${R-W/2-2},${c+NH-2}`],
+      xx:[`M${L+W/2},${x+XH-10} L${R-W/2-2},${x+XH-10}`,'T_X',M-70,x+XH-17], ax:[`M${M+AR},${ay-4} L${R-W/2-2},${x+XH-2}`],
+      cp0:[`M${xl},${c+NH} L${xl},${p-2}`], xp0:[`M${xcL},${x+XH} L${xcL},${p-2}`], cp1:[`M${xr},${c+NH} L${xr},${p-2}`], xp1:[`M${xcR},${x+XH} L${xcR},${p-2}`],
+      Pp:[`M${L+W/2},${py} L${pc-pw/2-2},${py}`], pa:[`M${pc},${py-23} L${M},${ay+AR+2}`],
+      Pd:[`M${L+W/2},${PP+NH-12} C${L+W/2+20},${dy} ${dc-dw/2-20},${dy} ${dc-dw/2-2},${dy}`],
+      dP:[`M${dc+dw/2},${dy} C${R-W/2-20},${dy} ${R-W/2-15},${PP+NH-12} ${R-W/2-2},${PP+NH-12}`],
+      pd:[`M${R-W/2+14},${p+NH} C${R-W/2+14},${(p+NH+dy)/2} ${dc+20},${(p+NH+dy)/2} ${dc+20},${dy-25}`,'ψₜ₊₁',(R-W/2+dc)/2+30,(p+NH+dy)/2-4]};
+    Object.entries(P).forEach(([id,[d,l,lx,ly]])=>{ G.a[id]=elS('path',{id:'fwp-'+id,d,style:'fill:none;stroke:var(--muted);stroke-width:1.5;transition:all .25s','marker-end':'url(#fwa)'},arrows);
+      if(l) G.l[id]=txS(l,{x:lx,y:ly,'text-anchor':'middle',style:'font-size:12px;font-family:var(--mono);fill:var(--muted);paint-order:stroke;stroke:var(--surface);stroke-width:4px'},labels); });
+    G.pulse=elS('g',{style:'pointer-events:none'},sv); show(); }
+  function go(i){ k=i; show(); }
+  function show(){ const st=S[k], all=st.n==='all';
+    Object.entries(G.n).forEach(([id,g])=>{ const on=all||st.n.includes(id); g.style.opacity=on?1:.22; if(g.r) g.r.style.strokeWidth=(!all&&on)?3:1.6; });
+    G.n.ev.style.opacity=(all||st.n.includes('ev'))?1:0;
+    Object.entries(G.a).forEach(([id,pth])=>{ const on=st.a==='all'||st.a.includes(id); pth.style.stroke=on?'var(--fg)':'var(--muted)'; pth.style.opacity=on?(st.a==='all'?.75:1):.22; pth.style.strokeWidth=(on&&st.a!=='all')?2.6:1.5; pth.setAttribute('marker-end',on?'url(#fwh)':'url(#fwa)'); });
+    Object.entries(G.l).forEach(([id,tl])=>{ const on=st.a==='all'||st.a.includes(id); tl.style.fill=on?'var(--fg)':'var(--muted)'; tl.style.opacity=on?1:.4; });
+    G.pulse.replaceChildren();
+    if(st.a!=='all'&&!matchMedia('(prefers-reduced-motion: reduce)').matches) st.a.forEach(id=>{ const c=elS('circle',{r:5,style:'fill:var(--fg)'},G.pulse); const am=elS('animateMotion',{dur:'1.5s',repeatCount:'indefinite'},c); elS('mpath',{href:'#fwp-'+id},am); });
+    document.getElementById('fw-k').textContent=st.k; document.getElementById('fw-t').textContent=st.t; document.getElementById('fw-d').textContent=st.d;
+    document.getElementById('fw-f').textContent=st.f; document.getElementById('fw-e').innerHTML='<div class="k" style="margin-bottom:4px">no Forja</div>'+st.e;
+    document.getElementById('fw-pos').textContent=(k+1)+' / '+S.length; document.getElementById('fw-p').disabled=k===0; document.getElementById('fw-n').disabled=k===S.length-1; }
+  document.getElementById('fw-p').onclick=()=>{ if(k>0) go(k-1); }; document.getElementById('fw-n').onclick=()=>{ if(k<S.length-1) go(k+1); };
+  build();
+})();
+// ---------- fluxos dos procedimentos
+function flow(svgId, boxes, foot){
+  const sv=document.getElementById(svgId); const n=boxes.length, W=1120, gap=34, bw=(W-40-gap*(n-1))/n, y=40, h=boxes.reduce((m,b)=>Math.max(m,b.lines.length),0)*18+52;
+  sv.setAttribute('viewBox',`0 0 ${W} ${y+h+(foot?44:16)}`);
+  const defs=elS('defs',{},sv); const m=elS('marker',{id:svgId+'ar',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto'},defs); elS('path',{d:'M0,0 L10,5 L0,10 z',style:'fill:var(--muted)'},m);
+  boxes.forEach((b,i)=>{ const x=20+i*(bw+gap);
+    elS('rect',{x,y,width:bw,height:h,rx:10,class:b.cls||'box'},sv);
+    txS(b.n,{x:x+14,y:y-10,style:'font:600 11px var(--mono);fill:var(--muted);letter-spacing:.06em'},sv);
+    txS(b.t,{x:x+14,y:y+24,style:'font-size:14px;font-weight:600'},sv);
+    b.lines.forEach((l,j)=>txS(l,{x:x+14,y:y+46+j*18,style:'font-size:12.5px',class:j===0&&b.mono?'t-mono':''},sv));
+    if(i<n-1) elS('path',{d:`M${x+bw+4},${y+h/2} H${x+bw+gap-4}`,class:'ln','marker-end':`url(#${svgId}ar)`},sv); });
+  if(foot) txS(foot,{x:20,y:y+h+30,style:'font-size:12.5px',class:'t-muted'},sv);
+}
+flow('p-e1',[
+  {n:'1 · MUNDOS',t:'Gerar o mundo',lines:['grade N ∈ {12, 18, 24, 30, 36}','2 regimes de pontos:','  16 pontos fixos, ou','  4 pontos por região 6×6','5 sementes por tamanho']},
+  {n:'2 · CONHECIMENTO',t:'Entregar tudo ao agente',cls:'box-acc',lines:['Π = c inteiro (todos os pontos)','H = mapa completo','sem exploração: isola a busca']},
+  {n:'3 · BUSCA',t:'Planejar uma vez',cls:'box-h',lines:['meta: ferramenta de ferro','do início (0, 0), carga vazia','mesma entrada para as duas:','  busca hierárquica (sua)','  busca achatada']},
+  {n:'4 · MEDIDAS',t:'Comparar',lines:['nós gerados e expandidos','tempo de busca','custo do plano (deu igual','  nas duas em todos os casos)','média das 5 sementes']}],
+  '9 configurações de tamanho e regime × 5 sementes × 2 buscas = 90 buscas.');
+flow('p-e2',[
+  {n:'1 · MUNDOS',t:'Gerar 10 mundos',lines:['grade 12 × 12, 16 pontos','sementes 0 a 9','conteúdo dos pontos sorteado,','com ao menos 1 fonte de','cada recurso']},
+  {n:'2 · METAS',t:'Mesma sequência de 15 metas',cls:'box-acc',lines:['para todos os mundos e','todas as alternativas:','tábua, lingote, tábua, ferr. ferro,','lingote, tábua, tábua, ferr. ferro,','lingote, lingote, tábua, ferr. pedra, …']},
+  {n:'3 · EXECUÇÃO',t:'Rodar o laço do agente',cls:'box-h',lines:['cada alternativa, em cada mundo:','observa → atualiza Π →','planeja ou explora → age','meta cumprida → item entregue','limite: 30.000 passos']},
+  {n:'4 · MEDIDAS',t:'Por meta',lines:['passos (explorando + plano)','buscas de plano feitas','tempo de busca','média sobre os 10 mundos','1ª meta × metas 6 a 15']}],
+  '5 alternativas × 10 mundos × 15 metas. Todas terminaram as 15 metas em todos os mundos.');
 
 // figura do plano real (meta 4)
 (function(){
