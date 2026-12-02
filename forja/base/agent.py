@@ -1,0 +1,133 @@
+"""Agente: laço principal da qualificação (Algoritmo 5) com metas em sequência.
+
+    se existe plano sobre (x, Π) com o grafo H: executa
+    senão: ação exploratória (contagem: o par (x, a) menos executado; ou aleatória)
+
+Variantes usadas como baselines e ablações:
+    mode="hier"     busca hierárquica (proposta)
+    mode="flat"     mesma informação, busca ação a ação
+    oracle=True     conhece c e TX (limite inferior de passos)
+    memory=False    zera Π, H e contagens a cada meta
+    explore="random"  exploração aleatória (versão da qualificação)
+"""
+from __future__ import annotations
+
+import random
+import time
+from collections import deque
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional
+
+from .domain import MOVES, Params, actions, all_props, move
+from .env import Env
+from .knowledge import EMPTY, Updater, build_rules, consistent
+from .planner import goal_item, search
+
+
+@dataclass
+class GoalRecord:
+    goal: str
+    steps: int                 # passos do ambiente até cumprir a meta
+    explore_steps: int         # desses, quantos foram exploratórios
+    plan_calls: int
+    plan_seconds: float
+    expanded: int
+
+
+@dataclass
+class RunResult:
+    records: List[GoalRecord] = field(default_factory=list)
+    total_steps: int = 0
+    finished: bool = True
+
+
+class Agent:
+    def __init__(self, params: Params, mode="hier", explore="count", memory=True, oracle=False,
+                 seed=0, use_inference=True, plan_limit=2_000_000):
+        self.params = params
+        self.mode, self.explore, self.memory, self.oracle = mode, explore, memory, oracle
+        self.rng = random.Random(seed)
+        self.updater = Updater(build_rules(params, use_inference))
+        self.plan_limit = plan_limit
+
+    def _full_graph(self):
+        n = self.params.size
+        return {(i, j): {a: move(self.params, (i, j), a) for a in MOVES} for i in range(n) for j in range(n)}
+
+    def _reset_memory(self, env: Env, obs):
+        if self.oracle:
+            c = env.c
+            self.pi = (frozenset(c), frozenset(q for q in all_props(self.params) if q not in c))
+            self.H = self._full_graph()
+        else:
+            self.pi = self.updater.delta(EMPTY, obs)
+            self.H: Dict = {}
+        self.counts: Dict = {}
+        self.bfs_cache: Dict = {}
+
+    def run(self, env: Env, goals: List[str], max_steps: int = 20_000, check=False) -> RunResult:
+        x, obs = env.reset()
+        self._reset_memory(env, obs)
+        res = RunResult()
+        steps = 0
+        for g in goals:
+            goal = goal_item(g, self.params.capacity)
+            g_steps = g_explore = calls = expanded = 0
+            g_secs = 0.0
+            plan: Optional[deque] = None
+            dirty = True
+            while not goal(self.pi):
+                if steps >= max_steps:
+                    res.finished = False
+                    res.total_steps = steps
+                    return res
+                if plan is None and dirty:
+                    r = search(x, self.pi, goal, env.ops, self.H, self.mode, self.plan_limit, self.bfs_cache)
+                    calls += 1
+                    g_secs += r.seconds
+                    expanded += r.expanded
+                    plan = deque(r.actions) if r.actions is not None else None
+                    dirty = False
+                if plan:
+                    a = plan.popleft()
+                    if not plan:
+                        plan = None
+                else:
+                    a = self._explore(x)
+                    g_explore += 1
+                x2, obs, _ = env.step(a)
+                if a in MOVES:
+                    row = self.H.setdefault(x, {})
+                    if row.get(a) != x2:
+                        row[a] = x2
+                        dirty = True
+                        self.bfs_cache = {}
+                    self.counts[(x, a)] = self.counts.get((x, a), 0) + 1
+                pi2 = self.updater.delta(self.pi, obs) if not self.oracle else self._oracle_pi(env)
+                if pi2 != self.pi:
+                    dirty = True
+                self.pi = pi2
+                if check:
+                    assert consistent(self.pi, env.c), "Π deixou de ser consistente com c"
+                x = x2
+                steps += 1
+                g_steps += 1
+            res.records.append(GoalRecord(g, g_steps, g_explore, calls, g_secs, expanded))
+            env.deliver(g)
+            obs = env.observe()
+            if self.memory:
+                self.pi = self.updater.delta(self.pi, obs) if not self.oracle else self._oracle_pi(env)
+            else:
+                self._reset_memory(env, obs)
+        res.total_steps = steps
+        return res
+
+    def _oracle_pi(self, env: Env):
+        c = env.c
+        return (frozenset(c), frozenset(q for q in all_props(self.params) if q not in c))
+
+    def _explore(self, x):
+        moves = list(MOVES)
+        if self.explore == "random":
+            return self.rng.choice(moves)
+        return min(moves, key=lambda a: (self.counts.get((x, a), 0), self.rng.random()))
