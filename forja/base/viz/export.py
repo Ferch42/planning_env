@@ -14,7 +14,7 @@ from forja.base.domain import (OPTIONS, Params, build_operators, generate, optio
 from forja.base.env import Env                                        # noqa: E402
 from forja.base.planner import apply_op, applicable, goal_item, search  # noqa: E402
 
-P = Params(size=12)
+P = Params(size=13)
 OPS = build_operators(P)
 SEED = 3
 GOALS = ["tabua", "lingote", "ferr_pedra", "ferr_ferro", "lingote", "tabua"]

@@ -49,21 +49,34 @@ RECIPES = (
 
 @dataclass(frozen=True)
 class Params:
-    size: int = 12          # lado da grade
+    size: int = 13          # lado da grade (ímpar: oficina no centro exato)
     region: int = 6         # lado de uma região
     radius: int = 2         # raio de visão (Chebyshev)
     capacity: int = 4       # carga máxima
 
 
 # ---------------------------------------------------------------- geometria
+def region_origin(params: Params, a: int) -> int:
+    """Primeira linha (ou coluna) da região a.
+
+    Com lado ímpar (ex.: 13 = 2 × 6 + 1), sobra uma faixa de 1 célula no meio,
+    entre as regiões; a oficina fica nela, no centro exato da grade.
+    """
+    R = params.size // params.region
+    extra = params.size - R * params.region
+    return a * params.region + (extra if a >= R / 2 else 0)
+
+
 def points(params: Params) -> List[Pos]:
     R = params.size // params.region
     f = params.region / 6                           # regiões maiores espalham os 4 pontos
-    return [(a * params.region + round(di * f), b * params.region + round(dj * f))
+    o = lambda a: region_origin(params, a)
+    return [(o(a) + round(di * f), o(b) + round(dj * f))
             for a in range(R) for b in range(R) for di, dj in OFFSETS]
 
 
 def workshop(params: Params) -> Pos:
+    """Centro da grade (exato quando o lado é ímpar)."""
     return (params.size // 2, params.size // 2)
 
 

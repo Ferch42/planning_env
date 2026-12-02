@@ -9,7 +9,7 @@ from .env import Env
 from .knowledge import EMPTY, Updater, build_rules, consistent
 from .planner import goal_item, search
 
-P = Params(size=12)
+P = Params(size=13)
 OPS = build_operators(P)
 
 

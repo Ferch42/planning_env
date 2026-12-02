@@ -153,7 +153,7 @@ ul.open{padding-left:18px} ul.open li{margin:.35rem 0;max-width:78ch}
 <p class="say" style="margin-top:1.2rem"><b>As peças em detalhe:</b></p>
 <div class="grid3">
   <div class="card"><div class="k">x · fator observável</div>
-    <p class="say">A <b>posição</b> do agente na grade 12×12. Movimentos: norte, sul, leste, oeste. Só as bordas bloqueiam, então o movimento <b>não depende de c</b>, como a qualificação exige (TX: X × A → X).</p>
+    <p class="say">A <b>posição</b> do agente na grade 13×13, com a oficina no centro exato (6, 6). Movimentos: norte, sul, leste, oeste. Só as bordas bloqueiam, então o movimento <b>não depende de c</b>, como a qualificação exige (TX: X × A → X).</p>
     <p class="say">O agente <b>não conhece</b> TX. Ele guarda cada transição que já fez num buffer <b>H</b> e só planeja rotas por H.</p></div>
   <div class="card"><div class="k">c · fator oculto (teoria completa)</div>
     <p class="say">Proposições verdadeiras ou falsas:</p>
@@ -221,7 +221,7 @@ ul.open{padding-left:18px} ul.open li{margin:.35rem 0;max-width:78ch}
 </div>
 
 <h2>3. Como a busca monta um plano</h2>
-<p>Exemplo real: a 4ª meta, ferramenta de ferro, no passo 337. O agente já sabe onde estão madeira (ponto 8) e ferro (ponto 4) e já percorreu 86 das 144 células. A busca hierárquica trata cada evento como um único passo da busca; o trecho até ele sai pronto de uma BFS no buffer H.</p>
+<p>Exemplo real: a 4ª meta, ferramenta de ferro, no passo <span class="dyn" data-k="p4step"></span>. O agente já sabe onde estão madeira (ponto 8) e ferro (ponto 4) e já percorreu <span class="dyn" data-k="p4cells"></span> das <span class="dyn" data-k="cells"></span> células. A busca hierárquica trata cada evento como um único passo da busca; o trecho até ele sai pronto de uma BFS no buffer H.</p>
 <div class="fig"><svg id="planfig" viewBox="0 0 1120 300" role="img" aria-label="Plano real para a ferramenta de ferro"></svg></div>
 <div class="grid2">
   <div class="card"><div class="k">Busca hierárquica (sua)</div>
@@ -321,7 +321,7 @@ ul.open{padding-left:18px} ul.open li{margin:.35rem 0;max-width:78ch}
 <h3 style="margin-top:1.6rem">E2 · várias metas no mesmo mundo</h3>
 <p class="say">O agente vive no mundo e recebe metas em sequência. Pergunta: quantos passos cada alternativa gasta por meta, e como isso evolui?</p>
 <div class="fig"><svg id="p-e2" viewBox="0 0 1120 230" role="img" aria-label="Procedimento do E2"></svg></div>
-<div class="warn"><p><b>Limites desta rodada:</b></p><p>O E1 só mede com o mundo conhecido. O E2 usa só a grade 12, onde o mapa satura na primeira meta. São 10 mundos, ainda sem intervalo de confiança. O RL ainda não foi implementado.</p><p>Para o artigo: grades de 24 ou mais, mundos novos para medir a primeira meta (E2b), 50 sementes com IC de 95% e a baseline de RL.</p></div>
+<div class="warn"><p><b>Limites desta rodada:</b></p><p>O E1 só mede com o mundo conhecido. O E2 usa só a grade 13, onde o mapa satura na primeira meta. São 10 mundos, ainda sem intervalo de confiança. O RL ainda não foi implementado.</p><p>Para o artigo: grades de 24 ou mais, mundos novos para medir a primeira meta (E2b), 50 sementes com IC de 95% e a baseline de RL.</p></div>
 
 <h2>6. Primeiros números</h2>
 <div class="grid2">
@@ -332,8 +332,8 @@ ul.open{padding-left:18px} ul.open li{margin:.35rem 0;max-width:78ch}
 
 <h2>7. O que a execução mostra e o que falta</h2>
 <ul class="open">
-<li><b>A primeira meta é quase toda exploração.</b> 268 dos 282 passos, com 243 tentativas de planejar sem sucesso. O agente vê a madeira logo, mas só consegue planejar quando já percorreu um caminho até ela e até a oficina, porque não conhece o movimento.</li>
-<li><b>Depois da primeira meta, ele nunca mais explora.</b> Na grade 12 o mapa satura cedo. É a crítica do revisor I-R3, e pede grades de 24 ou mais e mundos novos.</li>
+<li><b>A primeira meta é quase toda exploração.</b> <span class="dyn" data-k="g1exp"></span> dos <span class="dyn" data-k="g1steps"></span> passos, com <span class="dyn" data-k="g1fail"></span> tentativas de planejar sem sucesso. O agente vê a madeira logo, mas só consegue planejar quando já percorreu um caminho até ela e até a oficina, porque não conhece o movimento.</li>
+<li><b>Depois da primeira meta, ele nunca mais explora.</b> Na grade 13 o mapa satura cedo. É a crítica do revisor I-R3, e pede grades de 24 ou mais e mundos novos.</li>
 <li><b>As regras de dedução não fazem nada</b> com a observação atual (seção 1). É preciso uma observação parcial para o Υ mostrar valor.</li>
 <li><b>O agente usa a receita OU:</b> para o lingote, usa ferro + 2 madeiras porque o carvão conhecido fica mais longe.</li>
 <li><b>Falta</b> a baseline de RL com options.</li>
@@ -352,6 +352,10 @@ const RES = {madeira:['--madeira','M'],pedra:['--pedra','P'],ferro:['--ferro','F
 const OPTL = ['M','P','F','C','∅'], OPTC = ['--madeira','--pedra','--ferro','--carvao','--vazio'];
 const evName = s => s.replace(/coletar\((\d+),(\w+)\)/,(m,p,t)=>`coletar ${NAMES[t]} no ponto ${p}`).replace(/fabricar\((\w+)\)/,(m,r)=>'fabricar '+({tabua:'tábua',ferr_pedra:'ferramenta de pedra',lingote_carvao:'lingote (com carvão)',lingote_madeira:'lingote (com madeira)',ferr_ferro:'ferramenta de ferro'}[r]||r)).replace(/descartar\((\w+)\)/,(m,i)=>'descartar '+(NAMES[i]||i));
 
+// limites das regiões (com lado ímpar há uma faixa central de 1 célula)
+const RN=Math.floor(N/D.region), EXTRA=N-RN*D.region, ORIG=a=>a*D.region+(a>=RN/2?EXTRA:0);
+const BOUNDS=[]; for(let a=1;a<RN;a++){ BOUNDS.push(ORIG(a-1)+D.region); if(ORIG(a)!==ORIG(a-1)+D.region) BOUNDS.push(ORIG(a)); }
+const ROWS=[...new Set(PTS.map(p=>p[0]))].sort((a,b)=>a-b), COLS=[...new Set(PTS.map(p=>p[1]))].sort((a,b)=>a-b);
 // reconstrução por passo
 const pstate=[], visited=new Map(); let cur=Array(PTS.length).fill('?????');
 visited.set(D.start.join(','), -1);
@@ -406,7 +410,7 @@ function drawMap(){
   const [ctx,W]=fit(map), cs=W/N;
   for(let i=0;i<N;i++) for(let j=0;j<N;j++){ const v=visited.get(i+','+j); drawCell(ctx,j*cs,i*cs,cs,(v!==undefined&&v<=t)?'chao':'fog'); }
   ctx.strokeStyle=css('--surface'); ctx.globalAlpha=.6; ctx.lineWidth=1; for(let k=1;k<N;k++){ ctx.beginPath(); ctx.moveTo(k*cs,0); ctx.lineTo(k*cs,W); ctx.moveTo(0,k*cs); ctx.lineTo(W,k*cs); ctx.stroke(); } ctx.globalAlpha=1;
-  ctx.strokeStyle=css('--line'); ctx.lineWidth=2.5; for(let k=D.region;k<N;k+=D.region){ ctx.beginPath(); ctx.moveTo(k*cs,0); ctx.lineTo(k*cs,W); ctx.moveTo(0,k*cs); ctx.lineTo(W,k*cs); ctx.stroke(); }
+  ctx.strokeStyle=css('--line'); ctx.lineWidth=2.5; BOUNDS.forEach(k=>{ ctx.beginPath(); ctx.moveTo(k*cs,0); ctx.lineTo(k*cs,W); ctx.moveTo(0,k*cs); ctx.lineTo(W,k*cs); ctx.stroke(); });
   // área de visão
   const [ai,aj]=D.steps[t].x, r=D.radius, vx=Math.max(0,aj-r)*cs, vy=Math.max(0,ai-r)*cs, vw=(Math.min(N-1,aj+r)-Math.max(0,aj-r)+1)*cs, vh=(Math.min(N-1,ai+r)-Math.max(0,ai-r)+1)*cs;
   ctx.fillStyle=css('--view'); ctx.globalAlpha=.55; ctx.fillRect(vx,vy,vw,vh); ctx.globalAlpha=1; ctx.strokeStyle=css('--spark'); ctx.lineWidth=2; rr(ctx,vx+1,vy+1,vw-2,vh-2,cs*.15); ctx.stroke();
@@ -480,6 +484,8 @@ window.addEventListener('resize',draw);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{draw();});
 new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 go(firstPlan);
+{ const r0=D.records[0], p0=D.plans[0], p4=D.plans[3]; const V={p4step:p4.step+1, p4cells:p4.known_cells, cells:N*N, g1exp:r0.explore, g1steps:r0.steps, g1fail:p0.failed_before};
+  document.querySelectorAll('.dyn').forEach(e=>{ e.textContent=V[e.dataset.k]; }); }
 
 
 // ---------- helpers SVG
@@ -513,7 +519,7 @@ const txS=(t,attrs,parent)=>{ const e=elS('text',attrs,parent); e.textContent=t;
     {k:'2 · fator observável',t:'x e a ação de baixo nível',n:['x0','x1','a'],a:['xx','ax'],
      d:'x é a posição do robô na grade, que ele vê por inteiro. A ação é de baixo nível: um passo, coletar, fabricar. O movimento não depende de c.',
      f:'xₜ₊₁ = T_X(xₜ, aₜ)',
-     e:`x = ${fmtPos(sA.x)}, a = ${aSym}, x′ = ${fmtPos(sB.x)}<br>grade 12 × 12; o agente não conhece T_X e guarda as transições no buffer H`},
+     e:`x = ${fmtPos(sA.x)}, a = ${aSym}, x′ = ${fmtPos(sB.x)}<br>grade 13 × 13; o agente não conhece T_X e guarda as transições no buffer H`},
     {k:'3 · eventos',t:'Só eventos mudam c',n:['c0','c1','x0','a','ev'],a:['cc','xc','ac'],
      d:'Um evento liga uma ação de baixo nível num lugar a um operador. Coletar num ponto, ou fabricar e descartar na oficina, disparam operadores; andar nunca muda c.',
      f:'T_S(c, x, a) = δ_Γ(c, ω_e)  se (x, a) é evento\n           = c              senão',
@@ -537,7 +543,7 @@ const txS=(t,attrs,parent)=>{ const e=elS('text',attrs,parent); e.textContent=t;
   let k=0, G;
   function mini(g,cx,y,spec,s){ const ox=cx-2*s;
     for(let p=0;p<16;p++){ const i=Math.floor(p/4), j=p%4; // pontos em ordem de região: reorganiza para a geografia
-      const [pi,pj]=PTS[p]; const gi=(Math.floor(pi/6))*2+(pi%6>2?1:0), gj=(Math.floor(pj/6))*2+(pj%6>2?1:0);
+      const [pi,pj]=PTS[p]; const gi=ROWS.indexOf(pi), gj=COLS.indexOf(pj);
       const x0=ox+gj*s, y0=y+gi*s, v=spec[p];
       const r=elS('rect',{x:x0+1,y:y0+1,width:s-2,height:s-2,rx:2.5},g);
       if(v===undefined){ r.setAttribute('style','fill:var(--bg);stroke:var(--line);stroke-dasharray:2 2'); }
@@ -619,13 +625,13 @@ function flow(svgId, boxes, foot){
   if(foot) txS(foot,{x:20,y:y+h+30,style:'font-size:12.5px',class:'t-muted'},sv);
 }
 flow('p-e1',[
-  {n:'1 · MUNDOS',t:'Gerar o mundo',lines:['grade N ∈ {12, 18, 24, 30, 36}','2 regimes de pontos:','  16 pontos fixos, ou','  4 pontos por região 6×6','5 sementes por tamanho']},
+  {n:'1 · MUNDOS',t:'Gerar o mundo',lines:['grade N ∈ {13, 19, 25, 31, 37}','2 regimes de pontos:','  16 pontos fixos, ou','  4 pontos por região 6×6','5 sementes por tamanho']},
   {n:'2 · CONHECIMENTO',t:'Entregar tudo ao agente',cls:'box-acc',lines:['Π = c inteiro (todos os pontos)','H = mapa completo','sem exploração: isola a busca']},
   {n:'3 · BUSCA',t:'Planejar uma vez',cls:'box-h',lines:['meta: ferramenta de ferro','do início (0, 0), carga vazia','mesma entrada para as duas:','  busca hierárquica (sua)','  busca achatada']},
   {n:'4 · MEDIDAS',t:'Comparar',lines:['nós gerados e expandidos','tempo de busca','custo do plano (deu igual','  nas duas em todos os casos)','média das 5 sementes']}],
   '9 configurações de tamanho e regime × 5 sementes × 2 buscas = 90 buscas.');
 flow('p-e2',[
-  {n:'1 · MUNDOS',t:'Gerar 10 mundos',lines:['grade 12 × 12, 16 pontos','sementes 0 a 9','conteúdo dos pontos sorteado,','com ao menos 1 fonte de','cada recurso']},
+  {n:'1 · MUNDOS',t:'Gerar 10 mundos',lines:['grade 13 × 13, 16 pontos','sementes 0 a 9','conteúdo dos pontos sorteado,','com ao menos 1 fonte de','cada recurso']},
   {n:'2 · METAS',t:'Mesma sequência de 15 metas',cls:'box-acc',lines:['para todos os mundos e','todas as alternativas:','tábua, lingote, tábua, ferr. ferro,','lingote, tábua, tábua, ferr. ferro,','lingote, lingote, tábua, ferr. pedra, …']},
   {n:'3 · EXECUÇÃO',t:'Rodar o laço do agente',cls:'box-h',lines:['cada alternativa, em cada mundo:','observa → atualiza Π →','planeja ou explora → age','meta cumprida → item entregue','limite: 30.000 passos']},
   {n:'4 · MEDIDAS',t:'Por meta',lines:['passos (explorando + plano)','buscas de plano feitas','tempo de busca','média sobre os 10 mundos','1ª meta × metas 6 a 15']}],

@@ -14,7 +14,7 @@ from .planner import goal_item, search
 OUT = os.path.join(os.path.dirname(__file__), "results")
 
 
-def e1(sizes=(12, 18, 24, 30), seeds=range(5), goal="ferr_ferro", limit=1_500_000, fixed_points=False):
+def e1(sizes=(13, 19, 25, 31), seeds=range(5), goal="ferr_ferro", limit=1_500_000, fixed_points=False):
     """Mundo e mapa conhecidos (oráculo): custo de planejar a meta mais funda a partir do início.
 
     fixed_points=False: regiões 6x6, o número de pontos cresce com a área.
@@ -36,7 +36,7 @@ def e1(sizes=(12, 18, 24, 30), seeds=range(5), goal="ferr_ferro", limit=1_500_00
     return rows
 
 
-def e2(size=12, seeds=range(10), n_goals=15, max_steps=30_000):
+def e2(size=13, seeds=range(10), n_goals=15, max_steps=30_000):
     P = Params(size=size)
     ops = build_operators(P)
     rng = random.Random(123)
@@ -72,13 +72,13 @@ def _print_e1(rows):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    rows_dens = e1(sizes=(12, 18, 24, 30))
-    rows_fixed = e1(sizes=(12, 18, 24, 30, 36), fixed_points=True)
+    rows_dens = e1(sizes=(13, 19, 25, 31))
+    rows_fixed = e1(sizes=(13, 19, 25, 31, 37), fixed_points=True)
     for rows, tag in ((rows_dens, "pontos proporcionais à área"), (rows_fixed, "16 pontos fixos")):
         print(f"E1: planejar 'ferr_ferro' com o mundo conhecido, média de 5 mundos; {tag}")
         _print_e1(rows)
 
-    print("\nE2: grade 12, 15 metas, 10 mundos")
+    print("\nE2: grade 13, 15 metas, 10 mundos")
     goals, out = e2()
     print("  metas:", " ".join(goals))
     for name, (runs, secs) in out.items():
@@ -108,7 +108,7 @@ def main():
             cum = [st.mean(sum(r.records[i].steps for i in range(k + 1)) for r in runs if len(r.records) > k)
                    for k in range(len(goals))]
             ax.plot(range(1, len(goals) + 1), cum, marker=".", label=name)
-        ax.set_xlabel("índice da meta"); ax.set_ylabel("passos acumulados"); ax.set_title("E2: grade 12, 10 mundos")
+        ax.set_xlabel("índice da meta"); ax.set_ylabel("passos acumulados"); ax.set_title("E2: grade 13, 10 mundos")
         ax.legend(fontsize=8)
         fig.tight_layout()
         path = os.path.join(OUT, "demo_e1_e2.png")
