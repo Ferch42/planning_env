@@ -328,7 +328,7 @@ ul.open{padding-left:18px} ul.open li{margin:.35rem 0;max-width:78ch}
 <div class="fig narrow"><svg id="e1" viewBox="0 0 520 340" role="img" aria-label="E1"></svg></div>
 <div class="fig narrow"><svg id="e2" viewBox="0 0 520 340" role="img" aria-label="E2"></svg></div>
 </div>
-<p class="note">E1: planejar a ferramenta de ferro do início com o mundo conhecido, média de 5 mundos. Linha cheia: sempre 16 pontos, só a grade cresce. Tracejada: 4 pontos por região de 6×6, então os eventos crescem junto com a grade e a vantagem fica numa razão de cerca de 6 vezes. E2: grade 12, 15 metas, 10 mundos.</p>
+<p class="note">E1: planejar a ferramenta de ferro do início com o mundo conhecido, média de 5 mundos. Linha cheia: sempre 16 pontos, só a grade cresce. Tracejada: 4 pontos por região de 6×6, então os eventos crescem junto com a grade e a vantagem fica numa razão de cerca de 6 vezes. E2: grade 13, 15 metas, 10 mundos.</p>
 
 <h2>7. O que a execução mostra e o que falta</h2>
 <ul class="open">
@@ -687,12 +687,12 @@ function lineChart(svg,cfg){ const W=520,H=340,l=62,r=16,tp=44,b=50,xs=cfg.xs; c
     pts.forEach(p=>{ s+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.6" style="fill:var(${se.c})"/>`; }); const lp=pts[pts.length-1];
     s+=`<text x="${lp[0]-4}" y="${lp[1]+(se.dy||-9)}" text-anchor="end" font-size="11.5" style="fill:var(${se.c})" font-weight="600">${se.name}</text>`; });
   svg.innerHTML=s; }
-lineChart(document.getElementById('e1'),{title:'E1 · nós gerados para planejar',xs:[12,18,24,30,36],ymin:700,ymax:60000,ticks:[1000,3000,10000,30000],series:[
-  {name:'achatada, pontos ∝ área',c:'--flat',dash:true,dy:-22,x:[12,18,24,30],y:[8100,18362,28413,41692]},
-  {name:'achatada, 16 pontos',c:'--flat',dy:18,x:[12,18,24,30,36],y:[8100,14725,20836,27733,38999]},
-  {name:'sua, pontos ∝ área',c:'--hier',dash:true,x:[12,18,24,30],y:[1152,3001,5046,7627]},
-  {name:'sua, 16 pontos',c:'--hier',x:[12,18,24,30,36],y:[1152,1058,1015,1002,985]}]});
-(function(){ const svg=document.getElementById('e2'); const rows=[['sua',308.1,24.6,'--hier'],['achatada',308.1,24.6,'--flat'],['sua, exploração aleatória',378.4,26.8,'--hier'],['sua, sem memória',308.1,171.6,'--hier'],['oráculo (mapa conhecido)',14.8,14.3,'--muted']];
+lineChart(document.getElementById('e1'),{title:'E1 · nós gerados para planejar',xs:[13,19,25,31,37],ymin:700,ymax:60000,ticks:[1000,3000,10000,30000],series:[
+  {name:'achatada, pontos ∝ área',c:'--flat',dash:true,dy:-22,x:[13,19,25,31],y:[9706,19498,29359,42193]},
+  {name:'achatada, 16 pontos',c:'--flat',dy:18,x:[13,19,25,31,37],y:[9706,17049,23690,30993,42893]},
+  {name:'sua, pontos ∝ área',c:'--hier',dash:true,x:[13,19,25,31],y:[1077,3002,5041,7627]},
+  {name:'sua, 16 pontos',c:'--hier',x:[13,19,25,31,37],y:[1077,1038,1007,991,993]}]});
+(function(){ const svg=document.getElementById('e2'); const rows=[['sua',319.3,27.4,'--hier'],['achatada',319.3,27.2,'--flat'],['sua, exploração aleatória',417.5,32.2,'--hier'],['sua, sem memória',319.3,216.4,'--hier'],['oráculo (mapa conhecido)',15.6,16.8,'--muted']];
   const W=520,l=180,r=24,tp=70,rowH=50; const X=v=>l+Math.log10(v/10)/Math.log10(50)*(W-l-r);
   let s=`<text x="16" y="26" font-family="var(--display)" font-weight="700" font-size="16">E2 · passos por meta</text><circle cx="22" cy="46" r="5" style="fill:var(--muted)"/><text x="32" y="50" font-size="11.5" class="t-muted">1ª meta</text><circle cx="100" cy="46" r="5" style="fill:var(--accent)"/><text x="110" y="50" font-size="11.5" class="t-muted">média das metas 6 a 15</text>`;
   [10,30,100,300].forEach(v=>{ s+=`<line class="gridl" x1="${X(v)}" x2="${X(v)}" y1="${tp-12}" y2="${tp+rows.length*rowH-16}"/><text x="${X(v)}" y="${tp+rows.length*rowH+2}" text-anchor="middle" font-size="11" class="t-muted t-mono">${v}</text>`; });
