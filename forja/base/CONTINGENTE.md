@@ -72,3 +72,42 @@ A pergunta "existe plano?" muda de sentido nos dois casos:
   - **Oráculo:** conhece tudo; dá o mínimo de passos.
 
 Resultados em `results/e3_contingente.json` e `results/e3_log.txt`.
+
+## 5. Resultados do E3
+
+Médias sobre 20 instâncias por k (5 sementes × 4 metas). O limite é de 20 s por planejamento contingente.
+
+**Instâncias resolvidas:**
+
+| Pontos (k) | Contingente ótimo | Política (nós, mediana) | Contingente qualquer | Sem a garantia |
+|---|---|---|---|---|
+| 4 | 20/20 | 29 | 20/20 | 1/20 |
+| 6 | 20/20 | 1.097 | 5/20 | 1/20 |
+| 8 | 1/20 | 133 | 5/20 | 1/20 |
+| 10 | 1/20 | 633 | 0/20 | 0/20 |
+| 12 | 0/20 | — | 0/20 | 0/20 |
+| 16 | 0/20 | — | 0/20 | 0/20 |
+
+As únicas instâncias resolvidas com 8 e 10 pontos foram metas de tábua em que a madeira está visível desde o início.
+
+**Passos no mundo real:**
+
+| Pontos (k) | Contingente ótimo | Sua, contagem | Sua, dirigida | Oráculo |
+|---|---|---|---|---|
+| 4 | 28,6 | 139,4 | 31,5 | 23,1 |
+| 6 | 24,4 | 126,5 | 28,2 | 20,9 |
+| 8 | — | 166,0 | 30,2 | 21,4 |
+| 10 | — | 70,8 | 24,2 | 19,0 |
+| 12 | — | 64,4 | 26,6 | 20,1 |
+| 16 | — | 66,8 | 23,1 | 19,2 |
+
+A abordagem da tese planeja em 0,01 a 0,05 s por meta em todos os k.
+
+**Leitura:**
+
+- A política contingente cresce exponencialmente com o número de pontos ocultos.
+- A abordagem da tese não ramifica e escala.
+- Com exploração por contagem, ela anda até 5 vezes mais que o contingente ótimo.
+- Com exploração dirigida (ir até onde se vê um ponto desconhecido), fica a 3 ou 4 passos do contingente ótimo, onde ele resolve.
+
+**Exploração dirigida (`explore="directed"`):** quando não há plano, o agente vai, por rotas conhecidas em H, até a célula mais próxima de onde se vê um ponto ainda desconhecido em Π. Sem rota conhecida, volta à exploração por contagem.

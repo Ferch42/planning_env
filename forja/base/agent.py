@@ -100,7 +100,7 @@ class Agent:
                     if not plan:
                         plan = None
                 else:
-                    a = self._explore(x)
+                    a = self._explore(x, env)
                     g_explore += 1
                 x2, obs, fired = env.step(a)
                 if a in MOVES:
@@ -137,8 +137,40 @@ class Agent:
         c = env.c
         return (frozenset(c), frozenset(q for q in all_props(self.params) if q not in c))
 
-    def _explore(self, x):
+    def _explore(self, x, env=None):
+        """Ação exploratória.
+
+        count    : par (x, a) menos executado (padrão)
+        random   : ao acaso (versão da qualificação)
+        directed : vai, por rotas conhecidas em H, até a célula mais próxima de onde se vê
+                   um ponto de coleta ainda desconhecido em Π; sem rota, cai na contagem
+        """
         moves = list(MOVES)
         if self.explore == "random":
             return self.rng.choice(moves)
+        if self.explore == "directed" and env is not None:
+            a = self._directed(x, env)
+            if a is not None:
+                return a
         return min(moves, key=lambda a: (self.counts.get((x, a), 0), self.rng.random()))
+
+    def _directed(self, x, env):
+        from collections import deque
+        from .domain import option_prop, OPTIONS
+        r = self.params.radius
+        unknown = [pos for p, pos in enumerate(env.pts)
+                   if not any(option_prop(p, o) in self.pi[0] for o in OPTIONS)]
+        if not unknown:
+            return None
+        target = lambda c: any(max(abs(c[0] - u[0]), abs(c[1] - u[1])) <= r for u in unknown)
+        first = {x: None}
+        q = deque([x])
+        while q:
+            u = q.popleft()
+            if u != x and target(u):
+                return first[u]
+            for a, v in self.H.get(u, {}).items():
+                if v not in first:
+                    first[v] = a if u == x else first[u]
+                    q.append(v)
+        return None

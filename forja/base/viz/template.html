@@ -306,6 +306,12 @@ ul.open{padding-left:18px} ul.open li{margin:.35rem 0;max-width:78ch}
   <div class="card alt"><h3>Exploração aleatória <span class="badge">ablação</span></h3>
     <div class="knobs"><span class="knob">busca hierárquica</span><span class="knob diff">exploração aleatória</span><span class="knob">guarda Π e H entre metas</span><span class="knob">sabe só o que vê</span></div>
     <p class="q">É a versão da qualificação. Responde: a contagem explora melhor que o acaso?</p></div>
+  <div class="card alt"><h3>Exploração dirigida <span class="badge">variante</span></h3>
+    <div class="knobs"><span class="knob">busca hierárquica</span><span class="knob diff">vai até onde vê um ponto desconhecido</span><span class="knob">guarda Π e H entre metas</span><span class="knob">sabe só o que vê</span></div>
+    <p class="q">Usada no E3. Responde: quanto da distância ao contingente ótimo é culpa da exploração às cegas?</p></div>
+  <div class="card alt"><h3>Contingente <span class="badge">baseline</span></h3>
+    <div class="knobs"><span class="knob diff">política forte AND/OR</span><span class="knob diff">ramifica em cada observação</span><span class="knob diff">usa a garantia do gerador</span></div>
+    <p class="q">Formulação de Bonet &amp; Geffner. Usada no E3. Responde: o que custa planejar para todos os mundos?</p></div>
   <div class="card alt"><h3>Oráculo <span class="badge">limite</span></h3>
     <div class="knobs"><span class="knob">busca hierárquica</span><span class="knob diff">nunca explora</span><span class="knob diff">conhece c e o mapa</span></div>
     <p class="q">Menor número de passos possível. Responde: quanto custa não saber?</p></div>
@@ -330,7 +336,30 @@ ul.open{padding-left:18px} ul.open li{margin:.35rem 0;max-width:78ch}
 </div>
 <p class="note">E1: planejar a ferramenta de ferro do início com o mundo conhecido, média de 5 mundos. Linha cheia: sempre 16 pontos, só a grade cresce. Tracejada: 4 pontos por região de 6×6, então os eventos crescem junto com a grade e a vantagem fica numa razão de cerca de 6 vezes. E2: grade 13, 15 metas, 10 mundos.</p>
 
-<h2>7. O que a execução mostra e o que falta</h2>
+<h2>7. Formulação contingente (Bonet &amp; Geffner, Palacios &amp; Geffner)</h2>
+<p>O mesmo Forja escrito como planejamento contingente. A incerteza inicial é um <code>oneof</code> por ponto de coleta; o sensoriamento é o próprio raio de visão; <b>coletar</b> é uma ação condicional, com efeito <code>tem(p, t) ▷ ganha 1 t</code>. A solução é uma <b>política forte</b>: um plano em árvore que funciona em todo mundo possível. O mapa é conhecido nesta comparação, para isolar a incerteza sobre o conteúdo dos pontos.</p>
+<div class="fig"><svg id="c-diag" viewBox="0 0 1120 380" role="img" aria-label="Política contingente contra o laço da proposta"></svg></div>
+
+<div class="grid3">
+  <div class="card"><div class="k">Contingente sem a garantia do gerador</div>
+    <p class="say"><b>Não existe plano forte.</b> O mundo "todos os pontos desconhecidos vazios" é possível e não tem os recursos. O planejador prova isso na raiz. Só há plano quando o que se vê no início já basta (3 de 120 instâncias).</p></div>
+  <div class="card"><div class="k">Contingente com a garantia</div>
+    <p class="say"><b>Existe plano forte</b>, porque todo mundo possível tem pelo menos uma fonte de cada recurso. Mas a garantia é uma restrição de cardinalidade ("pelo menos um ferro"), que Π e o K₀ não representam. É a disjunção que Palacios &amp; Geffner recuperam com <i>tags</i> e <i>merges</i>.</p></div>
+  <div class="card"><div class="k">Sua formulação</div>
+    <p class="say">Evita a ação condicional: coletar exige <b>K tem(p, t)</b> como pré-condição (condição R2 dos problemas simples de Bonet &amp; Geffner). A pergunta vira "com o que eu sei agora, existe plano?". Se não, explora e replaneja.</p></div>
+</div>
+
+<h3 style="margin-top:1.6rem">E3 · procedimento</h3>
+<div class="fig"><svg id="p-e3" viewBox="0 0 1120 230" role="img" aria-label="Procedimento do E3"></svg></div>
+<div class="grid2">
+<div class="fig narrow"><svg id="e3a" viewBox="0 0 520 340" role="img" aria-label="Instâncias resolvidas pelo contingente"></svg></div>
+<div class="fig narrow"><svg id="e3b" viewBox="0 0 520 340" role="img" aria-label="Passos reais por número de pontos"></svg></div>
+</div>
+<div class="warn"><p><b>O que o E3 mostra:</b></p>
+<p>A política contingente cresce exponencialmente com o número de pontos ocultos. Na mediana, a ótima tem 29 nós com 4 pontos e 1.097 com 6. Com 8 pontos ou mais quase nada resolve em 20 s, e com os 16 pontos do mapa real nenhuma instância.</p>
+<p>Quando resolve, a política ótima anda pouco: 29 passos com 4 pontos e 24 com 6. A sua abordagem com <b>exploração por contagem</b> anda muito mais (de 64 a 166). Com <b>exploração dirigida</b> (ir até onde se vê um ponto ainda desconhecido) fica em 23 a 32 passos, perto do contingente ótimo e do oráculo, com 0,01 a 0,05 s de planejamento, e escala para os 16 pontos.</p></div>
+
+<h2>8. O que a execução mostra e o que falta</h2>
 <ul class="open">
 <li><b>A primeira meta é quase toda exploração.</b> <span class="dyn" data-k="g1exp"></span> dos <span class="dyn" data-k="g1steps"></span> passos, com <span class="dyn" data-k="g1fail"></span> tentativas de planejar sem sucesso. O agente vê a madeira logo, mas só consegue planejar quando já percorreu um caminho até ela e até a oficina, porque não conhece o movimento.</li>
 <li><b>Depois da primeira meta, ele nunca mais explora.</b> Na grade 13 o mapa satura cedo. É a crítica do revisor I-R3, e pede grades de 24 ou mais e mundos novos.</li>
@@ -341,6 +370,7 @@ ul.open{padding-left:18px} ul.open li{margin:.35rem 0;max-width:78ch}
 </div>
 
 <script type="application/json" id="data">__DATA__</script>
+<script type="application/json" id="e3data">__E3__</script>
 <script>
 (function(){
 const D = JSON.parse(document.getElementById('data').textContent);
@@ -636,6 +666,74 @@ flow('p-e2',[
   {n:'3 · EXECUÇÃO',t:'Rodar o laço do agente',cls:'box-h',lines:['cada alternativa, em cada mundo:','observa → atualiza Π →','planeja ou explora → age','meta cumprida → item entregue','limite: 30.000 passos']},
   {n:'4 · MEDIDAS',t:'Por meta',lines:['passos (explorando + plano)','buscas de plano feitas','tempo de busca','média sobre os 10 mundos','1ª meta × metas 6 a 15']}],
   '5 alternativas × 10 mundos × 15 metas. Todas terminaram as 15 metas em todos os mundos.');
+
+
+// ---------- E3: contingente
+(function(){
+  const E=JSON.parse(document.getElementById('e3data').textContent);
+  // diagrama: política contingente x laço da proposta
+  const sv=document.getElementById('c-diag'); let h='';
+  h+=`<defs><marker id="cd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs>`;
+  h+=`<text x="20" y="28" font-family="var(--display)" font-weight="700" font-size="16" style="fill:var(--other)">Contingente: uma política para todos os mundos</text>`;
+  h+=`<text x="20" y="46" font-size="12" class="t-muted">◆ = oneof: o mundo escolhe o ramo. Cada ramo continua com seu próprio plano.</text>`;
+  const node=(x,y,t,cls,w=124)=>`<rect class="${cls||'box'}" x="${x-w/2}" y="${y-15}" width="${w}" height="30" rx="7"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11.5">${t}</text>`;
+  const dia=(x,y)=>`<polygon points="${x},${y-9} ${x+9},${y} ${x},${y+9} ${x-9},${y}" style="fill:var(--other)"/>`;
+  const ln=(a,b,c,d)=>`<path class="ln" d="M${a},${b} L${c},${d}" marker-end="url(#cd)"/>`;
+  h+=node(260,80,'ir até o ponto 3','box-o'); h+=dia(260,112); h+=ln(260,95,260,102);
+  const br=[['madeira',90,'--madeira'],['pedra',175,'--pedra'],['ferro',260,'--ferro'],['carvão',345,'--carvao'],['vazio',430,'--vazio']];
+  br.forEach(([t,x,c])=>{ h+=ln(260,121,x,150); h+=`<rect x="${x-34}" y="152" width="68" height="22" rx="5" style="fill:var(${c})"/><text x="${x}" y="167" text-anchor="middle" font-size="11" style="fill:#fff" font-weight="600">${t}</text>`; });
+  h+=ln(90,174,90,200); h+=node(90,215,'coletar(3)','box-o',78); h+=`<text x="20" y="247" font-size="10.5" class="t-mono">tem(3,madeira) ▷ +1</text>`;
+  h+=ln(90,255,90,272); h+=node(90,287,'ir à oficina','box-o',100); h+=ln(90,302,90,320); h+=node(90,335,'fabricar tábua','box-o',100);
+  [175,260,345,430].forEach(x=>{ h+=ln(x,174,x,200); h+=node(x,215,'ir ao p. 7','box-o',74); h+=dia(x,247); h+=ln(x,230,x,238); h+=`<text x="${x}" y="275" text-anchor="middle" font-size="11" class="t-muted">◆ 5 ramos</text>`; });
+  h+=`<text x="170" y="318" font-size="12.5">Tamanho da política (mediana):</text><text x="170" y="336" font-size="12.5">29 nós com 4 pontos, 1.097 com 6;</text><text x="170" y="354" font-size="12.5">com 8 ou mais, quase nada resolve em 20 s.</text>`;
+  // proposta
+  const X=620;
+  h+=`<text x="${X}" y="28" font-family="var(--display)" font-weight="700" font-size="16" style="fill:var(--hier)">Sua: um plano só com o que Π sabe</text>`;
+  h+=`<text x="${X}" y="46" font-size="12" class="t-muted">Sem ramos. Se não há plano, explora; quando Π muda, replaneja.</text>`;
+  const nb=(x,y,w,t,cls)=>`<rect class="${cls||'box'}" x="${x}" y="${y-17}" width="${w}" height="34" rx="8"/><text x="${x+w/2}" y="${y+4}" text-anchor="middle" font-size="12">${t}</text>`;
+  h+=nb(X,100,200,'Π sabe o bastante?','box-acc');
+  h+=nb(X+260,100,220,'plano clássico sobre (x, Π)','box-h'); h+=ln(X+200,100,X+256,100); h+=`<text x="${X+228}" y="92" text-anchor="middle" font-size="11" class="t-muted">sim</text>`;
+  h+=nb(X,190,200,'explorar: ir onde vê um ?','box'); h+=ln(X+100,117,X+100,169); h+=`<text x="${X+112}" y="146" font-size="11" class="t-muted">não</text>`;
+  h+=nb(X,270,200,'observa Φ, atualiza Π (Υ)','box'); h+=ln(X+100,207,X+100,249);
+  h+=`<path class="ln" d="M${X},270 H${X-22} V100 H${X-4}" marker-end="url(#cd)"/>`;
+  h+=nb(X+260,190,220,'executa até a meta','box-h'); h+=ln(X+370,117,X+370,169);
+  h+=`<text x="${X}" y="330" font-size="12.5">coletar só é aplicável se Π já tem <tspan class="t-mono">K tem(p, t)</tspan>:</text><text x="${X}" y="348" font-size="12.5">nenhum fluente oculto no corpo de um efeito (R2).</text>`;
+  h+=`<text x="${X}" y="372" font-size="12.5">Planejamento: 0,01 a 0,05 s por meta, até com 16 pontos.</text>`;
+  sv.innerHTML=h;
+
+  // gráfico a: resolvidas
+  (function(){ const svg=document.getElementById('e3a'), W=520,H=340,l=50,r=16,tp=80,b=56, ks=E.ks, bw=(W-l-r)/ks.length;
+    const Y=v=>tp+(1-v/20)*(H-tp-b);
+    let s=`<text x="16" y="26" font-family="var(--display)" font-weight="700" font-size="16">Contingente: instâncias resolvidas em 20 s</text>`;
+    s+=`<rect x="16" y="38" width="12" height="12" style="fill:var(--other)"/><text x="34" y="49" font-size="11.5">política ótima</text><rect x="140" y="38" width="12" height="12" style="fill:var(--other);opacity:.45"/><text x="158" y="49" font-size="11.5">qualquer política forte</text>`;
+    [0,10,20].forEach(v=>{ s+=`<line class="gridl" x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" class="t-muted t-mono">${v}</text>`; });
+    ks.forEach((k,i)=>{ const cx=l+i*bw+bw/2; [[E.copt[i],-20,1],[E.cany[i],2,.45]].forEach(([c,o,op])=>{ const v=c.solved; s+=`<rect x="${cx+o}" y="${Y(v)}" width="18" height="${Math.max(0,H-b-Y(v))}" style="fill:var(--other);opacity:${op}"/><text x="${cx+o+9}" y="${Y(v)-5}" text-anchor="middle" font-size="10.5" class="t-mono">${v}</text>`; });
+      s+=`<text x="${cx}" y="${H-b+16}" text-anchor="middle" font-size="11.5" class="t-mono">${k}</text>`;
+      const pol=E.copt[i].policy; if(pol) s+=`<text x="${cx}" y="${H-b+31}" text-anchor="middle" font-size="10" class="t-muted">${Math.round(pol).toLocaleString('pt-BR')} nós</text>`; });
+    s+=`<text x="${(l+W-r)/2}" y="${H-6}" text-anchor="middle" font-size="12" class="t-muted">pontos de coleta (de 20; embaixo: mediana da política ótima)</text>`;
+    svg.innerHTML=s; })();
+  // gráfico b: passos reais
+  lineChartLin(document.getElementById('e3b'),{title:'Passos até cumprir a meta (mundo real)',xs:E.ks,ymax:180,ticks:[0,50,100,150],xlabel:'número de pontos de coleta',series:[
+    {name:'sua, exploração por contagem',c:'--muted',x:E.ks,y:E.steps['proposta'],dy:-10},
+    {name:'contingente ótimo',c:'--other',x:E.ks.slice(0,2),y:E.copt.slice(0,2).map(c=>c.real),dy:-12,anchorStart:true},
+    {name:'sua, exploração dirigida',c:'--hier',x:E.ks,y:E.steps['proposta-dirigida'],dy:-10},
+    {name:'oráculo',c:'--accent',x:E.ks,y:E.steps['oráculo'],dy:16}]});
+})();
+function lineChartLin(svg,cfg){ const W=520,H=340,l=50,r=16,tp=44,b=50,xs=cfg.xs; const X=v=>l+(v-xs[0])/(xs[xs.length-1]-xs[0])*(W-l-r); const Y=v=>tp+(1-v/cfg.ymax)*(H-tp-b);
+  let s=`<text x="16" y="26" font-family="var(--display)" font-weight="700" font-size="16">${cfg.title}</text>`;
+  cfg.ticks.forEach(v=>{ s+=`<line class="gridl" x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" class="t-muted t-mono">${v}</text>`; });
+  xs.forEach(v=>{ s+=`<text x="${X(v)}" y="${H-b+18}" text-anchor="middle" font-size="11" class="t-muted t-mono">${v}</text>`; });
+  s+=`<text x="${(l+W-r)/2}" y="${H-12}" text-anchor="middle" font-size="12" class="t-muted">${cfg.xlabel}</text>`;
+  cfg.series.forEach(se=>{ const pts=se.x.map((x,i)=>[X(x),Y(se.y[i])]); s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" style="fill:none;stroke:var(${se.c});stroke-width:2.2"/>`;
+    pts.forEach(p=>{ s+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.6" style="fill:var(${se.c})"/>`; }); const lp=se.anchorStart?pts[0]:pts[pts.length-1];
+    s+=`<text x="${se.anchorStart?lp[0]+4:lp[0]-4}" y="${lp[1]+(se.dy||-9)}" text-anchor="${se.anchorStart?'start':'end'}" font-size="11.5" style="fill:var(${se.c})" font-weight="600">${se.name}</text>`; });
+  svg.innerHTML=s; }
+flow('p-e3',[
+  {n:'1 · MUNDOS',t:'Gerar mundos',lines:['grade 13 × 13, mapa conhecido','k ∈ {4, 6, 8, 10, 12, 16} pontos','5 sementes por k','ao menos 1 fonte de cada recurso']},
+  {n:'2 · METAS',t:'Uma meta, do início',cls:'box-acc',lines:['tábua, ferr. de pedra,','lingote, ferr. de ferro','= 20 instâncias por k']},
+  {n:'3 · MÉTODOS',t:'Resolver cada instância',cls:'box-h',lines:['contingente ótimo e qualquer','  (com a garantia, limite 20 s)','contingente sem a garantia','sua: contagem e dirigida','oráculo']},
+  {n:'4 · MEDIDAS',t:'Comparar',lines:['existe plano? resolveu a tempo?','tamanho da política (nós)','passos no mundo real','tempo de planejamento']}],
+  '6 valores de k × 5 sementes × 4 metas = 120 instâncias por método.');
 
 // figura do plano real (meta 4)
 (function(){
