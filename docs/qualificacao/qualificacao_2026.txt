@@ -1,0 +1,1928 @@
+                 UNIVERSIDADE DE SÃO PAULO
+         ESCOLA DE ARTES, CIÊNCIAS E HUMANIDADES
+PROGRAMA DE PÓS-GRADUAÇÃO EM SISTEMAS DE INFORMAÇÃO
+
+
+
+
+                     FERNANDO CHIU HSIEH
+
+
+
+
+ Controle multinı́vel e multimeta em múltiplos ambientes abertos
+
+
+
+
+                            São Paulo
+                               2026
+                    FERNANDO CHIU HSIEH
+
+
+
+
+Controle multinı́vel e multimeta em múltiplos ambientes abertos
+
+
+
+
+                              Versão original
+
+
+                              Exame de qualificação apresentado à
+                              Escola de Artes, Ciências e Humanidades da
+                              Universidade de São Paulo para obtenção do
+                              tı́tulo de Doutor em Ciências pelo Programa
+                              de Pós-graduação em Sistemas de Informação.
+
+                              Área de concentração:      Metodologia     e
+                              Técnicas da Computação
+
+
+                              Orientador: Prof. Dr. Valdinei Freire da Silva
+
+
+
+
+                           São Paulo
+                             2026
+                                                   Resumo
+
+
+          HSIEH, FERNANDO CHIU. Controle multinı́vel e multimeta em múltiplos
+          ambientes abertos. 2026. 52 f. Exame de qualificação (Doutorado em Ciências) – Escola
+          de Artes, Ciências e Humanidades, Universidade de São Paulo, São Paulo, 2026.
+
+          Ambientes abertos são ambientes de simulação virtual que emulam o mundo real. Dentro
+          dos ambientes abertos, os agentes podem interagir com diversos objetos e ferramentas
+          e têm o objetivo de utilizá-los para resolver um conjunto de tarefas. As ambientações
+Porque?   dos ambientes abertos são variadas, sendo possı́vel mudar a topologia do ambiente a
+          distribuição dos objetos e as tarefas sendo realizadas. Com isso, há uma quantidade muito
+          variada de possibilidades de interação. O estudo e desenvolvimento de algoritmos de
+          controle em ambientes abertos é interessante pois as dificuldades para resolver o controle
+          em ambientes abertos refletem as dificuldades do mundo real: No mundo real há uma
+          quantidade vastı́ssima de objetos e circunstâncias, mas também possui uma dinâmica
+          e regras de funcionamento fixa. Soluções atuais para o controle em ambientes abertos
+          consideram somente observações de baixo nı́vel para construir uma solução completa.
+     ??   Contudo, em ambientes abertos existe uma dinâmica abstrata comum que descreve objetos,
+          agentes e obstáculos. O objetivo desse trabalho é desenvolver uma linguagem e algoritmos
+          para a especificação e solução de problemas de mundo aberto que divide o problema de
+          tomada de decisão de maneira hierárquica no qual no alto nı́vel o problema seja especificado
+          por planejamento autônomo e no baixo nı́vel o problema seja especificado por aprendizado
+          por reforço.
+
+          Palavras-chaves: Planejamento. Aprendizado por reforço. Ambientes abertos. Múltiplas
+          metas. Soluções hierárquicas
+
+
+
+                  Resumo confuso …
+                                        Abstract
+
+
+HSIEH, FERNANDO CHIU. Multilevel and multigoal control in multiple
+open-ended environments: 2026. 52 p. Qualification exam (Doctor of Science) – School
+of Arts, Sciences and Humanities, University of São Paulo, São Paulo, 2026.
+
+Open-ended environments are virtual simulation environments that emulate the real
+world. Within these open environments, agents can interact with various objects and
+tools, aiming to use them to solve a set of tasks. The settings of open-ended environments
+are diverse, making it possible to change the environment’s topology, the distribution of
+objects, and the tasks being performed. Consequently, there is a wide variety of interaction
+possibilities. The study and development of control algorithms in open environments is
+of great interest because the difficulties in solving control within them reflect real-world
+challenges: the real world contains a vast amount of objects and circumstances, yet it
+also possesses fixed dynamics and operating rules. Current solutions for control in open
+environments only consider low-level observations to build a complete solution. However,
+in open environments, there is a common abstract dynamic that describes objects, agents,
+and obstacles. The objective of this work is to develop a language and algorithms for
+the specification and solution of open-ended environment problems, dividing the decision-
+making process hierarchically: at the high level, the problem is specified by autonomous
+planning, and at the low level, by reinforcement learning.
+
+Keywords: Automated Planning. Reinforcement Learning. Open-ended environments,
+Multiple goals. Hierarchical solutions.
+                                   Lista de figuras
+
+
+Figura 1 – Imagem do jogo Stop Roll em XLand . . . . . . . . . . . . . . . . . . .         9
+Figura 2 – Imagem do jogo Capture the flag em XLand . . . . . . . . . . . . . . .          9
+Figura 3 – Representação gráfica de um estado epistêmico no qual w1 é o mundo
+            designado. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 23
+Figura 4 – Rede dinâmica bayesianda especificando a relação dos fatores do estado
+            do ambiente . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 34
+Figura 5 – Uma figura que ilustra o exemplo ilustrativo . . . . . . . . . . . . . . . 38
+Figura 6 – Resultados da avaliação experimental . . . . . . . . . . . . . . . . . . . 46
+Figura 7 – Cronograma . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 48
+                                         Lista de algoritmos
+
+
+Algoritmo 1 – Q-learning . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+Algoritmo 2 – Deep Q-Network (DQN) . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16
+Algoritmo 3 – Hindsight Experience Replay (HER) . . . . . . . . . . . . . . . . . . . . . 17
+Algoritmo 4 – Busca . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 21
+Algoritmo 5 – Loop principal . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 43
+Algoritmo 6 – Rotina de busca por um plano . . . . . . . . . . . . . . . . . . . . . . . . . 45
+Algoritmo 7 – Rotina de construção de operador . . . . . . . . . . . . . . . . . . . . . . . 45
+                                           Sumário
+
+
+
+1             Introdução . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      8
+    1.1         Justificativa . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+    1.2         Objetivo . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+    1.3         Hipótese de pesquisa . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+
+2             Fundamentação teórica . . . . . . . . . . . . . . . . . . . . . . .         12
+    2.1         Aprendizado por reforço    . . . . . . . . . . . . . . . . . . . . . . . . . 12
+      2.1.1       Q-learning . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13
+      2.1.2       Deep Q-learning . . . . . . . . . . . . . . . . . . . . . . . . . . . . 15
+      2.1.3       Hindsight Experience Replay . . . . . . . . . . . . . . . . . . . . . 16
+    2.2         Planejamento autônomo . . . . . . . . . . . . . . . . . . . . . . . . . 17
+      2.2.1       Representação conjunto teorética . . . . . . . . . . . . . . . . . . . 19
+      2.2.2       Busca . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20
+      2.2.3       Planejamento epistêmico . . . . . . . . . . . . . . . . . . . . . . . . 21
+
+3             Revisão bibliográfica . . . . . . . . . . . . . . . . . . . . . . . . .      25
+    3.1         Aprendizado por reforço multi-meta . . . . . . . . . . . . . . . . . . . 25
+    3.2         Aprendizado por reforço em ambientes abertos . . . . . . . . . . . . . 27
+    3.3         Planejamento autônomo sem observabilidade total . . . . . . . . . . . 29
+
+4             Proposta . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       31
+    4.1         Planejamento de teorias . . . . . . . . . . . . . . . . . . . . . . . . . 31
+    4.2         Arcabouço teórico . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 33
+    4.3         Questões de pesquisa . . . . . . . . . . . . . . . . . . . . . . . . . . . 36
+
+5             Resultados parciais . . . . . . . . . . . . . . . . . . . . . . . . . .        38
+    5.1         Exemplo ilustrativo: Robô de estocagem em armazém        . . . . . . . . . 38
+    5.2         Ambientes abertos com bases de dados . . . . . . . . . . . . . . . . . . 39
+      5.2.1       Premissas . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 41
+      5.2.2       Formulação do problema . . . . . . . . . . . . . . . . . . . . . . . . 42
+      5.2.3       Algoritmo proposto . . . . . . . . . . . . . . . . . . . . . . . . . . . 43
+      5.2.4       Avaliação experimental . . . . . . . . . . . . . . . . . . . . . . . . . 44
+6   Cronograma . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   47
+
+
+    REFERÊNCIAS . . . . . . . . . . . . . . . . . . . . . . . . . . .       49
+                                                                                                         8
+
+
+              1 Introdução
+
+
+                      O problema de tomada de decisão sequencial tipicamente é formulado como o
+               problema no qual um agente precisa selecionar ações no tempo com o fim de atingir
+               determinado objetivo. O efeito de uma ação tomada em um determinado instante de
+               tempo influencia o estado do agente no próximo instante de tempo. Sob essa perspectiva,
+               o problema de tomada de decisão sequencial abrange o problema de qual ação selecionar
+               em cada instante para atingir o objetivo.
+Faltou def. aqui
+na introd. o que        Dentro desse problema, um crescente número de trabalhos têm se dedicado a
+é um ambiente
+aberto.          investigar soluções de controle para o que têm sido intitulado ambientes abertos (Open-
+               ended environments) (TEAM et al., 2021; ALBRECHT et al., 2022; LIN et al., 2023). Em
+               problemas de ambientes abertos, o agente é constantemente inserido em ambientes novos
+               com o objetivo de atingir alguma tarefa. Esses ambientes abertos são diferentes entre si,
+               contudo há elementos semelhantes e compartilhados entre eles, em especial a dinâmica dos
+               ambientes é a mesma.
+                      Um exemplo ilustrativo de um ambiente aberto é o ambiente de Xland (TEAM
+              et al., 2021). Xland é um ambiente de simulação virtual tridimensional no qual vários
+               agentes competem para vencer jogos em novos mapas proceduralmente gerados. Em XLand,
+               há objetos e ferramentas que se repetem e que são utilizadas nos jogos. As regras do
+               funcionamento do ambiente emulam as regras da fı́sica do mundo real, contudo em cada
+               execução do ambiente mudam-se qual jogo está sendo jogado, a topologia do mapa sendo
+                                                                 Explicar as figuras
+               utilizado e a distribuição dos objetos nesse mapa (Figuras 1 e 2) . Os agentes de Xland
+               também possuem uma observação parcial desse ambiente e recebem como entrada imagens
+               segundo uma perspectiva de primeira pessoa.
+                      O desenvolvimento de soluções para o problema de tomada de decisão sequencial em
+               ambientes abertos é relevante pois tais ambientes refletem algumas dificuldades inerentes
+               do mundo real. O mundo real apresenta uma quantidade variada de circunstâncias e tarefas,
+               contudo há também um conjunto de regras fixas que dão luz a diversos padrões que se
+               repetem. Para resolver a tomada de decisão em ambientes abertos é necessário desenvolver
+               soluções que possuem uma adaptação rápida e que sejam capazes de resolver uma ampla
+               gama de tarefas.
+Capı́tulo 1. Introdução                                                                     9
+
+
+                                                    Figura 2 – Imagem do jogo Capture the
+Figura 1 – Imagem do jogo Stop Roll em                         flag em XLand
+           XLand
+
+
+
+
+          Fonte – Team et al. (2021)                         Fonte – Team et al. (2021)
+Faltou usar as figuras para explicar o conceito de ambientes abertos e da própria proposta.
+        Trabalhos têm atacado esse problema partindo da área de aprendizado por reforço.
+Em aprendizado por reforço, o agente precisa interagir com ambiente e aprender por meio
+da tentativa e erro como atingir os seus objetivos. Soluções de aprendizado por reforço
+para esse problema tipicamente utilizam redes neurais capazes de generalizar o controle
+para ambientes novos (ALBRECHT et al., 2022; LIN et al., 2023; TEAM et al., 2023).
+Contudo, uma grande desvantagem dessas soluções, e da área de aprendizado por reforço
+em geral, é ineficiência amostral do aprendizado (SUTTON; BARTO, 2018).
+        Uma forma de acelerar o aprendizado é por meio da adição de conhecimentos sobre
+o ambiente às soluções. Cita-se como exemplo a utilização de funções heurı́sticas (CHENG;
+KOLOBOV; SWAMINATHAN, 2021) e aprendizado por reforço com demonstrações
+humanas (HESTER et al., 2017).         … também chamado de aprendizado por imitação.
+
+        Uma outra forma de atacar o problema de tomada de decisão é por meio da
+especificação de modelos formais do ambiente e a utilização deles na busca de um plano
+para atingir os objetivos. A área que tradicionalmente tem atacado o problema de decisão
+dessa forma é a área de Planejamento Autônomo (Automated Planning) (GHALLAB; NAU;
+TRAVERSO, 2004). Diferentemente de aprendizado por reforço, planejamento autônomo
+pressupõe o conhecimento completo e exato do ambiente. Quando a especificação do
+problema não atende essa exigência, as soluções se tornam mais complexas, exigindo
+replanejamentos constantes ou planejamentos para contingências.
+        A área de aprendizado por reforço e a área de planejamento autônomo possuem
+conjuntos de dificuldades antagônicos que se originam dos diferentes pontos de partida
+de cada área. De um lado, aprendizado por reforço pressupõe um desconhecimento total
+Capı́tulo 1. Introdução                                                                10
+
+
+do ambiente, o que leva a soluções ineficientes. De outro lado planejamento autônomo
+pressupõe um conhecimento total do ambiente, o que limita a sua aplicabilidade.
+        Em ambientes abertos há uma dinâmica comum que é compartilhada. Em um nı́vel
+mais abstrato, os ambientes abertos podem ser descritos por uma linguagem formal no
+qual há objetos, agentes e obstáculos. As relações entre objetos, agentes e obstáculos
+também podem ser especificadas. Ao mesmo tempo, em um nı́vel mais concreto, o agente
+recebe como entrada obervações variadas provenientes de sensores e precisa ser capaz de
+generalizar o controle.
+        Sob essa perspectiva, o problema de decisão em ambientes abertos pode ser dividido
+de uma maneira hierárquica em dois nı́veis de controle. No alto nı́vel, o controle é
+especificado como um problema no qual o agente precisa aprender quais objetos estão
+disponı́veis no ambiente e como manipulá-los para resolver as tarefas. No baixo nı́vel, o
+problema é especificado como o problema no qual o agente precisa aprender a generalizar
+o controle partindo das observações dos sensores. Contudo soluções para esse problema
+tipicamente partem somente do baixo nı́vel para construir uma solução completa (TEAM
+et al., 2021; LIN et al., 2023; SAMVELYAN et al., 2023).
+
+
+1.1   Justificativa
+
+
+        Em ambientes abertos é possı́vel formular o problema de tomada de decisão se-
+quencial de uma maneira hierárquica na qual planejamento é utilizado no alto nı́vel e
+aprendizado por reforço é utilizado no baixo nı́vel. Tal formulação é interessante pois
+permite que o mesmo domı́nio de planejamento seja reutilizado em diversos ambientes
+distintos. Ao mesmo tempo, também possibilita que polı́ticas aprendidas por técnicas
+de aprendizado por reforço sejam reutilizadas em ambientes diferentes com observações
+parecidas.
+
+
+1.2   Objetivo
+
+
+        O objetivo desse trabalho é desenvolver uma linguagem para a especificação de
+problemas de mundo aberto que divide o problema de tomada de decisão de maneira
+hierárquica no qual no alto nı́vel o problema seja especificado por planejamento autônomo
+Capı́tulo 1. Introdução                                                                  11
+
+
+e no baixo nı́vel o problema seja especificado por aprendizado por reforço. Objetiva-se
+também o desenvolvimento de algoritmos que tomem proveito da estrutura hierárquica e
+que consigam reutilizar o mesmo domı́nio de planejamento e polı́ticas de aprendizado por
+reforço de modo a tornar o solução de novas tarefas em ambientes abertos mais rápida e
+eficiente.
+
+
+1.3   Hipótese de pesquisa
+
+
+        O desenvolvimento de uma linguagem de especificação de problemas de mundo
+aberto que divida de uma maneira hierárquica o problema de tomada de decisão - com
+planejamento no alto nı́vel e aprendizado por reforço no baixo nı́vel- permite a criação de
+algoritmos que sejam capazes de reutilizar o mesmo domı́nio de planejamento e polı́ticas
+de aprendizado por reforço de modo a tornar o solução de novas tarefas em ambientes
+abertos mais rápida e eficiente.
+                                                                                                              12
+
+
+2 Fundamentação teórica
+
+
+          Neste capı́tulo são apresentados os fundamentos teóricos das áreas de Aprendizado
+por Reforço e Planejamento Autônomo.
+
+                                                   Curioso: definir RL antes de Planejamento. Pode ser
+                                                   uma escolha …
+2.1     Aprendizado por reforço
+
+
+          A área de Aprendizado por Reforço (AR) busca resolver o problema de tomada de
+decisão sequencial no qual um agente continuamente interage com um ambiente por meio
+de ações e recebe sinais numéricos de recompensa. O objetivo final do agente é encontrar
+uma sequência de ações que maximiza o somatório das recompensas recebidas (SUTTON;
+BARTO, 2018).
+          Nessa área, tradicionalmente o formalismo de processos de decisão markovianos
+(Markov Decision Process - MDP) é utilizado para modelar o problema de tomada de
+decisão. Um MDP é definido por uma tupla M = (S, A, T, R) na qual S corresponde ao
+conjunto de estados, A ao conjunto de ações, T : S × A × S → [0, 1] à função de transição
+probabilı́stica1 e R : S × A → R à função de recompensa.
+          O agente de aprendizado por reforço interage com o ambiente em momentos de
+tempo discretos (t ∈ {0, 1, 2, ..}). A cada momento de tempo t o agente consegue perceber
+um estado do ambiente st ∈ S e executa uma ação at ∈ A no ambiente. Como consequência,
+no próximo momento de tempo ele transita para um novo estado st+1 ∈ S de acordo com
+a função de transição T e recebe uma recompensa rt = R(s, a) de acordo com a função de
+recompensa.                                                                             sem crase
+
+          Uma polı́tica para um MDP é uma função que mapeia estados à ações π : S → A e
+determina qual ação o agente deve executar dado o estado em que se encontra. O valor de
+uma determinada polı́tica em um MDP pode ser expressado por uma função V : S → R,
+denominada de função valor, que indica o valor esperado do somatório das recompensas
+acumuladas ao se executar a polı́tica π a partir de um estado s:                      [ref?]
+
+                                                   "∞                        #   Seria melhor def. V ˆ{\pi}(s)
+                                                    X
+                                       V (s) = E            rt | s0 = s, π                                   (1)
+                                                      t=0
+1
+      Nos casos em que a função de transição é determinista, a função de transição pode ser escrita como
+      T :S×A→S
+Capı́tulo 2. Fundamentação teórica                                                                     13
+
+
+        Considerando que as recompensas não são nulas, o somatório descrito acima pode
+convergir para o infinito. Assim, em aprendizado por reforço costumeiramente também se
+considera um fator de desconto γ ∈]0, 1[ que pondera as recompensas futuras de acordo
+com o momento de tempo. A fórmula para a função de valor que considera recompensas
+descontadas é:    [ref?]
+
+                                               "∞                           #
+                                                X
+                                  V (s) = E            γ t rt | s0 = s, π                                 (2)
+                                                 t=0
+        Tendo em vista objetivo de maximizar as recompensas acumuladas, o problema de
+aprendizado por reforço pode ser formulado como encontrar uma polı́tica ótima, denotada
+por π ∗ , cujo o valor seja o maior possı́vel em todos os estados. Ou seja, seja V ∗ o valor da
+polı́tica ótima então: [ref?]
+
+
+                                        V ∗ (s) = max V (s), ∀s ∈ S             Falta “. “ nas fórmulas   (3)
+                                                  π
+
+        Em geral, considera-se que o agente não possui conhecimento a priori da função de
+transição T . Com isso, existe um dilema entre exploração e explotação. De um lado o agente
+precisa explorar o ambiente a fim de descobrir ações e estados em que ele pode receber
+maiores recompensas. Do outro lado ele precisa agir de maneira gulosa para acumular o
+maior somatório de recompensas possı́vel.             , dado o conhecimento obtido nas interações anteriores.
+
+
+
+
+2.1.1 Q-learning
+
+
+        Q-learning é um algoritmo de aprendizado por reforço que permite o aprendizado do
+valor da polı́tica ótima a partir de experiências. O algoritmo mantêm estimativas do valor
+da polı́tica ótima e as atualiza iterativamente até que eventualmente haja a convergência
+para os valores ótimos (WATKINS; DAYAN, 1992).
+        Nesse algoritmo, em vez de se utilizar a função de valor V : S → R utiliza-se a
+função Q : S × A → R que mapeia um estado e uma ação para o valor das recompensas
+acumuladas partindo de um determinado estado s ∈ S, executando uma determinada ação
+a ∈ A e seguindo a polı́tica ótima π ∗ nos estados futuros. A função Q pode ser definida
+segundo a seguinte fórmula:
+
+                                                        X
+                            Q(s, a) = R(s, a) + γ               T (s, a, s′ )V ∗ (s′ )                    (4)
+                                                        s′ ∈S
+Capı́tulo 2. Fundamentação teórica                                                           14
+
+
+        Inicialmente, as estimativas dos valores da função Q são inicializadas com valores
+aleatórios para todos os estados e todas as ações. A partir de uma experiência definida
+como uma tupla (s, a, r, s′ ) é possı́vel atualizar o valor das estimativa de Q(s, a) segundo
+a regra:   [ref?]
+
+
+                                                                           
+                                                              ′   ′
+               Q(s, a) ← Q(s, a) + α r + γ max
+                                            ′
+                                               Q(s , a ) − Q(s, a) , α ∈]0, 1].                 (5)
+                                                    a ∈A
+
+        O valor α é denominado taxa de aprendizado e é um fator que pondera o valor da
+atualização. O valor r + γ maxa′ ∈A Q(s′ , a′ ) − Q(s, a) é denominado diferença temporal e
+representa o erro na estimativa.
+
+Algoritmo 1 Q-learning
+ 1: Inicialize a função Q aleatoriamente
+ 2: N ← 1
+ 3: while N < Nmax do
+ 4:     Perceba o estado st
+ 5:     Selecione uma ação de acordo com uma polı́tica π
+ 6:     Receba a recompensa rt e perceba o novo estado st+1
+ 7:     Atualize o valor de Q de acordo com a fórmula:
+ 8:     Q(st , at ) ← Q(st , at ) + α [rt + γ maxa′ ∈A Q(st+1 , a′ ) − Q(st , at )]
+ 9:     N ←N +1
+                                 Fonte – Adaptado de Sutton e Barto (2018)
+
+
+        O algoritmo Q-learning é descrito no Algoritmo 1 e é garantido que ele converge
+                                                                                [ref?]
+para os valores ótimos contanto que duas condições sejam satisfeitas. Em primeiro lugar, é
+necessário que o agente visite infinitamente todos os pares estado-ação. Em segundo lugar,
+a taxa de aprendizado α precisa variar no tempo de modo a respeitar duas fórmulas. Seja
+α0 , α1 , α2 , ... a sequência das taxas de aprendizado utilizadas, então é necessário que essa
+sequência respeite as seguintes fórmulas:         [ref?]
+
+
+                                              ∞
+                                              X
+                                                    αi = ∞                                      (6)
+                                              i=0
+
+                                             ∞
+                                             X
+                                                    αi2 < ∞                                     (7)
+                                              i=0
+
+        Tendo em vista que o aprendizado da função valor da polı́tica ótima depende
+somente que todos os estados e ações sejam visitados infinitamente, uma polı́tica qualquer
+que garanta essa condição pode ser utilizada para gerar as experiências. Em geral polı́ticas
+Capı́tulo 2. Fundamentação teórica                                                                  15
+
+                                                                     frase confusa
+                                   com
+probabilı́sticas que atribuem probabilidades diferentes de zero às ações são utilizadas 2 .
+Tipicamente também determina-se uma quantidade máxima de atualizações Nmax como
+condição de parada do algoritmo.
+        Uma vez que o valor da função Q tenha convergido para valores próximos dos
+ótimos é possı́vel extrair a polı́tica ótima para cada estado por meio da seleção da ação
+com o maior valor. Em termos formais, a polı́tica ótima para cada estado é:
+
+
+                                         π ∗ (s) = arg max Q(s, a)                                    (8)
+                                                      a∈A
+
+
+
+
+2.1.2 Deep Q-learning
+
+
+        Deep Q-Network (DQN) foi um dos primeiros algoritmos de aprendizado por reforço
+que conseguiu adaptar Q-learning para o uso com redes neurais de maneira bem sucedida
+(MNIH et al., 2013). Na formulação desse algoritmo, em vez de um estado enumerado,
+assume-se que o estado é composto por um vetor de caracterı́sticas x ∈ Rn . O objetivo do
+algoritmo é utilizar redes neurais para estimar o valor da função Q ótima a partir do vetor
+de carcterı́sticas x e ação a.
+        Antes de DQN, métodos de estimação do valor ótimo de Q utilizando redes neurais
+sofriam de instabilidades que faziam os valores divergirem. Uma das causas desse fenômeno
+é que o alvo do aprendizado da função Q depende da própria função Q, tornando o alvo
+instável. Para resolver esse problema, DQN propôs 2 modificações principais:
+
+    1. A utilização de uma memória de experiências que armazena tuplas (x, a, x′ ), x, x′ ∈
+       Rn , a ∈ A percebidas pelo agente durante a interação com o ambiente. Essa memória
+       é posteriormente utilizada para amostrar as instâncias de aprendizado.
+    2. O congelamento dos pesos da rede neural utilizados para gerar o alvo do aprendizado.
+       Periodicamente esses pesos congelados eram substituı́dos pelos pesos da rede neural
+       que estava aprendendo com as experiências.
+2
+    Uma polı́tica probabilı́stica pode ser expressada como uma função π : S × A → [0, 1] que atribui uma
+    probabilidade para cada ação em cada estado
+Capı́tulo 2. Fundamentação teórica                                                        16
+
+
+Algoritmo 2 Deep Q-Network (DQN)
+ 1: Inicialize a memória de experiências D com capacidade N
+ 2: Inicialize a rede neural de ação-valor Q (rede principal) com pesos aleatórios θ
+ 3: Inicialize a rede alvo Q̂ com pesos θ − ← θ
+ 4: for episódio = 1 até M do
+ 5:     Perceba o estado x0
+ 6:     for t = 1 até T do
+ 7:         Com probabilidade ϵ, selecione uma ação aleatória at
+ 8:         Senão, selecione at = maxa Q(ϕ(st ), a; θ)
+ 9:         Execute a ação at no ambiente e receba a recompensa rt e o próximo estado
+    xt+1
+10:         Armazene a transição (xt , at , rt , xt+1 ) em D
+11:         Amostre um mini-lote aleatório de transições (xj , aj , rj , xj+1 ) de D
+12:         if o episódio termina no passo j + 1 then
+13:             Defina yj = rj
+14:         else
+15:             Defina yj = rj + γ maxa′ Q̂(xj+1 , a′ ; θ− )
+16:         Realize um passo de descida de gradiente em relação aos pesos θ utilizando a
+    perda:
+             L(θ) = (yj − Q(xj , aj ; θ))2
+17:         A cada C passos, atualize a rede alvo: θ− ← θ
+                                Fonte – Adaptado de Mnih et al. (2013)
+
+
+        As modificações traziam os seguintes benefı́cios: A memória de experiências permitia
+amostrar para o aprendizado experiências menos correlacionadas temporalmente; e o
+congelamento dos pesos permitia gerar um alvo de aprendizado fixo.
+
+
+2.1.3 Hindsight Experience Replay
+
+
+        Hindsight Experience Replay (HER) é um meta-algoritmo que adapta algoritmos
+de aprendizado por reforço para o cenário multi-meta, promovendo uma aprendizado mais
+eficiente em termos amostrais (ANDRYCHOWICZ et al., 2017). Em HER, considera-se
+que há diversas metas possı́veis, cada uma com uma função de recompensa correspondente,
+e que o objetivo do aprendizado é aprender uma única polı́tica condicionada na meta
+capaz de resolver todas as metas.          (como em planejamento para multi-objetivos, nem sempre
+                                           é possível obter um plano que satisfaz todas as metas )
+        Formalmente, seja G um conjunto de metas possı́veis, então para cada meta g ∈ G
+associa-se para cada meta uma função de recompensa R : S × A × G → R. O objetivo
+do aprendizado é aprender o valor da função ótimo Q : S × A × G → R que maximiza o
+somatório das recompensas descontadas condicionados em cada meta.
+Capı́tulo 2. Fundamentação teórica                                                          17
+
+
+         HER também faz uso de uma memória de experiências assim como DQN. O
+algoritmo assume que é possı́vel ter acesso a priori às funções de recompensa associadas
+às metas. Com isso é possı́vel realizar uma amostragem retroativa na qual tuplas de
+experiências passadas são modificadas para simular as recompensas recebidas caso o agente
+estivesse resolvendo outra meta.
+         Seja s ∥ g o estado s ∈ S concatenado com a meta g ∈ G, então dado a transição
+(s ∥ g, a, r, s′ ∥ g) com a ∈ A e r = R(s, a, g) e uma nova meta g ′ ∈ G é possı́vel gerar a
+transição modificada (s ∥ g ′ , a, r′ , s′ ∥ g ′ ) onde r′ = R(s, a, g ′ ).
+
+Algoritmo 3 Hindsight Experience Replay (HER)
+ 1: Inicialize o buffer de repetição D
+ 2: Inicialize os parâmetros do algoritmo de AR escolhido
+ 3: for episódio = 1 até M do
+ 4:     Selecione um objetivo real g e um estado inicial s1
+ 5:     for t = 1 até T do
+ 6:         Selecione ação at ← π(st ∥ g)                              ▷ ∥ denota concatenação
+ 7:         Execute a ação at e observe o próximo estado st+1
+ 8:     for t = 1 até T do
+ 9:         rt ← R(st , at , g)
+10:         Armazene a transição padrão (st ∥ g, at , rt , st+1 ∥ g) em D
+11:                                                   ▷ Amostragem Hindsight (Retroativa)
+12:          Selecione um conjunto de objetivos adicionais G′
+13:          for cada g ′ em G′ do
+14:              r′ ← R(st , at , g ′ )
+15:              Armazene a transição modificada (st ∥ g ′ , at , r′ , st+1 ∥ g ′ ) em D
+16:     for passo = 1 até K do
+17:         Amostre um mini-lote aleatório de transições de D
+18:         Otimize a rede neural aplicando o passo de gradiente do algoritmo básico de
+      AR escolhido
+                             Fonte – Adaptado de Andrychowicz et al. (2017)
+
+
+         Em HER, propõe-se que tanto as transições reais (amostradas junto com o ambiente)
+quanto as transições modificadas sejam utilizadas para o treinamento dos algoritmos de
+AR, com isso proporciona-se uma maior reutilização das experiências no aprendizado.
+
+
+2.2    Planejamento autônomo
+
+
+         A área de planejamento autônomo (também chamada de planejamento clássico)
+busca desenvolver métodos de resolver o problema de tomada de decisão sequencial que
+Capı́tulo 2. Fundamentação teórica                                                        18
+                                   Excelente livro de fundamentos, porém um pouco desatualizado
+
+são independentes ao domı́nio de aplicação (GHALLAB; NAU; TRAVERSO, 2004). Há 3
+formas clássicas de representar os domı́nios:
+
+   1. Representação conjunto teorética (Set-theoretic) - O estado é representado por um
+       conjunto de proposições
+   2. Representação clássica - O estado é descrito por um conjunto de literais de lógica de
+       primeira ordem e conectivos lógicos.
+   3. Representação de variável-estado (state variable) - O estado é representado por um
+       conjunto de variáveis de estado e uma função parcial que mapeia essas variáveis a
+       valores.
+
+        Todas as três formas clássicas de representação de planejamento são igualmente
+expressivas, ou seja conseguem representar os mesmos problemas, e há algoritmos que
+                                    Nem sempre …. de 2 para 1 gera uma explosão combinatória
+traduzem uma forma na outra com no máximo um aumento linear do tamanho da
+representação. A preferência da utilização de um tipo de representação em detrimento de
+outra depende exclusivamente do domı́nio de aplicação, pois alguns domı́nios são mais
+facilmente expressos em um tipo de representação do que outros.        em geral isso não é verdade
+
+        Com a forma de representação definida, é possı́vel especificar um problema de
+planejamento. Esse problema é então traduzido em um sistemadetransição estado (state-
+transition system) que é utilizado para a realização da busca por um plano. Formalmente,
+               de
+um sistema transição estado é uma tupla Σ = (S, A, E, T ), onde S é o conjunto de estados,
+A é o conjunto de ações, E é o conjunto de eventos e T : S × A × E → 2S é a função de
+                                                                               Considera que o sistema
+transição.         faltou explicar “eventos exógenos”, eventos
+                                                                               pode ser det. ou não-det
+                     fora do controle do agente
+        O modelo restrito (restricted model) de planejamento é o modelo conceitual que
+especifica as premissas básicas necessárias para o planejamento em sistemas transição
+estado, essas premissas são:
+
+   1. O sistema Σ é finito
+   2. O sistema Σ é completamente observável
+   3. O sistema Σ é determinı́stico, ou seja a função de transição mapeia para somente
+       um próximo estado
+   4. O sistema Σ é estático, ou seja o conjunto de eventos E é vazio e o estado do sistema
+       não muda sem que o agente tenha executado uma ação
+   5. O planejador lida somente com metas especificadas por um estado sg ∈ S ou por
+       um subconjunto de estados Sg ⊂ S.
+Capı́tulo 2. Fundamentação teórica                                                             19
+
+
+   6. A solução do problema é uma sequencia linearmente ordenada e finita de ações
+   7. O tempo é implı́cito, ou seja as ações ocorrem de maneira instantânea.
+   8. Não há mudanças no sistema Σ enquanto o planejador está planejando.
+
+
+2.2.1 Representação conjunto teorética            para o modelo restrito, isto é, planejamento clássico
+
+
+
+
+        Nesta seção, seguimos Ghallab, Nau e Traverso (2004) para definir os conceitos de
+planejamento. Nas definições, assume-se um conjunto de proposições P para apresentar a
+representação conjunto teorética de planejamento.
+        Definição 1 (Estado de planejamento): Um estado de planejamento s ∈ S
+é um conjunto de proposições que são considerados verdadeiros. O conjunto de estados
+S é igual a um subconjunto de P (ou seja, S ⊂ 2P ). Dentro desta definição, assume-se
+implicitamente a Closed World Assumption (Premissa do Mundo Fechado), a qual afirma
+que toda proposição não presente em s é necessariamente falsa.
+        Definição 2 (Operator): Um operador o ∈ O é definido como uma tupla o =
+(P re, Ef f + , Ef f − ) onde P re, Ef f + , Ef f − ∈ 2P . O conjunto P re é denominado como o
+conjunto de precondições, e Ef f + e Ef f − são denominados como o conjunto de efeitos
+positivos e o conjunto de efeitos negativos, respectivamente. Dado um estado s e um
+operador o = (P re, Ef f + , Ef f − ), o operador o é aplicável em s se e somente se P re ⊆ s.
+O resultado desta aplicação é um novo estado s∗ ∈ S :
+
+
+                                        s∗ = (s − Ef f − ) ∪ Ef f+
+
+        Definição 3 (Função de transição): A função de transição δ : S × O → S
+mapeia um estado s ∈ S e um operador o ∈ O para a aplicação de o em s se o operador o
+for aplicável em s. Caso contrário, a função é indefinida.
+        Definição 4 (Domı́nio de planejamento): Um domı́nio de planejamento na
+linguagem L é definido como uma tupla D = (S, O, δ) onde P é um conjunto finito de
+proposições, S é o conjunto de estados, O é o conjunto de operadores, e δ : S × O → S é a
+função de transição entre estados.
+        Definição 5 (Problema de Planejamento): Um problema de planejamento
+é uma tupla P = (D, s0 , g) onde D é um domı́nio de planejamento, s0 ∈ S é o estado
+inicial e g ∈ S é o estado meta. A solução de um problema de planejamento consiste
+Capı́tulo 2. Fundamentação teórica                                                          20
+
+
+em encontrar uma sequência de operadores plan = o1 , o2 , . . . , on tal que a aplicação
+sequencial dos operadores, partindo do estado inicial, eventualmente leve ao meta (ou seja,
+g ⊆ δ(δ(s0 , o1 ), . . . , on )).
+
+
+2.2.2 Busca
+
+
+         Uma forma tradicional de encontrar planos que resolvem o problema de planejamento
+é por meio de busca (GHALLAB; NAU; TRAVERSO, 2004; RUSSELL; NORVIG, 2020).
+O processo de busca começa em um estado inicial so ∈ S e expande iterativamente para
+novos estados alcançáveis a partir de s0 . Diz-se que um estado s′ é sucessor de um estado
+s se existe algum operador o ∈ O tal que s′ = δ(s, o).
+         O processo de busca envolve uma fronteira de estados não visitados e um conjunto
+de estados já visitados. A fronteira normalmente é modelada por meio de uma lista ou
+fila. Inicialmente o conjunto de estados visitados é inicializado com vazio e a fronteira é
+iniciada com o par composto pelo estado inicial s0 e o plano vazio.
+         O processo de busca prossegue então com a repetição um laço que que executa as
+seguintes instruções:
+
+   1. Retira o próximo par (s, plano) da fronteira
+   2. Verifica se s é igual ao estado meta g.
+   3. Se s = g então retorna o plano plano
+   4. Se s ̸= g então verifica todos os sucessores possı́veis de s. Para cada sucessor s′ de s,
+       verifica se s′ não foi visitado. Se s′ não foi visitado, então marca s′ como visitado, e
+       insira na fronteira o par composto pelo estado s e o plano parcial estendido com o
+       operador executado.
+
+         Dentro do algoritmo de busca há diferentes estratégias que podem ser aplicadas
+para o processo de expansão de estados, cada estratégia com propriedades distintas. Busca
+em Largura (Breadth First Search) e Busca em Profundidate (Depth First Search) são as
+duas estratégias mais famosas.
+Capı́tulo 2. Fundamentação teórica                                                   21
+
+
+Algoritmo 4 Busca
+ 1: Inicialize a estrutura de dados da fronteira F
+ 2: Inicialize o conjunto de estados visitados V ← ∅
+ 3: Insira o par (s0 , plano vazio) na fronteira F
+ 4: Adicione s0 ao conjunto de visitados V
+ 5: while F não estiver vazia do
+ 6:     Remova o próximo par (s, plano) da fronteira F
+ 7:     if s = g then
+ 8:         return plano
+ 9:     for o ∈ O, tal que o é aplicável em s do
+10:         s′ ← δ(s, o)
+11:         if s′ ∈
+                  / V then
+12:             Adicione s′ ao conjunto de visitados V
+13:             Crie novo plano estendido plano′ ← plano + [o]
+14:             Insera o par (s′ , plano′ ) na fronteira F
+15: return plano vazio
+                              Fonte – Adaptado de Russell e Norvig (2020)
+
+
+        Em busca em largura, a estratégia de expansão consiste em primeiramente remover
+os estados sucessores do estado inicial, e em seguida, os sucessores desses sucessores, e
+assim por diante até que a meta seja alcançada. Por meio dessa estratégia é possı́vel
+encontrar as soluções que atingem a meta na menor quantidade de passos.
+        Em busca em profundidade, a estratégia de expansão consiste em expandir os
+estados mais distantes do estado inicial primeiro. Com essa estratégia, não consegue-se a
+garantia da menor quantidade de passos. Contudo o algoritmo pode com sorte encontrar a
+meta em um menor quantidade de iterações.
+
+
+2.2.3 Planejamento epistêmico
+
+
+        Planejamento epistêmico é uma subárea de planejamento autônomo que remove
+a premissa de observabilidade total do sistema e propõe uma formulação do problema
+na qual o planejamento é realizado a partir do que o agente sabe ou acredita sobre o
+sistema (BOLANDER, 2017; BURIGANA; FABIANO, 2026). Em planejamento epistêmico
+é adicionada mais uma camada de complexidade na qual o agente precisa raciocinar ao
+mesmo tempo sobre o efeito de suas ações e sobre o que ele sabe sobre o sistema.
+        Epistemic Planning Domain Definition Language (EPDDL) é uma linguagem de
+especificação de problemas de planejamento epistêmico (BURIGANA; FABIANO, 2026).
+Em EPDDL, os estados são representados por modelos de lógica modal, os operadores
+Capı́tulo 2. Fundamentação teórica                                                         22
+
+
+modificam os modelos de acordo com conjunto de eventos observados, e a meta é especificada
+por uma fórmula de lógica modal. No restante dessa seção é apresentado brevemente o
+formalismo de EPDDL.
+        Lógica Modal Lógica modal é uma variação de lógica proposicional que permite
+especificar proposições sobre o que é sabido ou acreditado. A sintaxe de lógica modal é
+formada pelos operadores tradicionais de lógica proposicional - ∧ (conjunção), ∨ (disjunção)
+e ¬ (negação) - acrescentada dos operadores modais □ (necessidade) e ♢ (possibilidade).
+Formalmente, dado um conjunto de proposições P, a sintaxe de lógica modal é definida
+pela seguinte gramática:
+
+
+                             ψ := ¬ψ | ψ1 ∧ ψ2 | □ψ | p, onde p ∈ P.
+
+        Os operadores de disjunção e possibilidade são definidos em termos dos demais
+operadores. A disjunção é definida como ψ1 ∨ ψ2 = ¬(¬ψ1 ∧ ¬ψ2 ) e a possibilidade é
+definida como ♢ψ = ¬□¬ψ. No contexto de planejamento epistêmico, o operador □ é
+utilizado para denotar o que é conhecido pelo agente, ou seja □p significa que o agente
+sabe que p.
+        A semântica de uma fórmula de lógica modal é definida por modelos de Kripke.
+Um modelo de Kripke é definido pela tupla M = (W, R, L) onde W é um conjunto de
+mundos possı́veis, R ⊆ W × W é conjunto das relações de acessbilidade entre mundos, e
+L : W → 2P é a função de rotulamento dos mundos. Dentro dessa semântica é possı́vel
+associar um mundo possı́vel com o estado clássico de planejamento. A função de rotulamento
+dos mundos indica quais são as proposições verdadeiras em cada mundo. A relação de
+acessibilidade denota noção de possibilidade entre dois mundos. Se determinada proposição
+p ∈ P é verdadeira em um mundo acessı́vel a partir de w ∈ W , então significa que p é
+possı́vel em w (ou seja ♢p).
+        Dado um modelo de Kripke M , o valor de verdade de uma fórmula modal ψ é
+depende de um mundo designado wd ∈ W e é especificado pela seguinte recursão:
+
+   1. (M, wd ) |= p iff p ∈ L(wd )
+   2. (W, wd ) |= ¬ψ iff (W, wd ) ̸|= ψ
+   3. (W, wd ) |= ψ1 ∧ ψ2 iff (W, wd ) |= ψ1 e (W, wd ) |= ψ2
+   4. (W, wd ) |= □ψ iff ∀v ∈ W, (wd , v) ∈ R, (W, v) |= ψ
+Capı́tulo 2. Fundamentação teórica                                                       23
+
+
+        A semântica de lógica modal estende a semântica de lógica proposicional adicionando
+a regra de que □p é verdadeira em wd se e somente se p é verdadeiro em todos os mundos
+acessı́veis a partir de wd .
+
+Figura 3 – Representação gráfica de um estado epistêmico no qual w1 é o mundo designado.
+
+
+
+
+                                   Fonte – Burigana e Fabiano (2026)
+
+
+        Estado epistêmico Um estado epistêmico em EPDDL é definido pela tupla
+s = (M, Wd ) onde M é um modelo de Kripke e Wd é conjunto de mundos designados (Figura
+4). Dado uma fórmula ψ, afirma-se que ψ é verdadeira em s se ∀wd ∈ Wd , (M, wd ) |= ψ.
+        Modelo de eventos Seja L o conjunto de fórmulas de lógica modal bem formadas.
+Um modelo de eventos é definido pela tupla A = (E, Q, pre, post) onde E é um conjunto
+não vazio de eventos, Q ⊆ 2E×E é função de acessibilidade dos eventos, pre : E → L é
+a função que associa cada evento a sua precondição e post : E × P → L é a função que
+associa cada evento a sua poscondição.
+        Ação epistêmica Uma ação epistêmica é definida pela tupla α = (A, Ed ) onde A é
+um modelo de eventos e Ed ) é o conjunto de eventos designados. Dado um estado epistêmico
+s = ((W, R, L), wd ) e uma ação epistêmica α = (A, Ed ), o produto de atualização de s e a
+gera o novo estado epistêmico s ⊗ α = ((W ′ , R′ , L′ ), wd′ ) onde:
+
+   1. W ′ = {(w, e) ∈ W × E | (M, w) |= pre(e)}
+   2. R′ = {((w, e), (v, f )) ∈ W ′ × W ′ | (w, v) ∈ R e (e, f ) ∈ Q}
+   3. L′ ((w, e)) = {p ∈ P | (M, w) |= post(e, p)}
+   4. Wd′ = {(w, e) ∈ W ′ | w ∈ Wd e e ∈ Ed }
+
+        A aplicação de uma ação epistêmica gera um novo conjunto de mundos possı́veis
+W ′ que é um subconjunto do produto cartesiano do conjunto de mundos possı́veis W e
+Capı́tulo 2. Fundamentação teórica                                                              24
+
+
+o conjunto de eventos possı́veis E tal que (M, w) |= pre(e), w ∈ W, e ∈ E. Essa operação
+seleciona somente os mundos possı́veis do estado inicial que satisfazem a precondição de
+algum evento possı́vel. A relação de acessibilidade de eventos Q redefine as novas conexões
+entre mundos conectando todos os novos mundos possı́veis em W ′ com os eventos definidos
+por Q. O rótulo dos novos mundos possı́veis de W ′ é definido pela função post e o novo
+conjunto de mundo designados é formado por todos os elementos de W ′ que possuem um
+mundo designado w ∈ Wd e um evento designado e ∈ Ed .
+        Por meio desse formalismo de ações epistêmicas é possı́vel especificar o efeito de
+ações não determinı́sticas (por meio da especificação de vários eventos designados) e o
+efeito de ações puramente epistêmicas, nas quais o estado do ambiente não muda mas o
+conhecimento do agente sobre esse mundo é atualizado.
+        Problema de planejamento epistêmico Um problema de planejamento epistêmico
+é composto por uma tupla Pep = (s0 , Act, ψg ) onde s0 = (M, Wd ) é o estado epistêmico ini-
+cial, Act é o conjunto de ações epistêmicas e ψg é uma fórmula de lógica modal especificando
+a meta. A solução para um problema de planejamento epistêmico é uma sequencia de ações
+epistêmicas plan = α1 , α2 , . . . , αn tal que α1 é aplicável em s0 e s0 ⊗α1 ⊗α2 ⊗. . .⊗αn |= ψg .
+                                                                                           25
+
+
+3 Revisão bibliográfica
+
+
+       Neste capı́tulo é apresentada uma revisão bibliográfica sobre trabalhos relacionados
+com a proposta de pesquisa. A primeira seção trata do tema de aprendizado por reforço
+multi-meta. A segunda seção trata do tema de aprendizado por reforço em ambientes
+abertos. A terceira seção apresenta alguns trabalhos de planejamento autônomo sem
+observabilidade total.
+
+
+3.1   Aprendizado por reforço multi-meta
+
+                                                                         que
+       Em aprendizado por reforço multi-meta, em vez de considerar há somente uma
+função de recompensa, considera-se que há diferentes metas, cada uma com sua função de
+recompensa, e que o objetivo do agente é aprender a resolver um conjunto de metas.
+       Uma forma comum de especificação de metas considera que cada meta é um
+elemento único de um conjunto enumerável finito de metas G = {g1 , g2 , . . . , gn } (TEH et
+al., 2017; ANDRYCHOWICZ et al., 2017; CHO; JUNG; SUNG, 2022). Contudo, trabalhos
+da literatura já propuseram considerar outras formas de especificação de meta tais como
+instruções em linguagem natural (ZHOU; SMALL, 2020) e fórmulas de lógica linear
+temporal (VAEZIPOOR et al., 2021).
+       Dentro da literatura, o problema de aprendizado por reforço têm sido formulado sob
+diferentes perspectivas. A maior parte dos trabalhos consideram a formulação do problema
+na qual o espaço de estados e espaço de ações são compartilhados, mas cada meta g ∈ G é
+associada a uma função de transição e a uma função de recompensa diferente (ESPEHOLT
+et al., 2018; TEH et al., 2017; CHO; JUNG; SUNG, 2022; REED et al., 2022).
+       Em Cheng et al. (2023), além da funções de recompensa e função de transição
+considera-se que tanto as dimensionalidades do espaço de estado quanto do espaço ação
+também mudam de acordo com a tarefa. Para solucionar o problema é proposto uma rede
+neural baseada em atenção que possui um submódulo que traduz pares de estados e ação
+(s, a) em uma representação latente comum.
+       Em Sodhani, Zhang e Pineau (2021) o problema é formulado por um processo de
+decisão markoviano contextual, no qual o espaço de ações é compartilhado, mas o espaço
+de estados, a função de transição e a função de recompensas dependem de uma variável de
+contexto. Apesar do espaço de estados ser diferente para cada tarefa, assume-se que os
+Capı́tulo 3. Revisão bibliográfica                                                          26
+
+
+conjuntos de estados são subconjuntos de dimensionalidade reduzida de um único original
+conjunto de estados de dimensionalidade maior.
+        Um outro grupo de trabalhos considera uma versão mais restrita do problema de
+aprendizado por reforço multi-tarefa na qual o espaço de estados, o espaço de ações e a
+função de transição são compartilhados, somente variando a função de recompensa de uma
+tarefa para outra (ANDRYCHOWICZ et al., 2017; VAEZIPOOR et al., 2021; ILLANES et
+al., 2020). O algoritmo HER apresentado no capı́tulo de fundamentação teórica faz parte
+desse grupo de trabalhos.
+        Soluções para o problema tipicamente utilizam redes neurais, com abordagens que
+variam tanto na arquitetura da rede quanto no esquema de treinamento. As redes neurais
+têm alcançado sucesso na resolução desse problema principalmente por sua capacidade de
+gerar um espaço de representação comum que pode ser reutilizado por polı́ticas diferentes
+(LI et al., 2025).
+        Um grande conjunto de soluções faz o uso de arquiteturas modulares de redes
+neurais que objetivam melhorar as capacidades de generalização das redes com um módulo
+especı́fico para processar a meta (CHO; JUNG; SUNG, 2022; HE et al., 2023; VAEZIPOOR
+et al., 2021; SODHANI; ZHANG; PINEAU, 2021).
+        Em Cho, Jung e Sung (2022) é proposto uma arquitetura modular em que separa a
+rede em um modulo que busca aprender uma representação latente para meta e um módulo
+utilizado para o aprendizado da polı́tica. Para evitar a transferência negativa na qual o
+alguma meta possui um gradiente muito diferente do gradiente médio da atualização, é
+proposto um mecanismo de seleção que filtra somente as metas com gradientes benéficos
+para atualização. Além disso propôs-se também uma função objetivo especı́fica condicionada
+nas metas benéficas exclusiva para o módulo de aprendizado de metas.
+        Em Teh et al. (2017) é proposto uma algoritmo intitulado Distral que busca aprender
+uma única polı́tica compartilhada destilada π0 capaz de generalizar comportamentos
+comuns em todas as tarefas. Para tal é proposto uma função objetivo que além de
+maximizar os somatório das recompensas acumuladas descontadas também possui um
+fator de penalidade proporcional a distância KL entre a polı́tica distilada π0 e a polı́tica
+especı́fica da tarefa πi .
+        Em ambientes onde há metas com diferentes nı́veis de dificuldade surge o problema
+de como sequenciar as metas com o objetivo de diminuir o tempo de aprendizado. O
+campo de Aprendizado de Currı́culo (Curriculum Learning) (NARVEKAR et al., 2020;
+Capı́tulo 3. Revisão bibliográfica                                                            27
+
+
+CHO et al., 2024) trata de formalizar e buscar soluções para esse problema. Trabalhos em
+aprendizado por currı́culo tipicamente formulam o problema de seleção de currı́culo de
+maneira hierárquica na qual há um treinador e um aprendiz. O treinador utiliza métricas
+de desempenho do agente (aprendiz), tais como a taxa de sucesso em tarefas e o gradiente
+da função valor e polı́ticas do aprendiz (CHO et al., 2024), para determinar o nı́vel de
+dificuldade das tarefas e seleciona as tarefas mais fáceis para serem aprendidas primeiro.
+
+
+3.2   Aprendizado por reforço em ambientes abertos
+
+                  deveria ter definido antes …
+        Ambientes abertos (Open-ended environments) são ambientes que simulam mundos
+                       ???
+virtuais proceduralmente gerados nos quais os agentes são encarregados de resolver tarefas
+variadas (TEAM et al., 2021; ALBRECHT et al., 2022; LIN et al., 2023). A natureza
+aberta desses ambientes refere-se a uma estrutura composicional que os mundos, objetos e
+tarefas podem ser organizadas dando luz a uma quantidade vastı́ssima de possibilidades.
+        Os ambientes abertos desenvolvidos tipicamente emulam uma simulação do mundo
+real que possui objetos e regras fı́sicas de interação entre os objetos. A especificação desses
+ambientes tipicamente é dada por um conjunto de hiperparâmetros que indicam a topologia
+do mundo, a distribuição dos objetos nesse mundo, a disposição dos agentes nesses mundos
+e as tarefas para serem resolvidas por esses agentes. A partir desses parâmetros a dinâmica
+do mundo é computada segundo as instruções do simulador.          [ref?]
+
+        Em ambientes abertos, os agentes possuem uma observação parcial do ambiente.
+Os agentes tipicamente recebem observações sobre a perspectiva de primeira pessoa. As
+observações são compostas por pixeis que representam o que o agente consegue ver. Dentro
+dessa observação de primeira pessoa os objetos do mundo são representados de maneira
+igual, independentemente do conjunto de hiperparâmetros do ambiente. Com isso há uma
+regularidade entre ambientes na qual os objetos são representados da mesma forma e
+seguem a mesma regra de interação.
+        Em Team et al. (2021) é proposto o ambiente Xland. Em Xland é simulado um
+mundo tridimensional populado por múltiplos agentes que interagem entre si para jogar
+diversos jogos. Os jogos tipicamente envolvem a manipulação de objetos como por exemplo
+o jogo de captura de bandeira e jogos nos quais os agentes têm que posicionar alguns
+Capı́tulo 3. Revisão bibliográfica                                                          28
+
+
+objetos próximos uns aos outros. Os jogos variam em nı́vel de dificuldade e podem ser
+cooperativos ou competitivos (nos quais os agentes competem entre si).
+        Cada jogo é especificado por um conjunto de metas G = {g1 , g2 , . . . , gn } em que
+cada a agente i recebe a meta gi . As metas são representadas por fórmulas proposicionais
+de predicados possı́veis. Quando um determinado agente atinge a meta ele é recompensado
+com o valor 1, caso ele falhe ele recebe 0.
+        Os autores de Xland propõem uma formulação de aprendizado por reforço para o
+problema. A solução baseia-se em 3 componentes principais:
+
+   1. A criação de uma população de agentes treinados em paralelo. Cada agente é uma
+       rede neural profunda treinada pra maximizar as recompensas da tarefa dada,
+   2. A utilização do percentil normalizado do desempenho da população em um con-
+       junto de validação para dinamicamente gerar um currı́culo de novas tarefas para o
+       aprendizado,
+   3. A realização de um progressão geracional de treino no qual novas gerações são geradas
+       a partir de agentes de gerações passadas.
+
+        Como resultado foi empiricamente testado que os agentes desenvolvidos dessa forma
+eram capazes de resolver novas tarefas em novos ambientes não vistos anteriormente.
+Além disso, foi constatado que esses agentes haviam desenvolvido capacidades básicas de
+manipulação de ferramentas que eram reutilizadas.
+        Em Team et al. (2023) é proposto uma nova versão de Xland intitulada Xland
+2. Xland 2 possui todas funcionalidades de Xland, mas o estende adicionando um novo
+sistema de combinação de objetos. Com esse novo sistema, objetos básicos de Xland podem
+ser combinados para criar novos objetos. Essa modificação adicionou uma camada de
+dificuldade adicional ao problema no qual os agentes precisam aprender a combinar os
+objetos para resolver os jogos.
+        A solução proposta para treinar os agentes em Xland 2 se baseia fortemente na
+solução anterior, sendo que o mesmo processo de treino geracional é utilizado. Contudo
+o trabalho modifica o algoritmo de aprendizado por reforço usado e as arquiteturas das
+redes neurais dos agentes. O trabalho utilizou redes neurais com arquitetura transformer e
+o algoritmo Muesli de aprendizado por reforço.
+Capı́tulo 3. Revisão bibliográfica                                                         29
+
+
+        Como principal resultado, foi demonstrado que os agentes desenvolvidos com essa
+abordagem eram capazes de aprender com poucos episódios novas regras de combinação
+de objetos.
+        Em Lin et al. (2023) é proposto MCU (Minecraft Universe) um ambiente aberto
+baseado no jogo Minecraft. Diferentemente de Xland que é um ambiente aberto pro-
+prietário, MCU é um ambiente aberto de código aberto. Em Minecraft é simulado um
+mundo tridimensional composto por blocos onde o jogador tem que combinar itens para
+eventualmente lutar com o inimigo final do jogo - O enderdragon. Itens mais complexos
+são feitos a partir de itens mais básicos. Para vencer o jogo, jogadores precisam a aprender
+a resolver várias tarefas que incluem a coleta de recursos básicos, a combinação desses
+recursos em itens complexos, a organização de inventários e a luta com inimigos.
+        Em MCU as observações são as próprias capturas de tela de primeira pessoa do jogo,
+e as ações possı́veis são movimentos do teclado e mouse. As metas de MCU especificam
+um situação que o agente precisa alcançar no jogo, por exemplo ”minerar grama com as
+próprias mãos”.
+        Para resolver o problema de aprendizado em MCU, os autores propuseram utilizar
+uma rede neural prétreinada a partir de vı́deos Minecraft e calibrada com um algoritmo
+de aprendizado por reforço com o objetivo de coletar diamantes.
+
+
+3.3   Planejamento autônomo sem observabilidade total       (com observabilidade parcial)
+
+
+
+        O modelo restrito de planejamento autônomo considera a premissa de observabi-
+lidade total do sistema (GHALLAB; NAU; TRAVERSO, 2004). Contudo essa premissa
+restringe a aplicabilidade de planejamento em vários problemas do mundo real. Diversos
+trabalhos na literatura propuseram alternativas de planejamento sem observabilidade total.
+        Em planejamento conformante (Conformant Planning) é formulado o problema de
+planejamento no qual o agente possui incertezas sobre o estado inicial mas precisa encontrar
+um plano que satisfaça a meta que seja aplicável a partir de todos os estados iniciais
+possı́veis (BONET, 2010). O agente não é capaz de perceber o estado real do ambiente em
+nenhum momento durante o planejamento. A incerteza sobre o estado é modelada por um
+conjunto de estados de crença, com cada estado de crença correspondendo a um estado de
+planejamento clássico.
+Capı́tulo 3. Revisão bibliográfica                                                     30
+
+
+        Em planejamento contingente (Contingent Planning), o arcabouço de planejamento
+clássico é estendido com ações sensoriais (TO; PONTELLI; SON, 2011). O agente, além de
+poder selecionar entre os operadores clássicos de planejamento, pode selecionar entre um
+conjunto de observações Ω para fazer. Cada observação ω ∈ Ω é uma tupla ω = (pre, o)
+onde pre ∈ 2P é um conjunto de literais representando a precondição e o ∈ P é uma
+proposição que é observada com a ação. Ao executar uma observação o agente recebe uma
+resposta do ambiente informando se a proposição observada é verdadeira ou falsa, contudo
+o agente não consegue saber esse resultado a priori.
+        Em planejamento epistêmico, o planejamento é formulado em termos do que o agente
+sabe ou acredita sobre o ambiente (BURIGANA; FABIANO, 2026). Como apresentado
+no capı́tulo de fundamentação teórica, os estados de planejamento são representados por
+modelos de lógica modal, os operadores são especificados a partir de um conjunto de
+eventos observados e a meta é especificada por uma fórmula de lógica modal.
+                                                                                               31
+
+
+4 Proposta
+
+
+       Neste capı́tulo é apresentada a proposta de pesquisa. Na primeira seção é apresentado
+o formalismo de planejamento de teorias, uma adaptação de planejamento clássico que se
+estende para o cenário de informação parcial. Na segunda seção é proposto o arcabouço
+teórico que divide o controle em ambientes abertos em dois nı́veis de abstração. Por fim na
+terceira seção são discutidas questões abertas de pesquisa e alternativas para solucioná-las.
+
+
+4.1   Planejamento de teorias
+       Senti falta as referências sobre o trabalho do Hector Geffner sobre conformant planning.
+       Em planejamento conformante, planejamos para realizar novas observações.
+
+       Para formular a noção de planejamento com informação parcial é proposto o
+                 Este é um nome novo?
+formalismo de planejamento de teorias. O planejamento de teorias é construı́do a partir de
+uma modificação de definições de planejamento clássico.
+       A ideia chave por trás da formulação consiste em reinterpretar o estado clássico de
+planejamento trocando a premissa do mundo fechado (que afirma que toda proposição não
+presente no estado é falsa) pela premissa do mundo aberto (Open World Assumption). De
+acordo com a premissa do mundo aberto, se um predicado não é explicitamente afirmado
+no estado o ele é desconhecido.
+       No restante dessa seção são apresentadas as definições de planejamento de teo-
+rias. Semelhantemente ao cenário clássico, assumimos a existência de uma linguagem de
+proposições P para as nossas definições.
+       Definição 6 (Teoria): Uma teoria é definida como uma tupla Γ = (Γ+ , Γ− ) onde
+Γ+ , Γ− ∈ 2P e Γ+ ∩ Γ− = ∅. A definição de teoria visa ser uma contraparte de informação
+parcial da representação clássica de estado. O conjunto Γ+ é denominado a parte positiva
+                                                                      consideradas verdadeiras
+                                                      as
+da teoria e Γ− a parte negativa. Dentro de Γ+ estão os proposições considerados verdadeiros,
+                        as            consideradas verdadeiras
+e dentro de Γ− estão os proposições considerados falsos. Qualquer proposição que não
+                                                        a              a
+esteja contida nem em Γ+ nem em Γ− é considerado desconhecido.
+       Para simplificar a notação, usaremos S para denotar o conjunto de teorias possı́veis.
+Também sobrecarregaremos o operador de conjunto ⊆ para ser aplicável a teorias. Dada
+                       −                            −
+uma teoria Γ1 = (Γ+                            +
+                  1 , Γ1 ) e uma teoria Γ2 = (Γ2 , Γ2 ), dizemos que Γ1 ⊆ Γ2 se e somente
+
+se:
+Capı́tulo 4. Proposta                                                                          32
+
+
+
+
+                                                   −    −
+                                        Γ+    +
+                                         1 ⊆ Γ2 ∧ Γ1 ⊆ Γ2
+
+
+        Definição 7 (Teoria completa): Uma teoria completa Γ = (Γ+ , Γ− ) é uma
+teoria que satisfaz a propriedade Γ+ ∪ Γ− = P. É fácil notar que uma teoria completa é
+equivalente a um estado de planejamento clássico. Considere um estado de planejamento
+clássico arbitrário s ∈ S, então é possı́vel construir a teoria equivalente Γ = (Γ+ , Γ− ) a
+partir do estado s (e vice-versa) utilizando a atribuição:
+
+
+                                        Γ+ = s; Γ− = P − s
+
+        Dado um conjunto de teorias S, o conjunto de teorias completas de S será denotado
+por CS .
+        Definição 8 (Operador de teoria): Um operador de teoria é uma tupla ω =
+(Γpre , Γef f ) onde Γpre , Γef f ∈ S são teorias. Dada uma teoria Γ e um operador de teoria
+ω = (Γpre , Γef f ), dizemos que ω é aplicável a Γ = (Γ+ , Γ− ) se Γpre ⊆ Γ. O resultado desta
+                                           −
+aplicação é uma nova teoria Γ∗ = (Γ+
+                                      ∗ , Γ∗ ) definida pela atribuição:
+
+
+
+                                   −         +       −     −   +         −
+                        Γ+     +
+                         ∗ = (Γ − Γef f ) ∪ Γef f ; Γ∗ = (Γ − Γef f ) ∪ Γef f
+
+
+        A definição de operador de teoria funciona de forma análoga à do operador clássico.
+A parte positiva da teoria possui a mesma regra de atualização que o operador clássico. A
+regra de atualização para a parte negativa é a regra de atualização invertida: primeiramente
+                                                        Porque? Justifique essa modificação.
+os efeitos positivos são excluı́dos e, em seguida, os efeitos negativos são adicionados.
+        A construção de um operador de teoria a partir de sua contraparte clássica é direta.
+Dado um operador clássico o = (P re, Ef f + , Ef f − ), podemos construir o operador de
+teoria ω = (Γpre , Γef f ) utilizando a atribuição:
+
+
+                                      −         +              −           −
+                        Γ+                                 +
+                         pre = P re; Γpre = ∅; Γef f = Ef f ; Γef f = Ef f
+
+
+        Definição 9 (Função de transição de teorias): A função de transição de teorias
+δΓ : S × O → S é análoga à função de transição clássica e mapeia uma teoria Γ ∈ S e um
+operador ω ∈ O para a aplicação de ω em Γ se o operador ω for aplicável em Γ. Caso
+contrário, a função é indefinida.
+        Teorema 1 : Seja s ∈ S um estado de planejamento clássico, Γ ∈ S sua teoria
+completa equivalente, o = (P re, Ef f + , Ef f − ) ∈ O um operador clássico aplicável em s,
+  Capı́tulo 4. Proposta                                                                               33
+
+
+  e ω = (Γpre , Γef f ) ∈ O o operador de teoria construı́do a partir de o, então ω é aplicável
+  a Γ e o resultado Γ∗ = δΓ (Γ, op) é uma teoria completa equivalente ao estado clássico
+  s∗ = δ(s, o).
+          O fato de que ω é aplicável em Γ é uma consequência direta das definições supraci-
+  tadas. Para verificar que Γ∗ = δΓ (Γ, ω) é uma teoria completa equivalente a s∗ = δ(s, o), é
+  necessário verificar as seguintes equivalências:
+
+
+
+                          −                 −     −               −
+            Γ+                     +                     +
+             ∗ = (s − Ef f ) ∪ Ef f = s∗ ; Γ∗ = (Γ − Ef f ) ∪ Ef f = L − s∗
+
+
+          A verificação da primeira equivalência é uma consequência direta das definições. A
+  segunda equivalência afirma que a parte negada da teoria resultante será o complemento
+  de s∗ em relação a P. Para verificar isso, é necessário realizar uma análise caso a caso para
+  constatar que p ∈ (P − s∗ ) =⇒ p ∈ Γ−        −
+                                      ∗ e p ∈ Γ∗ =⇒ p ∈ (P − s∗ ).
+
+          Definição 10 (Domı́nio de planejamento de teoria): Um domı́nio de plane-
+  jamento de teoria na linguagem P é definido como uma tupla DΓ = (S, O, δΓ ) onde P é
+  um conjunto finito de proposições, S é o conjunto de teorias possı́veis, O é o conjunto de
+  operadores de teoria, e δΓ : S × O → S é a função de transição entre teorias.
+          Definição 11 (Problema de planejamento de teoria): Um problema de plane-
+  jamento de teoria é uma tupla PΓ = (DΓ , Γ0 , Γg ) onde DΓ é um domı́nio de planejamento
+  de teoria, Γ0 ∈ S é a teoria inicial e Γg ∈ S é a teoria objetivo. A solução de um pro-
+  blema de planejamento consiste em encontrar uma sequência de operadores de teoria
+  plan = ω1 , ω2 , . . . , ωn tal que a aplicação sequencial dos operadores de teoria, partindo da
+  teoria inicial, eventualmente leve à teoria objetivo (ou seja, Γg ⊆ δΓ (δΓ (Γ0 , ω1 ), . . . , ωn )).
+          A ideia de utilizar dois conjuntos de proposições para modelar o que é positivamente
+  conhecido e negativamente conhecido não é nova. Em Son, Tu e Baral (2004) essa repre-
+  sentação de estado é proposta para modelar a semântica de uma versão de planejamento
+  baseada em cálculo situacional (situation calculus).
+Sim, isso já foi bastante estudado nos primórdios de planejamento clássico. Vide o livro do Geffner.
+
+ 4.2    Arcabouço teórico
+
+
+          Nesta seção a noção de ambiente aberto é formalizada. A interação do ambiente
+  aberto com o agente também é especificada.
+Capı́tulo 4. Proposta                                                                      34
+
+
+       Definição 12 (Domı́nio de ambientes) Seja DΓ = (S, O, δΓ ) um domı́nio de
+planejamento de teorias e CS o conjunto de teorias completas de S, então um domı́nio
+de ambientes é definido pela tupla D = (CS , Θ, A, TΘ , TCΘ , ΛΘ ) onde CS é o conjunto de
+estados de planejamento, Θ é o conjunto de hiperparâmetros do ambiente, A é o conjunto de
+ações, TΘ : Θ × A → Θ a função de transição dos hiperparâmetros, TCΘ : CS × Θ × A → CS
+a função de transição dos estados de planejamento e ΛΘ : Θ → Rn a função de geração de
+ambientes.
+       O domı́nio de ambientes especifica em nı́vel abstrato o espaço de configurações
+possı́veis de ambientes abertos. Todos os ambientes abertos possuem o mesmo conjunto
+de estados de planejamento CS e o mesmo conjunto de ações A. Contudo as transições
+efetivamente dependem do hiperparâmetro Θ. A função ΛΘ tem o objetivo de transformar
+o hiperparâmetro θ ∈ Θ em um espaço de caracterı́sticas que será percebido pelo agente.
+       Definição 13 (Ambiente aberto) Um ambiente aberto é definido pela especi-
+ficação de um hiperparâmetro θ ∈ Θ. Dado um hiperparâmetro θ, o ambiente aberto é igual
+a tupla Env θ = (CS , X, A, TS , TX , Φ) onde CS é o conjunto de estados de planejamento,
+X ⊂ Rn é o conjunto de estados observáveis induzido por θ e ΛΘ , A é o conjunto de ações,
+TS : CS × X × A → CS é a função de transição concreta dos estados de planejamento,
+TX : X × A → X é a função de transição dos estados observáveis e Φ : CS × X → S é a
+função de observação.
+
+Figura 4 – Rede dinâmica bayesianda especificando a relação dos fatores do estado do
+           ambiente
+
+
+                                                                         Fator
+                  Cst                         Cst+1                    escondido
+
+
+
+
+                   Xt                         Xt+1
+
+                                                                        Fatores
+                                                                     completamente
+                        At                                            observáveis
+
+
+                                𝚽t                         𝚽t+1
+
+
+                                Fonte – Hsieh, Fernando (2026)
+Capı́tulo 4. Proposta                                                                       35
+
+
+       O agente é uma entidade separada do ambiente e só pode percebê-lo parcialmente. O
+agente pode observar completamente o estado x ∈ X, mas não pode observar diretamente
+a teoria c ∈ CS , a qual permanece oculta para ele. Em vez disso, o agente consegue receber
+informações sobre a teoria c por meio da função de observabilidade Φ. Em qualquer passo
+de tempo, o agente pode optar por executar qualquer uma das ações disponı́veis a ∈ A.
+       Assumimos que a função de observabilidade Φ é consistente com o fator c, ou seja
+∀c ∈ CS , ∀x ∈ X, Φ(c, x) ⊂ c. Com isso o agente sempre recebe uma informação parcial
+que é verdadeira em relação ao fator escondido.
+       O estado do ambiente é composto por uma tupla (c, x), c ∈ CS , x ∈ X. Chamaremos
+c de fator parcialmente observável e x de fator observável do ambiente. Seja t ∈ I o ı́ndice
+de um passo de tempo arbitrário e (ct , xt ) o estado do ambiente em t, então a interação
+entre o agente e o ambiente é descrita da seguinte forma:
+
+   1. O agente percebe o estado observável xt e recebe a observação ψt = Φ(ct , xt )
+   2. O agente seleciona uma ação at ∈ A
+   3. O estado do ambiente muda de acordo com a função de transição, xt+1 = TX (xt , at ),
+      e ct+1 = TS (ct , xt , at )
+
+       Consideramos que o ambiente Env é consistente com o domı́nio de planejamento
+de teoria DΓ . Formalmente, dizemos que o ambiente é consistente com o domı́nio de
+planejamento de teoria se, para cada transição possı́vel do fator parcialmente observável,
+ou o fator parcialmente observável permaneceu o mesmo ou existe um operador de teoria
+aplicável que modela a transição:
+
+
+
+       ∀c ∈ CS , ∀x ∈ X, ∀a ∈ A, (c = TS (c, x, a)) ∨ (∃ω ∈ O, TS (c, x, a) = δΓ (c, ω))
+
+       Com essa suposição, é possı́vel dividir o controle em 2 camadas de abstração. Em
+um nı́vel mais alto, o problema pode ser descrito como um problema de planejamento
+com informação oculta envolvendo teorias completas e operadores; no nı́vel mais baixo, o
+controle é definido pelo conjunto observável de estados X e pelo conjunto de ações A.
+Capı́tulo 4. Proposta                                                                        36
+
+
+4.3   Questões de pesquisa
+
+
+       O arcabouço teórico apresentado é um modelo básico para definição de ambientes
+abertos divididos entre dois fatores, sendo que um fator é um estado de planejamento
+escondido e o outro é um fator contı́nuo completamente observável. Dentro desse formalismo
+é possı́vel formular várias questões de pesquisa, cada uma explorando um aspecto do
+modelo teórico. Nesta subseção essas questões são brevemente discutidas.
+       Q1: Como formular o problema de planejamento dentro do arcabouço?
+       Dentro do arcabouço, o estado parcialmente observável c é uma teoria que compõe o
+estado de planejamento. Contudo, o agente só consegue perceber o estado de planejamento
+de uma maneira indireta e incompleta pela função Φ. Com isso, surge um descasamento
+entre o estado real do ambiente e o que o agente sabe sobre o estado real do ambiente. É
+possı́vel que um determinado fato seja verdadeiro mas o agente não saiba. Dentro desse
+contexto, o formalismo de planejamento epistêmico é apropriado para modelar o problema.
+                                          e o que você adotou ou é só a inspiração? Se for
+Algumas perguntas que surgem são: inspiração, em que a sua proposta se difere das existentes?
+       1. Como especificar as metas? As metas podem ser especificadas em diferentes
+termos: Em termos do que é real no ambiente, em termos do que o agente sabe sobre o
+ambiente e em termos do que o agente consegue observar sobre o ambiente. Se exigimos
+a condição de que determinada meta seja verdadeira no ambiente para ser considerada
+completa, então é necessário especificar as premissas necessárias para garantir que o
+agente saiba que completou a meta. Se por outro lado, exigimos que o agente saiba que
+a meta foi concluı́da para ser considerada completa, é possı́vel que esse conhecimento
+esteja inconsistente com o estado real no ambiente e que a meta não tenha sido concluı́da
+efetivamente no ambiente. Por fim, se exigirmos que o agente consiga perceber que a meta
+foi cumprida pela função de observabilidade Φ então conseguimos garantir que a meta foi
+cumprida no ambiente pois o que o agente observa sempre é verdade. Esses 3 nı́veis de
+conhecimento (realidade, conhecimento, e observação) podem ser modelados por diferentes
+operadores de lógica modal em EPDDL.
+                        Ver definição de metas nos trabalhos do Geffner e Pallacios
+       2. Como garantir que o conhecimento do agente fique consistente com o
+ambiente? Dado que o ambiente é parcialmente observável, é possı́vel que o estado do
+ambiente mude enquanto o agente não está observando. Por meio da separação do que o
+agente sabe, o que o agente observa e o que é real no ambiente, é possı́vel criar rotinas
+Capı́tulo 4. Proposta                                                                          37
+
+
+de verificação que constantemente atualizam a base de conhecimento do agente sobre as
+proposições que ele não consegue observar.
+                                                         não seria níveis hierárquicos?
+        Q2: Como transferir conhecimentos entre ambientes?
+        Quando se define uma relação entre as transições do fator parcialmente observável
+e as transições do fator do fator observável então é possı́vel criar uma conexão entre
+os dois nı́veis de controle. Por exemplo, podemos dizer que determinada transição de
+baixo nı́vel (x, a, x′ ), x, x′ ∈ X, a ∈ A é saliente tal que cada vez que o agente executar
+(x, a, x′ ) é disparado um operador ω ∈ O. Assim, é possı́vel associar uma recompensa ao
+ativamento da transição (x, a, x′ ) e utilizar algoritmos de aprendizado por reforço para
+aprender polı́ticas que disparam essa transição.
+        Por meio da definição de transições salientes de baixo nı́vel é possı́vel utilizar
+os algoritmos DQN e HER (apresentados na fundamentação teórica) para construir
+polı́ticas universais capazes capazes de disparar essas transições. Se cada transição saliente
+estiver relacionada com um operador, o disparamento da transição saliente acarretará no
+disparamento do operador no alto nı́vel.
+        Dado que o domı́nio de planejamento é o mesmo entre todos os ambientes abertos,
+é possı́vel diretamente transferir entre ambientes diferentes os planos para solucionar
+uma determinada meta. Contudo, o agente pode possuir um plano de alto nı́vel de como
+solucionar a meta mas o espaço de observações X pode ser diferente de um ambiente para
+outro, forçando o agente a aprender novas polı́ticas de controle.
+        Se o espaço de observações X e a dinâmica desse espaço TX for a mesma entre
+dois ambientes abertos, é possı́vel também transferir polı́ticas de controle que disparam
+transições salientes.
+                                                                                                            38
+
+                      preliminares
+5 Resultados parciais
+
+
+          Neste capı́tulo é apresentado uma instanciação do arcabouço teórico apresentado
+na proposta. Nesta formulação consideramos uma versão mais simples do arcabouço na
+qual existe somente um ambiente e o agente possui uma base de dados sobre o ambiente
+que pode armazenar informações.
+          Na primeira seção é apresentado um exemplo ilustrativo utilizado para ajudar na
+explicação. Na segunda seção é apresentado uma formalização de ambientes abertos com
+um agente com base de dados.
+
+
+5.1     Exemplo ilustrativo: Robô de estocagem em armazém
+
+
+          Considere um agente robô cuja tarefa é mover objetos dentro de um armazém. Esse
+armazém é dividido em salas quadradas conectadas por portas, sendo que cada sala possui
+um identificador exclusivo. No centro de cada sala há uma prateleira onde objetos podem
+ser colocados. O robô possui habilidades básicas de movimentação e manipulação, de modo
+que pode mover objetos entre as prateleiras das salas (Figura 5). 1
+          Nesse armazém, há uma configuração determinada de objetos entre as salas (por
+exemplo, pode haver um computador na sala 5 e um telefone na sala 7). No entanto, o
+agente não possui informação completa sobre essa configuração de objetos. Em vez disso,
+1
+      O quadrado maior representa o armazém, as salas são representadas por quadrados de 9x9, no centro
+      as células azuis representam as prateleiras das salas. O agente é representado pelo emoji. Os quadrados
+      cinzas representam as salas inexploradas e desconhecidas do armazém.
+
+
+
+
+                      Figura 5 – Uma figura que ilustra o exemplo ilustrativo .
+Capı́tulo 5. Resultados parciais                                                                  39
+
+
+o robô só pode perceber a sala em que se encontra e os objetos que estão nela; os objetos
+presentes em outras salas são desconhecidos.
+        Dentro do arcabouço apresentado, o ambiente é o armazém, DΓ descreve a dinâmica
+de alto nı́vel do ambiente e é composto pelo conjunto de predicados de alto nı́vel que
+indicam onde os objetos estão e como as salas estão conectadas, X é o conjunto de
+coordenadas de GPS que posicionam o agente de forma única na grade, A é o conjunto
+de ações que o agente pode executar e Φ é a função de observabilidade do agente que o
+informa sobre quais objetos estão disponı́veis na sala em que ele se encontra.
+
+
+5.2   Ambientes abertos com bases de dados
+
+
+        Formalmente, consideramos que o agente possui uma base de dados sobre o ambiente
+Π = (Π+ , Π− ) ∈ S modelada como uma teoria sobre o ambiente. Essa base de dados
+armazena as proposições positivas que o agente conhece Π+ e as proposições negativas que
+o agente conhece Π− . As proposições que o agente não conhece não fazem parte da teoria.
+Para permitir que o agente adquira conhecimento progressivamente à medida que interage
+com o ambiente, formulamos o conceito de uma regra de atualização.
+        Definição 14 (Regra de atualização): Uma regra de atualização é definida
+como uma tupla ρ = (Γkb , Γobs , Γnew ) onde Γkb , Γobs , Γnew ∈ S. Denotamos Γkb como a
+precondição da base de conhecimento, Γobs como a precondição da observação e Γnew como
+o efeito da regra.
+        Em qualquer momento arbitrário t, seja Πt la base de conhecimento do agente e ψt+1
+a observação que ele recebeu após executar a ação at , dizemos então que ρ = (Γkb , Γobs , Γr )
+é aplicável a Πt e ψt+1 se Γkb ⊆ Πt ∧ Γobs ⊆ ψt+1 . O efeito desta aplicação é uma nova base
+                                −
+de conhecimento Πt+1 = (Π+
+                         t+1 , Πt+1 ) igual a:
+
+
+
+                                     −           −       −           −
+                       Π+       +           +                 +
+                        t+1 = (Πt − Γr ) ∪ Γr ; Πt+1 = (Πt − Γr ) ∪ Γr
+
+
+        A definição da regra de observação é semelhante à definição do operador de plane-
+jamento de teoria. A principal diferença é a inclusão da precondição da observação. Com
+essa modificação adicional, podemos definir um processo no qual a base de conhecimento
+é atualizada de forma online, dependendo das observações do agente. Denotaremos o
+conjunto de regras de atualização como Υ.
+Capı́tulo 5. Resultados parciais                                                            40
+
+
+          Dado que o processo de especificar tais regras para cada base de conhecimento e
+observação possı́vel pode ser muito trabalhoso, propomos, em vez disso, modelar regras de
+atualização complexas por meio da combinação de regras mais simples. Consideramos que,
+para qualquer base de conhecimento Π e observação ψ dada, pode haver muitas regras de
+atualização aplicáveis diferentes.
+          Para garantir que as regras de atualização possam ser aplicadas em qualquer ordem
+e resultem no mesmo produto, assumimos a seguinte propriedade: Seja Π uma base
+de conhecimento arbitrária, ψ uma observação arbitrária, Υ um conjunto de regras de
+atualização, denotamos Υ+       +
+                          Π,ψ = {Γr | (Γkb , Γobs , Γr ) ∈ Υ, Γkb ⊆ Π ∧ ψ ⊆ Γobs } como o
+
+conjunto de todos os efeitos positivos de regra a partir das regras aplicáveis a Π e ψ, e
+semelhantemente denotamos Υ−       −
+                           Π,ψ = {Γr | (Γkb , Γobs , Γr ) ∈ Υ, Γkb ⊆ Π ∧ ψ ⊆ Γobs } como
+
+o conjunto de todos os efeitos negativos de regra a partir das regras aplicáveis a Π e ψ,
+então:
+
+                                                 [                [
+                             ∀Π ∈ S, ∀ψ ∈ S, (       Υ+
+                                                      Π,ψ ) ∩ (       Υ−
+                                                                       Π,ψ ) = ∅
+
+
+          Esta propriedade estabelece que a interseção entre a união de todas as partes
+positivas dos efeitos das regras e a união de todas as partes negativas dos efeitos das regras
+é vazia. Com essa propriedade, garante-se que se algum fluente for adicionado/removido da
+base de conhecimento por alguma regra de atualização, ele não será removido/adicionado
+por nenhuma outra regra.
+          Definimos uma função de transição ∆ : S × S × 2Υ → S como a função que recebe
+como entrada uma base de conhecimento Π, uma observação ψ, um conjunto de regras de
+atualização Υ e retorna la base de conhecimento atualizada após aplicar todas as regras
+aplicáveis de Υ a Π e ψ.
+          Voltando ao exemplo ilustrativo, descrevemos brevemente alguns tipos de regras de
+atualização aplicáveis:
+
+   1. Regras de aprendizado de topologia de salas: Se o agente sabia que estava anterior-
+      mente na sala R1 e agora percebe estar em uma sala diferente R2 , então ele pode
+      concluir que R1 e R2 são salas conectadas e pode adicionar esse novo conhecimento
+      à sua base de conhecimento
+Capı́tulo 5. Resultados parciais                                                             41
+
+
+   2. Regras de movimento entre salas: Se o agente sabia que estava anteriormente na
+      sala R1 e agora percebe estar em uma sala diferente R2 , então ele pode remover que
+      estava em R1 e adicionar que está agora em R2
+   3. Regras de coleta de objetos: Se o agente sabia que algum objeto X estava anterior-
+      mente na sala R1 e agora percebe estar segurando X, então ele pode concluir que
+      agora está segurando X e que X não está mais na sala R1
+   4. Regras de deposição de objetos: Se o agente sabia que estava segurando um objeto
+      X, que estava anteriormente na sala R1 e agora percebe não estar segurando X e
+      que ainda está em R1 , então ele pode concluir que soltou X e que X está na sala R1
+
+
+5.2.1 Premissas
+
+
+        Antes de apresentar a formulação do problema, enumeramos algumas premissas
+sobre o ambiente e o agente. Seja DΓ = (S, O, δΓ ) um domı́nio de planejamento de teoria,
+Env = (CS , X, A, TS , TX , Φ) um ambiente e Υ um conjunto de regras de atualização, então
+assumimos o seguinte:
+        O conjunto de regras de atualização é consistente com o ambiente O
+conjunto de regras de atualização é consistente com o ambiente se uma base de conhecimento
+que era consistente com o fator parcialmente observável permanecer consistente com o
+fator parcialmente observável após cada atualização possı́vel. Formalmente:
+
+
+
+∀c ∈ CS , ∀x ∈ X, ∀a ∈ A, ∀Π ∈ S, Π ⊆ c =⇒ ∆(Π, Φ(TS (c, x, a), TX (x, a)), Υ) ⊆ TS (c, x, a)
+
+        Com essa suposição, garantimos que, se a base de conhecimento inicial for consistente
+com o fator parcialmente observável (ou seja, Π ⊆ c), ela permanecerá consistente com o
+fator parcialmente observável a cada atualização.
+        Existe uma relação entre as transições do fator observável e os operadores
+Definimos a noção de evento como uma relação entre uma transição do fator observável e
+um operador. Formalmente, um evento é uma tupla e = (xe , ae , x′e , ωe ), xe , x′e ∈ X, ae ∈
+A, ωe ∈ O. Assumimos que sempre que o agente executa a ação ae no estado xe e transiciona
+para x′e , então ωe também é acionado. Denotemos o conjunto de eventos por E, então:
+
+
+                    ∀c ∈ CS , ∀(xe , ae , x′e , ωe ) ∈ E, TS (c, xe , ae , ) = δΓ (c, ωe )
+Capı́tulo 5. Resultados parciais                                                                    42
+
+
+        Se o operador for aplicável ao fator parcialmente observável, então a execução do
+evento alterará o fator parcialmente observável de acordo com a aplicação do operador. Se
+o operador não for aplicável, o fator parcialmente observável permanecerá o mesmo. Com
+essa suposição, é possı́vel vincular os 2 nı́veis de controle adicionando alguma regularidade
+ao ambiente. Sempre que o agente executa um evento (ou seja, executa xe , ae ), ele pode
+ter certeza de que o operador relacionado é acionado.
+        O fator parcialmente observável permanece o mesmo se um evento não
+foi executado Esta suposição afirma que apenas as transições marcadas por eventos
+alterarão o fator parcialmente observável. Seja EX = {(xe , ae , x′e ) | (xe , ae , x′e , ωe ) ∈ E} o
+conjunto de transições do fator observável dos eventos, então:
+
+
+
+           ∀c ∈ Cs , ∀x ∈ X, ∀a ∈ A, ∀x′ ∈ X, (x, a, x′ ) ̸∈ EX =⇒ TS (c, x, a) = c
+
+
+5.2.2 Formulação do problema
+
+
+        Ao agente é fornecido a priori o conjunto de operadores de planejamento O, um
+conjunto de regras de atualização consistente com o ambiente Υ e um conjunto de todos os
+eventos E. Em seguida, ele recebe um objetivo especificado como uma teoria ΓG ∈ S a ser
+satisfeita. Ele inicia sua interação com o ambiente em algum estado inicial (c0 , x0 ) e percebe
+a observação Φ(c0 , x0 ), com a qual inicializa sua base de conhecimento (Π = Φ(c0 , x0 )).
+        A cada passo de tempo discreto t, o agente escolhe uma ação a ∈ A para executar
+no ambiente. Como consequência, o ambiente muda de estado de acordo com as funções
+de transição TS e TX . Em seguida, o agente percebe o próximo estado observável xt+1
+e obtém uma nova observação Φ(ct+1 , xt+1 ). O agente utiliza essa nova observação e
+o conjunto de regras de atualização para atualizar sua base de conhecimento (Πt+1 =
+∆(Πt , Φ(ct+1 , xt+1 ), Υ)) e o ciclo de ação se repete.
+        Sempre que o agente puder verificar que sua base de conhecimento satisfaz o objetivo
+(ou seja, ΓG ⊆ Π), considera-se que o agente resolveu o objetivo. Então, é fornecido a ele
+um novo objetivo Γ′G para satisfazer, e ele deve continuar a tentar resolver o novo objetivo
+a partir do último estado em que terminou.
+Capı́tulo 5. Resultados parciais                                                              43
+
+
+5.2.3 Algoritmo proposto
+
+
+        Construı́mos um algoritmo que integra exploração, aprendizado e planejamento,
+aproveitando os recursos fornecidos a priori, a saber, o conjunto de operadores de planeja-
+mento O, o conjunto de regras de atualização Υ e o conjunto de eventos E.
+
+Algoritmo 5 Loop principal
+ 1: H ← ∅.
+ 2: ΓG ← ReceberObjetivo()
+ 3: x0 ← P erceberEstadoObservavel()
+ 4: Π ← Φ(c0 , x0 )
+ 5: while true do
+                                        Que tipo de busca? Busca em Largura/Profundidade ou
+ 6:    plano ← Buscar(Π, x, ΓG , H)
+                                        Heurística?
+ 7:    if plano não estiver vazio then
+ 8:        ExecutarP lano(plano)
+ 9:        ΓG ← ReceberObjetivo()
+10:    else
+11:        for t ∈ {1, ..., Tmax } do
+12:           ExecutarAcaoAleatoria()
+
+
+        Embora o agente tenha conhecimento a priori sobre o conjunto de eventos E, ele não
+sabe a priori como navegar no ambiente para executar esses eventos. Como consequência,
+ele precisa explorar e aprender uma sequência de ações a1 , a2 , . . . , an ∈ A que o levem de
+seu estado observável atual x até um estado final xe onde ele possa executar o evento. Sob
+essa perspectiva, os operadores podem ser interpretados como ações abstratas estendidas
+no tempo que só são acionadas quando os eventos são executados.
+        O algoritmo funciona essencialmente construindo um modelo do ambiente e estrutu-
+rando um conjunto de planos de ações que implementam os operadores. Esses operadores
+são então utilizados, em um nı́vel mais alto, para encontrar um plano abstrato que indique
+como eles podem ser encadeados para resolver o objetivo.
+        Para construir um modelo do ambiente, o algoritmo utiliza um conjunto de buffer H
+destinado a armazenar as transições visitadas do fator observável. Esse buffer é atualizado
+sempre que o agente executa uma ação no ambiente e armazena as tuplas (x, a, x′ ), x, x′ ∈
+X, a ∈ A.
+        O algoritmo é dividido em 3 rotinas:
+
+   1. O loop principal: No loop principal, o algoritmo tenta repetidamente encontrar um
+      plano que comece a partir de sua base de conhecimento atual Π e posição x ∈ X e
+Capı́tulo 5. Resultados parciais                                                               44
+
+
+      eventualmente satisfaça ΓG . Para realizar essa busca, ele chama a rotina de busca,
+      que utiliza a Busca em Largura com o conjunto de eventos E e o buffer H. Se um
+      plano for encontrado, a sequência de ações é executada. Se o plano não for encontrado,
+      então uma ação exploratória aleatória aexp ∈ A é executada repetidamente por um
+      número fixo de passos de tempo Tmax para coletar mais transições para adicionar a
+      H e expandir a base de conhecimento Π.
+   2. A rotina de busca: A rotina de busca realiza a Busca em Largura utilizando uma
+      representação de estado composta pela tupla ξ = (x, Π), x ∈ X, Π ∈ S. O conjunto
+      de eventos E é utilizado para expandir os nós da busca. Para verificar se um evento
+      (xe , ae , x′e , ωe ) é atualmente possı́vel de ser executado, a rotina de busca chama a
+      rotina de construção de operador passando a transição (xe , ae , x′e ) e o buffer H como
+      parâmetros. A rotina de construção de operador, então, executa outra Busca em
+      Largura e retorna um plano parcial de ações a1 , a2 , . . . , an que levaria o agente de x
+      até x′e e acionaria o evento (se tal sequência for possı́vel dado H). Se o evento for
+      possı́vel de ser executado, a rotina de busca expande para um novo nó (x′e , δΓ (Π, ωe )),
+      que é a tupla equivalente a mover o agente para x′e e definir a base de conhecimento
+      como δΓ (Π, ωe ). Se ΓG for satisfeito, a concatenação de todos os planos parciais que
+      levam a ΓG é retornada.
+   3. A rotina de construção de operador: A rotina de construção de operador realiza a
+      Busca em Largura utilizando uma representação de estado composta por η = x, x ∈ X.
+      Dado um nó η e uma transição (xh , ah , x′h ) ∈ H, a rotina pode expandir a busca
+      para um novo nó η ′ = x′h apenas se o nó η for igual ao inı́cio da transição (η = xh )
+      e (xh , ah , x′h ) for diferente de todas as outras transições dos eventos em E que não
+      sejam (xe , ae , x′e ). Essa condição é necessária para garantir que a busca encontre
+      um caminho para a transição do evento desejado, evitando acionar acidentalmente
+      qualquer evento indesejado.
+
+
+
+5.2.4 Avaliação experimental
+
+
+        Para testar e avaliar o arcabouço e a solução propostos, realizamos uma avaliação
+empı́rica em um ambiente simulado. Seguindo o exemplo ilustrativo, esse ambiente simulado
+  Capı́tulo 5. Resultados parciais                                                                  45
+
+
+
+                                                     Algoritmo 7 Rotina de construção de ope-
+                                                     rador
+  Algoritmo 6 Rotina de busca por um plano           Entradas: x, xe , ae , x′e , H
+  Entradas: Π, x, ΓG , H                              1: Gerar estado inicial η0 = x
+   1: Gerar estado inicial ξ0 = (x, Π).               2: plano parcial ← []
+   2: plano parcial ← [].                             3: fila ← [(η0 , plano parcial)]
+   3: fila ← [(ξ0 , plano parcial)]                   4: Inicializar conjunto de visitados
+   4: Inicializar conjunto de visitados               5: while tamanho(f ila) > 0 do
+   5: while tamanho(f ila) > 0 do                     6:      Remover o nó η e o plano parcial
+   6:       Remover o nó ξ e o plano parcial            da fila e adicionar η ao conjunto de
+      da fila e adicionar ξ ao conjunto de vi-           visitados
+      sitados                                         7:      if η = xe then
+   7:       if ξ satisfaz ΓG then                     8:          retornar plano parcial + [ae ]
+   8:           retornar plano parcial                9:      for (xh , ah , x′h ) ∈ H do
+   9:       for (xe , ae , x′e , ωe ) ∈ E do         10:          if (xh , ah , x′h ) for igual a qual-
+  10:           o ← Operador(x, xe , ae , x′e , H)       quer outra transição de um evento em
+  11:           if o não estiver vazio then             E que não seja (xe , ae , x′e ) then
+  12:               Anexar                           11:              continue
+          ′
+      ((xe , δΓ (Π, ωe )), plano parcial + o))       12:          else
+      à fila                                        13:              if η = xh then
+  13: retornar []                                    14:                  Anexar
+                                                            ′
+                                                         (xh , plano parcial + [ah ])) à fila
+Onde esses 2 algoritmos são chamados no              15: retornar []
+Algoritmo 5
+
+
+  é um gridworld que modela um agente robótico em um armazém que precisa mover objetos
+  entre as salas.
+          O gridworld é dividido em salas quadradas de tamanho fixo. No centro de cada
+  sala há uma prateleira onde os objetos podem ser armazenados. O agente pode coletar e
+  depositar objetos, mas só é capaz de segurar um objeto por vez. Em cada sala, pode haver
+  apenas um objeto na prateleira. O agente só pode se mover entre as salas se elas forem
+  adjacentes umas às outras.
+          Nesse gridworld, o fator parcialmente observável representa a topologia das salas
+  do armazém, os objetos e as localizações do agente. O fator observável é a posição do
+  agente na grade. A função de observação indica ao agente em qual sala ele se encontra
+  atualmente e qual objeto está segurando. Para os eventos, as transições que fazem o agente
+  se mover entre as salas ou coletar e depositar objetos estão associadas aos operadores
+  correspondentes.
+          Definimos a grade como uma matriz de 27x27 que é dividida em 9 salas de 3x3.
+  Há 3 objetos que são posicionados aleatoriamente em 3 salas diferentes. O objetivo do
+Capı́tulo 5. Resultados parciais                                                             46
+
+
+
+
+                       Figura 6 – Resultados da avaliação experimental
+
+
+agente é definido como encontrar e colocar um objeto especı́fico em uma sala de destino.
+O simulador gera proceduralmente uma sequência aleatória de objetivos a cada execução.
+        Realizamos 10 simulações que rodaram por 5000 passos de tempo com o ambiente.
+Após cada iteração de planejamento, se a etapa de planejamento falhasse, 200 ações
+aleatórias seriam executadas. A Figura 6 mostra os resultados. À esquerda é mostrado
+o gráfico do número médio de passos de tempo (ao longo de 10 execuções) para atingir
+um objetivo pelo ı́ndice do objetivo. À direita é mostrado o gráfico do número médio de
+vezes (ao longo de 10 execuções) em que o planejamento foi bem-sucedido pelo ı́ndice da
+iteração do loop principal.
+        No inı́cio da execução, o algoritmo não possui informações suficientes para ser
+capaz de resolver qualquer objetivo. Como consequência, ele continua executando ações de
+exploração aleatórias. No entanto, uma vez que ele consegue coletar informações suficientes
+para resolver alguns objetivos, a taxa de sucesso do planejamento aumenta.
+        Esse resultado também se reflete no número médio de passos de tempo para resolver
+um objetivo. No inı́cio, o algoritmo leva muito tempo para atingir os objetivos por causa
+da exploração. Em particular, a conclusão do primeiro objetivo é a que mais demora.
+No final, o algoritmo possui informações suficientes sobre o ambiente para ser capaz de
+resolver qualquer objetivo sem a necessidade de recorrer a nenhuma exploração.
+                                                                                         47
+
+
+6 Cronograma
+
+
+      Durante o primeiro ano do doutorado, o foco de estudo foi revisar a literatura
+de planejamento autônomo, aprendizado por reforço e controle em ambientes abertos.
+Durante o segundo ano de doutorado, o foco foi em desenvolver o arcabouço teórico de
+planejamento com informação parcial e o modelo de interação do agente com ambientes
+abertos.
+      No primeiro semestre de 2026 foram desenvolvidos os primeiros algoritmos conside-
+rando a versão mais simples do ambiente, na qual só há um ambiente aberto e o agente
+consegue atualizar deterministicamente a sua base de dados.
+      Ainda faltam para a finalização do trabalho o desenvolvimento das seguintes tarefas:
+
+  1. O desenvolvimento de melhorias no arcabouço teórico para lidar com múltiplos
+     ambientes abertos
+  2. O desenvolvimento de melhorias para lidar com diferentes modalidades de informação
+     em planejamento epistêmico
+  3. O desenvolvimento de algoritmos que reutilizam planos e polı́ticas entre ambientes
+     abertos
+
+   4. Análise empírica dos algoritmos propostos.
+Capı́tulo 6. Cronograma                                        48
+
+
+
+
+    Faltou indicar a escrita de artigos e a data prevista da
+    defesa. Faltou também a fase de análise dos resultados.
+                                  Figura 7 – Cronograma
+                                                                                        49
+
+
+                                      Referências
+
+
+ALBRECHT, J.; FETTERMAN, A. J.; FOGELMAN, B.; KITANIDIS, E.;
+WR’OBLEWSKI, B.; SEO, N.; ROSENTHAL, M.; KNUTINS, M.; POLIZZI,
+Z.; SIMON, J. B.; QIU, K. Avalon: A benchmark for rl generalization using
+procedurally generated worlds. ArXiv, abs/2210.13417, 2022. Disponı́vel em:
+⟨https://api.semanticscholar.org/CorpusID:253098537⟩. Citado 3 vezes nas páginas 8, 9
+e 27.
+ANDRYCHOWICZ, M.; WOLSKI, F.; RAY, A.; SCHNEIDER, J.; FONG,
+R.; WELINDER, P.; MCGREW, B.; TOBIN, J.; ABBEEL, P.; ZAREMBA,
+W. Hindsight experience replay. CoRR, abs/1707.01495, 2017. Disponı́vel em:
+⟨http://arxiv.org/abs/1707.01495⟩. Citado 4 vezes nas páginas 16, 17, 25 e 26.
+BOLANDER, T. A gentle introduction to epistemic planning: The del approach. In: .
+[S.l.]: Open Publishing Association, 2017. v. 243, p. 1–22. ISSN 2075-2180. 9¡sup¿th¡/sup¿
+Workshop on Methods for Modalities, M4M 2017 ; Conference date: 08-01-2017 Through
+10-01-2017. Citado na página 21.
+BONET, B. Conformant plans and beyond: Principles and complexity. Artificial
+Intelligence, v. 174, n. 3, p. 245–269, 2010. ISSN 0004-3702. Disponı́vel em:
+⟨https://www.sciencedirect.com/science/article/pii/S0004370209001234⟩. Citado na
+página 29.
+BURIGANA, A.; FABIANO, F. The Epistemic Planning Domain Definition Language:
+Official Guideline. 2026. Citado 3 vezes nas páginas 21, 23 e 30.
+CHENG, C.; KOLOBOV, A.; SWAMINATHAN, A. Heuristic-guided reinforcement
+learning. CoRR, abs/2106.02757, 2021. Disponı́vel em: ⟨https://arxiv.org/abs/2106.02757⟩.
+Citado na página 9.
+CHENG, G.; DONG, L.; CAI, W.; SUN, C. Multi-task reinforcement learning with
+attention-based mixture of experts. IEEE Robotics and Automation Letters, v. 8, n. 6, p.
+3812–3819, 2023. Citado na página 25.
+CHO, M.; JUNG, W.; SUNG, Y. Multi-task reinforcement learning with task representation
+method. In: ICLR 2022 Workshop on Generalizable Policy Learning in Physical World.
+[s.n.], 2022. Disponı́vel em: ⟨https://openreview.net/forum?id=rV2zaEpNybc⟩. Citado 2
+vezes nas páginas 25 e 26.
+CHO, M.; PARK, J.; LEE, S.; SUNG, Y. Hard tasks first: Multi-task reinforcement
+learning through task scheduling. In: SALAKHUTDINOV, R.; KOLTER, Z.; HELLER,
+K.; WELLER, A.; OLIVER, N.; SCARLETT, J.; BERKENKAMP, F. (Ed.).
+Proceedings of the 41st International Conference on Machine Learning. PMLR, 2024.
+(Proceedings of Machine Learning Research, v. 235), p. 8556–8577. Disponı́vel em:
+⟨https://proceedings.mlr.press/v235/cho24d.html⟩. Citado 2 vezes nas páginas 26 e 27.
+ESPEHOLT, L.; SOYER, H.; MUNOS, R.; SIMONYAN, K.; MNIH, V.; WARD, T.;
+DORON, Y.; FIROIU, V.; HARLEY, T.; DUNNING, I.; LEGG, S.; KAVUKCUOGLU, K.
+IMPALA: scalable distributed deep-rl with importance weighted actor-learner architectures.
+CoRR, abs/1802.01561, 2018. Disponı́vel em: ⟨http://arxiv.org/abs/1802.01561⟩. Citado
+na página 25.
+Referências                                                                          50
+
+
+GHALLAB, M.; NAU, D. S.; TRAVERSO, P. Automated Planning: Theory and Practice.
+[S.l.]: Elsevier, 2004. Citado 5 vezes nas páginas 9, 18, 19, 20 e 29.
+
+HE, J.; LI, K.; ZANG, Y.; FU, H.; FU, Q.; XING, J.; CHENG, J. Not all tasks are
+equally difficult: Multi-task reinforcement learning with dynamic depth routing. ArXiv,
+abs/2312.14472, 2023. Disponı́vel em: ⟨https://api.semanticscholar.org/CorpusID:
+266521144⟩. Citado na página 26.
+
+HESTER, T.; VECERÍK, M.; PIETQUIN, O.; LANCTOT, M.; SCHAUL, T.; PIOT, B.;
+SENDONARIS, A.; DULAC-ARNOLD, G.; OSBAND, I.; AGAPIOU, J. P.; LEIBO,
+J. Z.; GRUSLYS, A. Learning from demonstrations for real world reinforcement learning.
+CoRR, abs/1704.03732, 2017. Disponı́vel em: ⟨http://arxiv.org/abs/1704.03732⟩. Citado
+na página 9.
+
+ILLANES, L.; YAN, X.; ICARTE, R. T.; MCILRAITH, S. A. Symbolic plans as high-level
+instructions for reinforcement learning. Proceedings of the International Conference on
+Automated Planning and Scheduling, v. 30, n. 1, p. 540–550, Jun. 2020. Disponı́vel em:
+⟨https://ojs.aaai.org/index.php/ICAPS/article/view/6750⟩. Citado na página 26.
+
+LI, C.; DONG, S.; YANG, S.; HU, Y.; DING, T.; LI, W.; GAO, Y. Multi-task multi-agent
+reinforcement learning with interaction and task representations. IEEE Transactions on
+Neural Networks and Learning Systems, v. 36, n. 7, p. 13431–13445, 2025. Citado na
+página 26.
+
+LIN, H.; WANG, Z.; MA, J.; LIANG, Y. Mcu: An evaluation framework for open-ended
+game agents. In: International Conference on Machine Learning. [s.n.], 2023. Disponı́vel
+em: ⟨https://api.semanticscholar.org/CorpusID:263909534⟩. Citado 5 vezes nas páginas
+8, 9, 10, 27 e 29.
+
+MNIH, V.; KAVUKCUOGLU, K.; SILVER, D.; GRAVES, A.; ANTONOGLOU, I.;
+WIERSTRA, D.; RIEDMILLER, M. A. Playing atari with deep reinforcement learning.
+CoRR, abs/1312.5602, 2013. Disponı́vel em: ⟨http://arxiv.org/abs/1312.5602⟩. Citado 2
+vezes nas páginas 15 e 16.
+
+NARVEKAR, S.; PENG, B.; LEONETTI, M.; SINAPOV, J.; TAYLOR, M. E.; STONE,
+P. Curriculum learning for reinforcement learning domains: A framework and survey.
+CoRR, abs/2003.04960, 2020. Disponı́vel em: ⟨https://arxiv.org/abs/2003.04960⟩. Citado
+2 vezes nas páginas 26 e 27.
+
+REED, S.; ZOLNA, K.; PARISOTTO, E.; COLMENAREJO, S. G.; NOVIKOV, A.;
+BARTH-MARON, G.; GIMÉNEZ, M.; SULSKY, Y.; KAY, J.; SPRINGENBERG,
+J. T.; ECCLES, T.; BRUCE, J.; RAZAVI, A.; EDWARDS, A.; HEESS, N.; CHEN, Y.;
+HADSELL, R.; VINYALS, O.; BORDBAR, M.; FREITAS, N. de. A generalist agent.
+Transactions on Machine Learning Research, 2022. ISSN 2835-8856. Featured Certification,
+Outstanding Certification. Disponı́vel em: ⟨https://openreview.net/forum?id=1ikK0kHjvj⟩.
+Citado na página 25.
+
+RUSSELL, S. J.; NORVIG, P. Artificial Intelligence: A Modern Approach (4th Edition).
+Pearson, 2020. ISBN 9781292401133. Disponı́vel em: ⟨http://aima.cs.berkeley.edu/⟩.
+Citado 2 vezes nas páginas 20 e 21.
+Referências                                                                          51
+
+
+SAMVELYAN, M.; KHAN, A.; DENNIS, M.; JIANG, M.; PARKER-HOLDER, J.;
+FOERSTER, J. N.; RAILEANU, R.; ROCKTASCHEL, T. Maestro: Open-ended
+environment design for multi-agent reinforcement learning. ArXiv, abs/2303.03376, 2023.
+Disponı́vel em: ⟨https://api.semanticscholar.org/CorpusID:257364778⟩. Citado na página
+10.
+
+SODHANI, S.; ZHANG, A.; PINEAU, J. Multi-task reinforcement learning
+with context-based representations. CoRR, abs/2102.06177, 2021. Disponı́vel em:
+⟨https://arxiv.org/abs/2102.06177⟩. Citado 2 vezes nas páginas 25 e 26.
+
+SON, T. C.; TU, P. H.; BARAL, C. Planning with sensing actions and incomplete
+information using logic programming. In: LIFSCHITZ, V.; NIEMELÄ, I. (Ed.). Logic
+Programming and Nonmonotonic Reasoning. Berlin, Heidelberg: Springer Berlin
+Heidelberg, 2004. p. 261–274. ISBN 978-3-540-24609-1. Citado na página 33.
+
+SUTTON, R. S.; BARTO, A. G. Reinforcement Learning: An Introduction. Second. The
+MIT Press, 2018. Disponı́vel em: ⟨http://incompleteideas.net/book/the-book-2nd.html⟩.
+Citado 3 vezes nas páginas 9, 12 e 14.
+
+TEAM, A. A.; BAUER, J.; BAUMLI, K.; BAVEJA, S.; BEHBAHANI, F. M. P.;
+BHOOPCHAND, A.; BRADLEY-SCHMIEG, N.; CHANG, M.; CLAY, N.; COLLISTER,
+A.; DASAGI, V.; GONZALEZ, L.; GREGOR, K.; HUGHES, E.; KASHEM, S.; LOKS-
+THOMPSON, M.; OPENSHAW, H.; PARKER-HOLDER, J.; PATHAK, S.; NIEVES,
+N. P.; RAKICEVIC, N.; ROCKTÄSCHEL, T.; SCHROECKER, Y.; SYGNOWSKI, J.;
+TUYLS, K.; YORK, S.; ZACHERL, A.; ZHANG, L. M. Human-timescale adaptation in
+an open-ended task space. In: International Conference on Machine Learning. [s.n.], 2023.
+Disponı́vel em: ⟨https://api.semanticscholar.org/CorpusID:255998274⟩. Citado 2 vezes
+nas páginas 9 e 28.
+
+TEAM, O.; STOOKE, A.; MAHAJAN, A.; BARROS, C.; DECK, C.; BAUER, J.;
+SYGNOWSKI, J.; TREBACZ, M.; JADERBERG, M.; MATHIEU, M.; MCALEESE,
+N.; BRADLEY-SCHMIEG, N.; WONG, N.; PORCEL, N.; RAILEANU, R.;
+HUGHES-FITT, S.; DALIBARD, V.; CZARNECKI, W. M. Open-ended learning
+leads to generally capable agents. ArXiv, abs/2107.12808, 2021. Disponı́vel em:
+⟨https://api.semanticscholar.org/CorpusID:236447390⟩. Citado 4 vezes nas páginas 8, 9,
+10 e 27.
+
+TEH, Y. W.; BAPST, V.; CZARNECKI, W. M.; QUAN, J.; KIRKPATRICK, J.;
+HADSELL, R.; HEESS, N.; PASCANU, R. Distral: Robust multitask reinforcement
+learning. CoRR, abs/1707.04175, 2017. Disponı́vel em: ⟨http://arxiv.org/abs/1707.04175⟩.
+Citado 2 vezes nas páginas 25 e 26.
+
+TO, S. T.; PONTELLI, E.; SON, T. C. On the effectiveness of cnf and dnf representations
+in contingent planning. In: Proceedings of the Twenty-Second International Joint
+Conference on Artificial Intelligence - Volume Volume Three. [S.l.]: AAAI Press, 2011.
+(IJCAI’11), p. 2033–2038. ISBN 9781577355151. Citado na página 30.
+
+VAEZIPOOR, P.; LI, A. C.; ICARTE, R. T.; MCILRAITH, S. A. Ltl2action: Generalizing
+LTL instructions for multi-task RL. CoRR, abs/2102.06858, 2021. Disponı́vel em:
+⟨https://arxiv.org/abs/2102.06858⟩. Citado 2 vezes nas páginas 25 e 26.
+   Referências                                                                              52
+
+
+   WATKINS, C. J. C. H.; DAYAN, P. Q-learning. Machine Learning, v. 8, n. 3, p. 279–292,
+   maio 1992. ISSN 1573-0565. Disponı́vel em: ⟨https://doi.org/10.1007/BF00992698⟩.
+   Citado na página 13.
+
+   ZHOU, L.; SMALL, K. Inverse reinforcement learning with natural language goals. CoRR,
+   abs/2008.06924, 2020. Disponı́vel em: ⟨https://arxiv.org/abs/2008.06924⟩. Citado na
+   página 25.
+
+   Referências: Lógica Trivalorada (V, F, Unknown) e Planejamento Conformante
+   • Rintanen, J.; Fadnis, S. Generalized 3-Valued Belief States in Conformant Planning.
+   ICAPS.
+   • Baral, C.; Kreinovich, V.; Trejo, R. Computational Complexity of Planning and
+   Approximate Planning in Presence of Incompleteness.
+   • Palacios, H.; Geffner, H. Compiling Uncertainty Away in Conformant Planning
+   Problems with Bounded Width. 2014.
+   • To, S. T.; Son, T. C.; Pontelli, E. A Generic Approach to Planning in the Presence of
+   Incomplete Information. Artificial Intelligence, 2015.
+   • Eiter, T. et al. A Logic Programming Approach to Knowledge-State Planning. 2001.
+   • Ciucci, D.; Dubois, D. Three-Valued Logics for Incomplete Information and Epistemic
+   Logic. JELIA, 2012.
+   • Ciucci, D.; Dubois, D.; Lawry, J. Borderline vs. Unknown. International Journal of
+   Approximate Reasoning, 2014.
+   • Kleene, S. C. Introduction to Metamathematics. 1952.
+   • Srivastava, S.; Immerman, N.; Zilberstein, S. Merging Example Plans into Generalized
+   Plans for Non-deterministic Environments. AAMAS, 2010.
+   • Hausknecht, M.; Stone, P. Deep Recurrent Q-Learning for Partially Observable MDPs.
+   AAAI Workshop, 2015.
+   • Tese de doutorado do Hector Pallacios
+Observações gerais:
+
+Temos 2 extremos:
+       1. planejamento com observação parcial (tipicamente aplicada em domínios
+discretos) e
+       2. RL baseada em POMDP (tipicamente aplicada em domínios contínuos)
+
+Sua proposta é híbrida pois combina as duas abordagens acima. Como validar sua
+proposta? Comparando com 1 e 2? Quais vantagens a proposta híbrida pode ter sobre 1 e
+2?
+
+
+
+
+Uma discussão interessante (levantada pelo Prof. Valdinei) é a abordagem híbrida ser
+aplicada em domínios contínuos (com estados contínuos e ações discretas ou estados
+contínuos e ações com parâmetros contínuos).
+Enquanto a camada de planejamento trabalha no mundo discreto (e nesse caso você
+deveria discretizar estados e parâmetros de ações contínuas), a camada
+de RL trabalharia diretamente no contínuo. Essa parece ser uma contribuição importante
+do seu doutorado.
+
+Não ficou claro como tratar multi-objetivos. No caso de planejamento para multi-objetivos
+existem soluções lexicográficas ou soluções com critérios que usam funções utilidade especiais,
+como o critério GUBS proposto pelo Prof. Valdinei
+
+Já em oversubscribed planning, o agente possui vários objetivos, mas não há recursos
+suficientes (tempo, custo, energia, combustível etc.) para atingir todos eles.
+Assim, deve escolher quais objetivos vale a pena alcançar. Em geral é especificada uma rede
+de Pert com as preferências entre as metas e o planejamento fará o melhor possível,
+eventualmente deixando alguns objetivos de fora.
+
