@@ -53,6 +53,7 @@ class Params:
     region: int = 6         # lado de uma região
     radius: int = 2         # raio de visão (Chebyshev)
     capacity: int = 4       # carga máxima
+    n_points: int = 0       # 0 = todos; senão usa só os k primeiros, espalhados pelas regiões
 
 
 # ---------------------------------------------------------------- geometria
@@ -71,8 +72,14 @@ def points(params: Params) -> List[Pos]:
     R = params.size // params.region
     f = params.region / 6                           # regiões maiores espalham os 4 pontos
     o = lambda a: region_origin(params, a)
-    return [(o(a) + round(di * f), o(b) + round(dj * f))
-            for a in range(R) for b in range(R) for di, dj in OFFSETS]
+    pts = [(o(a) + round(di * f), o(b) + round(dj * f))
+           for a in range(R) for b in range(R) for di, dj in OFFSETS]
+    if params.n_points:
+        # intercala as regiões (1º ponto de cada região, depois o 2º, ...) para espalhar
+        k = len(OFFSETS)
+        order = [r * k + i for i in range(k) for r in range(R * R)]
+        pts = [pts[j] for j in order][:params.n_points]
+    return pts
 
 
 def workshop(params: Params) -> Pos:

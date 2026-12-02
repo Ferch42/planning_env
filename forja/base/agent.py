@@ -43,12 +43,13 @@ class RunResult:
 
 class Agent:
     def __init__(self, params: Params, mode="hier", explore="count", memory=True, oracle=False,
-                 seed=0, use_inference=True, plan_limit=2_000_000):
+                 seed=0, use_inference=True, plan_limit=2_000_000, know_map=False):
         self.params = params
         self.mode, self.explore, self.memory, self.oracle = mode, explore, memory, oracle
         self.rng = random.Random(seed)
         self.updater = Updater(build_rules(params, use_inference))
         self.plan_limit = plan_limit
+        self.know_map = know_map          # conhece T_X (o mapa), mas não o conteúdo dos pontos
 
     def _full_graph(self):
         n = self.params.size
@@ -61,7 +62,7 @@ class Agent:
             self.H = self._full_graph()
         else:
             self.pi = self.updater.delta(EMPTY, obs)
-            self.H: Dict = {}
+            self.H: Dict = self._full_graph() if self.know_map else {}
         self.counts: Dict = {}
         self.bfs_cache: Dict = {}
 
