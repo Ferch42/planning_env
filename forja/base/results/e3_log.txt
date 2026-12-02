@@ -25,3 +25,4 @@
 6 tabua 4 {'C-ótimo': (True, 820, 0.613), 'C-qualquer': (True, 768, 0.071), 'C-sem': (False, None, 0.0)} proposta 62 oráculo 18
 6 ferr_pedra 0 {'C-ótimo': (True, 1097, 4.614), 'C-qualquer': (None, 0, 20.0), 'C-sem': (False, None, 0.0)} proposta 23 oráculo 16
 6 ferr_pedra 1 {'C-ótimo': (True, 1097, 3.204), 'C-qualquer': (None, 0, 20.0), 'C-sem': (False, None, 0.0)} proposta 43 oráculo 16
+6 ferr_pedra 2 {'C-ótimo': (True, 1097, 3.375), 'C-qualquer': (None, 0, 20.0), 'C-sem': (False, None, 0.0)} proposta 27 oráculo 16
