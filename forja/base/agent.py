@@ -65,7 +65,8 @@ class Agent:
         self.counts: Dict = {}
         self.bfs_cache: Dict = {}
 
-    def run(self, env: Env, goals: List[str], max_steps: int = 20_000, check=False) -> RunResult:
+    def run(self, env: Env, goals: List[str], max_steps: int = 20_000, check=False, trace=None) -> RunResult:
+        """trace: lista opcional; recebe um registro por passo (para visualização)."""
         x, obs = env.reset()
         self._reset_memory(env, obs)
         res = RunResult()
@@ -88,6 +89,7 @@ class Agent:
                     expanded += r.expanded
                     plan = deque(r.actions) if r.actions is not None else None
                     dirty = False
+                explored = not plan
                 if plan:
                     a = plan.popleft()
                     if not plan:
@@ -95,7 +97,7 @@ class Agent:
                 else:
                     a = self._explore(x)
                     g_explore += 1
-                x2, obs, _ = env.step(a)
+                x2, obs, fired = env.step(a)
                 if a in MOVES:
                     row = self.H.setdefault(x, {})
                     if row.get(a) != x2:
@@ -109,6 +111,10 @@ class Agent:
                 self.pi = pi2
                 if check:
                     assert consistent(self.pi, env.c), "Π deixou de ser consistente com c"
+                if trace is not None:
+                    trace.append(dict(x=x2, a=a, explore=explored, goal=g, pi=self.pi,
+                                      event=fired.name if fired else None, inv=env.inventory(),
+                                      plan_len=len(plan) if plan else 0))
                 x = x2
                 steps += 1
                 g_steps += 1
