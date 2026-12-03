@@ -157,15 +157,25 @@ class Agent:
         return min(moves, key=lambda a: (self.counts.get((x, a), 0), self.rng.random()))
 
     def _directed(self, x, env):
+        """Directed exploration.
+
+        1. If a cell known in H lets the agent see an unknown point, go there.
+        2. Otherwise (frontier exploration): among cells known in H that still have an
+           untried move, pick the one minimising
+               route length in H + distance from the cell behind the move to the nearest
+               unknown point (minus the view radius),
+           walk to it and take that move. Point locations are known; only their content is not.
+        """
         from collections import deque
-        from .domain import option_prop, OPTIONS
+        from .domain import MOVES, OPTIONS, move, option_prop
         r = self.params.radius
         unknown = [pos for p, pos in enumerate(env.pts)
                    if not any(option_prop(p, o) in self.pi[0] for o in OPTIONS)]
         if not unknown:
             return None
-        target = lambda c: any(max(abs(c[0] - u[0]), abs(c[1] - u[1])) <= r for u in unknown)
-        first = {x: None}
+        cheb = lambda c, u: max(abs(c[0] - u[0]), abs(c[1] - u[1]))
+        target = lambda c: any(cheb(c, u) <= r for u in unknown)
+        first, dist = {x: None}, {x: 0}
         q = deque([x])
         while q:
             u = q.popleft()
@@ -174,5 +184,21 @@ class Agent:
             for a, v in self.H.get(u, {}).items():
                 if v not in first:
                     first[v] = a if u == x else first[u]
+                    dist[v] = dist[u] + 1
                     q.append(v)
-        return None
+        best, choice = None, None
+        for u, d in dist.items():
+            tried = self.H.get(u, {})
+            for a in MOVES:
+                if a in tried:
+                    continue
+                v = move(self.params, u, a)
+                if v == u:
+                    continue
+                score = d + 1 + max(0, min(cheb(v, w) for w in unknown) - r)
+                if best is None or score < best:
+                    best, choice = score, (u, a)
+        if choice is None:
+            return None
+        u, a = choice
+        return a if u == x else first[u]
