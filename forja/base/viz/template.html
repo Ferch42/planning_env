@@ -154,6 +154,32 @@ svg .res-w{fill:var(--wood)} svg .res-s{fill:var(--stone)} svg .res-i{fill:var(-
 .rhead{display:flex;gap:10px;align-items:baseline}
 .rhead h3{font-size:1.2rem;margin:0}
 .howto{background:var(--bg)}
+.score{display:grid;grid-template-columns:170px repeat(3,minmax(0,1fr));gap:8px;margin-top:.8rem}
+.sc-col{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--hier);border-radius:10px;padding:10px 12px}
+.sc-name{font:700 1.05rem var(--display)}
+.sc-what{font-size:.82rem;margin-top:4px}
+.sc-q{font-size:.8rem;color:var(--muted);margin-top:6px;font-style:italic}
+.sc-row{display:flex;align-items:center;font:600 .95rem var(--display);padding:0 4px}
+.sc-cell{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.sc-cell b{font-size:.95rem}
+.sc-src{font-size:.76rem;color:var(--muted);line-height:1.35}
+.v-win,.v-lose,.v-tie,.v-na{align-self:flex-start;font:700 .7rem var(--mono);text-transform:uppercase;letter-spacing:.06em;border-radius:999px;padding:2px 9px}
+.v-win{background:var(--ok-soft);color:var(--ok)}
+.v-lose{background:var(--accent-soft);color:var(--flat)}
+.v-tie{background:var(--grid);color:var(--muted)}
+.v-na{border:1.5px dashed var(--line);color:var(--muted)}
+@media (max-width:860px){.score{grid-template-columns:minmax(0,1fr)}.sc-corner{display:none}.sc-row{margin-top:10px;font-size:1.05rem}}
+.verdict{border-left:4px solid var(--ok);background:var(--ok-soft);border-radius:0 10px 10px 0;padding:10px 16px;margin-top:12px}
+.verdict p{margin:.3rem 0;font-size:.93rem;max-width:none}
+.xcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:.8rem}
+.xhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.xhead h3{margin:0;font-size:1.05rem}
+.xid{font:700 .85rem var(--mono);background:var(--hier);color:var(--surface);border-radius:6px;padding:2px 8px}
+.xto{margin-left:auto;font:600 .75rem var(--mono);color:var(--accent);text-decoration:none}
+.xcard dl{display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px 10px;margin:0;font-size:.86rem}
+.xcard dt{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding-top:3px}
+.xcard dd{margin:0}
+.xcard .chip{display:inline-block;margin:1px 0;font-size:.72rem}
 ul.open{padding-left:18px} ul.open li{margin:.35rem 0;max-width:78ch}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -163,6 +189,39 @@ ul.open{padding-left:18px} ul.open li{margin:.35rem 0;max-width:78ch}
 <h1>Forja-base: o que foi implementado e o que os experimentos mostram</h1>
 <p class="lede">Um robô numa grade precisa fabricar objetos. Ele não sabe o que há em cada ponto de coleta nem por onde se anda; descobre isso andando. Implementei esse ambiente no modelo da qualificação (cap. 4 e 5), o agente do Algoritmo 5 e as alternativas de comparação, e rodei três experimentos. Esta página começa pelos resultados; cada um aponta o gráfico e o experimento que o sustentam. Texto em português; figuras e gráficos em inglês, prontos para o artigo.</p>
 
+<h2>Contra quem comparamos, e onde a proposta ganha</h2>
+<p class="say">Três baselines, cada uma isolando uma pergunta. Quatro critérios. Cada célula diz o veredito, o número e o experimento de onde ele sai. "Não medido" é dito como tal.</p>
+<div class="score">
+  <div class="sc-corner"></div>
+  <div class="sc-col"><div class="sc-name">Flat</div><div class="sc-what">Mesma informação e mesmo laço; busca célula a célula em vez de evento a evento.</div><div class="sc-q">Pergunta: a decomposição por eventos ajuda?</div></div>
+  <div class="sc-col"><div class="sc-name">Contingente offline</div><div class="sc-what">Bonet &amp; Geffner: uma política forte AND/OR que ramifica em cada observação e cobre todos os mundos possíveis.</div><div class="sc-q">Pergunta: vale a pena planejar para todos os casos?</div></div>
+  <div class="sc-col"><div class="sc-name">K-replanner</div><div class="sc-what">Bonet &amp; Geffner 2011: replaneja como nós, mas supõe valores otimistas para o desconhecido ("o ponto 3 tem iron") e vai conferir.</div><div class="sc-q">Pergunta: suposição otimista ou exploração?</div></div>
+
+  <div class="sc-row">Passos no mundo real</div>
+  <div class="sc-cell"><span class="v-tie">empate</span><b>mesmos planos</b><span class="sc-src">429 / 29 passos nos dois · E2</span></div>
+  <div class="sc-cell"><span class="v-lose">perde</span><b>31 vs 28</b><span class="sc-src">com exploração dirigida; 122 com contagem; só k = 6, onde o contingente resolve · E3</span></div>
+  <div class="sc-cell"><span class="v-na">não medido</span><b>provavelmente perde</b><span class="sc-src">a suposição otimista já explora em direção à meta</span></div>
+
+  <div class="sc-row">Custo de planejar</div>
+  <div class="sc-cell"><span class="v-win">ganha</span><b>30× menos nós</b><span class="sc-src">211 mil vs 6,4 milhões em 15 metas · E2; 5 mil constante vs 45–215 mil · E1</span></div>
+  <div class="sc-cell"><span class="v-win">ganha</span><b>~1 mil vs &gt;1 milhão</b><span class="sc-src">contingente resolve 24/25 com 6 pontos, 1/25 com 8, 0/25 com 12 · E3</span></div>
+  <div class="sc-cell"><span class="v-na">não medido</span><b>mesma ordem, esperado</b><span class="sc-src">os dois resolvem problemas clássicos e replanejam</span></div>
+
+  <div class="sc-row">Metas em sequência</div>
+  <div class="sc-cell"><span class="v-tie">empate em passos</span><b>ganha em custo</b><span class="sc-src">metas 6–15: 29 passos nos dois; nós 30× menor · E2</span></div>
+  <div class="sc-cell"><span class="v-na">não medido</span><b>só testado com 1 meta</b><span class="sc-src">E3 é meta única, do início; o E2 não inclui o contingente</span></div>
+  <div class="sc-cell"><span class="v-na">não medido</span><b>—</b><span class="sc-src">o K-replanner também guarda o conhecimento entre metas</span></div>
+
+  <div class="sc-row">Garantias</div>
+  <div class="sc-cell"><span class="v-tie">empate</span><b>ambos ótimos</b><span class="sc-src">ótimos dado Π e H; completos porque o mundo é estático e finito</span></div>
+  <div class="sc-cell"><span class="v-lose">perde</span><b>sem limite de passos</b><span class="sc-src">a política forte cobre todo mundo possível e prova quando não há plano; Π não representa a cláusula "existe iron em algum ponto"</span></div>
+  <div class="sc-cell"><span class="v-na">não medido</span><b>—</b><span class="sc-src">o K-replanner é completo em problemas "simples"; o Forja viola a condição R2 deles</span></div>
+</div>
+<div class="verdict">
+  <p><b>Hoje, a proposta é melhor em custo de planejamento</b>, contra as duas baselines medidas, e é a única que escala para o mapa real (16 pontos). <b>Não é melhor em passos</b>: empata com a flat e perde um pouco para o contingente ótimo onde ele resolve. <b>Em metas sequenciais</b>, só foi comparada à flat e às ablações.</p>
+  <p><b>Para fechar o quadro:</b> (1) implementar o K-replanner e rodá-lo no E2 e no E3; (2) rodar o contingente em metas sequenciais, reaproveitando a crença; (3) trocar o limite de 20 s por um limite de nós.</p>
+</div>
+
 <h2>Os 5 resultados principais</h2>
 <div class="summary">
   <a class="card scard" href="#r1"><span class="rnum">R1</span><div class="big">30×</div><p>menos nós de busca que a busca achatada, com <b>os mesmos planos</b>.</p><span class="tagline">E1 · E2</span></a>
@@ -171,7 +230,7 @@ ul.open{padding-left:18px} ul.open li{margin:.35rem 0;max-width:78ch}
   <a class="card scard" href="#r4"><span class="rnum">R4</span><div class="big">24 → 0</div><p>de 25 instâncias resolvidas pelo <b>planejador contingente</b> quando os pontos ocultos vão de 6 para 12.</p><span class="tagline">E3</span></a>
   <a class="card scard" href="#r5"><span class="rnum">R5</span><div class="big">31 vs 28</div><p>passos: nosso laço com exploração dirigida contra a <b>política contingente ótima</b>.</p><span class="tagline">E3</span></a>
 </div>
-<p class="note">A ordem de leitura sugerida: seção 1 (o domínio), seção 2 (o que foi implementado), seção 3 (os experimentos) e seção 4 (cada resultado com seu gráfico). As seções 5 a 7 são material de apoio.</p>
+<p class="note">Ordem de leitura sugerida: seção 1 (o domínio), seção 2 (o que foi implementado), seção 3 (os experimentos) e seção 4 (cada resultado com seu gráfico). As seções 5 a 7 são material de apoio.</p>
 
 <h2>1. O domínio</h2>
 <p>Grade 13 × 13. Há 16 pontos de coleta, sempre nas mesmas posições. Cada ponto é uma fonte inesgotável de um recurso bruto, ou é vazio; o que há em cada ponto muda de mundo para mundo e o agente não sabe. A oficina fica no centro. O agente:</p>
@@ -252,38 +311,37 @@ ul.open{padding-left:18px} ul.open li{margin:.35rem 0;max-width:78ch}
 </div>
 
 <h2>3. Os experimentos</h2>
-<p>Todos usam o mesmo ambiente e o mesmo código do agente. Entre as alternativas mudam só os "botões" em laranja.</p>
-<div class="alts">
-  <div class="card alt"><h3>Proposta <span class="badge">nossa</span></h3>
-    <div class="knobs"><span class="knob">busca hierárquica</span><span class="knob">exploração por contagem</span><span class="knob">guarda Π e H entre metas</span><span class="knob">sabe só o que vê</span></div></div>
-  <div class="card alt"><h3>Achatada <span class="badge">baseline</span></h3>
-    <div class="knobs"><span class="knob diff">busca célula a célula</span><span class="knob">exploração por contagem</span><span class="knob">guarda Π e H</span><span class="knob">sabe só o que vê</span></div>
-    <p class="q">Quanto a decomposição por eventos economiza, com a mesma informação? → R1</p></div>
-  <div class="card alt"><h3>Sem memória <span class="badge">ablação</span></h3>
-    <div class="knobs"><span class="knob">busca hierárquica</span><span class="knob">contagem</span><span class="knob diff">zera Π e H a cada meta</span><span class="knob">sabe só o que vê</span></div>
-    <p class="q">Quanto vale acumular conhecimento entre metas? → R2</p></div>
-  <div class="card alt"><h3>Exploração aleatória <span class="badge">ablação</span></h3>
-    <div class="knobs"><span class="knob">busca hierárquica</span><span class="knob diff">exploração aleatória</span><span class="knob">guarda Π e H</span><span class="knob">sabe só o que vê</span></div>
-    <p class="q">A versão da qualificação. A contagem explora melhor que o acaso? → R3</p></div>
-  <div class="card alt"><h3>Exploração dirigida <span class="badge">variante</span></h3>
-    <div class="knobs"><span class="knob">busca hierárquica</span><span class="knob diff">vai onde vê um ponto desconhecido</span><span class="knob">guarda Π e H</span><span class="knob">sabe só o que vê</span></div>
-    <p class="q">Quanto da distância ao ótimo vem de explorar às cegas? → R3, R5</p></div>
-  <div class="card alt"><h3>Contingente <span class="badge">baseline</span></h3>
-    <div class="knobs"><span class="knob diff">política forte AND/OR</span><span class="knob diff">ramifica em cada observação</span><span class="knob diff">usa a garantia do gerador</span></div>
-    <p class="q">A formulação de Bonet &amp; Geffner. O que custa planejar para todos os mundos? → R4, R5</p></div>
-  <div class="card alt"><h3>Oráculo <span class="badge">limite</span></h3>
-    <div class="knobs"><span class="knob">busca hierárquica</span><span class="knob diff">nunca explora</span><span class="knob diff">conhece c e o mapa</span></div>
-    <p class="q">Menor número de passos possível: quanto custa não saber? → R3, R5</p></div>
-  <div class="card alt"><h3>RL com options <span class="badge todo">a fazer</span></h3>
-    <div class="knobs"><span class="knob diff">aprende o nível alto (Q)</span><span class="knob diff">uma option por evento</span></div>
-    <p class="q">Pedida pelos revisores do BRACIS. Ainda não implementada.</p></div>
+<p>Uma ficha por experimento: a pergunta, como é montado, quem é comparado e o que se mede. Todos usam o mesmo ambiente e o mesmo código de agente.</p>
+<div class="xcards">
+  <div class="card xcard"><div class="xhead"><span class="xid">E1</span><h3>Tamanho da busca</h3><a class="xto" href="#r1">→ R1</a></div>
+    <dl>
+      <dt>Pergunta</dt><dd>Quantos nós cada busca gera para achar o mesmo plano, conforme a grade cresce?</dd>
+      <dt>Mundo</dt><dd>Grade de 13 a 37. Ou 16 pontos fixos, ou 4 pontos por região de 6×6. 5 sementes por tamanho.</dd>
+      <dt>O agente sabe</dt><dd>Tudo: o conteúdo de todos os pontos e o mapa. Não anda; só planeja uma vez.</dd>
+      <dt>Meta</dt><dd>Uma iron pickaxe, a partir do início com a carga vazia.</dd>
+      <dt>Compara</dt><dd><span class="chip">proposta</span> <span class="chip">flat</span></dd>
+      <dt>Mede</dt><dd>Nós gerados, tempo, custo do plano (sempre igual nos dois).</dd>
+    </dl></div>
+  <div class="card xcard"><div class="xhead"><span class="xid">E2</span><h3>Metas em sequência</h3><a class="xto" href="#r2">→ R1 R2 R3</a></div>
+    <dl>
+      <dt>Pergunta</dt><dd>Quantos passos e quanto planejamento cada alternativa gasta por meta, e como isso evolui?</dd>
+      <dt>Mundo</dt><dd>Grade 13×13, 16 pontos, 10 sementes.</dd>
+      <dt>O agente sabe</dt><dd>Só o que vê. Não conhece o mapa nem o conteúdo dos pontos.</dd>
+      <dt>Metas</dt><dd>As mesmas 15, na mesma ordem, para todos: stone pickaxe, furnace, stone pickaxe, ladder, furnace, …, iron pickaxe.</dd>
+      <dt>Compara</dt><dd><span class="chip">proposta</span> <span class="chip">flat</span> <span class="chip">sem memória</span> <span class="chip">exploração aleatória</span> <span class="chip">exploração dirigida</span> <span class="chip">oráculo</span></dd>
+      <dt>Mede</dt><dd>Passos por meta (explorando e seguindo plano), nós gerados, tempo de planejamento.</dd>
+    </dl></div>
+  <div class="card xcard"><div class="xhead"><span class="xid">E3</span><h3>Contingente contra a proposta</h3><a class="xto" href="#r4">→ R4 R5</a></div>
+    <dl>
+      <dt>Pergunta</dt><dd>Quando existe política contingente, quanto custa achá-la e quantos passos cada método anda?</dd>
+      <dt>Mundo</dt><dd>Grade 13×13 com k ∈ {6, 8, 10, 12, 16} pontos ocultos. 5 sementes por k.</dd>
+      <dt>O agente sabe</dt><dd>O mapa, mas não o conteúdo dos pontos. Isola a incerteza sobre o conteúdo.</dd>
+      <dt>Metas</dt><dd>Uma por instância, do início: cada uma das 5 metas. São 25 instâncias por k.</dd>
+      <dt>Compara</dt><dd><span class="chip">contingente ótimo</span> <span class="chip">contingente qualquer</span> <span class="chip">contingente sem garantia</span> <span class="chip">proposta (contagem)</span> <span class="chip">proposta (dirigida)</span> <span class="chip">oráculo</span></dd>
+      <dt>Mede</dt><dd>Se há política e se sai em 20 s, nós gerados, tamanho da política, passos no mundo real.</dd>
+    </dl></div>
 </div>
-<h3 style="margin-top:1.6rem">E1 · tamanho da busca (mundo conhecido, sem andar)</h3>
-<div class="fig"><svg id="p-e1" viewBox="0 0 1120 210" role="img" aria-label="E1 procedure"></svg></div>
-<h3 style="margin-top:1.6rem">E2 · 15 metas seguidas no mesmo mundo (mapa desconhecido)</h3>
-<div class="fig"><svg id="p-e2" viewBox="0 0 1120 230" role="img" aria-label="E2 procedure"></svg></div>
-<h3 style="margin-top:1.6rem">E3 · contingente contra o nosso laço (mapa conhecido, conteúdo oculto)</h3>
-<div class="fig"><svg id="p-e3" viewBox="0 0 1120 230" role="img" aria-label="E3 procedure"></svg></div>
+<p class="say" style="margin-top:1.2rem"><b>Ablações da proposta</b> (só no E2): <b>sem memória</b> zera Π e H a cada meta; <b>exploração aleatória</b> é a versão da qualificação; <b>exploração dirigida</b> vai até onde vê um ponto desconhecido; o <b>oráculo</b> conhece tudo e dá o limite inferior de passos. Fica pendente a baseline de RL com options, pedida pelos revisores do BRACIS.</p>
 
 <h2>4. Os resultados, um a um</h2>
 
@@ -823,24 +881,6 @@ function flow(svgId, boxes, foot){
     if(i<n-1) elS('path',{d:`M${x+bw+4},${y+h/2} H${x+bw+gap-4}`,class:'ln','marker-end':`url(#${svgId}ar)`},sv); });
   if(foot) txS(foot,{x:20,y:y+h+30,style:'font-size:12.5px',class:'t-muted'},sv);
 }
-flow('p-e1',[
-  {n:'1 · WORLDS',t:'Generate the world',lines:['grid N ∈ {13, 19, 25, 31, 37}','2 point regimes:','  16 fixed points, or','  4 points per 6×6 region','5 seeds per size']},
-  {n:'2 · KNOWLEDGE',t:'Give the agent everything',cls:'box-acc',lines:['Π = all of c (every point)','H = the full map','no exploration: isolates','  the search']},
-  {n:'3 · SEARCH',t:'Plan once',cls:'box-h',lines:['goal: iron pickaxe','from the start (0, 0), empty','  inventory; same input for both:','  hierarchical search (ours)','  flat search']},
-  {n:'4 · MEASURES',t:'Compare',lines:['nodes generated and expanded','search time','plan cost (identical for','  both in every case)','mean over the 5 seeds']}],
-  '9 size/regime configurations × 5 seeds × 2 searches = 90 searches.');
-flow('p-e2',[
-  {n:'1 · WORLDS',t:'Generate 10 worlds',lines:['13 × 13 grid, 16 points','seeds 0 to 9','point contents sampled,','with at least 1 source of','every resource']},
-  {n:'2 · GOALS',t:'Same sequence of 15 goals',cls:'box-acc',lines:['for every world and alternative:','stone pickaxe, furnace, stone p.,','ladder, furnace, stone p., stone p.,','ladder, lantern, lantern, furnace,','furnace, stone p., iron p., iron p.']},
-  {n:'3 · EXECUTION',t:'Run the agent loop',cls:'box-h',lines:['each alternative, each world:','observe → update Π →','plan or explore → act','goal met → item delivered','limit: 30,000 steps']},
-  {n:'4 · MEASURES',t:'Per goal',lines:['steps (exploring + plan)','plan searches made','nodes generated, search time','mean over the 10 worlds','1st goal vs goals 6 to 15']}],
-  '6 alternatives × 10 worlds × 15 goals. Every alternative met all 15 goals in every world. The map (T_X) is unknown.');
-flow('p-e3',[
-  {n:'1 · WORLDS',t:'Generate worlds',lines:['13 × 13 grid, map known','k ∈ {6, 8, 10, 12, 16} points','5 seeds per k','at least 1 source of','every resource']},
-  {n:'2 · GOALS',t:'One goal, from the start',cls:'box-acc',lines:['stone pickaxe, iron pickaxe,','furnace, ladder, lantern','= 25 instances per k']},
-  {n:'3 · METHODS',t:'Solve each instance',cls:'box-h',lines:['contingent: optimal and any','  (with the guarantee, 20 s limit)','contingent without guarantee','ours: count and directed','oracle']},
-  {n:'4 · MEASURES',t:'Compare',lines:['does a plan exist? solved in time?','nodes generated, belief states','policy size (OR nodes)','steps in the real world','planning time']}],
-  '5 values of k × 5 seeds × 5 goals = 125 instances per method.');
 
 
 // ---------- E3: contingent
