@@ -1,0 +1,13 @@
+E1: planejar 'iron_pickaxe' com o mundo conhecido, média de 5 mundos; pontos proporcionais à área
+  grade 13:  hier:      5,216 nós gerados,   0.29 s  flat:     45,441 nós gerados,   0.31 s
+  grade 19:  hier:      7,974 nós gerados,   0.77 s  flat:     35,460 nós gerados,   0.36 s
+  grade 25:  hier:     14,865 nós gerados,   2.28 s  flat:     66,860 nós gerados,   0.83 s
+  grade 31:  hier:     29,175 nós gerados,   7.06 s  flat:    113,626 nós gerados,   2.25 s
+E1: planejar 'iron_pickaxe' com o mundo conhecido, média de 5 mundos; 16 pontos fixos
+  grade 13:  hier:      5,216 nós gerados,   0.31 s  flat:     45,441 nós gerados,   0.38 s
+  grade 19:  hier:      5,026 nós gerados,   0.29 s  flat:     80,468 nós gerados,   0.69 s
+  grade 25:  hier:      5,030 nós gerados,   0.27 s  flat:    115,416 nós gerados,   1.08 s
+  grade 31:  hier:      5,067 nós gerados,   0.29 s  flat:    156,002 nós gerados,   1.53 s
+  grade 37:  hier:      5,043 nós gerados,   0.28 s  flat:    214,970 nós gerados,   2.16 s
+
+E2: grade 13, 15 metas, 10 mundos
