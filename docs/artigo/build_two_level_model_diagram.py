@@ -28,7 +28,7 @@ A('<text x="188" y="360" class="band" fill="var(--lo)">LOW LEVEL</text><text x="
 # left lane labels + the missing arrow
 A('<text x="24" y="92" class="lane">σ</text><text x="24" y="112" class="lanesub">symbolic state</text><text x="24" y="127" class="lanesub">hidden</text>')
 A('<text x="24" y="398" class="lane">x</text><text x="24" y="418" class="lanesub">navigational state</text><text x="24" y="433" class="lanesub">observed</text>')
-A('<text x="24" y="256" class="lane small">𝒦</text><text x="24" y="274" class="lanesub">what the agent</text><text x="24" y="289" class="lanesub">knows of σ</text>')
+A('<text x="24" y="256" class="lane small">Π</text><text x="24" y="274" class="lanesub">what the agent</text><text x="24" y="289" class="lanesub">knows of σ</text>')
 A('<path d="M132 120V372" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#m-muted)"/>')
 A('<g><circle cx="132" cy="190" r="11" fill="var(--surface)" stroke="var(--bad)" stroke-width="2"/><path d="M127 185L137 195M137 185L127 195" stroke="var(--bad)" stroke-width="2"/></g>')
 A('<circle cx="152" cy="168" r="10" fill="var(--fg)"/><text x="152" y="172" class="num">2</text>')
@@ -59,7 +59,7 @@ KX = [x + 110 for x in COL]
 for i, x in enumerate(KX):
     A(f'<path d="M{PX[i]+30} {YPSI+10}L{x-40} {YPI-20}" stroke="var(--obs)" stroke-width="1.4" marker-end="url(#m-obs)"/>')
     A(f'<rect x="{x-48}" y="{YPI-20}" width="96" height="40" rx="10" fill="var(--surface)" stroke="var(--hi)" stroke-width="1.8"/>')
-    A(f'<text x="{x}" y="{YPI+6}" class="node">𝒦{SUB[i]}</text>')
+    A(f'<text x="{x}" y="{YPI+6}" class="node">Π{SUB[i]}</text>')
 for i in range(2):
     A(f'<path d="M{KX[i]+50} {YPI}H{KX[i+1]-52}" stroke="var(--hi)" stroke-width="1.6" marker-end="url(#m-hi)"/>')
 
@@ -100,7 +100,7 @@ A(f'<path d="M660 {ly-3}H684" stroke="var(--route)" stroke-width="2"/><text x="6
 RX = 954
 A(f'<text x="{RX}" y="62" class="ptitle">Why two levels</text>')
 items = [
-    ('1', 'Different observability', ['x is seen directly. σ is seen', 'only in glimpses, and what you', 'glimpse depends on where you', 'are. Only σ needs a knowledge', 'state 𝒦.']),
+    ('1', 'Different observability', ['x is seen directly. σ is seen', 'only in glimpses, and what you', 'glimpse depends on where you', 'are. Only σ needs a knowledge', 'state Π.']),
     ('2', 'One-way dependence', ['x evolves without looking at σ:', 'there is no arrow from σ to x.']),
     ('3', 'Few contact points', ['σ changes only through a few', 'actions, at specific places.']),
 ]
@@ -112,7 +112,7 @@ for n, t, lines in items:
         A(f'<text x="{RX+28}" y="{y+19+k*16}" class="pt">{l}</text>')
     y += 19 + len(lines) * 16 + 26
 A(f'<rect x="{RX-8}" y="{y-6}" width="226" height="118" rx="10" fill="var(--hi-soft)" stroke="var(--hi)"/>')
-for k, l in enumerate(['So the agent can plan in', 'two levels: routes on x,', 'directly; actions on σ, over', 'what it knows (𝒦); the two', 'meet only at contact actions.']):
+for k, l in enumerate(['So the agent can plan in', 'two levels: routes on x,', 'directly; actions on σ, over', 'what it knows (Π); the two', 'meet only at contact actions.']):
     A(f'<text x="{RX+6}" y="{y+18+k*19}" class="pso">{l}</text>')
 A('</svg>')
 svg = ''.join(o)
