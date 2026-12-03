@@ -12,6 +12,15 @@ src = src.replace('viewBox="0 0 1190 580"', 'viewBox="160 4 780 522"')
 src = re.sub(r"A\('<text x=\"188\" y=\"62\".*?\)\n", "A('<text x=\"188\" y=\"62\" class=\"band\" fill=\"var(--hi)\">SYMBOLIC LEVEL</text>')\n", src)
 src = re.sub(r"A\('<text x=\"188\" y=\"360\".*?\)\n", "A('<text x=\"918\" y=\"502\" class=\"band\" fill=\"var(--lo)\" text-anchor=\"end\">NAVIGATIONAL LEVEL</text>')\n", src)
 src = src.replace('{YA-15}', '{YA-22}').replace('M{x+13} {YA-6}', 'M{x+17} {YA-10}').replace('M{AX[1]+10} {YA-11}', 'M{AX[1]+12} {YA-16}')
+# update rules R: static and known, shared by every slice; each Π update reads them
+src = src.replace('# ---- x row', '''# ---- R (update rules)
+for i, x in enumerate(KX):
+    rx = x + 34
+    A(f'<path d="M{rx-2} {YPSI+19}L{x+26} {YPI-22}" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#m-muted)"/>')
+    A(f'<circle cx="{rx}" cy="{YPSI}" r="18" fill="var(--soft)" stroke="var(--muted)" stroke-width="1.6"/>')
+    A(f'<circle cx="{rx}" cy="{YPSI}" r="14" fill="none" stroke="var(--muted)" stroke-width="1"/>')
+    A(f'<text x="{rx}" y="{YPSI+6}" class="node sm">R</text>')
+# ---- x row''', 1)
 src += "A('</svg>')\n"
 g = {}
 exec(src, g)
@@ -30,7 +39,7 @@ open(p, 'w').write(s)
 
 # standalone, for the paper (light theme, print fonts)
 css = '''
-:root{--surface:#fff;--fg:#152030;--muted:#5b6676;--hi:#2a5bd7;--hi-soft:#eef3fd;--lo:#0f8a8c;--lo-soft:#e8f5f4;--obs:#7a55c9;--route:#d27a1f;
+:root{--surface:#fff;--fg:#152030;--muted:#5b6676;--hi:#2a5bd7;--hi-soft:#eef3fd;--lo:#0f8a8c;--lo-soft:#e8f5f4;--soft:#eef1f5;--obs:#7a55c9;--route:#d27a1f;
 --display:"Inter",Helvetica,Arial,sans-serif;--body:"Inter",Helvetica,Arial,sans-serif;--mono:"JetBrains Mono",monospace}
 @page{size:3.3in 2.2in;margin:0}
 html,body{margin:0;background:#fff}
