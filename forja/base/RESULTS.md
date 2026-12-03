@@ -31,3 +31,21 @@ One goal from the start; k collection points; 5 seeds × 5 goal items = 25 insta
 Without the generator guarantee, a strong policy exists in only 3 of the 125 instances: those where the resources needed are visible from the start.
 
 For the proposed agent, the node count sums every search made until the goal is met. Mean planning time is 0.13–0.32 s per goal (all searches summed).
+
+## E2 — Several goals in the same world (map unknown)
+
+13 × 13 grid, 16 points, 10 worlds (seeds 0–9), the same sequence of 15 goals for every world and variant. The agent does not know T_X and learns routes in the buffer H. Means over worlds; node counts are the median of the total over all 15 goals.
+
+| Variant | Steps, 1st goal | Steps, goals 6–15 (mean) | Exploration steps (total) | Nodes generated (total) | Planning time (s, total) |
+|---|---|---|---|---|---|
+| Ours (count exploration) | 428.9 | 29.4 | 456.3 | 210,954 | 39.7 |
+| Ours (frontier-directed exploration) | 374.8 | 38.3 | 450.4 | 894,104 | 76.5 |
+| Ours without memory (Π and H reset per goal) | 428.9 | 206.4 | 2,748.9 | 963,762 | 101.7 |
+| Ours with random exploration (qualification) | 440.8 | 32.8 | 423.7 | 55,192 | 6.8 |
+| Flat search (same information) | 428.9 | 29.4 | 456.3 | 6,396,040 | 128.5 |
+| Oracle (world and map known) | 22.2 | 18.9 | 0 | 38,940 | 3.8 |
+
+Reading:
+- **Decomposition.** Flat and hierarchical search find the same plans, so they take the same steps. The flat search generates about 30 times more nodes and takes about 3 times longer.
+- **Memory.** Keeping Π and H across goals cuts the cost of later goals from 206 to 29 steps.
+- **First goal.** It is dominated by learning the map (T_X), not by finding resources. Frontier-directed exploration shortens it by 13% (429 → 375 steps) but leaves H less complete, so later plans are longer (38 vs 29 steps). With a known map (E3), directed exploration brings the agent close to the optimal contingent policy.
