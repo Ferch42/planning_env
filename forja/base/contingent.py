@@ -310,36 +310,39 @@ class ContingentForja:
         root = (None, tuple([0] * len(ITEMS)), dom0)
         val: Dict = {}
         best_act: Dict = {}
-        onpath = set()
-        cyc = [False]
+        depth: Dict = {}                 # estados no caminho atual -> profundidade
         self._exp = 0
         self._gen = 0
+        NOCYC = 1 << 60
 
         def solve(s):
+            """Devolve (custo, low): low é a menor profundidade de um ancestral no caminho
+            atingido por um ciclo dentro desta subárvore. Uma falha só é memorizada quando
+            não depende de ancestrais (low >= profundidade de s), como no Tarjan."""
             if s[1][IIDX[goal]] > 0:
-                return 0
+                return 0, NOCYC
             if s in val:
-                return val[s]
-            if s in onpath:
-                cyc[0] = True
-                return INF
+                return val[s], NOCYC
+            if s in depth:
+                return INF, depth[s]
             if self.h(*s, goal) == INF:
-                return INF
+                return INF, NOCYC
             self._exp += 1
             if self._exp > limit or time.time() - t0 > timeout:
                 raise TimeoutError
-            onpath.add(s)
+            d = depth[s] = len(depth)
             acts = self.actions(*s, goal)
             def key(a):
                 kids = self.succ(*s, a)
                 self._gen += len(kids)
                 return a[2] + min(self.h(*k, goal) for k in kids) if kids else INF
             acts.sort(key=key)
-            res = INF
+            res, low = INF, NOCYC
             for a in acts:
-                worst = 0
+                worst, alow = 0, NOCYC
                 for k in self.succ(*s, a):
-                    v = solve(k)
+                    v, l = solve(k)
+                    alow = min(alow, l)
                     worst = max(worst, v)
                     if worst == INF:
                         break
@@ -347,15 +350,20 @@ class ContingentForja:
                     res = a[2] + worst
                     best_act[s] = a
                     break
-            onpath.discard(s)
-            if res < INF or not cyc[0]:
-                val[s] = res                 # não memoriza falhas que dependem do caminho
-            return res
+                low = min(low, alow)
+            del depth[s]
+            if res < INF:
+                val[s] = res
+                return res, NOCYC
+            if low >= d:
+                val[s] = INF                 # falha genuína: não depende do caminho
+                return INF, NOCYC
+            return INF, low
 
         if self.h(*root, goal) == INF:
             return CPlanResult(False, INF, 0, time.time() - t0, generated=self._gen, states=len(val))
         try:
-            v = solve(root)
+            v = solve(root)[0]
         except TimeoutError:
             return CPlanResult(None, INF, self._exp, time.time() - t0, generated=self._gen, states=len(val))
         if v == INF:

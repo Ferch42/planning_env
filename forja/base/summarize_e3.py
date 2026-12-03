@@ -5,7 +5,8 @@ import statistics as st
 from collections import defaultdict
 
 HERE = os.path.dirname(__file__)
-rows = json.load(open(os.path.join(HERE, "results", "e3_contingente.json")))
+data = json.load(open(os.path.join(HERE, "results", "e3_contingente.json")))
+rows, meta = (data["rows"], data["meta"]) if isinstance(data, dict) else (data, {})
 G = defaultdict(list)
 for r in rows:
     G[r["k"]].append(r)
@@ -15,7 +16,7 @@ def med(v):
     return round(st.median(v)) if v else None
 
 
-out = dict(ks=[], copt=[], cany=[], steps={}, gen={}, csem=[])
+out = dict(meta=meta, ks=[], copt=[], cany=[], steps={}, gen={}, csem=[])
 for k, rs in sorted(G.items()):
     out["ks"].append(k)
     for key, name in (("copt", "C-ótimo"), ("cany", "C-qualquer")):
@@ -28,6 +29,9 @@ for k, rs in sorted(G.items()):
             gen=med([o.get("generated", 0) for o in ok]),
             states=med([o.get("states", 0) for o in ok]),
             gen_timeout=med([o.get("generated", 0) for o in to]),
+            exp=med([o.get("expanded", 0) for o in ok]),
+            stopped_wall=sum(1 for o in to if o.get("stopped_by") == "wall"),
+            worst=round(st.mean([o["worst"] for o in ok]), 1) if ok else None,
             secs=round(st.mean([o["seconds"] for o in ok]), 2) if ok else None,
             real=round(st.mean([o["realized"] for o in ok]), 1) if ok else None))
     for name in ("proposta", "proposta-dirigida", "oráculo", "k-replanner"):

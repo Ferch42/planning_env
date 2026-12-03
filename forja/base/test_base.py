@@ -102,3 +102,15 @@ def test_kreplanner_meets_goals_and_replans_on_refuted_assumptions():
         a = Agent(P, seed=s, mode="kreplan", know_map=True)
         r = a.run(Env(generate(P, s), ops), ["iron_pickaxe", "lantern"], check=True)
         assert r.finished and len(r.records) == 2
+
+
+def test_contingent_any_agrees_with_optimal_and_executes():
+    from .contingent import ContingentForja
+    P = Params(size=13, n_points=6)
+    for g in ("ladder", "furnace"):
+        w = generate(P, 1)
+        C = ContingentForja(P, guarantee=True)
+        d0 = C.initial_beliefs(w.content)[0]
+        ro, ra = C.plan(d0, g, limit=2_000_000, timeout=1e9), C.plan_any(d0, g, limit=2_000_000, timeout=1e9)
+        assert ro.exists and ra.exists and ra.cost >= ro.cost
+        assert C.execute(ra, d0, g, w.content) <= ra.cost
