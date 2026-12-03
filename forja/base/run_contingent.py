@@ -79,6 +79,7 @@ def main():
     ap.add_argument("--wall", type=float, default=3600.0, help="safety wall-clock limit per search (s)")
     ap.add_argument("--kre-limit", type=int, default=20_000_000, help="K-replanner node limit per plan call")
     ap.add_argument("--procs", type=int, default=3)
+    ap.add_argument("--resume", action="store_true", help="skip instances already in --out (same budgets)")
     ap.add_argument("--ks", type=str, default=",".join(map(str, KS)))
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "results", "e3_contingente.json"))
     a = ap.parse_args()
@@ -87,12 +88,20 @@ def main():
     jobs.sort(key=lambda j: j[0])                       # cheap instances first
     meta = dict(seeds=a.seeds, limit=a.limit, wall=a.wall, kre_limit=a.kre_limit, ks=ks, procs=a.procs)
     rows = []
+    if a.resume and os.path.exists(a.out):
+        old = json.load(open(a.out))
+        if isinstance(old, dict) and old.get("meta", {}).get("limit") == a.limit and old["meta"].get("kre_limit") == a.kre_limit:
+            rows = old["rows"]
+            done = {(r["k"], r["seed"], r["goal"]) for r in rows}
+            jobs = [j for j in jobs if (j[0], j[1], j[2]) not in done]
+            print(f"resuming: {len(rows)} done, {len(jobs)} to go", flush=True)
+    total = len(rows) + len(jobs)
     t0 = time.time()
     with Pool(a.procs, maxtasksperchild=1) as pool:     # fresh process per instance: memory is returned
         for row in pool.imap_unordered(run_instance, jobs):
             rows.append(row)
             rows.sort(key=lambda r: (r["k"], GOALS.index(r["goal"]), r["seed"]))
-            print(f"[{len(rows)}/{len(jobs)} {time.time()-t0:.0f}s]", row["k"], row["goal"], row["seed"],
+            print(f"[{len(rows)}/{total} {time.time()-t0:.0f}s]", row["k"], row["goal"], row["seed"],
                   {m: (row[m]["exists"], row[m]["expanded"], row[m]["seconds"]) for m in ("C-ótimo", "C-qualquer")},
                   "ours", row["proposta-dirigida"]["steps"], "kre", row["k-replanner"]["steps"], flush=True)
             with open(a.out, "w") as f:
