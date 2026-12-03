@@ -9,13 +9,16 @@ import os
 import statistics as st
 import sys
 
-VARIANTS = ["hier", "hier-directed", "no-memory", "random-explore", "flat", "oracle"]
+VARIANTS = ["hier", "hier-directed", "no-memory", "random-explore", "flat", "oracle", "kreplan", "kreplan-map", "hier-directed-map"]
 
 
 def main(d):
     out = {}
     for v in VARIANTS:
-        data = json.load(open(os.path.join(d, f"e2_{v}.json")))
+        f = os.path.join(d, f"e2_{v}.json")
+        if not os.path.exists(f):
+            continue
+        data = json.load(open(f))
         W = data["worlds"]
         n = len(W[0]["records"])
         per = [round(st.mean(w["records"][g]["steps"] for w in W), 1) for g in range(n)]

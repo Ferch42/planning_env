@@ -71,6 +71,7 @@ class Result:
     generated: int
     seconds: float
     complete: bool = True
+    final_pi: Optional[Tuple[frozenset, frozenset]] = None   # Π of the goal node (holds the assumptions, if any)
 
 
 def _key(x, pi):
@@ -128,15 +129,44 @@ def event_index(ops) -> EventIndex:
 
 def search(x0: Pos, pi0: Theory, goal: Callable[[Theory], bool], ops: Dict[Tuple[Pos, str], List[Op]],
            graph: Graph, mode: str = "hier", limit: int = 2_000_000,
-           bfs_cache: Optional[Dict[Pos, dict]] = None) -> Result:
+           bfs_cache: Optional[Dict[Pos, dict]] = None, assume: bool = False) -> Result:
     """bfs_cache: árvores de BFS em H por origem; pode ser reaproveitado entre
-    chamadas enquanto H não muda (TX não depende de c)."""
+    chamadas enquanto H não muda (TX não depende de c).
+
+    assume=True gives the K-replanner of Bonet & Geffner (2011) on this domain: at a
+    collection point whose content Π does not know, the search may *assume* any
+    resource t with has(p, t) ∉ Π− (zero cost). The assumption enters the search
+    state (has(p, t) in Π+, the other options of p in Π−), so one point gets a single
+    content along a plan. The plan is optimistic; the agent checks the assumptions
+    while executing and replans when an observation contradicts one."""
     t0 = time.time()
     tie = itertools.count()
     index = event_index(ops)
     positions = list(index.at)
     if bfs_cache is None:
         bfs_cache = {}
+
+    assumable = {}
+    if assume:
+        from .domain import OPTIONS, RESOURCES, option_prop
+        for (xe, ae), lst in ops.items():
+            for op in lst:
+                if op.name.startswith("collect("):
+                    p = int(op.name[8:op.name.index(",")])
+                    assumable[xe] = (p, [option_prop(p, o) for o in OPTIONS],
+                                     [option_prop(p, t) for t in RESOURCES])
+                    break
+
+    def assumptions(xe, pi):
+        """Optimistic versions of Π at point xe, one per resource still possible there."""
+        p, opts, res = assumable[xe]
+        if any(o in pi[0] for o in opts):
+            return []
+        out = []
+        for q in res:
+            if q not in pi[1]:
+                out.append((pi[0] | {q}, pi[1] | frozenset(o for o in opts if o != q)))
+        return out
 
     start = (x0, pi0)
     best = {_key(*start): 0}
@@ -163,7 +193,7 @@ def search(x0: Pos, pi0: Theory, goal: Callable[[Theory], bool], ops: Dict[Tuple
             while back[k] is not None:
                 k, a = back[k]
                 acts = a + acts
-            return Result(acts, cost, expanded, generated, time.time() - t0)
+            return Result(acts, cost, expanded, generated, time.time() - t0, final_pi=pi)
         expanded += 1
         if generated > limit:
             return Result(None, None, expanded, generated, time.time() - t0, complete=False)
@@ -181,6 +211,12 @@ def search(x0: Pos, pi0: Theory, goal: Callable[[Theory], bool], ops: Dict[Tuple
                     if route is None:
                         route = path_to(parent, xe)
                     push((xe, apply_op(op, pi)), cost + len(route) + 1, k, route + [ae])
+                if assume and xe in assumable:
+                    for pa in assumptions(xe, pi):
+                        for ae, op in index.applicable_at(xe, pa, kd, L):
+                            if route is None:
+                                route = path_to(parent, xe)
+                            push((xe, apply_op(op, pa)), cost + len(route) + 1, k, route + [ae])
         else:  # achatada
             for a, x2 in graph.get(x, {}).items():
                 push((x2, pi), cost + 1, k, [a])

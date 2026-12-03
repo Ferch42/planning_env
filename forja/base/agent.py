@@ -6,6 +6,9 @@
 Variantes usadas como baselines e ablações:
     mode="hier"     busca hierárquica (proposta)
     mode="flat"     mesma informação, busca ação a ação
+    mode="kreplan"  K-replanner (Bonet & Geffner 2011): busca hierárquica com suposições
+                    otimistas sobre o conteúdo de pontos desconhecidos; replaneja quando
+                    uma observação contradiz uma suposição do plano
     oracle=True     conhece c e TX (limite inferior de passos)
     memory=False    zera Π, H e contagens a cada meta
     explore="random"  exploração aleatória (versão da qualificação)
@@ -78,6 +81,7 @@ class Agent:
             g_steps = g_explore = calls = expanded = generated = 0
             g_secs = 0.0
             plan: Optional[deque] = None
+            assumed = frozenset()
             dirty = True
             while not goal(self.pi):
                 if steps >= max_steps:
@@ -85,7 +89,10 @@ class Agent:
                     res.total_steps = steps
                     return res
                 if plan is None and dirty:
-                    r = search(x, self.pi, goal, env.ops, self.H, self.mode, self.plan_limit, self.bfs_cache)
+                    kre = self.mode == "kreplan"
+                    r = search(x, self.pi, goal, env.ops, self.H, "hier" if kre else self.mode, self.plan_limit,
+                               self.bfs_cache, assume=kre)
+                    assumed = frozenset(q for q in r.final_pi[0] if q[0] == "has") - self.pi[0] if (kre and r.final_pi) else frozenset()
                     if trace is not None:
                         trace.append(dict(kind="plan", step=steps, x=x, pi=self.pi, goal=g, found=r.actions is not None,
                                           actions=r.actions, cost=r.cost, expanded=r.expanded, generated=r.generated,
@@ -116,6 +123,9 @@ class Agent:
                 if pi2 != self.pi:
                     dirty = True
                 self.pi = pi2
+                if plan and assumed and (assumed & self.pi[1]):
+                    plan = None                       # an assumption was refuted: replan
+                    self.replans = getattr(self, "replans", 0) + 1
                 if check:
                     assert consistent(self.pi, env.c), "Π deixou de ser consistente com c"
                 if trace is not None:

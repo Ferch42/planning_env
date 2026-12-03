@@ -1,7 +1,7 @@
 """E2: several goals in the same world. One variant per process, so variants run in parallel.
 
 Usage: python -m forja.base.run_e2 <variant> [n_seeds]
-Variants: hier, hier-directed, no-memory, random-explore, flat, oracle
+Variants: hier, hier-directed, no-memory, random-explore, flat, oracle, kreplan, kreplan-map, hier-directed-map
 Writes results/e2_<variant>.json with the per-goal records of every world.
 """
 import json
@@ -21,6 +21,10 @@ VARIANTS = {
     "random-explore": dict(mode="hier", explore="random"),
     "flat": dict(mode="flat"),
     "oracle": dict(mode="hier", oracle=True),
+    # K-replanner (Bonet & Geffner 2011): optimistic assumptions on unknown point contents
+    "kreplan": dict(mode="kreplan"),                                   # routes only over H, like ours
+    "kreplan-map": dict(mode="kreplan", know_map=True),                # knows T_X (its natural setting)
+    "hier-directed-map": dict(mode="hier", explore="directed", know_map=True),  # ours, same map knowledge
 }
 
 

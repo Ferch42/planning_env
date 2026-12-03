@@ -30,9 +30,15 @@ for k, rs in sorted(G.items()):
             gen_timeout=med([o.get("generated", 0) for o in to]),
             secs=round(st.mean([o["seconds"] for o in ok]), 2) if ok else None,
             real=round(st.mean([o["realized"] for o in ok]), 1) if ok else None))
-    for name in ("proposta", "proposta-dirigida", "oráculo"):
+    for name in ("proposta", "proposta-dirigida", "oráculo", "k-replanner"):
+        if name not in rs[0]:
+            continue
         out["steps"].setdefault(name, []).append(round(st.mean(r[name]["steps"] for r in rs), 1))
         out["gen"].setdefault(name, []).append(med([r[name].get("generated", 0) for r in rs]))
+    if "k-replanner" in rs[0]:
+        out.setdefault("kre", {}).setdefault("plan_s", []).append(round(st.mean(r["k-replanner"]["plan_seconds"] for r in rs), 2))
+        out["kre"].setdefault("replans", []).append(round(st.mean(r["k-replanner"]["replans"] for r in rs), 2))
+        out["kre"].setdefault("hit_limit", []).append(sum(1 for r in rs if r["k-replanner"]["explore"] > 0))
     out["steps"].setdefault("plan_s", []).append(round(st.mean(r["proposta-dirigida"]["plan_seconds"] for r in rs), 3))
     out["csem"].append(sum(1 for r in rs if r["C-sem"]["exists"]))
 json.dump(out, open(os.path.join(HERE, "results", "e3_resumo.json"), "w"), ensure_ascii=False, indent=1)

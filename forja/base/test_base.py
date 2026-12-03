@@ -92,3 +92,13 @@ if __name__ == "__main__":
               test_agent_solves_goal_sequence):
         f()
         print("ok", f.__name__)
+
+
+def test_kreplanner_meets_goals_and_replans_on_refuted_assumptions():
+    """K-replanner (optimistic assumptions on point contents) reaches its goals with a known map."""
+    P = Params(size=13, n_points=8)
+    ops = build_operators(P)
+    for s in range(2):
+        a = Agent(P, seed=s, mode="kreplan", know_map=True)
+        r = a.run(Env(generate(P, s), ops), ["iron_pickaxe", "lantern"], check=True)
+        assert r.finished and len(r.records) == 2
