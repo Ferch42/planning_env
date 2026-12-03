@@ -23,12 +23,12 @@ OPT = [o or "empty" for o in OPTIONS]
 
 def lit(q):
     if q[0] == "has":
-        return f"ponto {q[1]} tem {q[2]}"
+        return f"has({q[1]}, {q[2]})"
     if q[0] == "empty":
-        return f"ponto {q[1]} vazio"
+        return f"empty({q[1]})"
     if q[0] == "qty":
-        return f"carrega {q[2]} {q[1]}"
-    return f"carga total {q[1]}"
+        return f"qty({q[1]}, {q[2]})"
+    return f"load({q[1]})"
 
 
 def op_info(op):
@@ -60,7 +60,7 @@ def fmt(q, val):
 def plan_segments(x, pi, actions, H):
     segs, moves = [], 0
     for a in actions:
-        if a in ("N", "S", "L", "O"):
+        if a in ("N", "S", "E", "W"):
             moves += 1
             x = H[x][a]
             continue
