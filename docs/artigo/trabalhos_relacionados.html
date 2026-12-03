@@ -1,0 +1,232 @@
+<title>Trabalhos relacionados do artigo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: uma coluna de leitura; o diagrama de dois eixos ocupa a largura toda e rola dentro do próprio quadro no celular */
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --fg:#162030; --muted:#5b6676; --line:#d9dee6;
+  --hi:#2a5bd7; --hi-soft:#e9effc;          /* eixo dos níveis (simbólico) */
+  --obs:#7a55c9; --obs-soft:#f1ecfb;        /* eixo da observabilidade parcial */
+  --both:#0f8a8c; --both-soft:#e4f4f3;      /* interseção */
+  --ours:#d27a1f; --ours-soft:#fbeedd;      /* este trabalho */
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11151c; --surface:#18202a; --fg:#e4e9ef; --muted:#9aa5b3; --line:#2b3441;
+  --hi:#7aa2ff; --hi-soft:#17223a; --obs:#b39af0; --obs-soft:#241c38; --both:#45c4c6; --both-soft:#12292b;
+  --ours:#f0a456; --ours-soft:#35250f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11151c; --surface:#18202a; --fg:#e4e9ef; --muted:#9aa5b3; --line:#2b3441;
+  --hi:#7aa2ff; --hi-soft:#17223a; --obs:#b39af0; --obs-soft:#241c38; --both:#45c4c6; --both-soft:#12292b;
+  --ours:#f0a456; --ours-soft:#35250f; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15.5px/1.6 var(--body);margin:0}
+.wrap{max-width:1000px;margin:0 auto;padding-block:36px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.2;text-wrap:balance}
+h1{font-size:2rem;margin:0 0 .5rem}
+h2{font-size:1.35rem;margin:2.8rem 0 .7rem;padding-top:.9rem;border-top:1px solid var(--line)}
+h3{font-size:1.05rem;margin:0 0 .35rem}
+p,li{max-width:70ch}
+.eyebrow{font:600 .72rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lede{color:var(--muted);font-size:1.03rem;margin:.2rem 0 0}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;margin:1rem 0;overflow-x:auto}
+.fig svg{display:block;width:100%;min-width:720px;height:auto}
+svg text{font-family:var(--body)}
+.small{font-size:.85rem;color:var(--muted)}
+/* ordem do artigo */
+.order{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:1rem 0;padding:0;list-style:none}
+.order li{flex:1 1 130px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:.85rem;max-width:none}
+.order li b{display:block;font:600 .95rem var(--display);margin-bottom:2px}
+.order li.rw{border:2px solid var(--both);background:var(--both-soft)}
+.order li .n{font:600 .7rem var(--mono);color:var(--muted)}
+/* blocos da seção */
+.blocks{display:grid;gap:14px;margin:1rem 0}
+.block{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0;border-left:5px solid var(--c)}
+.block .head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:.4rem}
+.block .q{font:600 .7rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.rows{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;font-size:.92rem;margin:.5rem 0 0}
+.rows dt{font-weight:600;color:var(--muted)}
+.rows dd{margin:0;min-width:0}
+.topic{margin:.7rem 0 0;padding:9px 12px;background:var(--bg);border-radius:6px;font-size:.9rem}
+.topic span{font:600 .68rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+.topic i{font-style:normal}
+@media (max-width:560px){.rows{grid-template-columns:1fr}.rows dt{margin-top:.4rem}}
+.donts{display:grid;gap:8px;margin:.8rem 0;padding:0;list-style:none}
+.donts li{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.9rem;max-width:none}
+.donts b{font-weight:600}
+code{font:500 .85em var(--mono)}
+</style>
+
+<div class="wrap">
+<div class="eyebrow">Artigo · seção de trabalhos relacionados · 3 dez 2026</div>
+<h1>Trabalhos relacionados do artigo</h1>
+<p class="lede">Um diagrama de dois eixos para fundamentar a seção, a posição dela no artigo e o roteiro de cada parágrafo. Texto em português; o diagrama está em inglês para poder ir ao artigo, se couber.</p>
+
+<h2>O diagrama</h2>
+<p>O eixo horizontal é a observabilidade: do mundo totalmente observado ao mundo com estado oculto. O eixo vertical é a estrutura: de um único nível a vários níveis de abstração. Cada linha da literatura resolve um eixo; o trabalho está no canto onde os dois se encontram. A forma do marcador separa modelos qualitativos (losango) de probabilísticos (círculo), porque esse é o segundo corte que mais nos diferencia na interseção.</p>
+
+<div class="fig">
+<svg viewBox="0 0 960 640" role="img" aria-label="Two-axis map of related work: observability on the horizontal axis, levels of abstraction on the vertical axis, with this work at the intersection">
+  <defs>
+    <marker id="ax" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker>
+  </defs>
+  <!-- quadrants -->
+  <rect x="110" y="30" width="400" height="270" fill="var(--hi-soft)"/>
+  <rect x="510" y="300" width="420" height="270" fill="var(--obs-soft)"/>
+  <rect x="510" y="30" width="420" height="270" fill="var(--both-soft)"/>
+  <rect x="110" y="300" width="400" height="270" fill="var(--surface)"/>
+  <rect x="110" y="30" width="820" height="540" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+  <path d="M510 30V570M110 300H930" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <!-- axes -->
+  <path d="M110 590H932" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#ax)"/>
+  <path d="M90 570V28" stroke="var(--muted)" stroke-width="1.6" marker-end="url(#ax)"/>
+  <text x="110" y="612" font-size="13" fill="var(--muted)">fully observable</text>
+  <text x="930" y="612" font-size="13" fill="var(--muted)" text-anchor="end">hidden state, partial observations</text>
+  <text x="520" y="632" font-size="14" font-weight="700" fill="var(--fg)" text-anchor="middle">OBSERVABILITY</text>
+  <text x="76" y="570" font-size="13" fill="var(--muted)" transform="rotate(-90 76 570)">one level</text>
+  <text x="76" y="32" font-size="13" fill="var(--muted)" text-anchor="end" transform="rotate(-90 76 32)">several levels</text>
+  <text x="44" y="300" font-size="14" font-weight="700" fill="var(--fg)" text-anchor="middle" transform="rotate(-90 44 300)">LEVELS OF ABSTRACTION</text>
+
+  <!-- quadrant titles -->
+  <text x="126" y="56" font-family="Space Grotesk, sans-serif" font-size="16" font-weight="700" fill="var(--hi)">Hierarchical planning</text>
+  <text x="126" y="326" font-family="Space Grotesk, sans-serif" font-size="16" font-weight="700" fill="var(--muted)">Classical planning</text>
+  <text x="914" y="326" font-family="Space Grotesk, sans-serif" font-size="16" font-weight="700" fill="var(--obs)" text-anchor="end">Planning under partial observability</text>
+  <text x="914" y="56" font-family="Space Grotesk, sans-serif" font-size="16" font-weight="700" fill="var(--both)" text-anchor="end">Both: levels + hidden state</text>
+
+  <!-- TL: hierarchical, full obs -->
+  <g font-size="13" fill="var(--fg)">
+    <path d="M140 94l6 6-6 6-6-6z" fill="var(--hi)"/><text x="154" y="105">ABSTRIPS (Sacerdoti '74)</text>
+    <path d="M140 124l6 6-6 6-6-6z" fill="var(--hi)"/><text x="154" y="135">Abstraction hierarchies (Knoblock '94)</text>
+    <path d="M140 154l6 6-6 6-6-6z" fill="var(--hi)"/><text x="154" y="165">HTN (Erol, Hendler &amp; Nau '94)</text>
+    <path d="M140 184l6 6-6 6-6-6z" fill="var(--hi)"/><text x="154" y="195">Angelic semantics (Marthi et al. '07)</text>
+    <path d="M140 214l6 6-6 6-6-6z" fill="var(--hi)"/><text x="154" y="225">Star-topology decoupling (Gnad &amp; Hoffmann '18)</text>
+    <path d="M140 244l6 6-6 6-6-6z" fill="var(--hi)"/><text x="154" y="255">TAMP: PDDLStream (Garrett et al. '20)</text>
+  </g>
+
+  <!-- BL: classical -->
+  <g font-size="13" fill="var(--fg)">
+    <path d="M140 364l6 6-6 6-6-6z" fill="var(--muted)"/><text x="154" y="375">STRIPS, Fast Downward (Helmert '06)</text>
+  </g>
+
+  <!-- BR: partial obs, flat -->
+  <g font-size="13" fill="var(--fg)">
+    <path d="M540 349l7 7-7 7-7-7z" fill="var(--surface)" stroke="var(--obs)" stroke-width="2.2"/><text x="554" y="361" font-weight="600">Flat search over (x, Π) — our ablation, E2</text>
+    <path d="M540 374l6 6-6 6-6-6z" fill="var(--obs)"/><text x="554" y="385">Contingent: CLG (Albore, Palacios &amp; Geffner '09)</text>
+    <path d="M540 398l6 6-6 6-6-6z" fill="var(--obs)"/><text x="554" y="409">PO-PRP: contingent → FOND (Muise et al. '14)</text>
+    <path d="M540 421l7 7-7 7-7-7z" fill="var(--surface)" stroke="var(--obs)" stroke-width="2.2"/><text x="554" y="433" font-weight="600">Strong contingent policy (AND/OR) — baseline, E3</text>
+    <path d="M540 445l7 7-7 7-7-7z" fill="var(--surface)" stroke="var(--obs)" stroke-width="2.2"/><text x="554" y="457" font-weight="600">K-replanner (Bonet &amp; Geffner '11) — baseline, E2/E3</text>
+    <path d="M540 470l6 6-6 6-6-6z" fill="var(--obs)"/><text x="554" y="481">SDR (Brafman &amp; Shani '12)</text>
+    <path d="M540 494l6 6-6 6-6-6z" fill="var(--obs)"/><text x="554" y="505">Epistemic: PKS (Petrick &amp; Bacchus '02)</text>
+    <circle cx="540" cy="524" r="6" fill="var(--obs)"/><text x="554" y="529">POMDP; HiP-MDP (Doshi-Velez &amp; Konidaris '16)</text>
+    <circle cx="540" cy="548" r="6" fill="var(--obs)"/><text x="554" y="553">MOMDP: observed x, hidden y (Ong et al. '10)</text>
+  </g>
+
+  <!-- TR: both -->
+  <g font-size="13" fill="var(--fg)">
+    <circle cx="540" cy="94" r="6" fill="var(--both)"/><text x="554" y="99">BHPN (Kaelbling &amp; Lozano-Pérez '13)</text>
+    <circle cx="540" cy="122" r="6" fill="var(--both)"/><text x="554" y="127">Belief-space TAMP: SS-Replan (Garrett et al. '20)</text>
+    <circle cx="540" cy="150" r="6" fill="var(--both)"/><text x="554" y="155">Hierarchical POMDPs: PolCA+ ('03), MAGIC ('21)</text>
+    <circle cx="540" cy="178" r="6" fill="var(--both)"/><text x="554" y="183">MOB-MOMDP: x independent of y (HILMO '22)</text>
+    <circle cx="540" cy="206" r="6" fill="var(--both)"/><text x="554" y="211">Object search: LOMDP ('24), LIOS ('26), PO-LGP ('26)</text>
+  </g>
+  <!-- this work -->
+  <g>
+    <rect x="610" y="232" width="304" height="56" rx="10" fill="var(--ours-soft)" stroke="var(--ours)" stroke-width="2"/>
+    <path d="M636 246l12 12-12 12-12-12z" fill="var(--ours)"/>
+    <text x="658" y="255" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="var(--ours)">This work</text>
+    <text x="658" y="275" font-size="12.5" fill="var(--fg)">qualitative Π · hidden σ static · x ⊥ σ (H1)</text>
+  </g>
+</svg>
+</div>
+<div class="fig" style="padding:10px 14px">
+<svg viewBox="0 0 960 40" style="min-width:720px" role="img" aria-label="Legend">
+  <g font-size="13" fill="var(--muted)">
+    <path d="M14 14l6 6-6 6-6-6z" fill="var(--muted)"/><text x="28" y="25">qualitative / logical model</text>
+    <circle cx="232" cy="20" r="6" fill="var(--muted)"/><text x="246" y="25">probabilistic model</text>
+    <path d="M410 13l7 7-7 7-7-7z" fill="var(--surface)" stroke="var(--fg)" stroke-width="2.2"/><text x="424" y="25">baseline in our experiments</text>
+    <path d="M640 10l10 10-10 10-10-10z" fill="var(--ours)"/><text x="658" y="25">this work</text>
+  </g>
+</svg>
+</div>
+<p class="small">Para o artigo, uma versão menor do diagrama poderia ocupar uma coluna, com só um representante por linha. Se não couber, a mesma lógica organiza o texto da seção (abaixo). Anos e venues de PO-LGP, LIOS e HILMO precisam ser conferidos antes de citar.</p>
+
+<h3 style="margin-top:1.4rem">Como ler</h3>
+<ul>
+<li><b>Canto superior esquerdo:</b> quem explora níveis assume que vê tudo. O nível de cima é decidido sobre um estado conhecido.</li>
+<li><b>Canto inferior direito:</b> quem trata o oculto não separa níveis. A posição e o conteúdo ficam no mesmo espaço de crença, e é daí que vêm o produto |X|·|Π| e a explosão que medimos no E3.</li>
+<li><b>Canto superior direito:</b> quem junta os dois é, quase sempre, probabilístico (BHPN, POMDPs hierárquicos, busca de objetos). A diferença não é "ninguém fez", e sim três coisas que eles não fazem juntas: conhecimento qualitativo com regras (Π, R), a hipótese de independência nomeada e usada para separar a busca (H1), e metas em sequência.</li>
+<li><b>O MOMDP fica na borda:</b> separa observado e oculto, mas não em níveis, e permite que x dependa de y. O MOB-MOMDP já exige x independente de y. É o vizinho que mais exige cuidado na escrita.</li>
+</ul>
+
+<h2>Onde a seção entra no artigo</h2>
+<p>A proposta é deixar os trabalhos relacionados quase no fim, depois dos experimentos. A vantagem é concreta: a seção pode usar o vocabulário já definido (σ, x, Π, R, H1, ação de contato, E2, E3) para dizer com precisão onde cada linha difere, em vez de descrever a proposta duas vezes. Os baselines já foram apresentados e medidos, então a seção pode citar números.</p>
+<ol class="order">
+<li><span class="n">1</span><b>Introdução</b>Problema, os dois eixos em duas frases, contribuições.</li>
+<li><span class="n">2</span><b>Formalização</b>Dois níveis, H1, Π e R.</li>
+<li><span class="n">3</span><b>Abordagem</b>Busca hierárquica, exploração, memória de rotas.</li>
+<li><span class="n">4</span><b>Experimentos</b>Forja; E1 a E3; baselines.</li>
+<li class="rw"><span class="n">5</span><b>Trabalhos relacionados</b>Os dois eixos, agora com o vocabulário e os números.</li>
+<li><span class="n">6</span><b>Conclusão</b>Limites (H1 aproximada, mapa) e trabalho futuro.</li>
+</ol>
+<p><b>O risco dessa ordem</b> é o revisor chegar à formalização sem saber onde o trabalho se situa e achar que ele ignora o MOMDP ou o planejamento contingente. A solução é um parágrafo curto de posicionamento na introdução, com três frases e as citações-chave:</p>
+<div class="topic"><span>Parágrafo de posicionamento na introdução (rascunho para o artigo)</span><i>Hierarchical planning exploits levels of abstraction but assumes the state is fully observed (Knoblock 1994; Erol, Hendler, and Nau 1994). Planning under partial observability handles hidden state but searches a single space that mixes what the agent sees with what it does not (Albore, Palacios, and Geffner 2009; Bonet and Geffner 2011). We study the intersection, for problems where the hidden part is symbolic and static and the observed part evolves independently of it; Section 5 compares in detail.</i></div>
+
+<h2>Roteiro dos parágrafos</h2>
+<p>Quatro parágrafos, um por canto do diagrama, mais um curto sobre benchmarks. Cada um segue o mesmo molde: o que a linha faz, o que tomamos dela, onde diferimos e onde no artigo isso aparece. O último item é o que faz a seção dialogar com a proposta em vez de ser uma lista de citações.</p>
+
+<div class="blocks">
+<div class="block" style="--c:var(--hi)">
+<div class="head"><span class="q">Parágrafo 1 · canto superior esquerdo</span><h3>Planejamento hierárquico, mundo observável</h3></div>
+<dl class="rows">
+<dt>O que fazem</dt><dd>Planejam num nível abstrato e refinam embaixo: ABSTRIPS, hierarquias de abstração, HTN, semântica angélica. O star-topology decoupling já obtém soma em vez de produto no espaço de busca, mas em planejamento clássico.</dd>
+<dt>O que tomamos</dt><dd>A ideia de planejar em cima e refinar embaixo, e a de que a separação vale quando as partes interagem pouco.</dd>
+<dt>Onde diferimos</dt><dd>Nosso nível de cima é oculto. A condição que torna o refinamento seguro é H1 (x independe de σ), não uma propriedade sintática dos operadores.</dd>
+<dt>Onde aparece</dt><dd>Seção 2 (H1) e E2: a busca hierárquica gera 211 mil nós contra 6,4 milhões da busca plana.</dd>
+</dl>
+<div class="topic"><span>Frase de abertura (rascunho para o artigo)</span><i>Hierarchical planning refines abstract plans into concrete ones, but every level is assumed to be observed.</i></div>
+</div>
+
+<div class="block" style="--c:var(--obs)">
+<div class="head"><span class="q">Parágrafo 2 · canto inferior direito</span><h3>Planejamento sob observabilidade parcial, um nível</h3></div>
+<dl class="rows">
+<dt>O que fazem</dt><dd>Planejamento contingente (CLG, PO-PRP; nosso baseline do E3 é um planejador AND/OR do mesmo tipo) constrói políticas que ramificam em cada observação. O K-replanner e o SDR replanejam sob suposições otimistas. O PKS raciocina sobre o que o agente sabe. Os POMDPs e o MOMDP fazem o mesmo com probabilidades.</dd>
+<dt>O que tomamos</dt><dd>A representação do conhecimento: Π = (Π⁺, Π⁻) são os K-literais de Palacios e Geffner, e R faz o papel dos invariantes de Bonet e Geffner. Isso não é contribuição nossa e deve ser dito assim.</dd>
+<dt>Onde diferimos</dt><dd>Eles buscam num espaço único que junta posição e conhecimento. Nós separamos, porque H1 permite. O MOMDP separa observado de oculto, mas permite que x dependa de y e não separa a busca em níveis.</dd>
+<dt>Onde aparece</dt><dd>E3: o contingente ótimo resolve todas as instâncias com poucos pontos e para de resolver quando o número de pontos cresce (números a atualizar com a nova rodada). O K-replanner faz cerca de 10% menos passos e gera de 40 a 1.000 vezes mais nós.</dd>
+</dl>
+<div class="topic"><span>Frase de abertura (rascunho para o artigo)</span><i>Contingent and replanning approaches handle hidden state, and we borrow their representation of knowledge, but they search a single space in which the agent's position and its knowledge are multiplied.</i></div>
+</div>
+
+<div class="block" style="--c:var(--both)">
+<div class="head"><span class="q">Parágrafo 3 · canto superior direito</span><h3>Níveis e estado oculto juntos</h3></div>
+<dl class="rows">
+<dt>O que fazem</dt><dd>TAMP em espaço de crença (BHPN, SS-Replan), POMDPs hierárquicos (PolCA+, MAGIC), MOB-MOMDP, e busca de objetos com macroações (LOMDP, LIOS, PO-LGP).</dd>
+<dt>O que tomamos</dt><dd>A ideia de uma ação de alto nível que faz a ponte entre os níveis. É o papel da nossa ação de contato.</dd>
+<dt>Onde diferimos</dt><dd>São probabilísticos: limiares de crença, observação mais provável, custo esperado. Nenhum combina conhecimento qualitativo com regras sobre o mundo, nenhum isola H1 como a condição da separação, e nenhum estuda metas em sequência com memória de rotas.</dd>
+<dt>Onde aparece</dt><dd>Seção 2 (formalização) e E2 (sem memória: 206 passos por meta contra 29).</dd>
+</dl>
+<div class="topic"><span>Frase de abertura (rascunho para o artigo)</span><i>The closest work combines levels with hidden state, mostly in probabilistic form; we differ in keeping knowledge qualitative, in naming the independence that makes the levels separable, and in solving goals in sequence.</i></div>
+</div>
+
+<div class="block" style="--c:var(--muted)">
+<div class="head"><span class="q">Parágrafo 4 · curto</span><h3>Benchmarks de fabricação</h3></div>
+<dl class="rows">
+<dt>O que fazem</dt><dd>Craft world, Crafter, Craftax e MinePlanner têm grade, recursos e receitas. Os de RL têm dinâmica a aprender; os de planejamento dão o mapa inteiro.</dd>
+<dt>O que tomamos</dt><dd>O formato do domínio.</dd>
+<dt>Onde diferimos</dt><dd>O Forja torna explícitos a dinâmica conhecida, o conteúdo oculto estático e as regras do gerador. Options em RL são a baseline que os revisores pediram e ainda não foi feita.</dd>
+<dt>Onde aparece</dt><dd>Seção 4, descrição do Forja.</dd>
+</dl>
+</div>
+</div>
+
+<h2>O que não reivindicar</h2>
+<p>Estes pontos já existem na literatura. Escrever como contribuição dá ao revisor um motivo fácil para rejeitar.</p>
+<ul class="donts">
+<li><b>Π como representação nova.</b> São os K-literais de Palacios e Geffner (2009) e a crença dos problemas simples de Bonet e Geffner (2011). Formulação segura: "we adopt the K-literal representation".</li>
+<li><b>Planejar sobre o conhecimento.</b> O PO-PRP já compila o problema contingente para FOND sobre K-literais.</li>
+<li><b>Observado e oculto separados.</b> É o MOMDP. A contribuição é o caso em que x independe de σ e σ é estático, e o que isso permite na busca.</li>
+<li><b>x independente do oculto como hipótese nova.</b> O MOB-MOMDP já exige isso. Formulação segura: "we name this assumption and use it to separate the search".</li>
+<li><b>Primeiro a juntar níveis e estado oculto.</b> BHPN, POMDPs hierárquicos e a busca de objetos fazem isso. O nicho é a combinação qualitativa, com H1 e metas em sequência.</li>
+</ul>
+</div>
