@@ -82,7 +82,7 @@ for k in range(1, 8):
 A(f'<polygon points="{poly(TOP, [(0,0),(1,0),(1,1),(0,1)])}" fill="var(--hi-soft)" stroke="var(--hi)" stroke-width="1.6" filter="url(#g-sh)"/>')
 
 A('<text x="180" y="58" class="pl" fill="var(--hi)">SYMBOLIC LEVEL</text>')
-A('<text x="60" y="534" class="pl" fill="var(--lo)">GEOMETRIC LEVEL</text>')
+A('<text x="60" y="534" class="pl" fill="var(--lo)">NAVIGATIONAL LEVEL</text>')
 
 # robot, view, route on the floor
 ru, rv = 0.50, 0.62

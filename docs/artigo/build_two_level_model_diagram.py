@@ -7,7 +7,7 @@ SUB = ['ₜ', 'ₜ₊₁', 'ₜ₊₂']
 YC, YPSI, YPI, YX, YA = 98, 172, 246, 404, 478
 o = []
 A = o.append
-A('<svg class="levels" viewBox="0 0 1190 580" role="img" aria-label="Two-level model: a hidden symbolic level known only through partial observations and an observed geometric level that never depends on it, linked by a few contact actions">')
+A('<svg class="levels" viewBox="0 0 1190 580" role="img" aria-label="Two-level model: a hidden symbolic level known only through partial observations and an observed navigational level that never depends on it, linked by a few contact actions">')
 A('<defs>'
   '<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="var(--surface)"/><line x1="0" y1="0" x2="0" y2="7" stroke="var(--hi)" stroke-opacity="0.28" stroke-width="3"/></pattern>'
   + ''.join(f'<marker id="m-{n}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--{n})"/></marker>'
@@ -23,11 +23,11 @@ A('<text x="880" y="24" class="time">…</text>')
 A('<rect x="170" y="40" width="760" height="262" rx="14" fill="var(--hi-soft)" stroke="var(--hi)" stroke-width="1.2"/>')
 A('<text x="188" y="62" class="band" fill="var(--hi)">HIGH LEVEL</text><text x="290" y="62" class="bandsub">symbolic: what is where, the state of objects</text>')
 A('<rect x="170" y="338" width="760" height="176" rx="14" fill="var(--lo-soft)" stroke="var(--lo)" stroke-width="1.2"/>')
-A('<text x="188" y="360" class="band" fill="var(--lo)">LOW LEVEL</text><text x="918" y="502" class="bandsub" text-anchor="end">geometric: position, pose, the map</text>')
+A('<text x="188" y="360" class="band" fill="var(--lo)">LOW LEVEL</text><text x="918" y="502" class="bandsub" text-anchor="end">navigational: position, moves, the map</text>')
 
 # left lane labels + the missing arrow
 A('<text x="24" y="92" class="lane">c</text><text x="24" y="112" class="lanesub">symbolic state</text><text x="24" y="127" class="lanesub">hidden</text>')
-A('<text x="24" y="398" class="lane">x</text><text x="24" y="418" class="lanesub">geometric state</text><text x="24" y="433" class="lanesub">observed</text>')
+A('<text x="24" y="398" class="lane">x</text><text x="24" y="418" class="lanesub">navigational state</text><text x="24" y="433" class="lanesub">observed</text>')
 A('<text x="24" y="256" class="lane small">Π</text><text x="24" y="274" class="lanesub">what the agent</text><text x="24" y="289" class="lanesub">knows of c</text>')
 A('<path d="M132 120V372" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#m-muted)"/>')
 A('<g><circle cx="132" cy="190" r="11" fill="var(--surface)" stroke="var(--bad)" stroke-width="2"/><path d="M127 185L137 195M137 185L127 195" stroke="var(--bad)" stroke-width="2"/></g>')
