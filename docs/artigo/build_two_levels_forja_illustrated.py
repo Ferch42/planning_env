@@ -81,19 +81,19 @@ for k in range(1, 8):
     A(f'<line x1="{P(BOT,0,k/8)[0]:.1f}" y1="{P(BOT,0,k/8)[1]:.1f}" x2="{P(BOT,1,k/8)[0]:.1f}" y2="{P(BOT,1,k/8)[1]:.1f}" stroke="var(--gridc)" stroke-width="1"/>')
 A(f'<polygon points="{poly(TOP, [(0,0),(1,0),(1,1),(0,1)])}" fill="var(--hi-soft)" stroke="var(--hi)" stroke-width="1.6" filter="url(#g-sh)"/>')
 
-A('<text x="180" y="58" class="pl" fill="var(--hi)">SYMBOLIC LEVEL</text><text x="318" y="58" class="pls">what each point holds · seen only up close</text>')
-A('<text x="60" y="534" class="pl" fill="var(--lo)">GEOMETRIC LEVEL</text><text x="206" y="534" class="pls">where the robot is · always seen</text>')
+A('<text x="180" y="58" class="pl" fill="var(--hi)">SYMBOLIC LEVEL</text>')
+A('<text x="60" y="534" class="pl" fill="var(--lo)">GEOMETRIC LEVEL</text>')
 
 # robot, view, route on the floor
-ru, rv = 0.44, 0.62
+ru, rv = 0.50, 0.62
 rx, ry = P(BOT, ru, rv)
-A(f'<ellipse cx="{rx:.1f}" cy="{ry:.1f}" rx="78" ry="34" fill="var(--obs)" fill-opacity=".12" stroke="var(--obs)" stroke-opacity=".55" stroke-dasharray="4 3"/>')
+A(f'<ellipse cx="{rx:.1f}" cy="{ry:.1f}" rx="96" ry="36" fill="var(--obs)" fill-opacity=".12" stroke="var(--obs)" stroke-opacity=".55" stroke-dasharray="4 3"/>')
 route = [(ru, 0.74), (0.12, 0.74), (0.12, 0.58)]
 d = 'M' + ' L'.join(f'{P(BOT,u,v)[0]:.1f} {P(BOT,u,v)[1]:.1f}' for u, v in [(ru, rv)] + route)
 A(f'<path d="{d}" fill="none" stroke="var(--route)" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#g-r)"/>')
 wx, wy = P(BOT, 0.66, 0.84)
 A(f'<ellipse cx="{wx:.1f}" cy="{wy+10:.1f}" rx="24" ry="8" fill="var(--anvil)" opacity=".15"/>' + anvil(wx, wy - 2, 0.62))
-A(f'<text x="{wx+28:.1f}" y="{wy+6:.1f}" class="lab">workshop</text>')
+
 
 # connectors and points
 for i, u in enumerate(U):
@@ -110,8 +110,17 @@ A(robot(rx, ry + 6, 0.9))
 for i, (u, f, lab) in enumerate(zip(U, [tree, ore, fog, fog], ['wood', 'iron', 'not seen', 'not seen'])):
     x, y = P(TOP, u, 0.5)
     A(f'<ellipse cx="{x:.1f}" cy="{y+22:.1f}" rx="22" ry="6" fill="var(--fg)" opacity=".10"/>' + f(x, y - 2, 1.0))
-    A(f'<text x="{x+30:.1f}" y="{y+8:.1f}" class="lab">{lab}</text>')
 
+# inventory (what the robot carries), above the robot
+ix, iy = P(TOP, 0.525, 0.86)
+A(f'<line x1="{rx:.1f}" y1="{ry-44:.1f}" x2="{ix:.1f}" y2="{iy+14:.1f}" stroke="var(--robot)" stroke-width="1.6" stroke-dasharray="2 4"/>')
+sw, gp = 17, 3
+x0i = ix - (4 * sw + 3 * gp) / 2
+A(f'<rect x="{x0i-5:.1f}" y="{iy-14:.1f}" width="{4*sw+3*gp+10:.1f}" height="28" rx="8" fill="var(--surface)" stroke="var(--robot)" stroke-width="1.8"/>')
+for k in range(4):
+    A(f'<rect x="{x0i+k*(sw+gp):.1f}" y="{iy-9:.1f}" width="{sw}" height="18" rx="4" fill="var(--soft)" stroke="var(--line)"/>')
+sx = x0i + sw / 2
+A(f'<path d="M{sx-7:.1f} {iy+6:.1f}L{sx-6:.1f} {iy-2:.1f}L{sx-1:.1f} {iy-6:.1f}L{sx+5:.1f} {iy-4:.1f}L{sx+7:.1f} {iy+1:.1f}L{sx+6:.1f} {iy+6:.1f}Z" fill="var(--rockc)"/>')
 # markers on the figure
 x1, _ = P(TOP, U[1], 0.5)
 A(badge(x1 + 18, 276, 1) + eye(x1 - 20, 276))
@@ -123,11 +132,11 @@ A(f'<circle cx="{nx}" cy="278" r="11" fill="var(--surface)" stroke="var(--bad)" 
 
 # callouts
 CX = 712
-A(f'<line x1="{CX-22}" y1="70" x2="{CX-22}" y2="500" stroke="var(--line)"/>')
+
 items = [('1', 'eye', 'Sees only nearby points', ['Within 2 cells. Everything else', 'must be remembered: the robot', 'keeps what it knows of each point.']),
          ('2', 'no', 'Contents never affect moves', ['What a point holds does not', 'block or alter any move.']),
          ('3', 'hand', 'Acts on contents at the point', ['Collecting (or crafting at the', 'workshop) is the only contact', 'between the two levels.'])]
-y = 104
+y = 156
 for n, ic, t, lines in items:
     A(badge(CX, y - 5, n))
     if ic == 'eye':
@@ -137,12 +146,8 @@ for n, ic, t, lines in items:
     else:
         A(hand(CX + 32, y - 6))
     A(f'<text x="{CX+60}" y="{y}" class="ct">{t}</text>')
-    for k, l in enumerate(lines):
-        A(f'<text x="{CX+60}" y="{y+20+k*17}" class="cs">{l}</text>')
-    y += 20 + len(lines) * 17 + 40
-A(f'<rect x="{CX-8}" y="{y-14}" width="276" height="92" rx="10" fill="var(--hi-soft)" stroke="var(--hi)"/>')
-for k, l in enumerate(['So the robot can plan in two levels:', 'on top, with what it knows;', 'below, routes on the grid;', 'they meet only at the point.']):
-    A(f'<text x="{CX+6}" y="{y+8+k*18}" class="so">{l}</text>')
+    y += 64
+
 A('</svg>')
 svg = ''.join(o)
 
