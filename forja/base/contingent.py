@@ -80,6 +80,8 @@ class CPlanResult:
     seconds: float
     policy_nodes: int = 0           # nós OR da política (tamanho do plano em árvore)
     policy: Dict = field(default_factory=dict)
+    generated: int = 0              # nós gerados (filhos AND/OR criados)
+    states: int = 0                 # estados de crença distintos guardados (memória)
 
 
 class ContingentForja:
@@ -232,6 +234,7 @@ class ContingentForja:
         lb: Dict = {}
         best_act: Dict = {}
         self._exp = 0
+        self._gen = 0
 
         def H(s):
             return self.h(s[0], s[1], s[2], goal)
@@ -256,6 +259,7 @@ class ContingentForja:
                     best = min(best, ca)
                     continue
                 kids = self.succ(*s, a)
+                self._gen += len(kids)
                 # pior ramo primeiro: os mais pessimistas (mais incerteza restante)
                 worst = 0
                 for k in kids:
@@ -275,7 +279,7 @@ class ContingentForja:
             return best
 
         if H(root) == INF:
-            return CPlanResult(False, INF, 0, time.time() - t0)
+            return CPlanResult(False, INF, 0, time.time() - t0, generated=self._gen, states=len(solved) + len(lb))
         bound = H(root)
         try:
             while True:
@@ -283,10 +287,10 @@ class ContingentForja:
                 if v <= bound:
                     break
                 if v == INF:
-                    return CPlanResult(False, INF, self._exp, time.time() - t0)
+                    return CPlanResult(False, INF, self._exp, time.time() - t0, generated=self._gen, states=len(solved) + len(lb))
                 bound = v
         except TimeoutError:
-            return CPlanResult(None, INF, self._exp, time.time() - t0)
+            return CPlanResult(None, INF, self._exp, time.time() - t0, generated=self._gen, states=len(solved) + len(lb))
         # tamanho da política: nós OR alcançáveis seguindo best_act
         seen, stack = set(), [root]
         while stack:
@@ -295,7 +299,7 @@ class ContingentForja:
                 continue
             seen.add(s)
             stack += self.succ(*s, best_act[s])
-        return CPlanResult(True, v, self._exp, time.time() - t0, len(seen), best_act)
+        return CPlanResult(True, v, self._exp, time.time() - t0, len(seen), best_act, generated=self._gen, states=len(solved) + len(lb))
 
     # ---- política forte qualquer (não ótima): DFS gulosa, todos os ramos resolvidos
     def plan_any(self, dom0, goal, limit=2_000_000, timeout=120.0) -> CPlanResult:
@@ -309,6 +313,7 @@ class ContingentForja:
         onpath = set()
         cyc = [False]
         self._exp = 0
+        self._gen = 0
 
         def solve(s):
             if s[1][IIDX[goal]] > 0:
@@ -327,6 +332,7 @@ class ContingentForja:
             acts = self.actions(*s, goal)
             def key(a):
                 kids = self.succ(*s, a)
+                self._gen += len(kids)
                 return a[2] + min(self.h(*k, goal) for k in kids) if kids else INF
             acts.sort(key=key)
             res = INF
@@ -347,13 +353,13 @@ class ContingentForja:
             return res
 
         if self.h(*root, goal) == INF:
-            return CPlanResult(False, INF, 0, time.time() - t0)
+            return CPlanResult(False, INF, 0, time.time() - t0, generated=self._gen, states=len(val))
         try:
             v = solve(root)
         except TimeoutError:
-            return CPlanResult(None, INF, self._exp, time.time() - t0)
+            return CPlanResult(None, INF, self._exp, time.time() - t0, generated=self._gen, states=len(val))
         if v == INF:
-            return CPlanResult(False, INF, self._exp, time.time() - t0)
+            return CPlanResult(False, INF, self._exp, time.time() - t0, generated=self._gen, states=len(val))
         seen, stack = set(), [root]
         while stack:
             s = stack.pop()
@@ -361,7 +367,7 @@ class ContingentForja:
                 continue
             seen.add(s)
             stack += self.succ(*s, best_act[s])
-        return CPlanResult(True, v, self._exp, time.time() - t0, len(seen), best_act)
+        return CPlanResult(True, v, self._exp, time.time() - t0, len(seen), best_act, generated=self._gen, states=len(val))
 
     # ---- executa a política no mundo real
     def execute(self, res: CPlanResult, dom0, goal, content) -> int:

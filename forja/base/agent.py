@@ -32,6 +32,7 @@ class GoalRecord:
     plan_calls: int
     plan_seconds: float
     expanded: int
+    generated: int = 0         # nós gerados, somando todas as buscas da meta
 
 
 @dataclass
@@ -74,7 +75,7 @@ class Agent:
         steps = 0
         for g in goals:
             goal = goal_item(g, self.params.capacity)
-            g_steps = g_explore = calls = expanded = 0
+            g_steps = g_explore = calls = expanded = generated = 0
             g_secs = 0.0
             plan: Optional[deque] = None
             dirty = True
@@ -92,6 +93,7 @@ class Agent:
                     calls += 1
                     g_secs += r.seconds
                     expanded += r.expanded
+                    generated += r.generated
                     plan = deque(r.actions) if r.actions is not None else None
                     dirty = False
                 explored = not plan
@@ -123,7 +125,7 @@ class Agent:
                 x = x2
                 steps += 1
                 g_steps += 1
-            res.records.append(GoalRecord(g, g_steps, g_explore, calls, g_secs, expanded))
+            res.records.append(GoalRecord(g, g_steps, g_explore, calls, g_secs, expanded, generated))
             env.deliver(g)
             obs = env.observe()
             if self.memory:

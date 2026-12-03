@@ -46,18 +46,23 @@ def main(out):
                         continue
                     r = fn(d0, g, timeout=TIMEOUT)
                     row[name] = dict(exists=r.exists, worst=r.cost if r.exists else None, policy=r.policy_nodes,
-                                     expanded=r.expanded, seconds=round(r.seconds, 3),
+                                     expanded=r.expanded, generated=r.generated, states=r.states,
+                                     seconds=round(r.seconds, 3),
                                      realized=C.execute(r, d0, g, w.content) if r.exists else None)
                     if r.exists is None:
                         per[name] += 1
                 Cn = ContingentForja(P, guarantee=False)
                 rn = Cn.plan_any(Cn.initial_beliefs(w.content)[0], g, timeout=TIMEOUT)
-                row["C-sem"] = dict(exists=rn.exists, seconds=round(rn.seconds, 3))
-                for name, kw in (("proposta", dict(know_map=True)), ("oráculo", dict(oracle=True))):
+                row["C-sem"] = dict(exists=rn.exists, seconds=round(rn.seconds, 3), expanded=rn.expanded,
+                                    generated=rn.generated)
+                for name, kw in (("proposta", dict(know_map=True)),
+                                 ("proposta-dirigida", dict(know_map=True, explore="directed")),
+                                 ("oráculo", dict(oracle=True))):
                     t0 = time.time()
                     res = Agent(P, seed=s, **kw).run(Env(w, ops), [g], max_steps=50_000)
                     rec = res.records[0]
                     row[name] = dict(steps=rec.steps, explore=rec.explore_steps, calls=rec.plan_calls,
+                                     expanded=rec.expanded, generated=rec.generated,
                                      plan_seconds=round(rec.plan_seconds, 3), seconds=round(time.time() - t0, 3),
                                      plan_at_start=rec.explore_steps == 0)
                 rows.append(row)
