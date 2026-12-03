@@ -54,3 +54,4 @@
 8 lingote 3 {'C-ótimo': (None, 0, 20.0), 'C-qualquer': (None, None, None), 'C-sem': (False, None, 0.0)} proposta 25 oráculo 16
 8 lingote 4 {'C-ótimo': (None, 0, 20.0), 'C-qualquer': (None, None, None), 'C-sem': (False, None, 0.0)} proposta 49 oráculo 19
 8 ferr_ferro 0 {'C-ótimo': (None, 0, 20.0), 'C-qualquer': (None, None, None), 'C-sem': (False, None, 0.0)} proposta 505 oráculo 32
+8 ferr_ferro 1 {'C-ótimo': (None, 0, 20.0), 'C-qualquer': (None, None, None), 'C-sem': (False, None, 0.0)} proposta 213 oráculo 26
