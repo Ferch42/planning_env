@@ -124,17 +124,18 @@ code{font:500 .85em var(--mono)}
   <!-- TR: both -->
   <g font-size="13" fill="var(--fg)">
     <circle cx="540" cy="94" r="6" fill="var(--both)"/><text x="554" y="99">BHPN (Kaelbling &amp; Lozano-Pérez '13)</text>
-    <circle cx="540" cy="122" r="6" fill="var(--both)"/><text x="554" y="127">Belief-space TAMP: SS-Replan (Garrett et al. '20)</text>
+    <circle cx="540" cy="122" r="6" fill="var(--both)"/><text x="554" y="127">Belief-space TAMP: SS-Replan ('20), PO-LGP ('26)</text>
     <circle cx="540" cy="150" r="6" fill="var(--both)"/><text x="554" y="155">Hierarchical POMDPs: PolCA+ ('03), MAGIC ('21)</text>
-    <circle cx="540" cy="178" r="6" fill="var(--both)"/><text x="554" y="183">MOB-MOMDP: x independent of y (HILMO '22)</text>
-    <circle cx="540" cy="206" r="6" fill="var(--both)"/><text x="554" y="211">Object search: LOMDP ('24), LIOS ('26), PO-LGP ('26)</text>
+    <circle cx="540" cy="178" r="6" fill="var(--both)"/><text x="554" y="183">MOB-MOMDP: x independent of y (Nguyen et al. '22)</text>
+    <circle cx="540" cy="206" r="6" fill="var(--both)"/><text x="554" y="211">Object search: LOMDP ('24), LIOS ('26)</text>
+    <path d="M540 228l6 6-6 6-6-6z" fill="var(--both)"/><text x="554" y="239">K-fluents + skills (Zhao et al. '25)</text>
   </g>
   <!-- this work -->
   <g>
-    <rect x="610" y="232" width="304" height="56" rx="10" fill="var(--ours-soft)" stroke="var(--ours)" stroke-width="2"/>
-    <path d="M636 246l12 12-12 12-12-12z" fill="var(--ours)"/>
-    <text x="658" y="255" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="var(--ours)">This work</text>
-    <text x="658" y="275" font-size="12.5" fill="var(--fg)">qualitative Π · hidden σ static · x ⊥ σ (H1)</text>
+    <rect x="610" y="244" width="304" height="50" rx="10" fill="var(--ours-soft)" stroke="var(--ours)" stroke-width="2"/>
+    <path d="M636 257l11 11-11 11-11-11z" fill="var(--ours)"/>
+    <text x="658" y="264" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="var(--ours)">This work</text>
+    <text x="658" y="284" font-size="12.5" fill="var(--fg)">qualitative Π · hidden σ static · x ⊥ σ (H1)</text>
   </g>
 </svg>
 </div>
@@ -148,14 +149,14 @@ code{font:500 .85em var(--mono)}
   </g>
 </svg>
 </div>
-<p class="small">Para o artigo, uma versão menor do diagrama poderia ocupar uma coluna, com só um representante por linha. Se não couber, a mesma lógica organiza o texto da seção (abaixo). Anos e venues de PO-LGP, LIOS e HILMO precisam ser conferidos antes de citar.</p>
+<p class="small">Para o artigo, uma versão menor do diagrama poderia ocupar uma coluna, com só um representante por linha. Se não couber, a mesma lógica organiza o texto da seção (abaixo). Os trabalhos recentes foram conferidos na fonte (seção de verificação abaixo); para três deles só existe a versão arXiv.</p>
 
 <h3 style="margin-top:1.4rem">Como ler</h3>
 <ul>
-<li><b>Canto superior esquerdo:</b> quem explora níveis assume que vê tudo. O nível de cima é decidido sobre um estado conhecido.</li>
-<li><b>Canto inferior direito:</b> quem trata o oculto não separa níveis. A posição e o conteúdo ficam no mesmo espaço de crença, e é daí que vêm o produto |X|·|Π| e a explosão que medimos no E3.</li>
-<li><b>Canto superior direito:</b> quem junta os dois é, quase sempre, probabilístico (BHPN, POMDPs hierárquicos, busca de objetos). A diferença não é "ninguém fez", e sim três coisas que eles não fazem juntas: conhecimento qualitativo com regras (Π, R), a hipótese de independência nomeada e usada para separar a busca (H1), e metas em sequência.</li>
-<li><b>O MOMDP fica na borda:</b> separa observado e oculto, mas não em níveis, e permite que x dependa de y. O MOB-MOMDP já exige x independente de y. É o vizinho que mais exige cuidado na escrita.</li>
+<li><b>Canto superior esquerdo:</b> a tradição clássica (abstração, HTN) decide o nível de cima sobre um estado conhecido. Existem extensões de HTN com sensoriamento, mas elas não separam o que é observável do que é oculto.</li>
+<li><b>Canto inferior direito:</b> quem trata o oculto não separa níveis na busca. Na escolha de ações, posição e conhecimento ficam no mesmo espaço, e é daí que vêm o produto |X|·|Π| e a explosão que medimos no E3. No rastreamento de crença, o LW1 já trata a posição como variável determinada, que não pesa.</li>
+<li><b>Canto superior direito:</b> está mais ocupado do que parecia. O MOB-MOMDP (Nguyen et al. 2022) já usa x independente de y para justificar dois níveis, em RL e com probabilidades. Zhao et al. (2025) já usam K-fluents de três valores com skills, como um K-replanner sobre TAMP. O nicho que sobra é a combinação: planejamento (não aprendizado), conhecimento qualitativo com regras R sobre um σ estático, H1 usada para separar a busca, exploração quando não há plano, e metas em sequência com memória de rotas.</li>
+<li><b>O MOMDP fica na borda:</b> separa observado e oculto, mas não em níveis, e permite que x dependa de y. O MOB-MOMDP já exige x independente de y e usa isso para dois níveis. É o vizinho que mais exige cuidado na escrita.</li>
 </ul>
 
 <h2>Onde a seção entra no artigo</h2>
@@ -180,32 +181,32 @@ code{font:500 .85em var(--mono)}
 <dl class="rows">
 <dt>O que fazem</dt><dd>Planejam num nível abstrato e refinam embaixo: ABSTRIPS, hierarquias de abstração, HTN. O star-topology decoupling já obtém soma em vez de produto no espaço de busca, mas em planejamento clássico.</dd>
 <dt>O que tomamos</dt><dd>A ideia de planejar em cima e refinar embaixo, e a de que a separação vale quando as partes interagem pouco.</dd>
-<dt>Onde diferimos</dt><dd>Nosso nível de cima é oculto. A condição que torna o refinamento seguro é H1 (x independe de σ), não uma propriedade sintática dos operadores.</dd>
+<dt>Onde diferimos</dt><dd>Nosso nível de cima é oculto. Extensões de HTN com sensoriamento (Cond-SHOP2, C-SHOP) planejam sob observabilidade parcial, mas sem separar o observado do oculto. A condição que torna nosso refinamento seguro é H1 (x independe de σ).</dd>
 <dt>Onde aparece</dt><dd>Seção 2 (H1) e E2: a busca hierárquica gera 211 mil nós contra 6,4 milhões da busca plana.</dd>
 </dl>
-<div class="topic"><span>Frase de abertura (rascunho para o artigo)</span><i>Hierarchical planning refines abstract plans into concrete ones, but every level is assumed to be observed.</i></div>
+<div class="topic"><span>Frase de abertura (rascunho para o artigo)</span><i>Hierarchical planning refines abstract plans into concrete ones; its classical forms assume a fully observed state, and its contingent extensions do not separate what is observed from what is hidden.</i></div>
 </div>
 
 <div class="block" style="--c:var(--obs)">
 <div class="head"><span class="q">Parágrafo 2 · canto inferior direito</span><h3>Planejamento sob observabilidade parcial, um nível</h3></div>
 <dl class="rows">
 <dt>O que fazem</dt><dd>Planejamento contingente (CLG, PO-PRP; nosso baseline do E3 é um planejador AND/OR do mesmo tipo) constrói políticas que ramificam em cada observação. O K-replanner e o SDR replanejam sob suposições otimistas. O PKS raciocina sobre o que o agente sabe. Os POMDPs e o MOMDP fazem o mesmo com probabilidades.</dd>
-<dt>O que tomamos</dt><dd>A representação do conhecimento: Π = (Π⁺, Π⁻) são os K-literais de Palacios e Geffner, e R faz o papel dos invariantes de Bonet e Geffner. Isso não é contribuição nossa e deve ser dito assim.</dd>
-<dt>Onde diferimos</dt><dd>Eles buscam num espaço único que junta posição e conhecimento. Nós separamos, porque H1 permite. O MOMDP separa observado de oculto, mas permite que x dependa de y e não separa a busca em níveis.</dd>
+<dt>O que tomamos</dt><dd>A representação do conhecimento: Π = (Π⁺, Π⁻) são os K-literais (KL, K¬L) de Palacios e Geffner, levados ao caso com sensoriamento por Bonet e Geffner (2011), e R faz o papel dos invariantes deles. Isso não é contribuição nossa e deve ser dito assim. Atenção: os domínios do K-replanner (freespace, colored-balls) já são grades com posição conhecida e conteúdo oculto.</dd>
+<dt>Onde diferimos</dt><dd>Na escolha de ações, eles buscam num espaço único que junta posição e conhecimento; nós separamos a busca, porque H1 permite. No rastreamento de crença a posição já não pesa (LW1), então a diferença é na busca, não na crença. O MOMDP separa observado de oculto, mas permite que x dependa de y e não separa a busca em níveis.</dd>
 <dt>Onde aparece</dt><dd>E3: o contingente ótimo resolve todas as instâncias com poucos pontos e para de resolver quando o número de pontos cresce (números a atualizar com a nova rodada). O K-replanner faz cerca de 10% menos passos e gera de 40 a 1.000 vezes mais nós.</dd>
 </dl>
-<div class="topic"><span>Frase de abertura (rascunho para o artigo)</span><i>Contingent and replanning approaches handle hidden state, and we borrow their representation of knowledge, but they search a single space in which the agent's position and its knowledge are multiplied.</i></div>
+<div class="topic"><span>Frase de abertura (rascunho para o artigo)</span><i>Contingent and replanning approaches handle hidden state, and we borrow their representation of knowledge; position already costs nothing in their belief tracking (it is a determined variable), but action selection still searches a space in which position and knowledge are multiplied.</i></div>
 </div>
 
 <div class="block" style="--c:var(--both)">
 <div class="head"><span class="q">Parágrafo 3 · canto superior direito</span><h3>Níveis e estado oculto juntos</h3></div>
 <dl class="rows">
-<dt>O que fazem</dt><dd>TAMP em espaço de crença (BHPN, SS-Replan), POMDPs hierárquicos (PolCA+, MAGIC), MOB-MOMDP, e busca de objetos com macroações (LOMDP, LIOS, PO-LGP).</dd>
+<dt>O que fazem</dt><dd>TAMP em espaço de crença (BHPN, SS-Replan, PO-LGP), POMDPs hierárquicos (PolCA+, MAGIC), RL hierárquico no MOB-MOMDP, busca de objetos com macroações (LOMDP, LIOS) e TAMP com K-fluents (Zhao et al. 2025).</dd>
 <dt>O que tomamos</dt><dd>A ideia de uma ação de alto nível que faz a ponte entre os níveis. É o papel da nossa ação de contato.</dd>
-<dt>Onde diferimos</dt><dd>São probabilísticos: limiares de crença, observação mais provável, custo esperado. Nenhum combina conhecimento qualitativo com regras sobre o mundo, nenhum isola H1 como a condição da separação, e nenhum estuda metas em sequência com memória de rotas.</dd>
+<dt>Onde diferimos</dt><dd>Dois vizinhos tomam parte do nosso argumento. O MOB-MOMDP já usa x independente de y para dois níveis, mas é RL, probabilístico, e deixa y mudar. Zhao et al. já usam K-fluents qualitativos com skills, mas replanejam por suposição otimista, sem regras sobre o mundo e sem separar a busca. Os demais são probabilísticos (limiares de crença, custo esperado). A nosso conhecimento, nenhum junta conhecimento qualitativo com regras R, H1 usada para separar a busca e metas em sequência com memória de rotas.</dd>
 <dt>Onde aparece</dt><dd>Seção 2 (formalização) e E2 (sem memória: 206 passos por meta contra 29).</dd>
 </dl>
-<div class="topic"><span>Frase de abertura (rascunho para o artigo)</span><i>The closest work combines levels with hidden state, mostly in probabilistic form; we differ in keeping knowledge qualitative, in naming the independence that makes the levels separable, and in solving goals in sequence.</i></div>
+<div class="topic"><span>Frase de abertura (rascunho para o artigo)</span><i>The closest work already exploits parts of this structure: Nguyen et al. (2022) use the independence of the observed component to justify two levels in reinforcement learning, and Zhao et al. (2025) plan with three-valued knowledge fluents over skills. We combine qualitative knowledge with rules, use the independence to separate the search itself, and solve goals in sequence.</i></div>
 </div>
 
 <div class="block" style="--c:var(--muted)">
@@ -219,17 +220,20 @@ code{font:500 .85em var(--mono)}
 </div>
 </div>
 
-<h2>O que conferir antes de escrever</h2>
-<p>Afirmações desta página que eu não garanto. Estão em ordem de risco: as primeiras podem derrubar uma frase inteira.</p>
+<h2>Verificação das afirmações de risco</h2>
+<p>Conferi cada uma na fonte original em 3 dez 2026. Resultado em ordem de gravidade.</p>
 <ul class="donts">
-<li><b>"Nenhum trabalho da interseção é qualitativo com regras" (parágrafo 3).</b> Provavelmente falsa. Ler <a href="https://arxiv.org/abs/2504.03245">Zhao et al. 2025, <i>Seeing is Believing</i></a>, que usa K-fluents de três valores com skills, e o <a href="https://prl-theworkshop.github.io/prl2024-icaps/papers/12.pdf">PO-PaRL (PRL@ICAPS 2024)</a>. Se confirmado, a diferença tem de ser mais estreita do que está escrito.</li>
-<li><b>"Planejamento hierárquico assume observabilidade completa."</b> Ampla demais: existe HTN com não determinismo e sensoriamento (Kuter, Nau e colegas). Restringir a hierarquias de abstração e HTN clássico, ou escrever "most".</li>
-<li><b>"Observabilidade parcial multiplica posição e conhecimento."</b> Vale para as abordagens por compilação. Conferir <a href="https://jair.org/index.php/jair/article/download/10901/25996">Bonet e Geffner, JAIR 2014</a>, que tratam a posição como variável determinada.</li>
-<li><b>HILMO / MOB-MOMDP, LIOS e PO-LGP existem e dizem o que está no diagrama.</b> Vieram da revisão automática e não conheço os autores: <a href="https://arxiv.org/abs/2204.00898">arXiv 2204.00898</a>, <a href="https://arxiv.org/abs/2602.11468">arXiv 2602.11468</a>, <a href="https://arxiv.org/abs/2605.01860">arXiv 2605.01860</a>.</li>
-<li><b>O que dizemos tomar emprestado.</b> Π = K-literais: <a href="https://arxiv.org/abs/1401.3468">Palacios e Geffner, JAIR 2009</a>. R como invariantes e crença exata em problemas simples: <a href="https://www-i6.informatik.rwth-aachen.de/~hector.geffner/www.dtic.upf.edu/~hgeffner/blai-ijcai11.pdf">Bonet e Geffner, IJCAI 2011</a> (Teo. 2). Contingente compilado para FOND: <a href="https://cdn.aaai.org/ojs/9049/9049-13-12577-1-2-20201228.pdf">PO-PRP, AAAI 2014</a>. T_X dependente de y no MOMDP: <a href="https://www.comp.nus.edu.sg/~leews/publications/tro09momdp.pdf">Ong et al., IJRR 2010</a>.</li>
-<li><b>Números do E3 no parágrafo 2.</b> São da rodada antiga, com limite de 20 s. Serão trocados pelos da rodada com orçamento de nós.</li>
+<li><b>Caiu: "nenhum trabalho da interseção é qualitativo com regras".</b> <a href="https://arxiv.org/abs/2504.03245">Zhao, McClinton, Curtis, Kumar, Silver, Kaelbling e Wong (arXiv 2504.03245, 2025)</a> usam predicados de três valores com K-fluents KP e K¬P "following Bonet and Geffner", conhecimento monotônico, percepção exata e TAMP com skills. Planejam por determinização otimista e replanejamento, como o K-replanner. Não vi regras sobre o mundo usadas para inferir fatos ocultos (li as seções 1 a 4). Venue não identificado. O texto já foi corrigido.</li>
+<li><b>Mais grave do que eu achava: o MOB-MOMDP.</b> <a href="https://arxiv.org/abs/2204.00898">Nguyen, Yang, Baisero, Ma, Platt e Amato, "Hierarchical Reinforcement Learning under Mixed Observability" (arXiv 2204.00898, 2022)</a>, Eq. 3: p(s′|s,a) = p(x′|x,a)·p(y′|x,y,x′). Ou seja, x independe de y, e eles usam isso para justificar dois níveis (alto parcialmente observável, baixo totalmente observável), com Teorema 1 de otimalidade quando T_X é determinístico. Diferenças confirmadas: RL, probabilístico, y pode mudar. Isso é quase a nossa H1; tem de ser citado com destaque. Venue não aparece no PDF.</li>
+<li><b>Caiu: "planejamento hierárquico assume observabilidade completa".</b> Há HTN com sensoriamento: Cond-SHOP2, de <a href="https://cdn.aaai.org/ojs/9049/9049-13-12577-1-2-20201228.pdf">Kuter, Nau, Reisner e Goldman (workshop do ICAPS 2007, citado pelo PO-PRP)</a>, C-SHOP, e um HTN contingente probabilístico (<a href="https://arxiv.org/abs/2308.06922">arXiv 2308.06922</a>). Não li esses três. Texto corrigido para "formas clássicas".</li>
+<li><b>Corrigido: "observabilidade parcial multiplica posição e conhecimento".</b> A fonte certa é o LW1, <a href="https://www-i6.informatik.rwth-aachen.de/~hector.geffner/www.dtic.upf.edu/~hgeffner/blai-aaai-2014.pdf">Bonet e Geffner, AAAI 2014</a>, não o JAIR 2014. Lá a largura não conta variáveis "determined", e "the agent position is a determined variable" no Wumpus. Então a posição não pesa no rastreamento de crença; a multiplicação acontece na escolha de ações. Texto restrito a isso.</li>
+<li><b>Confirmado: LIOS.</b> <a href="https://arxiv.org/abs/2602.11468">Arnob, Merlin, Paudel, Hedegaard, Konidaris e Stein (arXiv 2602.11468, 2026)</a>: mapa e contêineres conhecidos, conteúdo oculto, ação find tratada como determinística com custo esperado aprendido. O resumo diz "sound and complete"; não vi teorema nas páginas lidas. Venue não identificado.</li>
+<li><b>Confirmado: PO-LGP.</b> <a href="https://arxiv.org/abs/2605.01860">Phiquepal e Toussaint (arXiv 2605.01860, v2 ago 2026)</a>, submetido a periódico: árvores de decisão no nível de tarefa e árvores de trajetória no movimento, crença probabilística, políticas exploratórias como macroações. Estende o artigo deles do ICRA 2019.</li>
+<li><b>Confirmado: LOMDP.</b> Merlin et al., "Robot task planning under local observability", ICRA 2024 (pela lista de referências do LIOS).</li>
+<li><b>Confirmado: o que tomamos emprestado.</b> K-literais KL, K¬L: tradução K₀ de <a href="https://arxiv.org/abs/1401.3468">Palacios e Geffner (JAIR 35, 2009)</a>, que é só para planejamento conformante. Para o caso com sensoriamento, a fonte é <a href="https://www-i6.informatik.rwth-aachen.de/~hector.geffner/www.dtic.upf.edu/~hgeffner/blai-ijcai11.pdf">Bonet e Geffner (IJCAI 2011)</a>: Def. 1 (problema simples), Teo. 2 (a crença é literais conhecidos mais invariantes) e Prop. 3 (monotonia). O <a href="https://cdn.aaai.org/ojs/9049/9049-13-12577-1-2-20201228.pdf">PO-PRP (Muise, Belle e McIlraith, AAAI 2014)</a> usa exatamente essa tradução K′(P) para FOND. T_X(x, y, a, x′) no MOMDP confirmado pela definição reproduzida no artigo do MOB-MOMDP.</li>
+<li><b>Novo risco: o Forja é um problema "simples"?</b> A Def. 1 de Bonet e Geffner exige que fluentes ocultos não apareçam no corpo de efeitos condicionais. Se a coleta só é permitida quando o conteúdo é conhecido (K has(p, t)), o Forja se encaixa. Vale conferir no código e dizer isso no artigo.</li>
+<li><b>Pendente:</b> números do E3 no parágrafo 2 (rodada nova em andamento) e venue de Zhao et al., Nguyen et al. e LIOS.</li>
 </ul>
-<p class="small">As demais referências (ABSTRIPS, Knoblock, HTN, Fast Downward, CLG, SDR, PKS, HiP-MDP, BHPN, PolCA+, PDDLStream) são padrão: basta confirmar ano e venue.</p>
 
 <h2>O que não reivindicar</h2>
 <p>Estes pontos já existem na literatura. Escrever como contribuição dá ao revisor um motivo fácil para rejeitar.</p>
@@ -237,7 +241,7 @@ code{font:500 .85em var(--mono)}
 <li><b>Π como representação nova.</b> São os K-literais de Palacios e Geffner (2009) e a crença dos problemas simples de Bonet e Geffner (2011). Formulação segura: "we adopt the K-literal representation".</li>
 <li><b>Planejar sobre o conhecimento.</b> O PO-PRP já compila o problema contingente para FOND sobre K-literais.</li>
 <li><b>Observado e oculto separados.</b> É o MOMDP. A contribuição é o caso em que x independe de σ e σ é estático, e o que isso permite na busca.</li>
-<li><b>x independente do oculto como hipótese nova.</b> O MOB-MOMDP já exige isso. Formulação segura: "we name this assumption and use it to separate the search".</li>
-<li><b>Primeiro a juntar níveis e estado oculto.</b> BHPN, POMDPs hierárquicos e a busca de objetos fazem isso. O nicho é a combinação qualitativa, com H1 e metas em sequência.</li>
+<li><b>x independente do oculto como hipótese nova, ou como motivo para dois níveis.</b> O MOB-MOMDP (Nguyen et al. 2022) já exige isso e já usa para dois níveis em RL. Formulação segura: "as in MOB-MOMDPs, the observed component evolves independently of the hidden one; we use this to separate the search in a qualitative planning setting".</li>
+<li><b>Primeiro a juntar níveis e estado oculto, ou primeiro a fazer isso de forma qualitativa.</b> BHPN, POMDPs hierárquicos e busca de objetos juntam os dois; Zhao et al. (2025) fazem isso com K-fluents. O nicho é a combinação: regras R, H1 separando a busca, exploração e metas em sequência.</li>
 </ul>
 </div>
