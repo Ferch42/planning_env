@@ -100,25 +100,25 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <div class="k">Artigo · estrutura do argumento · dez 2026</div>
 <h1>Mapa do argumento</h1>
 <p class="title-en">Hierarchical Planning under Partial Observability with Sequential Goals</p>
-<p class="thesis">Em problemas parcialmente observáveis em que a geometria é visível e o conteúdo simbólico é oculto e estático, dá para planejar em dois níveis: <b>o alto decide com o que se sabe, o baixo resolve as rotas</b>. Isso torna o planejamento barato o bastante para escalar onde planejar sobre o desconhecido não escala, ao custo de poucos passos a mais.</p>
+<p class="thesis">O planejamento clássico pressupõe observabilidade completa e um único nível de descrição. O mundo real não oferece isso, mas tem estrutura: <b>vários níveis de abstração, com a dinâmica do nível de baixo quase independente da do nível de cima</b>. Explorando essa estrutura, o planejamento clássico se estende à observabilidade parcial. No nível de cima planeja-se só com o que se sabe; no de baixo resolvem-se as rotas. O custo fica muito menor que o de planejar sobre todos os casos, ao preço de poucos passos a mais.</p>
 <p class="sub">Esta página não repete números das conversas. Ela mostra o que o artigo precisa convencer, em que ordem, com que prova, e onde o argumento ainda está fraco.</p>
 
 <h2>1. O argumento em sete passos</h2>
 <p>Cada passo precisa ser aceito pelo leitor antes do seguinte. Se um falhar, o resto cai.</p>
 <div class="chain">
-  <div class="step"><div class="lab">Problema</div><div><p>Agentes que recebem metas em sequência num mundo onde o que importa (o que há em cada lugar) está escondido precisam planejar sob observabilidade parcial.</p><div class="where">Introdução, parágrafo 1</div></div></div>
+  <div class="step"><div class="lab">Contexto</div><div><p>O planejamento clássico pressupõe observabilidade completa e um único nível de descrição: o estado simbólico inteiro é conhecido e as ações o transformam de forma determinística.</p><div class="where">Introdução, parágrafo 1</div></div></div>
   <div class="arrow"></div>
-  <div class="step"><div class="lab">Por que é difícil</div><div><p>Planejar sobre o desconhecido multiplica posições por estados de conhecimento. Cada observação possível vira um ramo, e o espaço explode.</p><div class="where">Introdução, parágrafo 2 · prova: tamanhos do espaço de crença (seção 3)</div></div></div>
+  <div class="step"><div class="lab">Mundo real</div><div><p>Problemas reais têm vários níveis de abstração. O de baixo (posição, geometria, movimento) é observável. O de cima (o que há onde, o estado dos objetos) só é visto em parte, de perto.</p><div class="where">Introdução, parágrafo 2 · exemplos: robô doméstico que busca objetos, logística de coleta, fabricação</div></div></div>
   <div class="arrow"></div>
-  <div class="step"><div class="lab">Lacuna</div><div><p>As abordagens existentes planejam sobre o desconhecido: crença (POMDP/MOMDP), ramos (contingente) ou suposições (K-replanner). Nenhuma usa o fato de que a geometria não depende do oculto.</p><div class="where">Trabalhos relacionados</div></div></div>
+  <div class="step core"><div class="lab">Estrutura</div><div><p>A dinâmica do nível de baixo é quase independente da do nível de cima: andar não depende do que há em cada lugar. Os níveis só se tocam em pontos específicos (pegar, fabricar).</p><div class="where">Introdução, parágrafo 3 · hipótese H na formalização</div></div></div>
   <div class="arrow"></div>
-  <div class="step core"><div class="lab">Ideia</div><div><p>Quando a dinâmica observável não depende do fator oculto, o problema se separa em dois níveis. O nível alto planeja só com o que se sabe; o baixo resolve rotas. Os pontos de contato entre níveis (eventos) são o mecanismo, não o foco.</p><div class="where">Formalização (seção 3) · condição de separabilidade como proposição</div></div></div>
+  <div class="step"><div class="lab">Lacuna</div><div><p>O planejamento hierárquico clássico explora níveis, mas pressupõe observabilidade completa. O planejamento sob observabilidade parcial (contingente, POMDP) lida com o oculto, mas não explora níveis e paga o produto entre eles.</p><div class="where">Trabalhos relacionados: a interseção dos dois eixos está vazia</div></div></div>
   <div class="arrow"></div>
-  <div class="step core"><div class="lab">Método</div><div><p>Laço "planeja ou explora": se há plano com o que se sabe, executa; senão explora. O conhecimento se acumula entre metas.</p><div class="where">Abordagem (seção 4)</div></div></div>
+  <div class="step core"><div class="lab">Ideia</div><div><p>Tratar cada nível com sua ferramenta. No de cima, planejamento clássico sobre o que se sabe; no de baixo, rotas. A ligação são ações de alto nível ancoradas em lugares. Sem plano, explora; o conhecimento se acumula entre metas.</p><div class="where">Formalização (seção 3) e abordagem (seção 4)</div></div></div>
   <div class="arrow"></div>
-  <div class="step"><div class="lab">Afirmações</div><div><p>Três afirmações testáveis: o custo cai muito (C1), a perda em passos é pequena (C2) e as metas seguintes ficam baratas (C3). A quarta (C4) diz quando tudo isso vale.</p><div class="where">Fim da introdução · seção 2 desta página</div></div></div>
+  <div class="step"><div class="lab">Afirmações</div><div><p>Sob a hipótese H, o custo cai muito (C1), a perda em passos é pequena (C2) e as metas seguintes ficam baratas (C3). C4 diz que o ganho vem da estrutura de níveis, e não de outra coisa.</p><div class="where">Fim da introdução · seção 2 desta página</div></div></div>
   <div class="arrow"></div>
-  <div class="step"><div class="lab">Evidência</div><div><p>Um domínio (Forja) e três experimentos contra três baselines: busca achatada, contingente e K-replanner.</p><div class="where">Domínio (seção 5) · Análise experimental (seção 6)</div></div></div>
+  <div class="step"><div class="lab">Evidência</div><div><p>Um domínio com essa estrutura (Forja) e três experimentos contra três baselines. A achatada tem a mesma informação, sem níveis. O contingente e o K-replanner tratam o oculto sem explorar os níveis.</p><div class="where">Domínio (seção 5) · Análise experimental (seção 6)</div></div></div>
 </div>
 
 <h2>2. As afirmações e o que sustenta cada uma</h2>
@@ -133,7 +133,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
       <div class="evrow"><span class="x">E3</span><span>O contingente deixa de resolver com mais pontos ocultos; o K-replanner gera de duas a três ordens de grandeza mais nós.</span></div>
     </div>
     <div><span class="pill ok">sólida</span></div>
-    <div class="gap"><b>Falta:</b> trocar o limite de tempo do contingente por limite de nós, e idealmente comparar com um planejador contingente do estado da arte.</div><div class="figs"><figure><img src="figs/fig3_e1_nodes.png" alt="<b>E1</b>" loading="lazy"><figcaption><b>E1</b> · Com a mesma informação, a busca hierárquica (azul) fica constante quando só a grade cresce; a achatada (vermelha) cresce com a área.</figcaption></figure><figure class="wide"><img src="figs/fig4_e2_effort.png" alt="<b>E2</b>" loading="lazy"><figcaption><b>E2</b> · Nós gerados nas 15 metas (barras) e tempo total (à direita): a achatada gera ~30× mais que a nossa; o K-replanner com mapa, ~80× mais que a nossa com mapa.</figcaption></figure><figure><img src="figs/fig6a_e3_solved.png" alt="<b>E3</b>" loading="lazy"><figcaption><b>E3</b> · Instâncias em que o contingente acha política em 20 s: de 24 de 25 com 6 pontos ocultos para nenhuma com 12.</figcaption></figure><figure class="wide"><img src="figs/fig6b_e3_nodes.png" alt="<b>E3</b>" loading="lazy"><figcaption><b>E3</b> · Nós por meta (escala log): o contingente passa de 1 milhão; o K-replanner sobe até ~870 mil; a nossa fica perto de mil.</figcaption></figure></div>
+    <div class="gap"><b>Falta:</b> trocar o limite de tempo do contingente por limite de nós, e idealmente comparar com um planejador contingente do estado da arte.</div><div class="figs"><figure><img src="figs/fig3_e1_nodes.png" alt="E1 chart" loading="lazy"><figcaption><b>E1</b> · Com a mesma informação, a busca hierárquica (azul) fica constante quando só a grade cresce; a achatada (vermelha) cresce com a área.</figcaption></figure><figure class="wide"><img src="figs/fig4_e2_effort.png" alt="E2 chart" loading="lazy"><figcaption><b>E2</b> · Nós gerados nas 15 metas (barras) e tempo total (à direita): a achatada gera ~30× mais que a nossa; o K-replanner com mapa, ~80× mais que a nossa com mapa.</figcaption></figure><figure><img src="figs/fig6a_e3_solved.png" alt="E3 chart" loading="lazy"><figcaption><b>E3</b> · Instâncias em que o contingente acha política em 20 s: de 24 de 25 com 6 pontos ocultos para nenhuma com 12.</figcaption></figure><figure class="wide"><img src="figs/fig6b_e3_nodes.png" alt="E3 chart" loading="lazy"><figcaption><b>E3</b> · Nós por meta (escala log): o contingente passa de 1 milhão; o K-replanner sobe até ~870 mil; a nossa fica perto de mil.</figcaption></figure></div>
   </div>
   <div class="claim">
     <div class="head"><span class="cid">C2</span><h3>O preço em passos é pequeno</h3></div>
@@ -142,7 +142,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
       <div class="evrow"><span class="x">E3</span><span>Com exploração por contagem (a da qualificação), anda muito mais.</span></div>
     </div>
     <div><span class="pill warn">parcial</span></div>
-    <div class="gap"><b>Falta:</b> escolher a exploração dirigida como parte do método (e justificar), mais sementes com intervalo de confiança, e o contingente ótimo só existe para poucos pontos.</div><div class="figs"><figure><img src="figs/fig7b_e3_steps.png" alt="<b>E3</b>" loading="lazy"><figcaption><b>E3</b> · Passos até a meta: a nossa com exploração dirigida (azul) fica pouco acima do K-replanner e da política ótima (só existe em k = 6); o oráculo é o piso.</figcaption></figure><figure class="wide"><img src="figs/fig7_steps_vs_effort.png" alt="<b>E3</b>" loading="lazy"><figcaption><b>E3</b> · Passos × esforço: a nossa à esquerda (barata), o K-replanner embaixo e à direita (anda menos, busca muito mais). É a figura-síntese da troca.</figcaption></figure></div>
+    <div class="gap"><b>Falta:</b> escolher a exploração dirigida como parte do método (e justificar), mais sementes com intervalo de confiança, e o contingente ótimo só existe para poucos pontos.</div><div class="figs"><figure><img src="figs/fig7b_e3_steps.png" alt="E3 chart" loading="lazy"><figcaption><b>E3</b> · Passos até a meta: a nossa com exploração dirigida (azul) fica pouco acima do K-replanner e da política ótima (só existe em k = 6); o oráculo é o piso.</figcaption></figure><figure class="wide"><img src="figs/fig7_steps_vs_effort.png" alt="E3 chart" loading="lazy"><figcaption><b>E3</b> · Passos × esforço: a nossa à esquerda (barata), o K-replanner embaixo e à direita (anda menos, busca muito mais). É a figura-síntese da troca.</figcaption></figure></div>
   </div>
   <div class="claim">
     <div class="head"><span class="cid">C3</span><h3>Em metas sequenciais, o conhecimento acumulado amortiza o custo</h3></div>
@@ -151,30 +151,31 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
       <div class="evrow"><span class="x">E2</span><span>Contra o K-replanner com mapa: a diferença em passos some depois das primeiras metas.</span></div>
     </div>
     <div><span class="pill warn">parcial</span></div>
-    <div class="gap"><b>Falta:</b> o contingente em metas sequenciais, grades maiores (na 13×13 o mapa satura cedo) e mundos novos para medir a primeira meta.</div><div class="figs"><figure class="wide"><img src="figs/fig5_e2_steps_per_goal.png" alt="<b>E2</b>" loading="lazy"><figcaption><b>E2</b> · Passos em cada meta da sequência: sem memória (vermelho) fica alto o tempo todo; as demais caem para perto do oráculo depois da 1ª meta. O pico na meta 9 é uma meta que pede recursos ainda sem rota.</figcaption></figure><figure><img src="figs/fig5b_e2_first_vs_later.png" alt="<b>E2</b>" loading="lazy"><figcaption><b>E2</b> · Por alternativa: 1ª meta (cinza) contra a média das metas 6 a 15 (laranja). A distância é o quanto o conhecimento acumulado barateia as metas seguintes.</figcaption></figure></div>
+    <div class="gap"><b>Falta:</b> o contingente em metas sequenciais, grades maiores (na 13×13 o mapa satura cedo) e mundos novos para medir a primeira meta.</div><div class="figs"><figure class="wide"><img src="figs/fig5_e2_steps_per_goal.png" alt="E2 chart" loading="lazy"><figcaption><b>E2</b> · Passos em cada meta da sequência: sem memória (vermelho) fica alto o tempo todo; as demais caem para perto do oráculo depois da 1ª meta. O pico na meta 9 é uma meta que pede recursos ainda sem rota.</figcaption></figure><figure><img src="figs/fig5b_e2_first_vs_later.png" alt="E2 chart" loading="lazy"><figcaption><b>E2</b> · Por alternativa: 1ª meta (cinza) contra a média das metas 6 a 15 (laranja). A distância é o quanto o conhecimento acumulado barateia as metas seguintes.</figcaption></figure></div>
   </div>
   <div class="claim">
-    <div class="head"><span class="cid">C4</span><h3>A separação vale quando a dinâmica observável não depende do fator oculto</h3></div>
+    <div class="head"><span class="cid">C4</span><h3>O ganho vem da estrutura de níveis</h3></div>
     <div class="ev">
-      <div class="evrow"><span class="x">teoria</span><span>Proposição: as buscas hierárquica e achatada devolvem planos de mesmo custo sob essa condição.</span></div>
-      <div class="evrow"><span class="x">—</span><span>Nenhum experimento mostra o que acontece quando a condição quebra.</span></div>
+      <div class="evrow"><span class="x">teoria</span><span>Proposição: sob a hipótese H, o problema se separa em dois níveis, e as buscas hierárquica e achatada devolvem planos de mesmo custo.</span></div>
+      <div class="evrow"><span class="x">E1 E2</span><span>A achatada tem a mesma informação e acha os mesmos planos; a diferença de custo só pode vir dos níveis.</span></div>
+      <div class="evrow"><span class="x">—</span><span>Nenhum experimento mostra o que acontece quando H só vale em parte.</span></div>
     </div>
     <div><span class="pill bad">fraca</span></div>
-    <div class="gap"><b>Falta:</b> enunciar e provar a proposição, e discutir com um exemplo concreto onde ela falha (porta trancada cujo estado é oculto).</div>
+    <div class="gap"><b>Falta:</b> enunciar e provar a proposição. A independência é exata no modelo e "quase" no mundo real: discutir um caso em que ela falha (porta trancada cujo estado é oculto) e deixar o acoplamento fraco como trabalho futuro.</div>
   </div>
 </div>
 
 <h2>3. Seção por seção: o trabalho de cada uma</h2>
 <p>Para cada seção do artigo: o que ela precisa fazer o leitor acreditar, os argumentos que tem de articular, a peça central e o estado atual.</p>
 <div class="secs">
-  <div class="sec"><div><div class="n">§1</div><h3>Introdução</h3><div class="job">Convencer que o problema importa e que há uma saída estrutural.</div></div>
-    <div><ul><li>Observabilidade parcial com metas sequenciais é comum e cara.</li><li>Planejar sobre o desconhecido não escala.</li><li>A independência da geometria permite dois níveis.</li><li>Contribuições e o resultado principal em uma frase.</li></ul><div class="piece">Peça central: Fig. 1, o mapa escurecido onde o agente não sabe.</div></div>
+  <div class="sec"><div><div class="n">§1</div><h3>Introdução</h3><div class="job">Partir do planejamento clássico, mostrar que o mundo real foge das hipóteses dele, mas tem uma estrutura de níveis aproveitável.</div></div>
+    <div><ul><li>O clássico pressupõe observabilidade completa e um único nível.</li><li>Problemas reais têm níveis; o de cima é parcialmente observável.</li><li>A dinâmica de baixo é quase independente da de cima (exemplos concretos).</li><li>Explorar isso estende o clássico à observabilidade parcial a baixo custo.</li><li>Contribuições e o resultado principal em uma frase.</li></ul><div class="piece">Peça central: Fig. 1, o mapa escurecido onde o agente não sabe.</div></div>
     <div class="st"><span class="pill warn">roteiro</span></div></div>
-  <div class="sec"><div><div class="n">§2</div><h3>Trabalhos relacionados</h3><div class="job">Mostrar que conhecemos o campo e onde exatamente nos encaixamos.</div></div>
-    <div><ul><li>Somos um caso particular do MOMDP, qualitativo e hierárquico.</li><li>Contingente e K-replanner planejam sobre o desconhecido; nós não.</li><li>Pré-condições de conhecimento vêm do planejamento epistêmico (PKS).</li><li>Hierarquia aproxima de options e TAMP.</li></ul><div class="piece">Peça central: uma tabela por linha de trabalho, com "onde diferimos".</div></div>
+  <div class="sec"><div><div class="n">§2</div><h3>Trabalhos relacionados</h3><div class="job">Situar o trabalho na interseção de dois eixos: planejamento em níveis de abstração e planejamento sob observabilidade parcial.</div></div>
+    <div><ul><li>Hierarquia e abstração (ABSTRIPS, HTN, semântica angélica, TAMP): exploram níveis, mas com observabilidade completa.</li><li>Observabilidade parcial (contingente, K-replanner, POMDP): lidam com o oculto, mas sem níveis.</li><li>MOMDP: o modelo mais próximo; somos um caso particular, qualitativo e em níveis.</li><li>Pré-condições de conhecimento vêm do planejamento epistêmico (PKS).</li></ul><div class="piece">Peça central: um diagrama dos dois eixos, com o nosso trabalho na interseção.</div></div>
     <div class="st"><span class="pill warn">rascunho</span></div></div>
-  <div class="sec"><div><div class="n">§3</div><h3>Formalização</h3><div class="job">Definir o problema com precisão e enunciar a condição que permite a hierarquia (C4).</div></div>
-    <div><ul><li>Estado (c, x), dinâmica de x independente de c.</li><li>Conhecimento Π e sua atualização.</li><li>Metas sequenciais e custo total.</li><li>Proposição de separabilidade.</li><li>A formulação contingente equivalente, para comparar tamanhos.</li></ul><div class="piece">Peça central: a proposição e os tamanhos dos espaços.</div></div>
+  <div class="sec"><div><div class="n">§3</div><h3>Formalização</h3><div class="job">Definir o problema em níveis e enunciar a hipótese H, da qual tudo depende.</div></div>
+    <div><ul><li>Dois níveis: x (baixo, observável) e c (cima, parcialmente observável).</li><li>Hipótese H: a dinâmica de x não depende de c; os níveis se tocam só em ações ancoradas.</li><li>Conhecimento Π e sua atualização.</li><li>Metas sequenciais e custo total.</li><li>Proposição de separabilidade.</li><li>A formulação contingente equivalente, para comparar tamanhos.</li></ul><div class="piece">Peça central: a proposição e os tamanhos dos espaços.</div></div>
     <div class="st"><span class="pill bad">falta a prova</span></div></div>
   <div class="sec"><div><div class="n">§4</div><h3>Abordagem hierárquica</h3><div class="job">Mostrar que o método é simples e dizer o que ele garante e o que não garante.</div></div>
     <div><ul><li>Nível alto: busca sobre o que se sabe.</li><li>Nível baixo: rotas no fator observável.</li><li>Exploração quando não há plano.</li><li>Garantias: ótimo dado o que se sabe; sem limite de pior caso.</li></ul><div class="piece">Peça central: Fig. 2, o laço do agente, e pseudocódigo curto.</div></div>
@@ -186,7 +187,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     <div><ul><li>Baselines e a pergunta que cada uma responde.</li><li>C1: figuras de custo (E1, E2, E3).</li><li>C2: passos contra contingente e K-replanner.</li><li>C3: passos por meta e ablação sem memória.</li><li>Ressalvas declaradas.</li></ul><div class="piece">Peça central: Fig. 7, passos × esforço, que resume a troca.</div></div>
     <div class="st"><span class="pill warn">dados parciais</span></div></div>
   <div class="sec"><div><div class="n">§7</div><h3>Discussão e limites</h3><div class="job">Delimitar o escopo antes que o revisor o faça.</div></div>
-    <div><ul><li>A troca central: poucos passos por muito menos busca.</li><li>Quando a separação quebra.</li><li>Mapa desconhecido: suposições otimistas não ajudam.</li><li>Mundo estático, um domínio, sem RL.</li></ul><div class="piece">Peça central: um parágrafo por limite, cada um com o que seria preciso para removê-lo.</div></div>
+    <div><ul><li>A troca central: poucos passos por muito menos busca.</li><li>"Quase independente": o que acontece quando H só vale em parte (portas, passagens que dependem do estado oculto).</li><li>Mapa desconhecido: suposições otimistas não ajudam.</li><li>Mundo estático, um domínio, sem RL.</li></ul><div class="piece">Peça central: um parágrafo por limite, cada um com o que seria preciso para removê-lo.</div></div>
     <div class="st"><span class="pill warn">roteiro</span></div></div>
 </div>
 
@@ -194,7 +195,9 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <p>As que vieram das revisões do ICAPS e do BRACIS e as que os novos resultados abrem. Cada uma com onde é respondida e se a resposta já existe.</p>
 <div class="cols"><span>Objeção</span><span>Resposta</span><span style="text-align:right">Estado</span></div>
 <div class="objs">
-  <div class="obj"><div class="q">"Isso é só um MOMDP."<span>§2, §3</span></div><div>Sim, é um caso particular, qualitativo e simbólico. A contribuição é a solução hierárquica que esse caso permite, não o modelo.</div><div class="st"><span class="pill ok">respondida</span></div></div>
+  <div class="obj"><div class="q">"No mundo real os níveis não são independentes."<span>§3, §7</span></div><div>H é uma idealização: exata no modelo, aproximada no mundo real. O caso que a quebra (uma porta cujo estado é oculto) é discutido; o acoplamento fraco fica como trabalho futuro.</div><div class="st"><span class="pill warn">escrever</span></div></div>
+  <div class="obj"><div class="q">"Que problemas reais têm essa estrutura?"<span>§1</span></div><div>Robô doméstico que busca objetos, logística de coleta, fabricação: em todos, mover-se não depende do que há em cada lugar. Precisa de dois ou três exemplos concretos, com referência.</div><div class="st"><span class="pill bad">aberta</span></div></div>
+  <div class="obj"><div class="q">"Isso é só um MOMDP."<span>§2, §3</span></div><div>Sim, é um caso particular, qualitativo e em níveis. A contribuição é estender o planejamento clássico explorando os níveis, não o modelo.</div><div class="st"><span class="pill ok">respondida</span></div></div>
   <div class="obj"><div class="q">"As afirmações são fortes demais."<span>§1, §7 · revisões anteriores</span></div><div>Afirmar a troca (custo × passos) e a condição em que vale, sem dizer que resolve observabilidade parcial.</div><div class="st"><span class="pill ok">respondida</span></div></div>
   <div class="obj"><div class="q">"O K-replanner anda menos."<span>§6</span></div><div>Anda, e isso é dito. Em troca, busca de duas a três ordens de grandeza maior; em metas sequenciais a diferença some; sem mapa os dois são idênticos.</div><div class="st"><span class="pill ok">respondida</span></div></div>
   <div class="obj"><div class="q">"O contingente é uma implementação caseira."<span>§6</span></div><div>Hoje não há resposta. Usar um planejador contingente conhecido ou, no mínimo, limite de nós em vez de tempo.</div><div class="st"><span class="pill bad">aberta</span></div></div>
@@ -209,7 +212,8 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <p>Em ordem de quanto cada item protege o artigo.</p>
 <div class="todo">
   <div class="tcol"><div class="k">Sem isso o artigo não passa</div><ol>
-    <li>Escrever e provar a proposição de separabilidade<span>sustenta C4, a ideia central</span></li>
+    <li>Enunciar a hipótese H e provar a separação<span>sustenta C4, a ideia central</span></li>
+    <li>Exemplos reais com essa estrutura, com referência<span>sustenta o passo "mundo real" da introdução</span></li>
     <li>Contingente com limite de nós (ou um planejador conhecido)<span>sustenta C1 contra a objeção da implementação caseira</span></li>
     <li>Grades maiores e mundos novos<span>responde ao revisor I-R3; sustenta C3</span></li></ol></div>
   <div class="tcol"><div class="k">Fortalece</div><ol>
@@ -219,7 +223,8 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   <div class="tcol"><div class="k">Pode ficar como limite</div><ol>
     <li>RL com options<span>implementar ou justificar a ausência</span></li>
     <li>Observação parcial e o papel de Υ<span>trabalho futuro, se não entrar</span></li>
-    <li>Um segundo domínio<span>trabalho futuro</span></li></ol></div>
+    <li>Um segundo domínio<span>trabalho futuro</span></li>
+    <li>Acoplamento fraco entre níveis<span>variar quanto o movimento depende do oculto</span></li></ol></div>
 </div>
 <p class="sub" style="margin-top:2rem">Rascunho seção por seção, com as figuras: <a href="https://claude.ai/artifact/UW6iAV5VWaVUGtACuxsQze">Rascunho do artigo</a>. Resultados e gráficos interativos: <a href="https://claude.ai/artifact/DdqN2sqGF6yrxZEUtJnWoV">Forja-base</a>.</p>
 </div>
