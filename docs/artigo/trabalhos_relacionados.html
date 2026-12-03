@@ -99,9 +99,8 @@ code{font:500 .85em var(--mono)}
     <path d="M140 94l6 6-6 6-6-6z" fill="var(--hi)"/><text x="154" y="105">ABSTRIPS (Sacerdoti '74)</text>
     <path d="M140 124l6 6-6 6-6-6z" fill="var(--hi)"/><text x="154" y="135">Abstraction hierarchies (Knoblock '94)</text>
     <path d="M140 154l6 6-6 6-6-6z" fill="var(--hi)"/><text x="154" y="165">HTN (Erol, Hendler &amp; Nau '94)</text>
-    <path d="M140 184l6 6-6 6-6-6z" fill="var(--hi)"/><text x="154" y="195">Angelic semantics (Marthi et al. '07)</text>
-    <path d="M140 214l6 6-6 6-6-6z" fill="var(--hi)"/><text x="154" y="225">Star-topology decoupling (Gnad &amp; Hoffmann '18)</text>
-    <path d="M140 244l6 6-6 6-6-6z" fill="var(--hi)"/><text x="154" y="255">TAMP: PDDLStream (Garrett et al. '20)</text>
+    <path d="M140 184l6 6-6 6-6-6z" fill="var(--hi)"/><text x="154" y="195">Star-topology decoupling (Gnad &amp; Hoffmann '18)</text>
+    <path d="M140 214l6 6-6 6-6-6z" fill="var(--hi)"/><text x="154" y="225">TAMP: PDDLStream (Garrett et al. '20)</text>
   </g>
 
   <!-- BL: classical -->
@@ -179,7 +178,7 @@ code{font:500 .85em var(--mono)}
 <div class="block" style="--c:var(--hi)">
 <div class="head"><span class="q">Parágrafo 1 · canto superior esquerdo</span><h3>Planejamento hierárquico, mundo observável</h3></div>
 <dl class="rows">
-<dt>O que fazem</dt><dd>Planejam num nível abstrato e refinam embaixo: ABSTRIPS, hierarquias de abstração, HTN, semântica angélica. O star-topology decoupling já obtém soma em vez de produto no espaço de busca, mas em planejamento clássico.</dd>
+<dt>O que fazem</dt><dd>Planejam num nível abstrato e refinam embaixo: ABSTRIPS, hierarquias de abstração, HTN. O star-topology decoupling já obtém soma em vez de produto no espaço de busca, mas em planejamento clássico.</dd>
 <dt>O que tomamos</dt><dd>A ideia de planejar em cima e refinar embaixo, e a de que a separação vale quando as partes interagem pouco.</dd>
 <dt>Onde diferimos</dt><dd>Nosso nível de cima é oculto. A condição que torna o refinamento seguro é H1 (x independe de σ), não uma propriedade sintática dos operadores.</dd>
 <dt>Onde aparece</dt><dd>Seção 2 (H1) e E2: a busca hierárquica gera 211 mil nós contra 6,4 milhões da busca plana.</dd>
@@ -219,6 +218,18 @@ code{font:500 .85em var(--mono)}
 </dl>
 </div>
 </div>
+
+<h2>O que conferir antes de escrever</h2>
+<p>Afirmações desta página que eu não garanto. Estão em ordem de risco: as primeiras podem derrubar uma frase inteira.</p>
+<ul class="donts">
+<li><b>"Nenhum trabalho da interseção é qualitativo com regras" (parágrafo 3).</b> Provavelmente falsa. Ler <a href="https://arxiv.org/abs/2504.03245">Zhao et al. 2025, <i>Seeing is Believing</i></a>, que usa K-fluents de três valores com skills, e o <a href="https://prl-theworkshop.github.io/prl2024-icaps/papers/12.pdf">PO-PaRL (PRL@ICAPS 2024)</a>. Se confirmado, a diferença tem de ser mais estreita do que está escrito.</li>
+<li><b>"Planejamento hierárquico assume observabilidade completa."</b> Ampla demais: existe HTN com não determinismo e sensoriamento (Kuter, Nau e colegas). Restringir a hierarquias de abstração e HTN clássico, ou escrever "most".</li>
+<li><b>"Observabilidade parcial multiplica posição e conhecimento."</b> Vale para as abordagens por compilação. Conferir <a href="https://jair.org/index.php/jair/article/download/10901/25996">Bonet e Geffner, JAIR 2014</a>, que tratam a posição como variável determinada.</li>
+<li><b>HILMO / MOB-MOMDP, LIOS e PO-LGP existem e dizem o que está no diagrama.</b> Vieram da revisão automática e não conheço os autores: <a href="https://arxiv.org/abs/2204.00898">arXiv 2204.00898</a>, <a href="https://arxiv.org/abs/2602.11468">arXiv 2602.11468</a>, <a href="https://arxiv.org/abs/2605.01860">arXiv 2605.01860</a>.</li>
+<li><b>O que dizemos tomar emprestado.</b> Π = K-literais: <a href="https://arxiv.org/abs/1401.3468">Palacios e Geffner, JAIR 2009</a>. R como invariantes e crença exata em problemas simples: <a href="https://www-i6.informatik.rwth-aachen.de/~hector.geffner/www.dtic.upf.edu/~hgeffner/blai-ijcai11.pdf">Bonet e Geffner, IJCAI 2011</a> (Teo. 2). Contingente compilado para FOND: <a href="https://cdn.aaai.org/ojs/9049/9049-13-12577-1-2-20201228.pdf">PO-PRP, AAAI 2014</a>. T_X dependente de y no MOMDP: <a href="https://www.comp.nus.edu.sg/~leews/publications/tro09momdp.pdf">Ong et al., IJRR 2010</a>.</li>
+<li><b>Números do E3 no parágrafo 2.</b> São da rodada antiga, com limite de 20 s. Serão trocados pelos da rodada com orçamento de nós.</li>
+</ul>
+<p class="small">As demais referências (ABSTRIPS, Knoblock, HTN, Fast Downward, CLG, SDR, PKS, HiP-MDP, BHPN, PolCA+, PDDLStream) são padrão: basta confirmar ano e venue.</p>
 
 <h2>O que não reivindicar</h2>
 <p>Estes pontos já existem na literatura. Escrever como contribuição dá ao revisor um motivo fácil para rejeitar.</p>
