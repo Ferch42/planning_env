@@ -23,3 +23,14 @@
 6 tabua 2 {'C-ótimo': (True, 820, 0.556), 'C-qualquer': (True, 768, 0.071), 'C-sem': (False, None, 0.0)} proposta 23 oráculo 14
 6 tabua 3 {'C-ótimo': (True, 820, 0.533), 'C-qualquer': (True, 768, 0.069), 'C-sem': (False, None, 0.0)} proposta 93 oráculo 18
 6 tabua 4 {'C-ótimo': (True, 820, 0.564), 'C-qualquer': (True, 768, 0.07), 'C-sem': (False, None, 0.0)} proposta 62 oráculo 18
+6 ferr_pedra 0 {'C-ótimo': (True, 1097, 4.683), 'C-qualquer': (None, 0, 20.0), 'C-sem': (False, None, 0.0)} proposta 23 oráculo 16
+6 ferr_pedra 1 {'C-ótimo': (True, 1097, 3.13), 'C-qualquer': (None, 0, 20.0), 'C-sem': (False, None, 0.0)} proposta 43 oráculo 16
+6 ferr_pedra 2 {'C-ótimo': (True, 1097, 3.161), 'C-qualquer': (None, 0, 20.0), 'C-sem': (False, None, 0.0)} proposta 27 oráculo 16
+6 ferr_pedra 3 {'C-ótimo': (True, 1814, 3.401), 'C-qualquer': (None, 0, 20.0), 'C-sem': (False, None, 0.0)} proposta 106 oráculo 24
+6 ferr_pedra 4 {'C-ótimo': (True, 1097, 3.254), 'C-qualquer': (None, 0, 20.0), 'C-sem': (False, None, 0.0)} proposta 74 oráculo 20
+6 lingote 0 {'C-ótimo': (True, 964, 4.65), 'C-qualquer': (None, 0, 20.0), 'C-sem': (False, None, 0.0)} proposta 98 oráculo 23
+6 lingote 1 {'C-ótimo': (True, 1178, 3.98), 'C-qualquer': (None, 0, 20.0), 'C-sem': (False, None, 0.0)} proposta 211 oráculo 24
+6 lingote 2 {'C-ótimo': (True, 1178, 4.029), 'C-qualquer': (None, 0, 20.0), 'C-sem': (False, None, 0.0)} proposta 570 oráculo 26
+6 lingote 3 {'C-ótimo': (True, 349, 0.803), 'C-qualquer': (None, 0, 20.0), 'C-sem': (False, None, 0.0)} proposta 24 oráculo 15
+6 lingote 4 {'C-ótimo': (True, 1178, 4.121), 'C-qualquer': (None, 0, 20.0), 'C-sem': (False, None, 0.0)} proposta 49 oráculo 19
+6 ferr_ferro 0 {'C-ótimo': (True, 1483, 7.719), 'C-qualquer': (None, 0, 20.0), 'C-sem': (False, None, 0.0)} proposta 101 oráculo 26
