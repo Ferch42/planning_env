@@ -18,12 +18,12 @@ import time
 
 from .agent import Agent
 from .contingent import ContingentForja
-from .domain import PRODUCTS, Params, build_operators, generate
+from .domain import GOAL_ITEMS, Params, build_operators, generate
 from .env import Env
 
-KS = (4, 6, 8, 10, 12, 16)
+KS = (6, 8, 10, 12, 16)
 SEEDS = range(5)
-GOALS = ("tabua", "ferr_pedra", "lingote", "ferr_ferro")
+GOALS = GOAL_ITEMS
 TIMEOUT = 20.0
 
 

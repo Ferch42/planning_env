@@ -1,15 +1,19 @@
-"""Domínio Forja-base: grade de fabricação com raio de visão.
+"""Forja-base: a crafting gridworld with a limited field of view.
 
-Segue o arcabouço da qualificação (cap. 4 e 5):
-  - estado (c, x): x = posição na grade (observável), c = teoria completa oculta;
-  - c é descrito pelas proposições abaixo e só muda por operadores ligados a eventos;
-  - TX não depende de c (nada oculto bloqueia o movimento).
+Follows the framework of the qualification text (ch. 4 and 5):
+  - the environment state is (c, x): x = the agent's cell (fully observable),
+    c = a complete theory over the propositions below (hidden);
+  - c only changes through operators attached to events;
+  - T_X does not depend on c (nothing hidden blocks movement).
 
-Proposições (P):
-  ("tem", p, t)   o ponto de coleta p é fonte inesgotável do recurso t   (estática)
-  ("vazio", p)    o ponto p não tem recurso                              (estática)
-  ("qtd", i, k)   o agente carrega k unidades do item i, k = 0..capacidade
-  ("carga", L)    carga total L = 0..capacidade
+Propositions (P):
+  ("has", p, t)    collection point p is an inexhaustible source of resource t   (static)
+  ("empty", p)     collection point p holds no resource                          (static)
+  ("qty", i, k)    the agent carries k units of item i, k = 0..capacity
+  ("load", L)      total load L = 0..capacity
+
+Recipes are shallow (at most two crafting steps from raw resources to a goal item)
+but wide: most items can be made in several ways (OR alternatives).
 """
 from __future__ import annotations
 
@@ -18,14 +22,16 @@ import random
 from dataclasses import dataclass
 from typing import Dict, FrozenSet, List, Optional, Tuple
 
-RESOURCES = ("madeira", "pedra", "ferro", "carvao")
-PRODUCTS = ("tabua", "ferr_pedra", "lingote", "ferr_ferro")
+RESOURCES = ("wood", "stone", "iron", "coal", "clay", "fiber")
+INTERMEDIATES = ("plank", "rope", "brick", "ingot")
+GOAL_ITEMS = ("stone_pickaxe", "iron_pickaxe", "furnace", "bridge", "lantern")
+PRODUCTS = INTERMEDIATES + GOAL_ITEMS                 # everything that is crafted
 ITEMS = RESOURCES + PRODUCTS
-OPTIONS = RESOURCES + (None,)                      # conteúdo possível de um ponto
+OPTIONS = RESOURCES + (None,)                         # possible content of a point (None = empty)
 
-MOVES = {"N": (-1, 0), "S": (1, 0), "L": (0, 1), "O": (0, -1)}
-COLETAR = "coletar"
-OFFSETS = ((1, 1), (1, 4), (4, 1), (4, 4))         # pontos de coleta dentro de cada região 6x6
+MOVES = {"N": (-1, 0), "S": (1, 0), "E": (0, 1), "W": (0, -1)}
+COLLECT = "collect"
+OFFSETS = ((1, 1), (1, 4), (4, 1), (4, 4))            # collection points inside each 6x6 region
 
 Pos = Tuple[int, int]
 Prop = Tuple
@@ -39,29 +45,86 @@ class Recipe:
 
 
 RECIPES = (
-    Recipe("tabua", "tabua", (("madeira", 1),)),
-    Recipe("ferr_pedra", "ferr_pedra", (("tabua", 1), ("pedra", 1))),
-    Recipe("lingote_carvao", "lingote", (("ferro", 1), ("carvao", 1))),
-    Recipe("lingote_madeira", "lingote", (("ferro", 1), ("madeira", 2))),   # alternativa OU, mais cara
-    Recipe("ferr_ferro", "ferr_ferro", (("tabua", 1), ("lingote", 1))),
+    # intermediates
+    Recipe("plank", "plank", (("wood", 1),)),
+    Recipe("rope", "rope", (("fiber", 1),)),
+    Recipe("brick_coal", "brick", (("clay", 1), ("coal", 1))),
+    Recipe("brick_wood", "brick", (("clay", 1), ("wood", 1))),
+    Recipe("ingot_coal", "ingot", (("iron", 1), ("coal", 1))),
+    Recipe("ingot_wood", "ingot", (("iron", 1), ("wood", 2))),
+    # goal items
+    Recipe("stone_pickaxe_plank", "stone_pickaxe", (("stone", 1), ("plank", 1))),
+    Recipe("stone_pickaxe_rope", "stone_pickaxe", (("stone", 1), ("rope", 1))),
+    Recipe("iron_pickaxe_plank", "iron_pickaxe", (("ingot", 1), ("plank", 1))),
+    Recipe("iron_pickaxe_rope", "iron_pickaxe", (("ingot", 1), ("rope", 1))),
+    Recipe("furnace_stone", "furnace", (("stone", 2),)),
+    Recipe("furnace_mixed", "furnace", (("stone", 1), ("brick", 1))),
+    Recipe("furnace_brick", "furnace", (("brick", 2),)),
+    Recipe("bridge_plank", "bridge", (("plank", 2),)),
+    Recipe("bridge_mixed", "bridge", (("plank", 1), ("rope", 1))),
+    Recipe("bridge_rope", "bridge", (("rope", 2),)),
+    Recipe("lantern_rope", "lantern", (("ingot", 1), ("rope", 1))),
+    Recipe("lantern_coal", "lantern", (("ingot", 1), ("coal", 1))),
 )
+
+
+def recipe_trees(item: str) -> List[Dict[str, int]]:
+    """All ways of making `item`, each given as the multiset of raw resources it consumes.
+
+    Different trees may consume the same multiset (e.g. two orders of the same choices);
+    those are kept separately here and deduplicated by `raw_options`.
+    """
+    if item in RESOURCES:
+        return [{item: 1}]
+    out = []
+    for r in RECIPES:
+        if r.output != item:
+            continue
+        parts = []
+        for i, k in r.inputs:
+            # k copies of input i; each copy may use a different recipe (multiset of choices)
+            opts = recipe_trees(i)
+            parts.append([_sum([opts[j] for j in combo])
+                          for combo in itertools.combinations_with_replacement(range(len(opts)), k)])
+        for combo in itertools.product(*parts):
+            out.append(_sum(list(combo)))
+    return out
+
+
+def _sum(ds: List[Dict[str, int]]) -> Dict[str, int]:
+    tot: Dict[str, int] = {}
+    for d in ds:
+        for k, v in d.items():
+            tot[k] = tot.get(k, 0) + v
+    return tot
+
+
+def raw_options(item: str) -> List[Dict[str, int]]:
+    """Distinct multisets of raw resources that suffice to make `item`."""
+    seen, out = set(), []
+    for d in recipe_trees(item):
+        key = tuple(sorted(d.items()))
+        if key not in seen:
+            seen.add(key)
+            out.append(d)
+    return out
 
 
 @dataclass(frozen=True)
 class Params:
-    size: int = 13          # lado da grade (ímpar: oficina no centro exato)
-    region: int = 6         # lado de uma região
-    radius: int = 2         # raio de visão (Chebyshev)
-    capacity: int = 4       # carga máxima
-    n_points: int = 0       # 0 = todos; senão usa só os k primeiros, espalhados pelas regiões
+    size: int = 13          # side of the grid (odd: the workshop sits at the exact centre)
+    region: int = 6         # side of a region
+    radius: int = 2         # field of view (Chebyshev distance)
+    capacity: int = 4       # maximum load
+    n_points: int = 0       # 0 = all points; otherwise keep the first k, spread over the regions
 
 
-# ---------------------------------------------------------------- geometria
+# ---------------------------------------------------------------- geometry
 def region_origin(params: Params, a: int) -> int:
-    """Primeira linha (ou coluna) da região a.
+    """First row (or column) of region a.
 
-    Com lado ímpar (ex.: 13 = 2 × 6 + 1), sobra uma faixa de 1 célula no meio,
-    entre as regiões; a oficina fica nela, no centro exato da grade.
+    With an odd side (e.g. 13 = 2 x 6 + 1) a one-cell corridor is left between the
+    regions; the workshop sits on it, at the exact centre of the grid.
     """
     R = params.size // params.region
     extra = params.size - R * params.region
@@ -70,12 +133,12 @@ def region_origin(params: Params, a: int) -> int:
 
 def points(params: Params) -> List[Pos]:
     R = params.size // params.region
-    f = params.region / 6                           # regiões maiores espalham os 4 pontos
+    f = params.region / 6                           # larger regions spread the 4 points
     o = lambda a: region_origin(params, a)
     pts = [(o(a) + round(di * f), o(b) + round(dj * f))
            for a in range(R) for b in range(R) for di, dj in OFFSETS]
     if params.n_points:
-        # intercala as regiões (1º ponto de cada região, depois o 2º, ...) para espalhar
+        # interleave regions (1st point of each region, then the 2nd, ...) to spread them
         k = len(OFFSETS)
         order = [r * k + i for i in range(k) for r in range(R * R)]
         pts = [pts[j] for j in order][:params.n_points]
@@ -83,7 +146,7 @@ def points(params: Params) -> List[Pos]:
 
 
 def workshop(params: Params) -> Pos:
-    """Centro da grade (exato quando o lado é ímpar)."""
+    """Centre of the grid (exact when the side is odd)."""
     return (params.size // 2, params.size // 2)
 
 
@@ -92,19 +155,19 @@ def start(params: Params) -> Pos:
 
 
 def craft_action(r: Recipe) -> str:
-    return "fabricar:" + r.name
+    return "craft:" + r.name
 
 
 def discard_action(item: str) -> str:
-    return "descartar:" + item
+    return "discard:" + item
 
 
 def actions(params: Params) -> List[str]:
-    return list(MOVES) + [COLETAR] + [craft_action(r) for r in RECIPES] + [discard_action(i) for i in ITEMS]
+    return list(MOVES) + [COLLECT] + [craft_action(r) for r in RECIPES] + [discard_action(i) for i in ITEMS]
 
 
 def move(params: Params, x: Pos, a: str) -> Pos:
-    """TX: determinística, independente de c. Só as bordas bloqueiam."""
+    """T_X: deterministic and independent of c. Only the borders block."""
     if a not in MOVES:
         return x
     di, dj = MOVES[a]
@@ -114,15 +177,15 @@ def move(params: Params, x: Pos, a: str) -> Pos:
     return x
 
 
-# ---------------------------------------------------------------- proposições
-def tem(p: int, t: str) -> Prop: return ("tem", p, t)
-def vazio(p: int) -> Prop: return ("vazio", p)
-def qtd(i: str, k: int) -> Prop: return ("qtd", i, k)
-def carga(L: int) -> Prop: return ("carga", L)
+# ---------------------------------------------------------------- propositions
+def has(p: int, t: str) -> Prop: return ("has", p, t)
+def empty(p: int) -> Prop: return ("empty", p)
+def qty(i: str, k: int) -> Prop: return ("qty", i, k)
+def load(L: int) -> Prop: return ("load", L)
 
 
 def option_prop(p: int, o: Optional[str]) -> Prop:
-    return vazio(p) if o is None else tem(p, o)
+    return empty(p) if o is None else has(p, o)
 
 
 def point_props(p: int) -> List[Prop]:
@@ -130,18 +193,18 @@ def point_props(p: int) -> List[Prop]:
 
 
 def inventory_props(params: Params) -> List[Prop]:
-    return ([qtd(i, k) for i in ITEMS for k in range(params.capacity + 1)]
-            + [carga(L) for L in range(params.capacity + 1)])
+    return ([qty(i, k) for i in ITEMS for k in range(params.capacity + 1)]
+            + [load(L) for L in range(params.capacity + 1)])
 
 
 def all_props(params: Params) -> List[Prop]:
     return [q for p in range(len(points(params))) for q in point_props(p)] + inventory_props(params)
 
 
-# ---------------------------------------------------------------- operadores de teoria
+# ---------------------------------------------------------------- theory operators
 @dataclass(frozen=True)
 class Op:
-    """Operador de teoria ω = (Γpre, Γeff), ligado ao evento (xe, ae, xe)."""
+    """Theory operator ω = (Γpre, Γeff), attached to the event (xe, ae, xe)."""
     name: str
     xe: Pos
     ae: str
@@ -156,9 +219,9 @@ def _op(name, xe, ae, pre_pos, eff_pos, eff_neg, pre_neg=()):
 
 
 def build_operators(params: Params) -> Dict[Tuple[Pos, str], List[Op]]:
-    """Conjunto aterrado O, indexado pela transição do evento (xe, ae).
+    """Grounded operator set O, indexed by the event transition (xe, ae).
 
-    Num mundo completo, no máximo um operador de cada transição é aplicável.
+    In a complete world at most one operator per transition is applicable.
     """
     cap, ws = params.capacity, workshop(params)
     idx: Dict[Tuple[Pos, str], List[Op]] = {}
@@ -166,16 +229,16 @@ def build_operators(params: Params) -> Dict[Tuple[Pos, str], List[Op]]:
     def add(op):
         idx.setdefault((op.xe, op.ae), []).append(op)
 
-    # coletar(p, t): pre tem(p,t), qtd(t,k), carga(L<cap)
+    # collect(p, t): pre has(p,t), qty(t,k), load(L < cap)
     for p, pos in enumerate(points(params)):
         for t in RESOURCES:
             for k in range(cap):
                 for L in range(k, cap):
-                    add(_op(f"coletar({p},{t})", pos, COLETAR,
-                            [tem(p, t), qtd(t, k), carga(L)],
-                            [qtd(t, k + 1), carga(L + 1)], [qtd(t, k), carga(L)]))
+                    add(_op(f"collect({p},{t})", pos, COLLECT,
+                            [has(p, t), qty(t, k), load(L)],
+                            [qty(t, k + 1), load(L + 1)], [qty(t, k), load(L)]))
 
-    # fabricar(r) na oficina
+    # craft(r) at the workshop
     for r in RECIPES:
         ins = dict(r.inputs)
         involved = list(ins) + [r.output]
@@ -188,40 +251,48 @@ def build_operators(params: Params) -> Dict[Tuple[Pos, str], List[Op]]:
                 if not 0 <= L2 <= cap:
                     continue
                 k_of = dict(zip(involved, ks))
-                pre = [qtd(i, k_of[i]) for i in involved] + [carga(L)]
-                new = [qtd(i, k_of[i] - ins[i]) for i in ins] + [qtd(r.output, k_of[r.output] + 1), carga(L2)]
-                old = [qtd(i, k_of[i]) for i in involved] + ([carga(L)] if L2 != L else [])
-                add(_op(f"fabricar({r.name})", ws, craft_action(r), pre, new, old))
+                pre = [qty(i, k_of[i]) for i in involved] + [load(L)]
+                new = [qty(i, k_of[i] - ins[i]) for i in ins] + [qty(r.output, k_of[r.output] + 1), load(L2)]
+                old = [qty(i, k_of[i]) for i in involved] + ([load(L)] if L2 != L else [])
+                add(_op(f"craft({r.name})", ws, craft_action(r), pre, new, old))
 
-    # descartar(i) na oficina: libera carga
+    # discard(i) at the workshop: frees capacity
     for i in ITEMS:
         for k in range(1, cap + 1):
             for L in range(k, cap + 1):
-                add(_op(f"descartar({i})", ws, discard_action(i),
-                        [qtd(i, k), carga(L)], [qtd(i, k - 1), carga(L - 1)], [qtd(i, k), carga(L)]))
+                add(_op(f"discard({i})", ws, discard_action(i),
+                        [qty(i, k), load(L)], [qty(i, k - 1), load(L - 1)], [qty(i, k), load(L)]))
     return idx
 
 
-# ---------------------------------------------------------------- mundos
+# ---------------------------------------------------------------- worlds
 @dataclass
 class World:
     params: Params
     seed: int
-    content: List[Optional[str]]          # recurso de cada ponto (None = vazio)
+    content: List[Optional[str]]          # resource of each point (None = empty)
 
     def true_props(self) -> set:
-        """c0 como conjunto das proposições verdadeiras (teoria completa)."""
+        """c0 as the set of true propositions (a complete theory)."""
         c = {option_prop(p, o) for p, o in enumerate(self.content)}
-        c |= {qtd(i, 0) for i in ITEMS}
-        c.add(carga(0))
+        c |= {qty(i, 0) for i in ITEMS}
+        c.add(load(0))
         return c
 
 
 def generate(params: Params, seed: int) -> World:
-    """Sorteia o conteúdo de cada ponto, garantindo ao menos uma fonte de cada recurso."""
+    """Samples the content of every point uniformly, guaranteeing at least one source of
+    each resource (generator guarantee). Requires at least len(RESOURCES) points."""
     rng = random.Random(seed)
     n = len(points(params))
+    if n < len(RESOURCES):
+        raise ValueError(f"need at least {len(RESOURCES)} points to place every resource")
     while True:
         content = [rng.choice(OPTIONS) for _ in range(n)]
         if all(t in content for t in RESOURCES):
             return World(params, seed, content)
+
+
+# ---------------------------------------------------------------- legacy aliases (old Portuguese names)
+tem, vazio, qtd, carga = has, empty, qty, load
+COLETAR = COLLECT

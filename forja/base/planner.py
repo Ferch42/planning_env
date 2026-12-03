@@ -91,8 +91,8 @@ class EventIndex:
         for (xe, ae), lst in ops.items():
             groups: Dict[tuple, Dict[tuple, List[Op]]] = {}
             for op in lst:
-                inv = sorted((q[1], q[2]) for q in op.pre_pos if q[0] == "qtd")
-                L = next(q[1] for q in op.pre_pos if q[0] == "carga")
+                inv = sorted((q[1], q[2]) for q in op.pre_pos if q[0] == "qty")
+                L = next(q[1] for q in op.pre_pos if q[0] == "load")
                 sig = tuple(i for i, _ in inv)
                 groups.setdefault(sig, {}).setdefault(tuple(k for _, k in inv) + (L,), []).append(op)
             self.at.setdefault(xe, []).append((ae, list(groups.items())))
@@ -101,9 +101,9 @@ class EventIndex:
     def inventory(pi: Theory):
         kd, L = {}, None
         for q in pi[0]:
-            if q[0] == "qtd":
+            if q[0] == "qty":
                 kd[q[1]] = q[2]
-            elif q[0] == "carga":
+            elif q[0] == "load":
                 L = q[1]
         return kd, L
 

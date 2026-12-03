@@ -1,32 +1,32 @@
-"""Formalização contingente do Forja-base e um planejador AND/OR de política forte.
+"""Contingent formulation of Forja-base and an AND/OR planner for strong policies.
 
-Problema contingente P = <F, I, O, Sens, G> (Bonet & Geffner 2011; Palacios & Geffner 2009):
-  F    : tem(p,t), vazio(p), qtd(i,k), carga(L), at(lugar)
-  I    : posição e carga conhecidas; para cada ponto p, oneof(tem(p,madeira), ..., vazio(p))
-         (+ opcional: a garantia do gerador, "cada recurso existe em algum ponto",
-          uma restrição de cardinalidade que o K0 / Π não representa)
-  O    : ir(q)        custo = distância; o mapa é conhecido nesta formulação
-         coletar(p)   ação CONDICIONAL: tem(p,t) ∧ qtd(t,k) ∧ carga(L<cap) ▷ qtd(t,k+1), carga(L+1)
-         fabricar(r)  na oficina
-  Sens : sensoriamento passivo pelo raio de visão: ao chegar em q, observa o conteúdo
-         de todo ponto a distância ≤ r de q (como Φ)
-  G    : qtd(g, k ≥ 1)
+Contingent problem P = <F, I, O, Sens, G> (Bonet & Geffner 2011; Palacios & Geffner 2009):
+  F    : has(p,t), empty(p), qty(i,k), load(L), at(place)
+  I    : known position and load; for every point p,
+         oneof(has(p,wood), has(p,stone), ..., has(p,fiber), empty(p))
+         (+ optional generator guarantee: for each resource t, the clause
+          has(0,t) v ... v has(15,t), an invariant that K0 / Pi cannot represent)
+  O    : go(q)        cost = distance; the map is known in this formulation
+         collect(p)   CONDITIONAL action: has(p,t) & qty(t,k) & load(L<cap) |> qty(t,k+1), load(L+1)
+         craft(r)     at the workshop
+  Sens : passive sensing through the field of view: on arriving at q, observe the content
+         of every point within distance r of q (as Phi)
+  G    : qty(g, k >= 1)
 
-Solução: política forte (um plano em árvore) que atinge G em TODO mundo consistente com I.
-Critério: custo no pior caso (passos), mínimo. A busca é AND/OR sobre estados de crença
-b = (lugar, carga, dom), em que dom[p] ⊆ {madeira, pedra, ferro, carvão, vazio} é o conjunto
-de conteúdos ainda possíveis do ponto p. Como os pontos são independentes (salvo a garantia,
-checada por emparelhamento), essa crença é EXATA.
+Solution: a strong policy (a tree-shaped plan) that reaches G in EVERY world consistent with I.
+plan() returns the policy with minimum worst-case cost; plan_any() returns some strong policy
+(greedy depth-first). The search is AND/OR over belief states b = (place, load, dom), where
+dom[p] is the set of contents point p may still have. Points are independent (the guarantee
+is checked by matching resources to distinct points), so this belief is EXACT.
 
-Ao chegar a um ponto o agente já vê o conteúdo (raio ≥ 0), então em cada ramo a condição
-de coletar(p) é conhecida quando a ação é aplicada: o efeito condicional nunca é aplicado "às
-cegas" nesta formulação, mas é ele que dá a semântica da ação no mundo.
+When the agent collects at p it already sees p (radius >= 0), so in every branch the condition
+of collect(p) is known when the action is applied: the conditional effect is never applied
+"blindly" here, but it is what gives the action its semantics in the world.
 
-Existência de plano: com o mapa conhecido e o sensoriamento passivo, o agente pode visitar
-todos os pontos; logo existe política forte se e só se a meta é atingível em todo mundo
-consistente com I. Sem a garantia do gerador, o mundo "todos os desconhecidos vazios" é
-consistente e, em geral, não tem os recursos: não há plano forte (provado pela heurística
-h = ∞ na raiz). Com a garantia, sempre há.
+Plan existence: with a known map and passive sensing the agent can visit every point, so a
+strong policy exists iff the goal is achievable in every world consistent with I. Without the
+generator guarantee, the world "every unknown point is empty" is consistent and lacks the
+resources, so there is no strong policy (proved by h = inf at the root). With it, there is one.
 """
 from __future__ import annotations
 

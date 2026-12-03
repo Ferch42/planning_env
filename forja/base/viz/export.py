@@ -17,16 +17,16 @@ from forja.base.planner import apply_op, applicable, goal_item, search  # noqa: 
 P = Params(size=13)
 OPS = build_operators(P)
 SEED = 3
-GOALS = ["tabua", "lingote", "ferr_pedra", "ferr_ferro", "lingote", "tabua"]
-OPT = [o or "vazio" for o in OPTIONS]
+GOALS = ["stone_pickaxe", "bridge", "iron_pickaxe", "furnace", "lantern", "bridge"]
+OPT = [o or "empty" for o in OPTIONS]
 
 
 def lit(q):
-    if q[0] == "tem":
+    if q[0] == "has":
         return f"ponto {q[1]} tem {q[2]}"
-    if q[0] == "vazio":
+    if q[0] == "empty":
         return f"ponto {q[1]} vazio"
-    if q[0] == "qtd":
+    if q[0] == "qty":
         return f"carrega {q[2]} {q[1]}"
     return f"carga total {q[1]}"
 
@@ -48,12 +48,12 @@ def point_state(pi, n):
 
 
 def point_lits(theory):
-    return [(q, True) for q in theory[0] if q[0] in ("tem", "vazio")] + \
-           [(q, False) for q in theory[1] if q[0] in ("tem", "vazio")]
+    return [(q, True) for q in theory[0] if q[0] in ("has", "empty")] + \
+           [(q, False) for q in theory[1] if q[0] in ("has", "empty")]
 
 
 def fmt(q, val):
-    o = "vazio" if q[0] == "vazio" else q[2]
+    o = "empty" if q[0] == "empty" else q[2]
     return [q[1], o, val]
 
 
@@ -66,7 +66,7 @@ def plan_segments(x, pi, actions, H):
             continue
         op = next(op for op in OPS.get((x, a), []) if applicable(op, pi))
         pi = apply_op(op, pi)
-        inv = {q[1]: q[2] for q in pi[0] if q[0] == "qtd" and q[2] > 0}
+        inv = {q[1]: q[2] for q in pi[0] if q[0] == "qty" and q[2] > 0}
         segs.append(dict(moves=moves, event=op.name, at=list(x), inv=inv))
         moves = 0
     return segs
@@ -119,7 +119,7 @@ def main(out):
         prev_pi, prev_state = pi, state
 
     data = dict(size=P.size, region=P.region, radius=P.radius, points=points(P),
-                content=[c or "vazio" for c in world.content], workshop=workshop(P), start=start(P),
+                content=[c or "empty" for c in world.content], workshop=workshop(P), start=start(P),
                 goals=GOALS, options=OPT,
                 records=[dict(goal=r.goal, steps=r.steps, explore=r.explore_steps, calls=r.plan_calls) for r in res.records],
                 steps=steps, plans=plans)

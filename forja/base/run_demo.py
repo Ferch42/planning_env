@@ -7,14 +7,14 @@ import statistics as st
 import time
 
 from .agent import Agent
-from .domain import PRODUCTS, Params, build_operators, generate
+from .domain import GOAL_ITEMS, Params, build_operators, generate
 from .env import Env
 from .planner import goal_item, search
 
 OUT = os.path.join(os.path.dirname(__file__), "results")
 
 
-def e1(sizes=(13, 19, 25, 31), seeds=range(5), goal="ferr_ferro", limit=1_500_000, fixed_points=False):
+def e1(sizes=(13, 19, 25, 31), seeds=range(5), goal="iron_pickaxe", limit=1_500_000, fixed_points=False):
     """Mundo e mapa conhecidos (oráculo): custo de planejar a meta mais funda a partir do início.
 
     fixed_points=False: regiões 6x6, o número de pontos cresce com a área.
@@ -40,7 +40,7 @@ def e2(size=13, seeds=range(10), n_goals=15, max_steps=30_000):
     P = Params(size=size)
     ops = build_operators(P)
     rng = random.Random(123)
-    goals = [rng.choice(PRODUCTS) for _ in range(n_goals)]
+    goals = [rng.choice(GOAL_ITEMS) for _ in range(n_goals)]
     variants = {
         "hier": dict(mode="hier"),
         "hier sem memória": dict(mode="hier", memory=False),
@@ -75,7 +75,7 @@ def main():
     rows_dens = e1(sizes=(13, 19, 25, 31))
     rows_fixed = e1(sizes=(13, 19, 25, 31, 37), fixed_points=True)
     for rows, tag in ((rows_dens, "pontos proporcionais à área"), (rows_fixed, "16 pontos fixos")):
-        print(f"E1: planejar 'ferr_ferro' com o mundo conhecido, média de 5 mundos; {tag}")
+        print(f"E1: planejar 'iron_pickaxe' com o mundo conhecido, média de 5 mundos; {tag}")
         _print_e1(rows)
 
     print("\nE2: grade 13, 15 metas, 10 mundos")

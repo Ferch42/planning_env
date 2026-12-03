@@ -58,4 +58,4 @@ class Env:
         self.c = (self.c - {qtd(item, k), carga(L)}) | {qtd(item, k - 1), carga(L - 1)}
 
     def inventory(self):
-        return {i: k for (_, i, k) in (q for q in self.c if q[0] == "qtd") if k > 0}
+        return {i: k for (_, i, k) in (q for q in self.c if q[0] == "qty") if k > 0}

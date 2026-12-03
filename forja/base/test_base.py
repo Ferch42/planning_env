@@ -4,7 +4,7 @@ from __future__ import annotations
 import random
 
 from .agent import Agent
-from .domain import MOVES, PRODUCTS, Params, actions, build_operators, generate, workshop
+from .domain import MOVES, GOAL_ITEMS, Params, actions, build_operators, generate, workshop
 from .env import Env
 from .knowledge import EMPTY, Updater, build_rules, consistent
 from .planner import goal_item, search
@@ -48,9 +48,9 @@ def test_inference_rule_r4():
     upd = Updater(build_rules(P))
     from .domain import option_prop, OPTIONS
     p = 0
-    neg = frozenset(option_prop(p, o) for o in OPTIONS if o != "ferro")
+    neg = frozenset(option_prop(p, o) for o in OPTIONS if o != "iron")
     pi = upd.delta(EMPTY, (frozenset(), neg))
-    assert option_prop(p, "ferro") in pi[0]
+    assert option_prop(p, "iron") in pi[0]
 
 
 def test_plans_reach_goal_and_hier_equals_flat(seeds=range(4)):
@@ -58,7 +58,7 @@ def test_plans_reach_goal_and_hier_equals_flat(seeds=range(4)):
     e o plano executado no ambiente atinge a meta."""
     for s in seeds:
         world = generate(P, s)
-        for g in PRODUCTS:
+        for g in GOAL_ITEMS:
             costs = []
             for mode in ("hier", "flat"):
                 env = Env(world, OPS)
@@ -76,7 +76,7 @@ def test_plans_reach_goal_and_hier_equals_flat(seeds=range(4)):
 
 def test_agent_solves_goal_sequence(seeds=range(3)):
     rng = random.Random(0)
-    goals = [rng.choice(PRODUCTS) for _ in range(8)]
+    goals = [rng.choice(GOAL_ITEMS) for _ in range(8)]
     for s in seeds:
         world = generate(P, s)
         for kw in (dict(mode="hier"), dict(mode="flat"), dict(mode="hier", memory=False),
