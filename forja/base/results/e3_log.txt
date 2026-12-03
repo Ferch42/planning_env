@@ -61,3 +61,4 @@
 10 tabua 0 {'C-ótimo': (None, 0, 20.0), 'C-qualquer': (None, 0, 20.0), 'C-sem': (False, None, 0.0)} proposta 19 oráculo 14
 10 tabua 1 {'C-ótimo': (None, 0, 20.0), 'C-qualquer': (None, 0, 20.0), 'C-sem': (False, None, 0.0)} proposta 39 oráculo 14
 10 tabua 2 {'C-ótimo': (True, 633, 0.045), 'C-qualquer': (None, 0, 20.0), 'C-sem': (True, None, 18.809)} proposta 14 oráculo 14
+10 tabua 3 {'C-ótimo': (None, 0, 20.0), 'C-qualquer': (None, 0, 20.0), 'C-sem': (False, None, 0.0)} proposta 17 oráculo 14
