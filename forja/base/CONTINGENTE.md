@@ -122,3 +122,18 @@ A garantia é uma **cláusula não unitária**, `∨p tem(p, ferro)`, e é invar
   - o tempo.
 
 Para a tese, os nós contados somam todas as buscas feitas até cumprir a meta. Os resultados estão em `results/e3_contingente.json` e `results/e3_resumo.json`.
+
+## 8. Resultados do E3 (tamanho da busca)
+
+Medianas por instância (20 instâncias por k). Para a tese, os nós somam todas as buscas até cumprir a meta. "> N" indica que a busca estourou os 20 s depois de gerar N nós (limite inferior). "pulado" indica que a mesma meta já tinha estourado em todas as sementes de um k menor.
+
+| k | Contingente ótimo: resolvidas | Nós gerados | Estados guardados | Contingente qualquer: resolvidas | Nós gerados | Tese (dirigida): nós gerados | Passos: tese (dirigida) / oráculo |
+|---|---|---|---|---|---|---|---|
+| 4 | 20/20 | 7.114 | 782 | 20/20 | 1.108 | 222 | 31,5 / 23,1 |
+| 6 | 20/20 | 309.518 | 38.407 | 5/20 | > 2,1 milhões | 412 | 28,2 / 20,9 |
+| 8 | 1/20 | > 1,7 milhão | — | 5/20 (15 pulados) | 69.664 | 336 | 30,2 / 21,4 |
+| 10 | 1/20 (15 pulados) | > 1,8 milhão | — | 0/20 | > 1,0 milhão | 362 | 24,2 / 19,0 |
+| 12 | 0/20 (15 pulados) | > 1,9 milhão | — | pulado | — | 489 | 26,6 / 20,1 |
+| 16 | pulado | — | — | pulado | — | 368 | 23,1 / 19,2 |
+
+As instâncias resolvidas com 8 e 10 pontos são metas de tábua em que a madeira fica visível logo no início.

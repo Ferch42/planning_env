@@ -2,7 +2,10 @@
  "ks": [
   4,
   6,
-  8
+  8,
+  10,
+  12,
+  16
  ],
  "copt": [
   {
@@ -40,6 +43,42 @@
    "gen_timeout": 1675054,
    "secs": 0.01,
    "real": 14
+  },
+  {
+   "solved": 1,
+   "n": 20,
+   "timeouts": 4,
+   "skipped": 15,
+   "policy": 633,
+   "gen": 3644,
+   "states": 1390,
+   "gen_timeout": 1751855,
+   "secs": 0.04,
+   "real": 14
+  },
+  {
+   "solved": 0,
+   "n": 20,
+   "timeouts": 5,
+   "skipped": 15,
+   "policy": null,
+   "gen": null,
+   "states": null,
+   "gen_timeout": 1880349,
+   "secs": null,
+   "real": null
+  },
+  {
+   "solved": 0,
+   "n": 20,
+   "timeouts": 0,
+   "skipped": 20,
+   "policy": null,
+   "gen": null,
+   "states": null,
+   "gen_timeout": null,
+   "secs": null,
+   "real": null
   }
  ],
  "cany": [
@@ -78,50 +117,110 @@
    "gen_timeout": null,
    "secs": 1.46,
    "real": 25.6
+  },
+  {
+   "solved": 0,
+   "n": 20,
+   "timeouts": 5,
+   "skipped": 15,
+   "policy": null,
+   "gen": null,
+   "states": null,
+   "gen_timeout": 1011642,
+   "secs": null,
+   "real": null
+  },
+  {
+   "solved": 0,
+   "n": 20,
+   "timeouts": 0,
+   "skipped": 20,
+   "policy": null,
+   "gen": null,
+   "states": null,
+   "gen_timeout": null,
+   "secs": null,
+   "real": null
+  },
+  {
+   "solved": 0,
+   "n": 20,
+   "timeouts": 0,
+   "skipped": 20,
+   "policy": null,
+   "gen": null,
+   "states": null,
+   "gen_timeout": null,
+   "secs": null,
+   "real": null
   }
  ],
  "steps": {
   "proposta": [
    139.4,
    126.5,
-   166
+   166,
+   70.8,
+   64.4,
+   66.8
   ],
   "proposta-dirigida": [
    31.5,
    28.2,
-   30.2
+   30.2,
+   24.2,
+   26.6,
+   23.1
   ],
   "oráculo": [
    23.1,
    20.9,
-   21.4
+   21.4,
+   19,
+   20.1,
+   19.2
   ],
   "plan_s": [
    0.012,
    0.023,
-   0.023
+   0.023,
+   0.032,
+   0.042,
+   0.044
   ]
  },
  "gen": {
   "proposta": [
    260,
    292,
-   386
+   386,
+   366,
+   384,
+   352
   ],
   "proposta-dirigida": [
    222,
    412,
-   336
+   336,
+   362,
+   489,
+   368
   ],
   "oráculo": [
    250,
    340,
-   346
+   346,
+   461,
+   509,
+   567
   ]
  },
  "csem": [
   1,
   1,
-  1
+  1,
+  1,
+  0,
+  0
  ]
 }
