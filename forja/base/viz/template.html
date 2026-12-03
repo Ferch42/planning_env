@@ -195,40 +195,41 @@ ul.open{padding-left:18px} ul.open li{margin:.35rem 0;max-width:78ch}
   <div class="sc-corner"></div>
   <div class="sc-col"><div class="sc-name">Flat</div><div class="sc-what">Mesma informação e mesmo laço; busca célula a célula em vez de evento a evento.</div><div class="sc-q">Pergunta: a decomposição por eventos ajuda?</div></div>
   <div class="sc-col"><div class="sc-name">Contingente offline</div><div class="sc-what">Bonet &amp; Geffner: uma política forte AND/OR que ramifica em cada observação e cobre todos os mundos possíveis.</div><div class="sc-q">Pergunta: vale a pena planejar para todos os casos?</div></div>
-  <div class="sc-col"><div class="sc-name">K-replanner</div><div class="sc-what">Bonet &amp; Geffner 2011: replaneja como nós, mas supõe valores otimistas para o desconhecido ("o ponto 3 tem iron") e vai conferir.</div><div class="sc-q">Pergunta: suposição otimista ou exploração?</div></div>
+  <div class="sc-col"><div class="sc-name">K-replanner</div><div class="sc-what">Bonet &amp; Geffner 2011: replaneja como nós, mas supõe valores otimistas para o desconhecido ("o ponto 3 tem iron") e vai conferir. Precisa do mapa: sem ele, vira exatamente a nossa.</div><div class="sc-q">Pergunta: suposição otimista ou exploração?</div></div>
 
   <div class="sc-row">Passos no mundo real</div>
   <div class="sc-cell"><span class="v-tie">empate</span><b>mesmos planos</b><span class="sc-src">429 / 29 passos nos dois · E2</span></div>
   <div class="sc-cell"><span class="v-lose">perde</span><b>31 vs 28</b><span class="sc-src">com exploração dirigida; 122 com contagem; só k = 6, onde o contingente resolve · E3</span></div>
-  <div class="sc-cell"><span class="v-na">não medido</span><b>provavelmente perde</b><span class="sc-src">a suposição otimista já explora em direção à meta</span></div>
+  <div class="sc-cell"><span class="v-lose">perde</span><b>~10% mais passos</b><span class="sc-src">nossa 26–33 vs K-replanner 23–29 por meta, mapa conhecido · E3; 1ª meta 32,6 vs 29,5 · E2 com mapa</span></div>
 
   <div class="sc-row">Custo de planejar</div>
   <div class="sc-cell"><span class="v-win">ganha</span><b>30× menos nós</b><span class="sc-src">211 mil vs 6,4 milhões em 15 metas · E2; 5 mil constante vs 45–215 mil · E1</span></div>
   <div class="sc-cell"><span class="v-win">ganha</span><b>~1 mil vs &gt;1 milhão</b><span class="sc-src">contingente resolve 24/25 com 6 pontos, 1/25 com 8, 0/25 com 12 · E3</span></div>
-  <div class="sc-cell"><span class="v-na">não medido</span><b>mesma ordem, esperado</b><span class="sc-src">os dois resolvem problemas clássicos e replanejam</span></div>
+  <div class="sc-cell"><span class="v-win">ganha</span><b>40× a 1.000× menos nós</b><span class="sc-src">0,9–2,6 mil vs 41–872 mil nós; 0,1–0,3 s vs 3–71 s por meta · E3. Cada ponto desconhecido abre 6 suposições na busca</span></div>
 
   <div class="sc-row">Metas em sequência</div>
   <div class="sc-cell"><span class="v-tie">empate em passos</span><b>ganha em custo</b><span class="sc-src">metas 6–15: 29 passos nos dois; nós 30× menor · E2</span></div>
   <div class="sc-cell"><span class="v-na">não medido</span><b>só testado com 1 meta</b><span class="sc-src">E3 é meta única, do início; o E2 não inclui o contingente</span></div>
-  <div class="sc-cell"><span class="v-na">não medido</span><b>—</b><span class="sc-src">o K-replanner também guarda o conhecimento entre metas</span></div>
+  <div class="sc-cell"><span class="v-tie">empate em passos</span><b>ganha em custo</b><span class="sc-src">metas 6–15: 19,7 vs 19,1 passos; 23 mil vs 1,9 milhão de nós (80×); 4 s vs 117 s · E2 com mapa</span></div>
 
   <div class="sc-row">Garantias</div>
   <div class="sc-cell"><span class="v-tie">empate</span><b>ambos ótimos</b><span class="sc-src">ótimos dado Π e H; completos porque o mundo é estático e finito</span></div>
   <div class="sc-cell"><span class="v-lose">perde</span><b>sem limite de passos</b><span class="sc-src">a política forte cobre todo mundo possível e prova quando não há plano; Π não representa a cláusula "existe iron em algum ponto"</span></div>
-  <div class="sc-cell"><span class="v-na">não medido</span><b>—</b><span class="sc-src">o K-replanner é completo em problemas "simples"; o Forja viola a condição R2 deles</span></div>
+  <div class="sc-cell"><span class="v-tie">empate</span><b>ambos completos aqui</b><span class="sc-src">os dois replanejam e terminam porque o mundo é estático e finito; o K-replanner estourou o limite de 2 milhões de nós em 2 das 125 instâncias e caiu na exploração</span></div>
 </div>
 <div class="verdict">
-  <p><b>Hoje, a proposta é melhor em custo de planejamento</b>, contra as duas baselines medidas, e é a única que escala para o mapa real (16 pontos). <b>Não é melhor em passos</b>: empata com a flat e perde um pouco para o contingente ótimo onde ele resolve. <b>Em metas sequenciais</b>, só foi comparada à flat e às ablações.</p>
-  <p><b>Para fechar o quadro:</b> (1) implementar o K-replanner e rodá-lo no E2 e no E3; (2) rodar o contingente em metas sequenciais, reaproveitando a crença; (3) trocar o limite de 20 s por um limite de nós.</p>
+  <p><b>A proposta é melhor em custo de planejamento contra as três baselines</b>: 30× contra a flat, de 40× a 1.000× contra o K-replanner, e é a única que escala para 16 pontos sem estourar. <b>Não é melhor em passos</b>: empata com a flat, anda ~10% mais que o K-replanner e que o contingente ótimo onde ele resolve. <b>Em metas sequenciais</b>, empata em passos com a flat e com o K-replanner e ganha em custo.</p>
+  <p><b>A troca, em uma frase:</b> abrimos mão de ~10% de passos para planejar 2 a 3 ordens de grandeza mais barato. <b>Falta:</b> o contingente em metas sequenciais e trocar o limite de 20 s por um limite de nós.</p>
 </div>
 
-<h2>Os 5 resultados principais</h2>
+<h2>Os 6 resultados principais</h2>
 <div class="summary">
   <a class="card scard" href="#r1"><span class="rnum">R1</span><div class="big">30×</div><p>menos nós de busca que a busca achatada, com <b>os mesmos planos</b>.</p><span class="tagline">E1 · E2</span></a>
   <a class="card scard" href="#r2"><span class="rnum">R2</span><div class="big">206 → 29</div><p>passos por meta, a partir da 6ª meta, ao <b>guardar o conhecimento</b> entre metas.</p><span class="tagline">E2</span></a>
   <a class="card scard" href="#r3"><span class="rnum">R3</span><div class="big">429 vs 22</div><p>passos na 1ª meta, contra o oráculo: o custo de não saber é <b>aprender o mapa</b>.</p><span class="tagline">E2</span></a>
   <a class="card scard" href="#r4"><span class="rnum">R4</span><div class="big">24 → 0</div><p>de 25 instâncias resolvidas pelo <b>planejador contingente</b> quando os pontos ocultos vão de 6 para 12.</p><span class="tagline">E3</span></a>
   <a class="card scard" href="#r5"><span class="rnum">R5</span><div class="big">31 vs 28</div><p>passos: nosso laço com exploração dirigida contra a <b>política contingente ótima</b>.</p><span class="tagline">E3</span></a>
+  <a class="card scard" href="#r6"><span class="rnum">R6</span><div class="big">+10% vs 1.000×</div><p>contra o <b>K-replanner</b>: andamos ~10% mais, mas planejamos com até <b>1.000× menos nós</b>.</p><span class="tagline">E2 · E3</span></a>
 </div>
 <p class="note">Ordem de leitura sugerida: seção 1 (o domínio), seção 2 (o que foi implementado), seção 3 (os experimentos) e seção 4 (cada resultado com seu gráfico). As seções 5 a 7 são material de apoio.</p>
 
@@ -322,22 +323,22 @@ ul.open{padding-left:18px} ul.open li{margin:.35rem 0;max-width:78ch}
       <dt>Compara</dt><dd><span class="chip">proposta</span> <span class="chip">flat</span></dd>
       <dt>Mede</dt><dd>Nós gerados, tempo, custo do plano (sempre igual nos dois).</dd>
     </dl></div>
-  <div class="card xcard"><div class="xhead"><span class="xid">E2</span><h3>Metas em sequência</h3><a class="xto" href="#r2">→ R1 R2 R3</a></div>
+  <div class="card xcard"><div class="xhead"><span class="xid">E2</span><h3>Metas em sequência</h3><a class="xto" href="#r2">→ R1 R2 R3 R6</a></div>
     <dl>
       <dt>Pergunta</dt><dd>Quantos passos e quanto planejamento cada alternativa gasta por meta, e como isso evolui?</dd>
       <dt>Mundo</dt><dd>Grade 13×13, 16 pontos, 10 sementes.</dd>
-      <dt>O agente sabe</dt><dd>Só o que vê. Não conhece o mapa nem o conteúdo dos pontos.</dd>
+      <dt>O agente sabe</dt><dd>Só o que vê. Não conhece o mapa nem o conteúdo dos pontos. Exceção: duas variantes recebem o mapa, para comparar com o K-replanner, que precisa dele.</dd>
       <dt>Metas</dt><dd>As mesmas 15, na mesma ordem, para todos: stone pickaxe, furnace, stone pickaxe, ladder, furnace, …, iron pickaxe.</dd>
-      <dt>Compara</dt><dd><span class="chip">proposta</span> <span class="chip">flat</span> <span class="chip">sem memória</span> <span class="chip">exploração aleatória</span> <span class="chip">exploração dirigida</span> <span class="chip">oráculo</span></dd>
+      <dt>Compara</dt><dd><span class="chip">proposta</span> <span class="chip">flat</span> <span class="chip">sem memória</span> <span class="chip">exploração aleatória</span> <span class="chip">exploração dirigida</span> <span class="chip">oráculo</span> <span class="chip">K-replanner (com mapa)</span> <span class="chip">proposta dirigida (com mapa)</span></dd>
       <dt>Mede</dt><dd>Passos por meta (explorando e seguindo plano), nós gerados, tempo de planejamento.</dd>
     </dl></div>
-  <div class="card xcard"><div class="xhead"><span class="xid">E3</span><h3>Contingente contra a proposta</h3><a class="xto" href="#r4">→ R4 R5</a></div>
+  <div class="card xcard"><div class="xhead"><span class="xid">E3</span><h3>Contingente contra a proposta</h3><a class="xto" href="#r4">→ R4 R5 R6</a></div>
     <dl>
       <dt>Pergunta</dt><dd>Quando existe política contingente, quanto custa achá-la e quantos passos cada método anda?</dd>
       <dt>Mundo</dt><dd>Grade 13×13 com k ∈ {6, 8, 10, 12, 16} pontos ocultos. 5 sementes por k.</dd>
       <dt>O agente sabe</dt><dd>O mapa, mas não o conteúdo dos pontos. Isola a incerteza sobre o conteúdo.</dd>
       <dt>Metas</dt><dd>Uma por instância, do início: cada uma das 5 metas. São 25 instâncias por k.</dd>
-      <dt>Compara</dt><dd><span class="chip">contingente ótimo</span> <span class="chip">contingente qualquer</span> <span class="chip">contingente sem garantia</span> <span class="chip">proposta (contagem)</span> <span class="chip">proposta (dirigida)</span> <span class="chip">oráculo</span></dd>
+      <dt>Compara</dt><dd><span class="chip">contingente ótimo</span> <span class="chip">contingente qualquer</span> <span class="chip">contingente sem garantia</span> <span class="chip">proposta (contagem)</span> <span class="chip">proposta (dirigida)</span> <span class="chip">K-replanner</span> <span class="chip">oráculo</span></dd>
       <dt>Mede</dt><dd>Se há política e se sai em 20 s, nós gerados, tamanho da política, passos no mundo real.</dd>
     </dl></div>
 </div>
@@ -373,7 +374,7 @@ ul.open{padding-left:18px} ul.open li{margin:.35rem 0;max-width:78ch}
 <p class="say"><b>O que mostra:</b> a 1ª meta custa cerca de 430 passos, contra 22 do oráculo. Quase todos são exploração. O agente costuma ver os recursos cedo; o que falta é uma rota conhecida até eles e até a oficina, porque ele não conhece o movimento. Depois, os picos voltam quando chega uma meta que pede recursos cujo caminho ele ainda não percorreu: a meta 9, a primeira lantern, precisa de coal ou fiber.</p>
 <p class="say"><b>As explorações comparadas:</b> a dirigida encurta a 1ª meta em 13% (375 contra 429 passos), mas deixa H menos completo, e as metas seguintes ficam mais longas (38 contra 29). A aleatória, a da qualificação, fica perto da contagem.</p>
 <div class="grid2">
-<div class="fig narrow"><svg id="e2" viewBox="0 0 520 366" role="img" aria-label="E2 steps per goal, first vs later"></svg></div>
+<div class="fig narrow"><svg id="e2" viewBox="0 0 520 450" role="img" aria-label="E2 steps per goal, first vs later"></svg></div>
 <div class="card howto"><div class="k">Como ler · E2</div>
 <p class="say">Cada linha é uma alternativa. A bolinha cinza é a 1ª meta; a laranja, a média das metas 6 a 15 (escala log).</p>
 <p class="say">A distância entre as duas mostra quanto o agente melhora com o que aprendeu. No oráculo quase não há distância: ele já sabe tudo desde o início.</p>
@@ -405,6 +406,15 @@ ul.open{padding-left:18px} ul.open li{margin:.35rem 0;max-width:78ch}
 <p class="say">O contingente ótimo aparece só em k = 6, o único k em que ele resolve quase tudo. Nos outros, as poucas instâncias resolvidas são as fáceis e a média enganaria.</p>
 <p class="say"><b>Ressalva:</b> no E3 o mapa é conhecido por todos, para isolar a incerteza sobre o conteúdo dos pontos.</p></div>
 </div>
+</section>
+
+<section class="res" id="r6">
+<div class="rhead"><span class="rnum">R6</span><h3>Contra o K-replanner: ele anda ~10% menos, mas planeja com 2 a 3 ordens de grandeza mais esforço</h3></div>
+<p class="say"><b>O que é o K-replanner aqui:</b> o mesmo laço e a mesma busca hierárquica, mas num ponto de conteúdo desconhecido a busca pode <b>supor</b> que ele tem o recurso de que precisa ("o ponto 3 tem iron"). O plano é otimista. Ao se aproximar, o agente vê o ponto; se a suposição estava errada, replaneja (em média 2 a 3 vezes por meta).</p>
+<p class="say"><b>O que mostra:</b> como a suposição já leva o agente na direção da meta, ele anda de 23 a 29 passos por meta no E3, contra 26 a 33 da nossa exploração dirigida, perto do contingente ótimo (28,4 com k = 6). O preço é a busca: cada ponto desconhecido abre 6 suposições, e a busca gera de 41 mil a 872 mil nós por meta (3 a 71 s), contra 0,9 a 2,6 mil da nossa (0,1 a 0,3 s). Com 12 pontos, 2 instâncias estouraram o limite de 2 milhões de nós.</p>
+<p class="say"><b>No E2 (metas em sequência, com mapa):</b> 29,5 contra 32,6 passos na 1ª meta; da 6ª em diante, 19,1 contra 19,7, praticamente igual, porque o agente já conhece os pontos e não há mais o que supor. Nós no total: 1,9 milhão contra 23 mil. <b>Sem o mapa</b>, o K-replanner sai idêntico à nossa, passo a passo: ele só consegue ir por rotas de H, e todo ponto alcançável por H já foi visto.</p>
+<div class="fig narrow"><svg id="tradeoff" viewBox="0 0 1120 400" role="img" aria-label="Steps vs planning effort"></svg></div>
+<p class="note"><b>Como ler:</b> cada ponto é um método num valor de k (o número ao lado). Eixo x: nós gerados por meta (escala log); eixo y: passos no mundo real. Melhor é embaixo e à esquerda. A nossa fica à esquerda (barata); o K-replanner, mais embaixo e muito à direita (anda menos, planeja muito mais); o contingente ótimo só aparece em k = 6. <b>Ressalva:</b> os tempos foram medidos com outros processos rodando em paralelo; nós e passos não dependem disso.</p>
 </section>
 
 <h2>5. Uma execução, passo a passo</h2>
@@ -926,19 +936,22 @@ function flow(svgId, boxes, foot){
       const sk=E.copt[i].skipped; if(sk) s+=`<text x="${cx}" y="${H-b+31}" text-anchor="middle" font-size="10" class="t-muted">${sk===E.copt[i].n?'not run':sk+' skipped'}</text>`; });
     s+=`<text x="${(l+W-r)/2}" y="${H-8}" text-anchor="middle" font-size="12" class="t-muted">hidden collection points k (below: optimal instances skipped)</text>`;
     svg.innerHTML=s; })();
-  lineChartLin(document.getElementById('e3b'),{title:'Steps until the goal is met (real world)',xs:E.ks,ymax:180,ticks:[0,50,100,150],xlabel:'hidden collection points k',series:[
-    {name:'ours, count exploration',c:'--muted',x:E.ks,y:E.steps['proposta'],dy:20},
-    {name:'optimal contingent (k = 6 only)',c:'--other',x:E.ks.slice(0,1),y:[E.copt[0].real],dy:-12,anchorStart:true},
-    {name:'ours, directed exploration',c:'--hier',x:E.ks,y:E.steps['proposta-dirigida'],dy:-10},
-    {name:'oracle',c:'--accent',x:E.ks,y:E.steps['oráculo'],dy:16}]});
+  lineChartLin(document.getElementById('e3b'),{title:'Steps until the goal is met (real world)',xs:E.ks,ymax:40,ticks:[0,10,20,30,40],xlabel:'hidden collection points k',legend:true,
+    note:'ours with count exploration: '+Math.round(Math.min(...E.steps['proposta']))+'–'+Math.round(Math.max(...E.steps['proposta']))+' steps (off the chart)',series:[
+    {name:'ours, directed',c:'--hier',x:E.ks,y:E.steps['proposta-dirigida']},
+    {name:'K-replanner',c:'--fwk',x:E.ks,y:E.steps['k-replanner']},
+    {name:'optimal contingent (k = 6)',c:'--other',x:E.ks.slice(0,1),y:[E.copt[0].real]},
+    {name:'oracle',c:'--accent',x:E.ks,y:E.steps['oráculo']}]});
 })();
-function lineChartLin(svg,cfg){ const W=520,H=340,l=50,r=16,tp=44,b=50,xs=cfg.xs; const X=v=>l+(v-xs[0])/(xs[xs.length-1]-xs[0])*(W-l-r); const Y=v=>tp+(1-v/cfg.ymax)*(H-tp-b);
+function lineChartLin(svg,cfg){ const W=520,H=340,l=50,r=16,tp=cfg.legend?(cfg.note?92:76):44,b=50,xs=cfg.xs; const X=v=>l+(v-xs[0])/(xs[xs.length-1]-xs[0])*(W-l-r); const Y=v=>tp+(1-v/cfg.ymax)*(H-tp-b);
   let s=`<text x="16" y="26" font-family="var(--display)" font-weight="700" font-size="16">${cfg.title}</text>`;
   cfg.ticks.forEach(v=>{ s+=`<line class="gridl" x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" class="t-muted t-mono">${v}</text>`; });
   xs.forEach(v=>{ s+=`<text x="${X(v)}" y="${H-b+18}" text-anchor="middle" font-size="11" class="t-muted t-mono">${v}</text>`; });
   s+=`<text x="${(l+W-r)/2}" y="${H-12}" text-anchor="middle" font-size="12" class="t-muted">${cfg.xlabel}</text>`;
+  if(cfg.legend){ let lx=16; cfg.series.forEach((se,i)=>{ const row=i<2?0:1; if(i===2) lx=16; s+=`<circle cx="${lx+5}" cy="${44+row*18}" r="5" style="fill:var(${se.c})"/><text x="${lx+14}" y="${48+row*18}" font-size="11.5" font-weight="600" style="fill:var(${se.c})">${se.name}</text>`; lx+=se.name.length*6.6+34; });
+    if(cfg.note) s+=`<text x="16" y="${44+2*18+4}" font-size="11" class="t-muted">${cfg.note}</text>`; }
   cfg.series.forEach(se=>{ const pts=se.x.map((x,i)=>[X(x),Y(se.y[i])]); s+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" style="fill:none;stroke:var(${se.c});stroke-width:2.2"/>`;
-    pts.forEach(p=>{ s+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.6" style="fill:var(${se.c})"/>`; }); const lp=se.anchorStart?pts[0]:pts[pts.length-1];
+    pts.forEach(p=>{ s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${pts.length===1?5:3.6}" style="fill:var(${se.c})"/>`; }); if(cfg.legend) return; const lp=se.anchorStart?pts[0]:pts[pts.length-1];
     s+=`<text x="${se.anchorStart?lp[0]+4:lp[0]-4}" y="${lp[1]+(se.dy||-9)}" text-anchor="${se.anchorStart?'start':'end'}" font-size="11.5" style="fill:var(${se.c})" font-weight="600">${se.name}</text>`; });
   svg.innerHTML=s; }
 
@@ -972,11 +985,11 @@ function lineChartLin(svg,cfg){ const W=520,H=340,l=50,r=16,tp=44,b=50,xs=cfg.xs
     s+=`<polyline points="${pts.map(p=>p[0]+','+p[1]).join(' ')}" style="fill:none;stroke:var(${c});stroke-width:2.2"/>`;
     pts.forEach(p=>{ const dy=si?-10:20; s+= p[2] ? `<path d="M${p[0]-6},${p[1]+8} L${p[0]},${p[1]-4} L${p[0]+6},${p[1]+8} z" style="fill:var(${c})"/><text x="${p[0]+9}" y="${p[1]+dy}" font-size="10.5" class="t-mono" style="fill:var(${c})">&gt;${Math.round(p[3]).toLocaleString('en-US')}</text>` : `<circle cx="${p[0]}" cy="${p[1]}" r="4" style="fill:var(${c})"/><text x="${p[0]+8}" y="${p[1]-8}" font-size="10.5" class="t-mono" style="fill:var(${c})">${Math.round(p[3]).toLocaleString('en-US')}</text>`; });
     s+=`<text x="${20+si*190}" y="52" font-size="12" font-weight="600" style="fill:var(${c})">● ${name}</text>`; });
-  [['ours, count','proposta','--muted'],['ours, directed','proposta-dirigida','--hier']].forEach(([name,key,c],si)=>{ const pts=E.gen[key].map((v,i)=>[X(ks[i]),Y(Math.max(lo,v)),v]);
+  [['ours, count','proposta','--muted'],['ours, directed','proposta-dirigida','--hier'],['K-replanner','k-replanner','--fwk']].forEach(([name,key,c],si)=>{ const pts=E.gen[key].map((v,i)=>[X(ks[i]),Y(Math.max(lo,v)),v]);
     s+=`<polyline points="${pts.map(p=>p[0]+','+p[1]).join(' ')}" style="fill:none;stroke:var(${c});stroke-width:2.2"/>`; pts.forEach(p=>{ s+=`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" style="fill:var(${c})"/>`; });
     const lp=pts[pts.length-1]; s+=`<text x="${lp[0]+8}" y="${lp[1]+(si?14:-6)}" font-size="10.5" class="t-mono" style="fill:var(${c})">${Math.round(lp[2]).toLocaleString('en-US')}</text>`;
-    s+=`<text x="${400+si*150}" y="52" font-size="12" font-weight="600" style="fill:var(${c})">● ${name}</text>`; });
-  s+=`<text x="720" y="52" font-size="11" class="t-muted">▲ = most instances hit 20 s (lower bound)</text>`;
+    s+=`<text x="${380+si*140}" y="52" font-size="12" font-weight="600" style="fill:var(${c})">● ${name}</text>`; });
+  s+=`<text x="${W-16}" y="28" text-anchor="end" font-size="11" class="t-muted">▲ = most instances hit 20 s (lower bound)</text>`;
   svg.innerHTML=s; })();
 
 // real plan figure (iron pickaxe)
@@ -1029,6 +1042,22 @@ function lineChartLin(svg,cfg){ const W=520,H=340,l=50,r=16,tp=44,b=50,xs=cfg.xs
   h+=A('M940,49 C965,49 965,112 976,112')+A('M940,201 C965,201 965,138 976,138');
   h+=`<path class="ln" d="M1040,154 V250 H105 V158" marker-end="url(#lpa)"/><text x="560" y="272" text-anchor="middle" font-size="11.5" class="t-muted">next step · when the goal is met, the next goal arrives and Π and H are kept</text>`;
   sv.innerHTML=h; })();
+// R6: steps vs planning effort (E3)
+(function(){ const E=JSON.parse(document.getElementById('e3data').textContent); const svg=document.getElementById('tradeoff'), W=1120,H=400,l=70,r=30,tp=70,b=50;
+  const lx0=Math.log10(300), lx1=Math.log10(3e6), X=v=>l+(Math.log10(v)-lx0)/(lx1-lx0)*(W-l-r), y0=15, y1=40, Y=v=>tp+(1-(v-y0)/(y1-y0))*(H-tp-b);
+  let s=`<text x="16" y="26" font-family="var(--display)" font-weight="700" font-size="16">Steps vs planning effort per goal (E3, map known)</text><text x="16" y="44" font-size="12" class="t-muted">lower is fewer steps; left is cheaper planning; labels are the number of hidden points k</text>`;
+  [1e3,1e4,1e5,1e6].forEach(v=>{ s+=`<line class="gridl" x1="${X(v)}" x2="${X(v)}" y1="${tp}" y2="${H-b}"/><text x="${X(v)}" y="${H-b+18}" text-anchor="middle" font-size="11" class="t-muted t-mono">${v.toLocaleString('en-US')}</text>`; });
+  [20,25,30,35].forEach(v=>{ s+=`<line class="gridl" x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" class="t-muted t-mono">${v}</text>`; });
+  s+=`<text x="${(l+W-r)/2}" y="${H-10}" text-anchor="middle" font-size="12" class="t-muted">nodes generated per goal (median, log scale)</text><text x="18" y="${(tp+H-b)/2}" font-size="12" class="t-muted" transform="rotate(-90 18 ${(tp+H-b)/2})" text-anchor="middle">steps (mean)</text>`;
+  const S=[['ours, directed','--hier',E.gen['proposta-dirigida'],E.steps['proposta-dirigida']],['K-replanner','--fwk',E.gen['k-replanner'],E.steps['k-replanner']]];
+  S.forEach(([name,c,g,st],si)=>{ const pts=E.ks.map((k,i)=>[X(Math.max(g[i],300)),Y(st[i]),k]);
+    pts.forEach((p,i)=>{ const up=i%2===1; s+=`<circle cx="${p[0]}" cy="${p[1]}" r="6" style="fill:var(${c});opacity:.9"/><text x="${p[0]+(up?4:9)}" y="${p[1]+(up?-10:4)}" font-size="10.5" class="t-mono" style="fill:var(${c})">k=${p[2]}</text>`; });
+    s+=`<circle cx="${l+20+si*190}" cy="58" r="6" style="fill:var(${c})"/><text x="${l+32+si*190}" y="62" font-size="12" font-weight="600" style="fill:var(${c})">${name}</text>`; });
+  const c0=E.copt[0]; s+=`<rect x="${X(c0.gen)-6}" y="${Y(c0.real)-6}" width="12" height="12" style="fill:var(--other)"/><text x="${X(c0.gen)+10}" y="${Y(c0.real)+4}" font-size="10.5" class="t-mono" style="fill:var(--other)">k=6</text>`;
+  s+=`<rect x="${l+20+2*190-6}" y="52" width="12" height="12" style="fill:var(--other)"/><text x="${l+32+2*190}" y="62" font-size="12" font-weight="600" style="fill:var(--other)">optimal contingent (k = 6; k ≥ 8 unsolved)</text>`;
+  const om=E.steps['oráculo'], omin=Math.min(...om), omax=Math.max(...om);
+  s+=`<rect x="${l}" y="${Y(omax)}" width="${W-l-r}" height="${Y(omin)-Y(omax)}" style="fill:var(--accent);opacity:.12"/><text x="${W-r-6}" y="${Y(omin)-4}" text-anchor="end" font-size="11" style="fill:var(--accent)" font-weight="600">oracle (${omin.toFixed(0)}–${omax.toFixed(0)} steps)</text>`;
+  svg.innerHTML=s; })();
 // flat grid drawing
 const fg=document.getElementById('flatgrid');
 for(let i=0;i<7;i++) for(let j=0;j<11;j++){ const cx=318+j*20.5, cy=68+i*20.5;
@@ -1051,8 +1080,8 @@ lineChart(document.getElementById('e1'),{title:'E1 · nodes generated to plan',x
   {name:'ours, points ∝ area',c:'--hier',dash:true,dy:-10,x:[13,19,25,31],y:[5216,7974,14865,29175]},
   {name:'ours, 16 points',c:'--hier',dy:18,x:[13,19,25,31,37],y:[5216,5026,5030,5067,5043]}]});
 const E2D=JSON.parse(document.getElementById('e2data').textContent);
-const E2LAB={hier:['ours (count)','--hier'],'hier-directed':['ours, directed','--accent'],flat:['flat','--flat'],'random-explore':['ours, random exploration','--other'],'no-memory':['ours, no memory','--flat'],oracle:['oracle (world known)','--muted']};
-const E2=['hier','hier-directed','flat','random-explore','no-memory','oracle'].map(k=>[E2LAB[k][0],E2D[k].first,E2D[k].later,E2LAB[k][1]]);
+const E2LAB={'hier-directed-map':['ours, directed, map known','--hier'],'kreplan-map':['K-replanner, map known','--fwk'],hier:['ours (count)','--hier'],'hier-directed':['ours, directed','--accent'],flat:['flat','--flat'],'random-explore':['ours, random exploration','--other'],'no-memory':['ours, no memory','--flat'],oracle:['oracle (world known)','--muted']};
+const E2=['hier','hier-directed','flat','random-explore','no-memory','hier-directed-map','kreplan-map','oracle'].map(k=>[E2LAB[k][0],E2D[k].first,E2D[k].later,E2LAB[k][1]]);
 (function(){ const svg=document.getElementById('e2'); const rows=E2;
   const W=520,l=180,r=24,tp=70,rowH=42; const X=v=>l+Math.log10(v/10)/Math.log10(60)*(W-l-r);
   let s=`<text x="16" y="26" font-family="var(--display)" font-weight="700" font-size="16">E2 · steps per goal</text><circle cx="22" cy="46" r="5" style="fill:var(--muted)"/><text x="32" y="50" font-size="11.5" class="t-muted">1st goal</text><circle cx="100" cy="46" r="5" style="fill:var(--accent)"/><text x="110" y="50" font-size="11.5" class="t-muted">mean of goals 6 to 15</text>`;
@@ -1076,7 +1105,7 @@ const E2=['hier','hier-directed','flat','random-explore','no-memory','oracle'].m
   svg.innerHTML=s; })();
 // E2 nodes and time
 (function(){ const svg=document.getElementById('e2c'), W=1120,l=230,r=150,tp=64,rowH=34;
-  const rows=['flat','no-memory','hier-directed','hier','random-explore','oracle'].map(k=>[E2LAB[k][0],E2D[k].nodes,E2D[k].plan_s,E2LAB[k][1]]);
+  const rows=['flat','kreplan-map','no-memory','hier-directed','hier','random-explore','hier-directed-map','oracle'].map(k=>[E2LAB[k][0],E2D[k].nodes,E2D[k].plan_s,E2LAB[k][1]]);
   const lo=1e4, hi=1e7, X=v=>l+(Math.log10(v)-4)/(Math.log10(hi)-4)*(W-l-r);
   let s=`<text x="16" y="26" font-family="var(--display)" font-weight="700" font-size="16">E2 · search effort over all 15 goals (median of 10 worlds; log scale)</text><text x="16" y="44" font-size="12" class="t-muted">Bars: nodes generated. Right: total planning time.</text>`;
   [1e4,1e5,1e6,1e7].forEach(v=>{ s+=`<line class="gridl" x1="${X(v)}" x2="${X(v)}" y1="${tp-6}" y2="${tp+rows.length*rowH-6}"/><text x="${X(v)}" y="${tp+rows.length*rowH+10}" text-anchor="middle" font-size="11" class="t-muted t-mono">${v.toLocaleString('en-US')}</text>`; });

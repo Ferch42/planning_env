@@ -52,3 +52,17 @@ Reading:
 
 
 Note: E1, E2 and E3 were rerun after renaming bridge → ladder (same recipes). Step and node counts reproduced exactly; planning times vary with machine load. The contingent planner uses a 20 s wall-clock limit, so its solved counts also depend on load (a rerun under 4 parallel processes solved 20/25 instead of 24/25 at k = 6). For the paper, a node limit would make it machine-independent.
+
+## K-replanner (Bonet & Geffner 2011) — added baseline
+
+Same loop and hierarchical search, but the search may assume an unknown point holds the resource it needs (one content per point); the agent replans when an observation refutes an assumption.
+
+E3 (known map), per k = 6, 8, 10, 12, 16:
+- steps (mean): K-replanner 28.7, 29.3, 26.1, 28.5, 23.2 | ours directed 31.2, 31.2, 27.4, 32.6, 26.2 | optimal contingent 28.4 (k = 6) | oracle 21.8, 23.3, 21.1, 21.3, 19.8
+- nodes per goal (median): K-replanner 40,965 → 871,935 | ours directed 955 → 2,573
+- planning time per goal (mean): K-replanner 3.0, 7.5, 33.5, 50.6, 70.6 s | ours 0.13–0.32 s
+- 2 of 125 instances hit the 2 M node limit (k = 12) and fell back to exploration.
+
+E2 (15 goals, 10 worlds):
+- without the map (routes only over H): identical to ours, step for step.
+- with the map: 1st goal 29.5 vs 32.6 steps (ours directed, map known); goals 6–15 19.1 vs 19.7; nodes 1,883,225 vs 23,442; planning 116.6 vs 4.4 s.
