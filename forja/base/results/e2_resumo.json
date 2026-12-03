@@ -6,11 +6,11 @@
    "stone_pickaxe",
    "furnace",
    "stone_pickaxe",
-   "bridge",
+   "ladder",
    "furnace",
    "stone_pickaxe",
    "stone_pickaxe",
-   "bridge",
+   "ladder",
    "lantern",
    "lantern",
    "furnace",
@@ -40,7 +40,7 @@
   "later": 29.4,
   "explore": 456.3,
   "nodes": 210954,
-  "plan_s": 39.7
+  "plan_s": 47.6
  },
  "hier-directed": {
   "worlds": 10,
@@ -49,11 +49,11 @@
    "stone_pickaxe",
    "furnace",
    "stone_pickaxe",
-   "bridge",
+   "ladder",
    "furnace",
    "stone_pickaxe",
    "stone_pickaxe",
-   "bridge",
+   "ladder",
    "lantern",
    "lantern",
    "furnace",
@@ -83,7 +83,7 @@
   "later": 38.3,
   "explore": 450.4,
   "nodes": 894104,
-  "plan_s": 76.5
+  "plan_s": 101.4
  },
  "no-memory": {
   "worlds": 10,
@@ -92,11 +92,11 @@
    "stone_pickaxe",
    "furnace",
    "stone_pickaxe",
-   "bridge",
+   "ladder",
    "furnace",
    "stone_pickaxe",
    "stone_pickaxe",
-   "bridge",
+   "ladder",
    "lantern",
    "lantern",
    "furnace",
@@ -126,7 +126,7 @@
   "later": 206.4,
   "explore": 2748.9,
   "nodes": 963762,
-  "plan_s": 101.7
+  "plan_s": 129.3
  },
  "random-explore": {
   "worlds": 10,
@@ -135,11 +135,11 @@
    "stone_pickaxe",
    "furnace",
    "stone_pickaxe",
-   "bridge",
+   "ladder",
    "furnace",
    "stone_pickaxe",
    "stone_pickaxe",
-   "bridge",
+   "ladder",
    "lantern",
    "lantern",
    "furnace",
@@ -169,7 +169,7 @@
   "later": 32.8,
   "explore": 423.7,
   "nodes": 55192,
-  "plan_s": 6.8
+  "plan_s": 5.2
  },
  "flat": {
   "worlds": 10,
@@ -178,11 +178,11 @@
    "stone_pickaxe",
    "furnace",
    "stone_pickaxe",
-   "bridge",
+   "ladder",
    "furnace",
    "stone_pickaxe",
    "stone_pickaxe",
-   "bridge",
+   "ladder",
    "lantern",
    "lantern",
    "furnace",
@@ -212,7 +212,7 @@
   "later": 29.4,
   "explore": 456.3,
   "nodes": 6396040,
-  "plan_s": 128.5
+  "plan_s": 158.5
  },
  "oracle": {
   "worlds": 10,
@@ -221,11 +221,11 @@
    "stone_pickaxe",
    "furnace",
    "stone_pickaxe",
-   "bridge",
+   "ladder",
    "furnace",
    "stone_pickaxe",
    "stone_pickaxe",
-   "bridge",
+   "ladder",
    "lantern",
    "lantern",
    "furnace",
@@ -255,6 +255,6 @@
   "later": 18.9,
   "explore": 0,
   "nodes": 38940,
-  "plan_s": 3.8
+  "plan_s": 2.4
  }
 }
