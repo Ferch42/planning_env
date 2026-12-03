@@ -30,4 +30,4 @@ One goal from the start; k collection points; 5 seeds × 5 goal items = 25 insta
 
 Without the generator guarantee, a strong policy exists in only 3 of the 125 instances: those where the resources needed are visible from the start.
 
-For the proposed agent, the node count sums every search made until the goal is met. Planning time stays below 0.1 s per goal.
+For the proposed agent, the node count sums every search made until the goal is met. Mean planning time is 0.13–0.32 s per goal (all searches summed).
