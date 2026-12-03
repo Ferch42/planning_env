@@ -41,7 +41,7 @@ Recipes are shallow, with at most two crafting steps between a raw resource and 
 | **stone_pickaxe** | 1 stone + 1 plank **or** 1 stone + 1 rope |
 | **iron_pickaxe** | 1 ingot + 1 plank **or** 1 ingot + 1 rope |
 | **furnace** | 2 stone **or** 1 stone + 1 brick **or** 2 brick |
-| **bridge** | 2 plank **or** 1 plank + 1 rope **or** 2 rope |
+| **ladder** | 2 plank **or** 1 plank + 1 rope **or** 2 rope |
 | **lantern** | 1 ingot + 1 rope **or** 1 ingot + 1 coal |
 
 Goal items are the five in bold. Expanding every alternative gives the number of recipe trees per goal and the distinct sets of raw resources they consume:
@@ -51,7 +51,7 @@ Goal items are the five in bold. Expanding every alternative gives the number of
 | stone_pickaxe | 2 | {stone, wood}, {stone, fiber} |
 | iron_pickaxe | 4 | {iron, coal, wood}, {iron, 3 wood}, {iron, coal, fiber}, {iron, 2 wood, fiber} |
 | furnace | 6 | {2 stone}, {stone, clay, coal}, {stone, clay, wood}, {2 clay, 2 coal}, {2 clay, coal, wood}, {2 clay, 2 wood} |
-| bridge | 3 | {2 wood}, {wood, fiber}, {2 fiber} |
+| ladder | 3 | {2 wood}, {wood, fiber}, {2 fiber} |
 | lantern | 4 | {iron, coal, fiber}, {iron, 2 wood, fiber}, {iron, 2 coal}, {iron, 2 wood, coal} |
 
 That is 19 recipe trees in total. On top of the recipe choice, the agent chooses which collection point each unit comes from. With m sources per resource, an option that needs r distinct resources allows about m^r choices of sources. A typical world has m ≈ 16/7 ≈ 2.3 sources per resource. The load limit of 4 items sometimes forces extra trips to the workshop.

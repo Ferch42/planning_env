@@ -143,141 +143,308 @@ svg .res-w{fill:var(--wood)} svg .res-s{fill:var(--stone)} svg .res-i{fill:var(-
 .bpicons{display:flex;gap:2px}
 .bpicons img{width:24px;height:24px}
 .bpdesc{font-size:.74rem;color:var(--muted);line-height:1.3}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:.8rem}
+.scard{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--fg);border-top:4px solid var(--accent)}
+.scard:hover{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.scard .big{font:700 1.7rem var(--display);color:var(--accent);line-height:1.1}
+.scard p{margin:0;font-size:.88rem}
+.tagline{font:600 .7rem var(--mono);color:var(--muted);letter-spacing:.06em;margin-top:auto}
+.rnum{display:inline-block;font:700 .78rem var(--mono);background:var(--accent);color:var(--surface);border-radius:6px;padding:2px 8px;align-self:flex-start}
+.res{border-left:4px solid var(--accent);padding-left:18px;margin-top:2.4rem;scroll-margin-top:16px}
+.rhead{display:flex;gap:10px;align-items:baseline}
+.rhead h3{font-size:1.2rem;margin:0}
+.howto{background:var(--bg)}
 ul.open{padding-left:18px} ul.open li{margin:.35rem 0;max-width:78ch}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
 <div class="wrap">
-<div class="eyebrow">Thesis · experimental domain Forja-base · Dec 2026</div>
-<h1>Forja-base</h1>
-<p class="lede">The paper's environment, implemented exactly in the model of the qualification text (ch. 4 and 5), now with 6 raw resources and 19 recipe trees. Using one real run of the agent, this page shows what each piece of the model is in this environment, what the agent knows and does at every step, how the search builds a plan, how it compares with the flat search and with a contingent planner, and the numbers of the three experiments.</p>
+<div class="eyebrow">Tese · domínio experimental Forja-base · dez 2026</div>
+<h1>Forja-base: o que foi implementado e o que os experimentos mostram</h1>
+<p class="lede">Um robô numa grade precisa fabricar objetos. Ele não sabe o que há em cada ponto de coleta nem por onde se anda; descobre isso andando. Implementei esse ambiente no modelo da qualificação (cap. 4 e 5), o agente do Algoritmo 5 e as alternativas de comparação, e rodei três experimentos. Esta página começa pelos resultados; cada um aponta o gráfico e o experimento que o sustentam. Texto em português; figuras e gráficos em inglês, prontos para o artigo.</p>
 
+<h2>Os 5 resultados principais</h2>
+<div class="summary">
+  <a class="card scard" href="#r1"><span class="rnum">R1</span><div class="big">30×</div><p>menos nós de busca que a busca achatada, com <b>os mesmos planos</b>.</p><span class="tagline">E1 · E2</span></a>
+  <a class="card scard" href="#r2"><span class="rnum">R2</span><div class="big">206 → 29</div><p>passos por meta, a partir da 6ª meta, ao <b>guardar o conhecimento</b> entre metas.</p><span class="tagline">E2</span></a>
+  <a class="card scard" href="#r3"><span class="rnum">R3</span><div class="big">429 vs 22</div><p>passos na 1ª meta, contra o oráculo: o custo de não saber é <b>aprender o mapa</b>.</p><span class="tagline">E2</span></a>
+  <a class="card scard" href="#r4"><span class="rnum">R4</span><div class="big">24 → 0</div><p>de 25 instâncias resolvidas pelo <b>planejador contingente</b> quando os pontos ocultos vão de 6 para 12.</p><span class="tagline">E3</span></a>
+  <a class="card scard" href="#r5"><span class="rnum">R5</span><div class="big">31 vs 28</div><p>passos: nosso laço com exploração dirigida contra a <b>política contingente ótima</b>.</p><span class="tagline">E3</span></a>
+</div>
+<p class="note">A ordem de leitura sugerida: seção 1 (o domínio), seção 2 (o que foi implementado), seção 3 (os experimentos) e seção 4 (cada resultado com seu gráfico). As seções 5 a 7 são material de apoio.</p>
 
-<h2>1. The domain at a glance</h2>
-<p>A robot lives on a 13×13 grid. Sixteen collection points are scattered over the map; each one is a source of one raw resource, or empty. The robot does not know what each point holds until it gets close, and does not know the roads until it walks them. It must collect resources and turn them into objects at the workshop, in the centre.</p>
+<h2>1. O domínio</h2>
+<p>Grade 13 × 13. Há 16 pontos de coleta, sempre nas mesmas posições. Cada ponto é uma fonte inesgotável de um recurso bruto, ou é vazio; o que há em cada ponto muda de mundo para mundo e o agente não sabe. A oficina fica no centro. O agente:</p>
+<ul class="open">
+<li><b>vê</b> o conteúdo dos pontos a até 2 células (o quadrado verde-azulado);</li>
+<li><b>não conhece o mapa</b>: só sabe ir por onde já andou;</li>
+<li><b>coleta</b> num ponto, <b>fabrica</b> na oficina e carrega no máximo 4 itens;</li>
+<li><b>recebe metas em sequência</b>, por exemplo "tenha uma picareta de ferro". Cumprida uma, vem a próxima, no mesmo mundo.</li>
+</ul>
 
-<h3 style="margin-top:1.4rem">Fig. A · The map, shaded where the agent does not know yet</h3>
+<h3 style="margin-top:1.4rem">Fig. A · O mapa, escurecido onde o agente ainda não sabe</h3>
 <div class="kwrap">
-  <div class="board"><canvas id="kmap" width="640" height="640" aria-label="Map with the unknown shaded"></canvas></div>
+  <div class="board"><canvas id="kmap" width="640" height="640" aria-label="Mapa com o desconhecido escurecido"></canvas></div>
   <div class="card fwside">
-    <div class="k">Snapshot</div>
+    <div class="k">Momento da execução</div>
     <div class="jump" id="kjump" style="margin-top:0"></div>
     <p class="say" id="kcap"></p>
     <div class="klegend">
-      <span><canvas class="ic" data-ic="kbright" width="26" height="26"></canvas><b>Bright:</b> the agent knows it. Walked ground, or a point whose content it has seen.</span>
-      <span><canvas class="ic" data-ic="kshade" width="26" height="26"></canvas><b>Shaded:</b> the agent does not know it yet. The real content is drawn underneath, dimmed, so the reader sees what is hidden.</span>
-      <span><canvas class="ic" data-ic="view" width="26" height="26"></canvas><b>Teal square:</b> what the agent sees right now (radius 2).</span>
-      <span><canvas class="ic" data-ic="route" width="26" height="26"></canvas><b>Orange dashes:</b> the plan it is executing.</span>
+      <span><canvas class="ic" data-ic="kbright" width="26" height="26"></canvas><b>Claro:</b> o agente sabe. Chão por onde já andou, ou ponto cujo conteúdo já viu.</span>
+      <span><canvas class="ic" data-ic="kshade" width="26" height="26"></canvas><b>Escuro:</b> o agente ainda não sabe. O conteúdo real está desenhado por baixo, apagado, só para o leitor.</span>
+      <span><canvas class="ic" data-ic="view" width="26" height="26"></canvas><b>Quadrado verde-azulado:</b> o que ele vê agora (raio 2).</span>
+      <span><canvas class="ic" data-ic="route" width="26" height="26"></canvas><b>Tracejado laranja:</b> o plano que está executando.</span>
     </div>
-    <p class="note">A point can be bright on shaded ground: the agent has seen what it holds but has never walked there, so it has no route to it yet.</p>
+    <p class="note">Um ponto claro sobre chão escuro quer dizer: ele já viu o que há ali, mas nunca andou até lá, então ainda não tem rota.</p>
   </div>
 </div>
 
-<h3 style="margin-top:1.8rem">Fig. B · Build paths: how each object can be made</h3>
-<p class="say">Read from left to right. Each <b>dot</b> is one recipe: it needs <b>all</b> the items whose lines enter it. When <b>several dots</b> point to the same item, they are <b>alternative</b> ways to make it. Hover an item, or a path in the cards below, to light it up.</p>
-<div class="fig"><svg id="bp" viewBox="0 0 1120 700" role="img" aria-label="Build paths from raw resources to goal items"></svg></div>
+<h3 style="margin-top:1.8rem">Fig. B · Caminhos de construção</h3>
+<p class="say">Lê-se da esquerda para a direita. Cada <b>bolinha</b> é uma receita e precisa de <b>todos</b> os itens cujas linhas entram nela. Quando <b>várias bolinhas</b> chegam ao mesmo item, são formas <b>alternativas</b> de fazê-lo. Passe o mouse num item ou num caminho dos cartões para destacá-lo.</p>
+<div class="fig"><svg id="bp" viewBox="0 0 1120 700" role="img" aria-label="Build paths"></svg></div>
 <div class="bpcards" id="bpcards"></div>
-<p class="note">19 build paths in total. On top of the recipe choice, the agent also picks which point each unit comes from (about 2.3 sources per resource in a typical world), so the number of concrete plans is much larger.</p>
+<p class="note">São 19 caminhos no total. Além da receita, o agente escolhe de que ponto vem cada unidade (num mundo típico há cerca de 2,3 fontes de cada recurso), então o número de planos concretos é bem maior. Os 6 recursos e as 5 metas são fixos; o que muda entre mundos é só o conteúdo dos pontos.</p>
 
-<h2>2. The model, piece by piece</h2>
-<p>The environment state is the pair (c, x). The agent sees all of x but only parts of c. The two parts meet only in events.</p>
-<p class="note">Fig. 4 of the qualification, filled with real Forja data. Step through it or click a block. The small maps show the 16 collection points: what exists (c), what the agent sees now (ψ), and what it knows (Π).</p>
+<h2>2. O que foi implementado</h2>
+<p>Três peças: o <b>ambiente</b>, escrito no modelo da qualificação; o <b>agente</b>, que é o Algoritmo 5; e as <b>duas buscas</b>, a hierárquica (a proposta) e a achatada (a baseline principal).</p>
+
+<h3 style="margin-top:1.4rem">2.1 · O ambiente no modelo da qualificação</h3>
+<p class="say">O estado é o par (c, x). O agente vê x inteiro e só partes de c. As duas partes só se encontram nos eventos. O diagrama é a Fig. 4 da qualificação preenchida com dados reais do Forja; avance pelos passos ou clique num bloco.</p>
 <div class="fwgrid">
-  <div class="fwbox"><svg id="fw" viewBox="95 -14 830 494" role="img" aria-label="Diagram of the agent–environment interaction"></svg></div>
+  <div class="fwbox"><svg id="fw" viewBox="95 -14 830 494" role="img" aria-label="Agent–environment diagram"></svg></div>
   <div class="card fwside">
     <div class="k" id="fw-k"></div><h3 id="fw-t"></h3><p class="say" id="fw-d"></p>
     <div class="fwf" id="fw-f"></div>
     <div class="fwe" id="fw-e"></div>
-    <div class="row" style="margin-top:auto;justify-content:flex-start;gap:8px"><button type="button" id="fw-p">← previous</button><button type="button" class="primary" id="fw-n">next →</button><span class="note" id="fw-pos"></span></div>
+    <div class="row" style="margin-top:auto;justify-content:flex-start;gap:8px"><button type="button" id="fw-p">← anterior</button><button type="button" class="primary" id="fw-n">próximo →</button><span class="note" id="fw-pos"></span></div>
   </div>
 </div>
-<p class="say" style="margin-top:1.2rem"><b>The pieces in detail:</b></p>
 <div class="grid3">
-  <div class="card"><div class="k">x · observable factor</div>
-    <p class="say">The agent's <b>cell</b> in the 13×13 grid. The workshop sits at the exact centre, (6, 6). Moves: north, south, east, west. Only the borders block, so movement <b>does not depend on c</b>, as the qualification requires (T<sub>X</sub>: X × A → X).</p>
-    <p class="say">The agent <b>does not know</b> T<sub>X</sub>. It stores every transition it has made in a buffer <b>H</b> and plans routes only over H.</p></div>
-  <div class="card"><div class="k">c · hidden factor (a complete theory)</div>
-    <p class="say">True/false propositions:</p>
-    <p class="say"><span class="lit">has(p, wood)</span> <span class="lit">has(p, stone)</span> <span class="lit">has(p, iron)</span> <span class="lit">has(p, coal)</span> <span class="lit">has(p, clay)</span> <span class="lit">has(p, fiber)</span> <span class="lit">empty(p)</span> for each of the 16 points p. Exactly one is true per point. They never change: each point is an inexhaustible source.</p>
-    <p class="say"><span class="lit">qty(item, k)</span> <span class="lit">load(L)</span>: what the agent carries. Changes only through events.</p></div>
-  <div class="card"><div class="k">Φ(c, x) · observation</div>
-    <p class="say">At every step the agent receives the truth about the <b>7 facts</b> of every point within 2 cells (the highlighted square), and its <b>whole inventory</b>.</p>
-    <p class="say">Φ ⊆ c: observations never lie. E.g., near point 9 it receives <span class="lit v">has(9, wood)</span> and <span class="lit f">has(9, stone)</span> <span class="lit f">has(9, iron)</span> … <span class="lit f">empty(9)</span>.</p></div>
-  <div class="card"><div class="k">Events and operators</div>
-    <p class="say">An event is (x<sub>e</sub>, a<sub>e</sub>, x′<sub>e</sub>, ω<sub>e</sub>): doing action a<sub>e</sub> in cell x<sub>e</sub> fires operator ω<sub>e</sub> on c. Outside events, c does not change.</p>
-    <p class="say"><b>collect</b> at a point: pre <span class="lit pre">has(9, wood)</span> <span class="lit pre">qty(wood, 0)</span> <span class="lit pre">load(0)</span> → effect <span class="lit add">qty(wood, 1)</span> <span class="lit add">load(1)</span>.</p>
-    <p class="say"><b>craft</b> and <b>discard</b> happen only at the workshop. Grounded, there are 960 collect, 250 craft and 150 discard operators.</p></div>
-  <div class="card"><div class="k">Π · what the agent knows</div>
-    <p class="say">Π = (Π+, Π−): what it knows to be <span class="lit v">true</span>, what it knows to be <span class="lit f">false</span>; everything else is unknown. It starts with only what it sees at the start cell.</p>
-    <p class="say">Π is updated by the rules <b>Υ</b>, each of the form ρ = (Γ<sub>kb</sub>, Γ<sub>obs</sub>, Γ<sub>new</sub>): if Π already contains Γ<sub>kb</sub> and the observation contains Γ<sub>obs</sub>, add Γ<sub>new</sub>.</p></div>
-  <div class="card"><div class="k">Rules Υ implemented</div>
-    <p class="say"><b>R1 copy:</b> what is observed enters Π.</p>
-    <p class="say"><b>R2 inventory:</b> seeing qty(i, k) makes the other values of k false.</p>
-    <p class="say"><b>R3 exactly one:</b> if has(p, iron), the other 6 options of p are false.</p>
-    <p class="say"><b>R4 exclusion:</b> if 6 options of p are false, the seventh is true.</p></div>
+  <div class="card"><div class="k">x · fator observável</div>
+    <p class="say">A <b>célula</b> do agente. Movimentos N, S, L, O; só as bordas bloqueiam, então o movimento <b>não depende de c</b> (T<sub>X</sub>: X × A → X). O agente não conhece T<sub>X</sub>: guarda cada transição que fez num buffer <b>H</b> e só planeja rotas por H.</p></div>
+  <div class="card"><div class="k">c · fator oculto</div>
+    <p class="say">Para cada ponto p, exatamente uma de <span class="lit">has(p, t)</span> (t = um dos 6 recursos) ou <span class="lit">empty(p)</span> é verdadeira, e isso nunca muda. A carga é <span class="lit">qty(item, k)</span> e <span class="lit">load(L)</span>, que mudam só pelos eventos.</p></div>
+  <div class="card"><div class="k">Φ · observação</div>
+    <p class="say">A cada passo o agente recebe, sem escolher, a verdade sobre os 7 fatos de cada ponto a até 2 células, e a carga inteira. Φ ⊆ c: a observação nunca mente.</p></div>
+  <div class="card"><div class="k">Eventos</div>
+    <p class="say">Fazer a ação a<sub>e</sub> na célula x<sub>e</sub> dispara o operador ω<sub>e</sub> sobre c. <b>collect</b> num ponto: pré <span class="lit pre">has(9, wood)</span> <span class="lit pre">load(0)</span> → efeito <span class="lit add">qty(wood, 1)</span> <span class="lit add">load(1)</span>. <b>craft</b> e <b>discard</b> só na oficina. São 960 + 250 + 150 operadores aterrados.</p></div>
+  <div class="card"><div class="k">Π · o que o agente sabe</div>
+    <p class="say">Π = (Π+, Π−): o que sabe ser verdadeiro, o que sabe ser falso; o resto é desconhecido. É atualizado pelas regras Υ, cada uma ρ = (Γ<sub>kb</sub>, Γ<sub>obs</sub>, Γ<sub>new</sub>): R1 copia o observado; R2 fecha a carga; R3 "exatamente um conteúdo"; R4 exclusão.</p></div>
+  <div class="card"><div class="k">Meta</div>
+    <p class="say">"O agente sabe que carrega o item g" (Γ<sub>G</sub> ⊆ Π). Cumprida, o item é entregue (sai da carga) e chega a meta seguinte, a partir de onde ele parou, com Π e H mantidos.</p></div>
 </div>
-<div class="warn"><p><b>Finding:</b> in this run R3 and R4 never added anything. Φ delivers all 7 facts of a point at once, so nothing is left to deduce. For the deduction rules to matter, observation must be partial: for example, from far away the agent would see only whether a point is empty, and up close which resource it holds.</p></div>
-<p class="note">Goal: "the agent knows it carries item g" (Γ<sub>G</sub> ⊆ Π). Once met, the item is delivered (it leaves the inventory) and the next goal arrives, from wherever the agent stopped. Capacity: 4 items. The recipes are in Fig. B (section 1).</p>
+<div class="warn"><p><b>Achado de implementação:</b> R3 e R4 nunca acrescentam nada, porque Φ entrega os 7 fatos de um ponto de uma vez. Para as regras de dedução terem papel, a observação precisa ser parcial (por exemplo, de longe só "vazio ou não", de perto o recurso). Fica como decisão em aberto.</p></div>
 
-<h2>3. The run, step by step</h2>
-<p>World of seed 3. Goals: stone pickaxe, bridge, iron pickaxe, furnace, lantern, bridge. On the right is the agent's internal state at the selected step. Use the shortcuts to jump to the key moments.</p>
+<h3 style="margin-top:1.6rem">2.2 · O agente (Algoritmo 5)</h3>
+<div class="fig"><svg id="loopfig" viewBox="0 0 1120 284" role="img" aria-label="Agent loop"></svg></div>
+<p class="say">A cada passo: se existe um plano que leva à meta usando só o que Π sabe e as rotas que H conhece, executa o plano até o fim. Senão, dá um passo de exploração. A exploração padrão é por <b>contagem</b>: escolhe o par (célula, ação) menos executado. A variante <b>dirigida</b> vai até onde se vê um ponto desconhecido ou, sem rota, até a fronteira do que conhece.</p>
+
+<h3 style="margin-top:1.6rem">2.3 · As duas buscas</h3>
+<p class="say">As duas recebem a mesma entrada (posição, Π, H, meta) e devolvem o mesmo plano ótimo. Muda o que é um passo da busca. Exemplo real: a 3ª meta da execução (iron pickaxe), no passo <span class="dyn" data-k="p4step"></span>.</p>
+<div class="fig"><svg id="planfig" viewBox="0 0 1120 300" role="img" aria-label="Real plan for the iron pickaxe"></svg></div>
+<div class="grid2">
+  <div class="card"><div class="k">Hierárquica (proposta)</div>
+    <p class="say">Nó = (lugar de evento, Π). De cada nó, a busca só olha os <b>eventos aplicáveis</b> (coletar onde Π sabe que há recurso, fabricar ou descartar na oficina). O trecho até o evento sai pronto de uma BFS em H e custa "comprimento da rota + 1".</p>
+    <p class="say" id="hiercount"></p></div>
+  <div class="card"><div class="k">Achatada (baseline)</div>
+    <p class="say">Nó = (célula, Π). De cada nó, a busca olha <b>cada movimento</b> e os eventos da própria célula. Mesma informação e mesmo custo ótimo, mas percorre as células uma a uma entre dois eventos.</p>
+    <p class="say" id="flatcount"></p></div>
+</div>
+
+<h2>3. Os experimentos</h2>
+<p>Todos usam o mesmo ambiente e o mesmo código do agente. Entre as alternativas mudam só os "botões" em laranja.</p>
+<div class="alts">
+  <div class="card alt"><h3>Proposta <span class="badge">nossa</span></h3>
+    <div class="knobs"><span class="knob">busca hierárquica</span><span class="knob">exploração por contagem</span><span class="knob">guarda Π e H entre metas</span><span class="knob">sabe só o que vê</span></div></div>
+  <div class="card alt"><h3>Achatada <span class="badge">baseline</span></h3>
+    <div class="knobs"><span class="knob diff">busca célula a célula</span><span class="knob">exploração por contagem</span><span class="knob">guarda Π e H</span><span class="knob">sabe só o que vê</span></div>
+    <p class="q">Quanto a decomposição por eventos economiza, com a mesma informação? → R1</p></div>
+  <div class="card alt"><h3>Sem memória <span class="badge">ablação</span></h3>
+    <div class="knobs"><span class="knob">busca hierárquica</span><span class="knob">contagem</span><span class="knob diff">zera Π e H a cada meta</span><span class="knob">sabe só o que vê</span></div>
+    <p class="q">Quanto vale acumular conhecimento entre metas? → R2</p></div>
+  <div class="card alt"><h3>Exploração aleatória <span class="badge">ablação</span></h3>
+    <div class="knobs"><span class="knob">busca hierárquica</span><span class="knob diff">exploração aleatória</span><span class="knob">guarda Π e H</span><span class="knob">sabe só o que vê</span></div>
+    <p class="q">A versão da qualificação. A contagem explora melhor que o acaso? → R3</p></div>
+  <div class="card alt"><h3>Exploração dirigida <span class="badge">variante</span></h3>
+    <div class="knobs"><span class="knob">busca hierárquica</span><span class="knob diff">vai onde vê um ponto desconhecido</span><span class="knob">guarda Π e H</span><span class="knob">sabe só o que vê</span></div>
+    <p class="q">Quanto da distância ao ótimo vem de explorar às cegas? → R3, R5</p></div>
+  <div class="card alt"><h3>Contingente <span class="badge">baseline</span></h3>
+    <div class="knobs"><span class="knob diff">política forte AND/OR</span><span class="knob diff">ramifica em cada observação</span><span class="knob diff">usa a garantia do gerador</span></div>
+    <p class="q">A formulação de Bonet &amp; Geffner. O que custa planejar para todos os mundos? → R4, R5</p></div>
+  <div class="card alt"><h3>Oráculo <span class="badge">limite</span></h3>
+    <div class="knobs"><span class="knob">busca hierárquica</span><span class="knob diff">nunca explora</span><span class="knob diff">conhece c e o mapa</span></div>
+    <p class="q">Menor número de passos possível: quanto custa não saber? → R3, R5</p></div>
+  <div class="card alt"><h3>RL com options <span class="badge todo">a fazer</span></h3>
+    <div class="knobs"><span class="knob diff">aprende o nível alto (Q)</span><span class="knob diff">uma option por evento</span></div>
+    <p class="q">Pedida pelos revisores do BRACIS. Ainda não implementada.</p></div>
+</div>
+<h3 style="margin-top:1.6rem">E1 · tamanho da busca (mundo conhecido, sem andar)</h3>
+<div class="fig"><svg id="p-e1" viewBox="0 0 1120 210" role="img" aria-label="E1 procedure"></svg></div>
+<h3 style="margin-top:1.6rem">E2 · 15 metas seguidas no mesmo mundo (mapa desconhecido)</h3>
+<div class="fig"><svg id="p-e2" viewBox="0 0 1120 230" role="img" aria-label="E2 procedure"></svg></div>
+<h3 style="margin-top:1.6rem">E3 · contingente contra o nosso laço (mapa conhecido, conteúdo oculto)</h3>
+<div class="fig"><svg id="p-e3" viewBox="0 0 1120 230" role="img" aria-label="E3 procedure"></svg></div>
+
+<h2>4. Os resultados, um a um</h2>
+
+<section class="res" id="r1">
+<div class="rhead"><span class="rnum">R1</span><h3>A decomposição por eventos encolhe a busca, sem mudar o plano</h3></div>
+<p class="say"><b>O que mostra:</b> com a mesma informação, a busca hierárquica acha exatamente os mesmos planos que a achatada, mas gera muito menos nós. Com 16 pontos fixos, ela fica perto de 5 mil nós em qualquer tamanho de grade, enquanto a achatada cresce com a área (45 mil → 215 mil). No E2, somando as 15 metas, são 211 mil contra 6,4 milhões de nós (30×) e 40 s contra 129 s de planejamento.</p>
+<p class="say"><b>De onde vem:</b> a achatada expande célula por célula entre dois eventos; a hierárquica salta direto para o próximo evento com uma rota pronta de H. O tamanho dela depende do número de eventos, não do número de células.</p>
+<div class="grid2">
+<div class="fig narrow"><svg id="e1" viewBox="0 0 520 340" role="img" aria-label="E1"></svg></div>
+<div class="card howto"><div class="k">Como ler · E1</div>
+<p class="say">Eixo x: lado da grade. Eixo y: nós gerados para planejar uma iron pickaxe do início, com o mundo inteiro conhecido (escala log). Média de 5 mundos.</p>
+<p class="say"><b>Linhas cheias</b>: sempre 16 pontos. A azul (nossa) é plana; a vermelha (achatada) sobe com a área.</p>
+<p class="say"><b>Tracejadas</b>: 4 pontos por região de 6×6, então os eventos crescem junto com a grade. A nossa também sobe, e a vantagem fica entre 4× e 9×.</p></div>
+</div>
+<div class="fig narrow"><svg id="e2c" viewBox="0 0 1120 300" role="img" aria-label="E2 search effort"></svg></div>
+<div class="fig narrow"><svg id="callsfig" viewBox="0 0 1120 270" role="img" aria-label="Nodes per plan in one run"></svg></div>
+<p class="note"><b>Como ler:</b> o primeiro gráfico é o E2 inteiro (barras = nós gerados nas 15 metas, mediana de 10 mundos; à direita, o tempo total de planejamento). O segundo é a execução da seção 5: cada par de barras é um plano, nossa busca em azul e a achatada, no mesmo estado, em vermelho. <b>Ressalva:</b> tempos medidos com 4 processos em paralelo na mesma máquina.</p>
+</section>
+
+<section class="res" id="r2">
+<div class="rhead"><span class="rnum">R2</span><h3>Guardar o que se sabe entre metas é o que faz o agente melhorar</h3></div>
+<p class="say"><b>O que mostra:</b> como o mundo é estático, o que o agente aprende numa meta (conteúdo dos pontos em Π, rotas em H) vale para as seguintes. Da 6ª meta em diante, com memória ele gasta cerca de 29 passos por meta; zerando Π e H a cada meta, gasta cerca de 206, porque reexplora tudo de novo.</p>
+<div class="fig narrow"><svg id="e2b" viewBox="0 0 1120 360" role="img" aria-label="E2 steps per goal"></svg></div>
+<p class="note"><b>Como ler:</b> eixo x: as 15 metas, na ordem em que chegam (a sequência é a mesma para todos os mundos e alternativas). Eixo y: passos gastos naquela meta, média de 10 mundos, escala log. A linha vermelha (sem memória) fica no alto o tempo todo; as demais caem depois da 1ª meta e ficam perto do oráculo (cinza). A achatada dá os mesmos passos que a nossa, por isso as duas linhas coincidem.</p>
+</section>
+
+<section class="res" id="r3">
+<div class="rhead"><span class="rnum">R3</span><h3>O custo de não saber está em aprender o mapa, e reaparece quando a meta pede algo novo</h3></div>
+<p class="say"><b>O que mostra:</b> a 1ª meta custa cerca de 430 passos, contra 22 do oráculo. Quase todos são exploração. O agente costuma ver os recursos cedo; o que falta é uma rota conhecida até eles e até a oficina, porque ele não conhece o movimento. Depois, os picos voltam quando chega uma meta que pede recursos cujo caminho ele ainda não percorreu: a meta 9, a primeira lantern, precisa de coal ou fiber.</p>
+<p class="say"><b>As explorações comparadas:</b> a dirigida encurta a 1ª meta em 13% (375 contra 429 passos), mas deixa H menos completo, e as metas seguintes ficam mais longas (38 contra 29). A aleatória, a da qualificação, fica perto da contagem.</p>
+<div class="grid2">
+<div class="fig narrow"><svg id="e2" viewBox="0 0 520 340" role="img" aria-label="E2 steps per goal, first vs later"></svg></div>
+<div class="card howto"><div class="k">Como ler · E2</div>
+<p class="say">Cada linha é uma alternativa. A bolinha cinza é a 1ª meta; a laranja, a média das metas 6 a 15 (escala log).</p>
+<p class="say">A distância entre as duas mostra quanto o agente melhora com o que aprendeu. No oráculo quase não há distância: ele já sabe tudo desde o início.</p>
+<p class="say">No gráfico do R2, o pico da meta 9 é este mesmo efeito, numa meta posterior.</p></div>
+</div>
+</section>
+
+<section class="res" id="r4">
+<div class="rhead"><span class="rnum">R4</span><h3>Planejar para todos os mundos possíveis (contingente) explode com o número de pontos ocultos</h3></div>
+<p class="say"><b>O que mostra:</b> o planejador contingente monta uma política que funciona em qualquer conteúdo possível dos pontos. Com 6 pontos ocultos, a política ótima sai em 24 de 25 instâncias, gerando em mediana 321 mil nós. Com 8 pontos, resolve 1 de 25; com 12, nenhuma; com os 16 do mapa real, nem foi tentado. Nossa busca gera de 860 a 2.600 nós por meta, somando todos os replanejamentos, e não cresce com o número de pontos.</p>
+<p class="say"><b>E sem a garantia do gerador</b> ("existe ao menos uma fonte de cada recurso"), quase nunca existe plano: só em 3 de 125 instâncias, quando o que se vê do início já basta. A seção 6 explica por quê.</p>
+<div class="grid2">
+<div class="fig narrow"><svg id="e3a" viewBox="0 0 520 340" role="img" aria-label="Contingent instances solved"></svg></div>
+<div class="card howto"><div class="k">Como ler · E3</div>
+<p class="say">Eixo x: quantos pontos ocultos existem (k). Barras: em quantas das 25 instâncias o contingente achou política em 20 s. Escura: a política ótima; clara: qualquer política forte.</p>
+<p class="say">"Skipped": aquela meta já tinha estourado o tempo em todas as sementes de um k menor, então não foi rodada de novo.</p>
+<p class="say">No gráfico de baixo, triângulos marcam onde a maioria estourou o tempo: o número é um limite inferior.</p></div>
+</div>
+<div class="fig narrow"><svg id="e3c" viewBox="0 0 1120 360" role="img" aria-label="E3 nodes generated"></svg></div>
+</section>
+
+<section class="res" id="r5">
+<div class="rhead"><span class="rnum">R5</span><h3>Mesmo sem planejar para todos os casos, o laço com exploração dirigida anda quase tanto quanto a política ótima</h3></div>
+<p class="say"><b>O que mostra:</b> onde o contingente ótimo resolve (6 pontos), a política dele anda 28 passos no mundo real. Nosso laço com exploração dirigida anda 31; o oráculo, 22. Com exploração por contagem são 122: a contagem é cega e desperdiça passos. A dirigida fica entre 26 e 33 passos para qualquer k, até 16, com 0,13 a 0,32 s de planejamento por meta.</p>
+<div class="grid2">
+<div class="fig narrow"><svg id="e3b" viewBox="0 0 520 340" role="img" aria-label="E3 real steps"></svg></div>
+<div class="card howto"><div class="k">Como ler · E3</div>
+<p class="say">Eixo x: pontos ocultos k. Eixo y: passos até cumprir a meta, no mundo real, média de 25 instâncias.</p>
+<p class="say">O contingente ótimo aparece só em k = 6, o único k em que ele resolve quase tudo. Nos outros, as poucas instâncias resolvidas são as fáceis e a média enganaria.</p>
+<p class="say"><b>Ressalva:</b> no E3 o mapa é conhecido por todos, para isolar a incerteza sobre o conteúdo dos pontos.</p></div>
+</div>
+</section>
+
+<h2>5. Uma execução, passo a passo</h2>
+<p>Mundo da semente 3; metas: stone pickaxe, ladder, iron pickaxe, furnace, lantern, ladder. À direita, o estado interno do agente no passo escolhido. Os atalhos levam aos momentos citados nos resultados.</p>
 <div class="stage">
   <div class="board">
-    <canvas id="map" width="720" height="720" aria-label="Environment grid"></canvas>
-    <canvas id="strip" width="720" height="34" aria-label="Timeline: grey exploring, orange executing a plan"></canvas>
+    <canvas id="map" width="720" height="720" aria-label="Grade do ambiente"></canvas>
+    <canvas id="strip" width="720" height="34" aria-label="Linha do tempo: cinza explorando, laranja executando plano"></canvas>
     <div class="controls">
-      <button id="play" class="primary" type="button">Play</button>
-      <button id="back" type="button" aria-label="Previous step">‹</button>
-      <button id="fwd" type="button" aria-label="Next step">›</button>
-      <input id="seek" type="range" min="0" value="0" aria-label="Step">
-      <select id="speed" aria-label="Speed"><option value="160">slow</option><option value="60" selected>normal</option><option value="15">fast</option></select>
-      <label class="chk"><input id="reveal" type="checkbox"> show the real world</label>
+      <button id="play" class="primary" type="button">Reproduzir</button>
+      <button id="back" type="button" aria-label="Passo anterior">‹</button>
+      <button id="fwd" type="button" aria-label="Próximo passo">›</button>
+      <input id="seek" type="range" min="0" value="0" aria-label="Passo">
+      <select id="speed" aria-label="Velocidade"><option value="160">lento</option><option value="60" selected>normal</option><option value="15">rápido</option></select>
+      <label class="chk"><input id="reveal" type="checkbox"> mostrar o mundo real</label>
     </div>
     <div class="jump" id="jump"></div>
     <div class="legend" id="legend">
-      <span><canvas class="ic" data-ic="wood" width="26" height="26"></canvas>tree = wood source</span>
-      <span><canvas class="ic" data-ic="stone" width="26" height="26"></canvas>rock = stone</span>
-      <span><canvas class="ic" data-ic="iron" width="26" height="26"></canvas>ore = iron</span>
+      <span><canvas class="ic" data-ic="wood" width="26" height="26"></canvas>wood</span>
+      <span><canvas class="ic" data-ic="stone" width="26" height="26"></canvas>stone</span>
+      <span><canvas class="ic" data-ic="iron" width="26" height="26"></canvas>iron</span>
       <span><canvas class="ic" data-ic="coal" width="26" height="26"></canvas>coal</span>
-      <span><canvas class="ic" data-ic="clay" width="26" height="26"></canvas>clay pit</span>
-      <span><canvas class="ic" data-ic="fiber" width="26" height="26"></canvas>reeds = fiber</span>
-      <span><canvas class="ic" data-ic="empty" width="26" height="26"></canvas>empty point</span>
-      <span><canvas class="ic" data-ic="fogpt" width="26" height="26"></canvas>point not seen yet</span>
-      <span><canvas class="ic" data-ic="workshop" width="26" height="26"></canvas>workshop</span>
-      <span><canvas class="ic" data-ic="agent" width="26" height="26"></canvas>agent</span>
-      <span><canvas class="ic" data-ic="ground" width="26" height="26"></canvas>ground already walked (in H)</span>
-      <span><canvas class="ic" data-ic="fog" width="26" height="26"></canvas>ground never walked</span>
-      <span><canvas class="ic" data-ic="view" width="26" height="26"></canvas>teal: what it sees now (radius 2)</span>
-      <span><canvas class="ic" data-ic="route" width="26" height="26"></canvas>orange: plan route</span>
+      <span><canvas class="ic" data-ic="clay" width="26" height="26"></canvas>clay</span>
+      <span><canvas class="ic" data-ic="fiber" width="26" height="26"></canvas>fiber</span>
+      <span><canvas class="ic" data-ic="empty" width="26" height="26"></canvas>ponto vazio</span>
+      <span><canvas class="ic" data-ic="fogpt" width="26" height="26"></canvas>ponto ainda não visto</span>
+      <span><canvas class="ic" data-ic="workshop" width="26" height="26"></canvas>oficina</span>
+      <span><canvas class="ic" data-ic="agent" width="26" height="26"></canvas>agente</span>
+      <span><canvas class="ic" data-ic="ground" width="26" height="26"></canvas>chão já percorrido (em H)</span>
+      <span><canvas class="ic" data-ic="fog" width="26" height="26"></canvas>chão nunca percorrido</span>
+      <span><canvas class="ic" data-ic="view" width="26" height="26"></canvas>o que vê agora (raio 2)</span>
+      <span><canvas class="ic" data-ic="route" width="26" height="26"></canvas>rota do plano</span>
     </div>
   </div>
   <div class="panel">
-    <div class="card"><div class="row"><div><div class="k">Step</div><div class="v num" id="stepv"></div></div><div><div class="k">Goal</div><div class="v" id="goalv"></div></div><div id="modev"></div></div>
+    <div class="card"><div class="row"><div><div class="k">Passo</div><div class="v num" id="stepv"></div></div><div><div class="k">Meta</div><div class="v" id="goalv"></div></div><div id="modev"></div></div>
       <div class="say" id="whyv"></div></div>
-    <div class="card"><div class="k">This step</div><div id="nowv"></div></div>
-    <div class="card"><div class="k">Plan being executed</div><div id="planv"></div></div>
-    <div class="card"><div class="row"><div class="k">Π over the 16 points</div><div class="note num" id="knowv"></div></div>
-      <div class="note">wd st ir co cl fi ∅ = wood, stone, iron, coal, clay, fiber, empty. Filled = known true; faded = known false; grey = unknown.</div>
+    <div class="card"><div class="k">Neste passo</div><div id="nowv"></div></div>
+    <div class="card"><div class="k">Plano em execução</div><div id="planv"></div></div>
+    <div class="card"><div class="row"><div class="k">Π sobre os 16 pontos</div><div class="note num" id="knowv"></div></div>
+      <div class="note">wd st ir co cl fi ∅ = wood, stone, iron, coal, clay, fiber, empty. Cheio = sabe verdadeiro; apagado = sabe falso; cinza = não sabe.</div>
       <div class="pis" id="pis"></div></div>
-    <div class="card"><div class="k">Inventory (capacity 4)</div><div class="chips" id="invv"></div></div>
+    <div class="card"><div class="k">Carga (capacidade 4)</div><div class="chips" id="invv"></div></div>
   </div>
 </div>
+<ul class="open">
+<li><b>1ª meta, quase só exploração:</b> <span class="dyn" data-k="g1exp"></span> dos <span class="dyn" data-k="g1steps"></span> passos, com <span class="dyn" data-k="g1fail"></span> tentativas de planejar sem sucesso. Ele vê stone no primeiro passo e wood no passo <span class="dyn" data-k="woodstep"></span>, mas só acha plano no passo <span class="dyn" data-k="p1step"></span>, quando já tem rota (R3).</li>
+<li><b>Meta 5 (lantern) volta a explorar:</b> <span class="dyn" data-k="g5exp"></span> dos <span class="dyn" data-k="g5steps"></span> passos. Ele tinha visto o coal do ponto 6 de longe, mas não tinha rota até lá (R3).</li>
+<li><b>Usa as alternativas:</b> para a iron pickaxe faz o ingot com iron + 2 wood, porque a wood (ponto 9) está perto; para a lantern usa coal. Não usa rope: a fiber (ponto 7) fica mais longe da oficina.</li>
+</ul>
 
-<h2>4. How the search builds a plan</h2>
-<p>A real example: the 3rd goal, iron pickaxe, at step <span class="dyn" data-k="p4step"></span>. The agent already knows wood at point 9 and iron at point 4, and has walked <span class="dyn" data-k="p4cells"></span> of the <span class="dyn" data-k="cells"></span> cells. The hierarchical search treats each event as a single search step; the route to it comes ready-made from a BFS over the buffer H.</p>
-<div class="fig"><svg id="planfig" viewBox="0 0 1120 300" role="img" aria-label="Real plan for the iron pickaxe"></svg></div>
+<h2>6. A formulação contingente em detalhe</h2>
+<p>O mesmo Forja escrito como problema de planejamento contingente P = ⟨F, I, O, Sens, G⟩ (Bonet &amp; Geffner 2011; Palacios &amp; Geffner 2009). Mesma física, mesmas receitas, mesmo raio de visão; muda como o desconhecido entra no plano.</p>
 <div class="grid2">
-  <div class="card"><div class="k">Hierarchical search (ours)</div>
-    <p class="say">Node = (event location, Π). From each node the search considers <b>only the applicable events</b>: collect at points Π already knows to hold a resource, craft or discard at the workshop. Each child costs "length of the route in H + 1".</p>
-    <p class="say" id="hiercount"></p></div>
-  <div class="card"><div class="k">Flat search</div>
-    <p class="say">Node = (cell, Π). From each node the search considers <b>every move</b> in H and the events of that cell. Same information, same optimal cost, but it walks the cells one by one between two events.</p>
-    <p class="say" id="flatcount"></p></div>
-</div>
-<div class="fig narrow"><svg id="callsfig" viewBox="0 0 1120 270" role="img" aria-label="Nodes generated by each plan of the run"></svg></div>
+<div class="card"><div class="k">Ações</div>
+<pre class="fwf" style="margin:.5rem 0 0">go(l, l′)     pre    at(l)
+              effect at(l′), ¬at(l)
+              cost   distance from l to l′
 
-<h2>5. Our approach against the others</h2>
-<p>All of them attack the same problem. What changes is what a search node is, and what is done with what is unknown.</p>
+collect(p)    pre    at(p), load(L), L &lt; 4
+              CONDITIONAL effects, one per resource t:
+                has(p,t) ∧ qty(t,k) ∧ load(L)
+                  ▷ qty(t,k+1), load(L+1)
+
+craft(r)      pre    at(workshop), inputs of r
+              effect consumes inputs, +1 output</pre></div>
+<div class="card"><div class="k">Estado inicial, sensores e meta</div>
+<pre class="fwf" style="margin:.5rem 0 0">I     at(start), load(0), qty(i,0)
+      for every point p:
+        oneof( has(p,wood), …, has(p,fiber), empty(p) )
+      guarantee, for every resource t:
+        has(0,t) ∨ has(1,t) ∨ … ∨ has(15,t)
+
+Sens  ⟨ at(l), has(p,t) ⟩  for every point p
+      within 2 cells of l
+
+G     qty(g, k) with k ≥ 1</pre>
+<p class="say">Solução: uma <b>política forte</b>, uma árvore de ações que atinge G em todo mundo consistente com I.</p></div>
+</div>
+<div class="grid2">
+<div class="fig narrow"><svg id="c-map" viewBox="0 0 520 520" role="img" aria-label="Where the contingent plan branches"></svg></div>
+<div class="card"><div class="k">Onde o plano ramifica</div>
+<p class="say">Só nas <b>observações</b>, ao chegar a um lugar que vê pontos ainda desconhecidos. Coletar não ramifica: quando coleta, o agente já está no ponto e já viu o conteúdo.</p>
+<p class="say"><b>Ponto desconhecido: até 7 ramos</b> (6 recursos ou vazio). <b>Oficina, na 1ª visita: até 2.401 ramos</b>, pois do centro ela vê 4 pontos (3, 6, 9, 12): 7⁴ combinações.</p>
+<p class="say"><b>Tamanhos:</b> 7¹⁶ ≈ 3,3 × 10¹³ mundos possíveis (1,85 × 10¹³ com a garantia). O espaço do contingente tem 18 lugares × 3.876 cargas × 8¹⁶ ≈ 2,0 × 10¹⁹ estados de crença. Uma busca nossa tem 18 × 3.876 = 69.768 estados, porque Π fica fixo durante a busca; o preço é replanejar quando Π muda.</p>
+<p class="note"><b>Simplificação a declarar:</b> nesta implementação o contingente só observa no destino de cada go; nosso agente observa a cada passo. Isso favorece o nosso; a versão fiel ramificaria mais, não menos.</p></div>
+</div>
+<div class="grid3">
+  <div class="card"><div class="k">Sem a garantia</div>
+    <p class="say"><b>Quase nunca há plano.</b> O mundo "todo ponto não visto é vazio" é possível e não tem os recursos; o planejador prova isso na raiz.</p></div>
+  <div class="card"><div class="k">Com a garantia</div>
+    <p class="say"><b>Há plano.</b> A garantia é uma <b>cláusula</b> não unitária, <code>has(0,iron) ∨ … ∨ has(15,iron)</code>. Π e o K₀ só guardam literais e não a representam; Palacios &amp; Geffner recuperam isso com <i>tags</i> e <i>merges</i>.</p></div>
+  <div class="card"><div class="k">A nossa formulação</div>
+    <p class="say">collect exige <b>K has(p, t)</b> como pré-condição: nenhum fluente oculto no corpo de efeito condicional (a condição R2 dos problemas simples). A pergunta vira "com o que sei agora, existe plano?". Se não, explora e replaneja.</p></div>
+</div>
+<div class="fig"><svg id="c-diag" viewBox="0 0 1120 380" role="img" aria-label="Contingent policy vs our loop"></svg></div>
+
+<h2>7. Outras abordagens e o que falta</h2>
 <div class="fig"><svg viewBox="0 0 1120 430" role="img" aria-label="Comparison of approaches">
   <defs>
     <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--hier)"/></marker>
@@ -327,161 +494,14 @@ ul.open{padding-left:18px} ul.open li{margin:.35rem 0;max-width:78ch}
   <text x="857" y="356" font-size="12.5" font-weight="600">Information used</text><text x="857" y="374" font-size="12.5">the same events (options)</text>
   <text x="857" y="404" font-size="12.5" font-weight="600" style="fill:var(--other)">next baseline to implement</text>
 </svg></div>
-<p class="note">Outside the diagram: a POMDP/MOMDP (Ong et al. 2010) keeps a probabilistic belief over every possible world for each position. Here that is 7<sup>16</sup> ≈ 3.3 × 10<sup>13</sup> worlds. The thesis model is a special case of the MOMDP in which movement does not depend on the hidden part.</p>
-
-<h2>6. Experimental procedure</h2>
-<p>There are three experiments. All use the same environment and the same agent code; between alternatives only the "knobs" marked in orange change.</p>
-
-<h3 style="margin-top:1.4rem">The alternatives tested</h3>
-<div class="alts">
-  <div class="card alt"><h3>Ours <span class="badge">proposal</span></h3>
-    <div class="knobs"><span class="knob">hierarchical search</span><span class="knob">count exploration</span><span class="knob">keeps Π and H across goals</span><span class="knob">knows only what it sees</span></div>
-    <p class="q">Algorithm 5 of the qualification, with count-based exploration: the least-executed (x, a) pair.</p></div>
-  <div class="card alt"><h3>Flat <span class="badge">baseline</span></h3>
-    <div class="knobs"><span class="knob diff">cell-by-cell search</span><span class="knob">count exploration</span><span class="knob">keeps Π and H across goals</span><span class="knob">knows only what it sees</span></div>
-    <p class="q">Answers: how much does the event decomposition save in search, with the same information?</p></div>
-  <div class="card alt"><h3>No memory <span class="badge">ablation</span></h3>
-    <div class="knobs"><span class="knob">hierarchical search</span><span class="knob">count exploration</span><span class="knob diff">resets Π and H at every goal</span><span class="knob">knows only what it sees</span></div>
-    <p class="q">Answers: how much is accumulating knowledge across goals worth, given that the world is static?</p></div>
-  <div class="card alt"><h3>Random exploration <span class="badge">ablation</span></h3>
-    <div class="knobs"><span class="knob">hierarchical search</span><span class="knob diff">random exploration</span><span class="knob">keeps Π and H across goals</span><span class="knob">knows only what it sees</span></div>
-    <p class="q">The qualification's version. Answers: does counting explore better than chance?</p></div>
-  <div class="card alt"><h3>Directed exploration <span class="badge">variant</span></h3>
-    <div class="knobs"><span class="knob">hierarchical search</span><span class="knob diff">goes where an unknown point is visible; else to the frontier</span><span class="knob">keeps Π and H across goals</span><span class="knob">knows only what it sees</span></div>
-    <p class="q">Used in E2 and E3. Answers: how much of the gap to the optimal contingent policy is due to blind exploration?</p></div>
-  <div class="card alt"><h3>Contingent <span class="badge">baseline</span></h3>
-    <div class="knobs"><span class="knob diff">strong AND/OR policy</span><span class="knob diff">branches on every observation</span><span class="knob diff">uses the generator guarantee</span></div>
-    <p class="q">Bonet &amp; Geffner's formulation. Used in E3. Answers: what does it cost to plan for every world?</p></div>
-  <div class="card alt"><h3>Oracle <span class="badge">bound</span></h3>
-    <div class="knobs"><span class="knob">hierarchical search</span><span class="knob diff">never explores</span><span class="knob diff">knows c and the map</span></div>
-    <p class="q">Fewest possible steps. Answers: what does not knowing cost?</p></div>
-  <div class="card alt"><h3>RL with options <span class="badge todo">to do</span></h3>
-    <div class="knobs"><span class="knob diff">learns the high level (Q)</span><span class="knob diff">one option per event</span><span class="knob">knows only what it sees</span></div>
-    <p class="q">A baseline from another community, requested by the BRACIS reviewers. Not implemented yet.</p></div>
-</div>
-
-<h3 style="margin-top:1.6rem">E1 · search size</h3>
-<p class="say">Measures only the search, without acting in the world. Question: how many nodes does each search generate to find the same plan as the grid grows?</p>
-<div class="fig"><svg id="p-e1" viewBox="0 0 1120 210" role="img" aria-label="E1 procedure"></svg></div>
-
-<h3 style="margin-top:1.6rem">E2 · several goals in the same world</h3>
-<p class="say">The agent lives in the world and receives goals in sequence. Question: how many steps does each alternative spend per goal, and how does that evolve?</p>
-<div class="fig"><svg id="p-e2" viewBox="0 0 1120 230" role="img" aria-label="E2 procedure"></svg></div>
-
-<h3 style="margin-top:1.6rem">E3 · contingent planning vs our loop</h3>
-<p class="say">One goal from the start, with the map known, varying the number of hidden collection points. Question: when does a strong contingent policy exist, what does finding it cost, and how many steps does each method take in the real world? Details in section 8.</p>
-<div class="fig"><svg id="p-e3" viewBox="0 0 1120 230" role="img" aria-label="E3 procedure"></svg></div>
-<div class="warn"><p><b>Limits of this round:</b></p><p>E1 measures only with the world known. E2 uses only the 13×13 grid, with 10 worlds and no confidence intervals yet. The contingent planner observes only at the destination of each move (section 8.2). The RL baseline is not implemented.</p><p>For the paper: grids of 24 or more, fresh worlds to measure the first goal, 50 seeds with 95% CIs, and the RL baseline.</p></div>
-
-<h2>7. Results of E1 and E2</h2>
-<div class="grid2">
-<div class="fig narrow"><svg id="e1" viewBox="0 0 520 340" role="img" aria-label="E1"></svg></div>
-<div class="fig narrow"><svg id="e2" viewBox="0 0 520 340" role="img" aria-label="E2 steps"></svg></div>
-</div>
-<p class="note">E1: plan an iron pickaxe from the start with the world known; mean of 5 worlds. Solid line: always 16 points, only the grid grows. Dashed: 4 points per 6×6 region, so events grow with the grid and the advantage settles at a factor of 4 to 9. Both searches always return the same cost. E2: 13×13 grid, 15 goals, 10 worlds; every alternative met all 15 goals in every world.</p>
-<div class="fig narrow"><svg id="e2b" viewBox="0 0 1120 360" role="img" aria-label="E2 steps per goal"></svg></div>
-<div class="fig narrow"><svg id="e2c" viewBox="0 0 1120 300" role="img" aria-label="E2 nodes generated"></svg></div>
-<div class="warn"><p><b>What E1 and E2 show:</b></p>
-<p><b>Decomposition.</b> With the same information, the flat search finds the same plans and so takes the same steps, but generates about 30 times more nodes (6.4 M vs 211 k over 15 goals) and takes about 3 times longer. With a fixed number of events, the hierarchical search stays near 5,000 nodes while the flat one grows with the area.</p>
-<p><b>Memory.</b> Keeping Π and H across goals cuts later goals from about 206 to 29 steps.</p>
-<p><b>First goal and new goals.</b> The first goal costs about 430 steps, almost all of them learning routes (T<sub>X</sub>). Goal 9, the first lantern, spikes again (79 steps): it needs coal or fiber, whose points the agent has seen but never walked to. Directed exploration shortens the first goal by 13% but leaves H less complete, so later plans are longer.</p></div>
-
-<h2>8. Contingent formulation (Bonet &amp; Geffner; Palacios &amp; Geffner)</h2>
-<p>The same Forja written as a contingent planning problem P = ⟨F, I, O, Sens, G⟩. This is the direct point of comparison with the literature: same physics, same recipes, same view radius. What changes is how the unknown enters the plan. In this comparison everyone knows the map, to isolate the uncertainty about point contents.</p>
-
-<h3 style="margin-top:1.4rem">8.1 · Actions, sensors and initial state</h3>
-<div class="grid2">
-<div class="card"><div class="k">Actions</div>
-<pre class="fwf" style="margin:.5rem 0 0">go(l, l′)     pre    at(l)
-              effect at(l′), ¬at(l)
-              cost   distance from l to l′
-
-collect(p)    pre    at(p), load(L), L &lt; 4
-              CONDITIONAL effects, one per resource t:
-                has(p,t) ∧ qty(t,k) ∧ load(L)
-                  ▷ qty(t,k+1), load(L+1)
-              (empty(p): nothing happens)
-
-craft(r)      pre    at(workshop), inputs of r
-              effect consumes inputs, +1 output
-
-discard(i)    pre    at(workshop), qty(i,k), k ≥ 1
-              effect qty(i,k−1), load(L−1)</pre></div>
-<div class="card"><div class="k">Initial state, sensors and goal</div>
-<pre class="fwf" style="margin:.5rem 0 0">I     at(start), load(0), qty(i,0)
-      for every point p:
-        oneof( has(p,wood), has(p,stone), has(p,iron),
-               has(p,coal), has(p,clay), has(p,fiber),
-               empty(p) )
-      guarantee (optional), for every resource t:
-        has(0,t) ∨ has(1,t) ∨ … ∨ has(15,t)
-
-Sens  ⟨ at(l), has(p,t) ⟩  for every point p
-      within 2 cells of l (the view radius)
-
-G     qty(g, k) with k ≥ 1</pre>
-<p class="say">Solution: a <b>strong policy</b>, a tree of actions that reaches G in every world consistent with I.</p></div>
-</div>
-
-<h3 style="margin-top:1.6rem">8.2 · Where the plan branches</h3>
-<p class="say">Only at <b>observations</b>, never at actions. It branches on arriving at a place whose view contains points still unknown. Collect does not branch: when the agent collects, it is already at the point and has already seen its content, so the condition of the effect is known in each branch.</p>
-<div class="grid2">
-<div class="fig narrow"><svg id="c-map" viewBox="0 0 520 520" role="img" aria-label="Places where the contingent plan branches"></svg></div>
-<div class="card"><div class="k">In this grid</div>
-<p class="say"><b>Unknown collection point: up to 7 branches.</b> Points are 3 or more cells apart, so from a point the agent sees only that point. The branches are wood, stone, iron, coal, clay, fiber and empty.</p>
-<p class="say"><b>Workshop, first visit: up to 2,401 branches.</b> From the centre it sees 4 points at once (3, 6, 9 and 12), giving 7⁴ combinations.</p>
-<p class="say"><b>Start: up to 7 branches.</b> It sees point 0.</p>
-<p class="say"><b>With the generator guarantee,</b> branches that would leave some resource impossible are pruned.</p>
-<p class="note" style="margin-top:.6rem"><b>Simplification:</b> in this implementation the contingent planner observes only at the destination of each go. Our agent observes at every step along the way and sees points it passes by. This favours our agent and must be stated. The faithful version would also branch along the way, which makes the contingent search larger, not smaller.</p></div>
-</div>
-
-<h3 style="margin-top:1.6rem">8.3 · Recipes and possible paths</h3>
-<p class="say">The recipes and all 19 build paths are in <b>Fig. B</b> (section 1).</p>
-<p class="note">Expanding every alternative gives 19 recipe trees. On top of the recipe choice, the agent picks which point each unit comes from: with m sources per resource, an option that uses r distinct resources allows about m<sup>r</sup> choices of sources. A typical world has m ≈ 16/7 ≈ 2.3. The 4-item load limit sometimes forces extra trips to the workshop, and the order of collections is also free.</p>
-
-<h3 style="margin-top:1.6rem">8.4 · Sizes</h3>
-<div class="grid3">
-  <div class="card"><div class="k">Possible worlds</div><div class="v num" style="font-size:1.6rem">3.3 × 10¹³</div><p class="say">7¹⁶ contents for the 16 points. With the generator guarantee (every resource appears at least once): 1.85 × 10¹³ (56%).</p></div>
-  <div class="card"><div class="k">Contingent search space</div><div class="v num" style="font-size:1.6rem">2.0 × 10¹⁹</div><p class="say">Node = (place, inventory, what is known about each point): 18 places × 3,876 inventories × 8¹⁶. Each point can be unknown or known with one of 7 contents. 3,876 is the number of ways to carry at most 4 units of 15 item types.</p></div>
-  <div class="card"><div class="k">Space of one of our searches</div><div class="v num" style="font-size:1.6rem">69,768</div><p class="say">Node = (place, inventory), with Π fixed during the search: 18 × 3,876. The price is replanning whenever Π changes.</p></div>
-</div>
-
-<h3 style="margin-top:1.6rem">8.5 · Does a plan exist?</h3>
-<div class="grid3">
-  <div class="card"><div class="k">Contingent without the guarantee</div>
-    <p class="say"><b>Almost never.</b> The world "every unseen point is empty" is possible and lacks the resources. The planner proves it at the root. A plan exists only when what is visible from the start already suffices: 3 of 125 instances in E3.</p></div>
-  <div class="card"><div class="k">Contingent with the guarantee</div>
-    <p class="say"><b>Yes.</b> The guarantee is a non-unit <b>clause</b>, <code>has(0,iron) ∨ … ∨ has(15,iron)</code>, invariant because contents never change. It is the kind of invariant that Bonet &amp; Geffner's simple problems admit. Π and K₀ store only literals and cannot represent it; Palacios &amp; Geffner recover it with <i>tags</i> and <i>merges</i>.</p></div>
-  <div class="card"><div class="k">Our formulation</div>
-    <p class="say">Collect requires <b>K has(p, t)</b> as a precondition. No hidden fluent appears in the body of a conditional effect, which is the condition R2 that the contingent version violates. The question becomes "with what I know now, is there a plan?". If not, explore and replan.</p></div>
-</div>
-
-<h3 style="margin-top:1.6rem">8.6 · A contingent policy against our loop</h3>
-<div class="fig"><svg id="c-diag" viewBox="0 0 1120 380" role="img" aria-label="Contingent policy against our loop"></svg></div>
-
-<h3 style="margin-top:1.6rem">E3 · results</h3>
-<div class="grid2">
-<div class="fig narrow"><svg id="e3a" viewBox="0 0 520 340" role="img" aria-label="Instances solved by the contingent planner"></svg></div>
-<div class="fig narrow"><svg id="e3b" viewBox="0 0 520 340" role="img" aria-label="Real steps by number of points"></svg></div>
-</div>
-<div class="fig narrow"><svg id="e3c" viewBox="0 0 1120 360" role="img" aria-label="Nodes generated by number of points"></svg></div>
-<p class="note">Nodes generated per instance (median). For our agent, the sum of every search until the goal is met. For the contingent planner, until it finds the policy; when it hit the 20 s limit, the number is a lower bound (marked "&gt;"). "Skipped": the same goal had already timed out on every seed at a smaller k. The optimal search stored 37,546 belief states (median) with 6 points.</p>
-<div class="warn"><p><b>What E3 shows:</b></p>
-<p>The contingent search grows exponentially with the number of hidden points. With 6 points the optimal search solves 24 of 25 instances, generating a median of 321,672 nodes for a policy of 382 OR nodes. With 8 points it solves 1 of 25, after more than 1.1 million nodes per failed instance; with 12 it solves none; with the 16 points of the real map it is not even attempted. Our search generates 860 to 2,600 nodes per goal, summing every replanning, and does not grow with the number of points.</p>
-<p>When it solves, the optimal policy walks little: 28.4 steps with 6 points. Our agent with <b>count exploration</b> walks much more (75 to 166). With <b>directed exploration</b> it takes 26 to 33 steps, close to the optimal contingent policy and to the oracle (20 to 23), with 0.13 to 0.32 s of planning per goal, and it scales to 16 points.</p></div>
-
-<h2>9. What the run shows, and what is missing</h2>
-<ul class="open">
-<li><b>The first goal is almost all exploration.</b> <span class="dyn" data-k="g1exp"></span> of <span class="dyn" data-k="g1steps"></span> steps, with <span class="dyn" data-k="g1fail"></span> failed planning attempts. The agent sees stone at the very first step (point 0) and wood at step <span class="dyn" data-k="woodstep"></span>, but finds a plan only at step <span class="dyn" data-k="p1step"></span>, once it has walked a route to them and to the workshop, because it does not know how movement works.</li>
-<li><b>A goal that needs new resources triggers exploration again.</b> The lantern (goal 5) needs an ingot plus coal or rope. The agent had seen the coal at point 6 from a distance, but had no route to it in H: <span class="dyn" data-k="g5exp"></span> of <span class="dyn" data-k="g5steps"></span> steps were exploration.</li>
-<li><b>The agent uses the alternatives.</b> For the iron pickaxe it makes the ingot with iron + 2 wood, because wood (point 9) is close; for the lantern it uses ingot + coal and the coal recipe for the ingot. The stone pickaxe and the bridge use plank, never rope: fiber is at point 7, farther away.</li>
-<li><b>The deduction rules do nothing</b> with the current observation (section 2). A partial observation is needed for Υ to show its value.</li>
-<li><b>Missing:</b> the RL baseline with options.</li>
-</ul>
+<p class="note">Fora do diagrama: um POMDP/MOMDP (Ong et al. 2010) manteria uma crença probabilística sobre os 3,3 × 10¹³ mundos possíveis. O modelo da tese é um caso particular do MOMDP em que o movimento não depende da parte oculta.</p>
+<div class="warn"><p><b>O que falta para o artigo:</b></p>
+<p>Grades de 24 ou mais (na 13×13 o mapa satura cedo); mundos novos para medir a 1ª meta separadamente; 50 sementes com IC de 95% (hoje são 10 no E2 e 5 por k no E3); a baseline de RL com options; e decidir sobre a observação parcial, que é o que daria papel às regras R3 e R4.</p></div>
 </div>
 
 <script type="application/json" id="data">__DATA__</script>
 <script type="application/json" id="e3data">__E3__</script>
+<script type="application/json" id="e2data">__E2__</script>
 <script>
 (function(){
 const D = JSON.parse(document.getElementById('data').textContent);
@@ -489,15 +509,15 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 const N = D.size, PTS = D.points, T = D.steps.length, NS='http://www.w3.org/2000/svg';
 const KEYS = ['wood','stone','iron','coal','clay','fiber','empty'];
 const NAMES = {wood:'wood',stone:'stone',iron:'iron',coal:'coal',clay:'clay',fiber:'fiber',empty:'empty',plank:'plank',rope:'rope',brick:'brick',ingot:'ingot',
-  stone_pickaxe:'stone pickaxe',iron_pickaxe:'iron pickaxe',furnace:'furnace',bridge:'bridge',lantern:'lantern'};
+  stone_pickaxe:'stone pickaxe',iron_pickaxe:'iron pickaxe',furnace:'furnace',ladder:'ladder',lantern:'lantern'};
 const RNAME = {plank:'plank',rope:'rope',brick_coal:'brick (clay + coal)',brick_wood:'brick (clay + wood)',ingot_coal:'ingot (iron + coal)',ingot_wood:'ingot (iron + 2 wood)',
   stone_pickaxe_plank:'stone pickaxe (stone + plank)',stone_pickaxe_rope:'stone pickaxe (stone + rope)',iron_pickaxe_plank:'iron pickaxe (ingot + plank)',iron_pickaxe_rope:'iron pickaxe (ingot + rope)',
-  furnace_stone:'furnace (2 stone)',furnace_mixed:'furnace (stone + brick)',furnace_brick:'furnace (2 brick)',bridge_plank:'bridge (2 plank)',bridge_mixed:'bridge (plank + rope)',bridge_rope:'bridge (2 rope)',
+  furnace_stone:'furnace (2 stone)',furnace_mixed:'furnace (stone + brick)',furnace_brick:'furnace (2 brick)',ladder_plank:'ladder (2 plank)',ladder_mixed:'ladder (plank + rope)',ladder_rope:'ladder (2 rope)',
   lantern_rope:'lantern (ingot + rope)',lantern_coal:'lantern (ingot + coal)'};
-const ACT = {N:'move north',S:'move south',E:'move east',W:'move west',collect:'collect'};
+const ACT = {N:'mover para o norte',S:'mover para o sul',E:'mover para o leste',W:'mover para o oeste',collect:'coletar'};
 const OPTL = ['wd','st','ir','co','cl','fi','∅'], OPTC = KEYS.map(k=>'--'+k);
-const evName = s => s.replace(/collect\((\d+),(\w+)\)/,(m,p,t)=>`collect ${NAMES[t]} at point ${p}`).replace(/craft\((\w+)\)/,(m,r)=>'craft '+(RNAME[r]||r)).replace(/discard\((\w+)\)/,(m,i)=>'discard '+(NAMES[i]||i));
-const actName = a => ACT[a] || a.replace(/^craft:(\w+)$/,(m,r)=>'craft '+(RNAME[r]||r)).replace(/^discard:(\w+)$/,(m,i)=>'discard '+(NAMES[i]||i));
+const evName = s => s.replace(/collect\((\d+),(\w+)\)/,(m,p,t)=>`coletar ${NAMES[t]} no ponto ${p}`).replace(/craft\((\w+)\)/,(m,r)=>'fabricar '+(RNAME[r]||r)).replace(/discard\((\w+)\)/,(m,i)=>'descartar '+(NAMES[i]||i));
+const actName = a => ACT[a] || a.replace(/^craft:(\w+)$/,(m,r)=>'fabricar '+(RNAME[r]||r)).replace(/^discard:(\w+)$/,(m,i)=>'descartar '+(NAMES[i]||i));
 
 // region boundaries (an odd side leaves a one-cell central corridor)
 const RN=Math.floor(N/D.region), EXTRA=N-RN*D.region, ORIG=a=>a*D.region+(a>=RN/2?EXTRA:0);
@@ -568,10 +588,9 @@ const ICON = {
     ctx.strokeStyle=css('--rockhi'); ctx.lineWidth=Math.max(1,s*.03); [[-.08],[.1]].forEach(([dy])=>{ ctx.beginPath(); ctx.moveTo(cx-s*.32,cy+dy*s); ctx.lineTo(cx+s*.32,cy+dy*s); ctx.stroke(); });
     ctx.beginPath(); ctx.moveTo(cx-s*.15,cy+s*.32); ctx.lineTo(cx-s*.15,cy+s*.12); ctx.arc(cx,cy+s*.12,s*.15,Math.PI,0); ctx.lineTo(cx+s*.15,cy+s*.32); ctx.closePath(); ctx.fillStyle=css('--coal'); ctx.fill();
     ctx.beginPath(); ctx.moveTo(cx-s*.08,cy+s*.3); ctx.quadraticCurveTo(cx-s*.1,cy+s*.14,cx,cy+s*.06); ctx.quadraticCurveTo(cx+s*.1,cy+s*.14,cx+s*.08,cy+s*.3); ctx.closePath(); ctx.fillStyle=css('--spark'); ctx.fill(); },
-  bridge(ctx,cx,cy,s){ ctx.fillStyle=css('--trunk'); rr(ctx,cx-s*.42,cy-s*.1,s*.84,s*.1,s*.02); ctx.fill();
-    ctx.strokeStyle=css('--trunk'); ctx.lineWidth=Math.max(1.6,s*.06); ctx.beginPath(); ctx.arc(cx,cy+s*.34,s*.34,Math.PI*1.08,Math.PI*1.92); ctx.stroke();
-    ctx.lineWidth=Math.max(1,s*.035); [-.2,0,.2].forEach(dx=>{ ctx.beginPath(); ctx.moveTo(cx+dx*s,cy); ctx.lineTo(cx+dx*s,cy+(dx===0?.0:.06)*s+s*.02); ctx.stroke(); });
-    ctx.strokeStyle=css('--iron'); ctx.globalAlpha=.6; ctx.lineWidth=Math.max(1.4,s*.05); ctx.beginPath(); ctx.moveTo(cx-s*.42,cy+s*.3); ctx.quadraticCurveTo(cx-s*.2,cy+s*.24,cx,cy+s*.3); ctx.quadraticCurveTo(cx+s*.2,cy+s*.36,cx+s*.42,cy+s*.3); ctx.stroke(); ctx.globalAlpha=1; },
+  ladder(ctx,cx,cy,s){ ctx.strokeStyle=css('--trunk'); ctx.lineCap='round'; ctx.lineWidth=Math.max(2,s*.08);
+    ctx.beginPath(); ctx.moveTo(cx-s*.2,cy+s*.38); ctx.lineTo(cx-s*.12,cy-s*.38); ctx.moveTo(cx+s*.2,cy+s*.38); ctx.lineTo(cx+s*.12,cy-s*.38); ctx.stroke();
+    ctx.lineWidth=Math.max(1.6,s*.06); [-.24,-.06,.12,.3].forEach(dy=>{ const w=.165-dy*.1; ctx.beginPath(); ctx.moveTo(cx-w*s,cy+dy*s); ctx.lineTo(cx+w*s,cy+dy*s); ctx.stroke(); }); ctx.lineCap='butt'; },
   lantern(ctx,cx,cy,s){ ctx.beginPath(); ctx.arc(cx,cy,s*.34,0,7); ctx.fillStyle='rgba(255,200,80,.25)'; ctx.fill();
     ctx.strokeStyle=css('--anvil'); ctx.lineWidth=Math.max(1.4,s*.05); ctx.beginPath(); ctx.arc(cx,cy-s*.28,s*.1,Math.PI,0); ctx.stroke();
     ctx.fillStyle=css('--anvil'); rr(ctx,cx-s*.18,cy-s*.22,s*.36,s*.07,s*.02); ctx.fill(); rr(ctx,cx-s*.18,cy+s*.24,s*.36,s*.07,s*.02); ctx.fill();
@@ -622,42 +641,42 @@ function panel(){
   const s=D.steps[t], g=goalIdx[t], rec=D.records[g];
   document.getElementById('stepv').textContent=(t+1)+' / '+T;
   document.getElementById('goalv').textContent=`${g+1}. ${NAMES[D.goals[g]]}`;
-  document.getElementById('modev').innerHTML=s.e?'<span class="mode explore">exploring</span>':'<span class="mode plan">following plan</span>';
+  document.getElementById('modev').innerHTML=s.e?'<span class="mode explore">explorando</span>':'<span class="mode plan">seguindo plano</span>';
   const pl=planAt[t]!==null?D.plans[planAt[t]]:null;
   document.getElementById('whyv').innerHTML = s.e
-    ? `No plan exists yet with what Π knows and the routes H holds. It took the least-used move in this cell. In this goal: ${rec.explore} exploration steps, ${rec.calls} plan searches.`
-    : `A plan exists (found at step ${pl.step+1}). It executes the plan to the end, without replanning.`;
-  let h=`<p class="say"><b>Action:</b> ${esc(actName(s.a))}</p>`;
-  if(s.obs) h+=`<p class="say"><b>Observed and copied into Π (R1):</b><br>${s.obs.map(litHTML).join('')}</p>`;
-  else h+=`<p class="say"><b>Observation:</b> nothing new about the points; the inventory was checked (R2).</p>`;
-  h+=`<p class="say"><b>Deduced (R3, R4):</b> ${s.ded? s.ded.map(litHTML).join('') : 'nothing'}</p>`;
-  if(s.op){ h+=`<p class="say"><b>Event fired:</b> ${esc(evName(s.ev))}<br><span class="k">pre</span> ${s.op.pre.map(x=>`<span class="lit pre">${esc(x)}</span>`).join('')}<br><span class="k">effect</span> ${s.op.add.filter(x=>!s.op.pre.includes(x)).map(x=>`<span class="lit add">${esc(x)}</span>`).join('')}${s.op.rem.map(x=>`<span class="lit rem">${esc(x)}</span>`).join('')}</p>`; }
+    ? `Ainda não existe plano com o que Π sabe e as rotas que H conhece. Escolheu o movimento menos usado nesta célula. Nesta meta: ${rec.explore} passos explorando, ${rec.calls} buscas de plano.`
+    : `Existe plano (encontrado no passo ${pl.step+1}). Executa o plano até o fim, sem replanejar.`;
+  let h=`<p class="say"><b>Ação:</b> ${esc(actName(s.a))}</p>`;
+  if(s.obs) h+=`<p class="say"><b>Observou e copiou para Π (R1):</b><br>${s.obs.map(litHTML).join('')}</p>`;
+  else h+=`<p class="say"><b>Observação:</b> nada novo sobre os pontos; a carga foi conferida (R2).</p>`;
+  h+=`<p class="say"><b>Deduziu (R3, R4):</b> ${s.ded? s.ded.map(litHTML).join('') : 'nada'}</p>`;
+  if(s.op){ h+=`<p class="say"><b>Evento disparado:</b> ${esc(evName(s.ev))}<br><span class="k">pré</span> ${s.op.pre.map(x=>`<span class="lit pre">${esc(x)}</span>`).join('')}<br><span class="k">efeito</span> ${s.op.add.filter(x=>!s.op.pre.includes(x)).map(x=>`<span class="lit add">${esc(x)}</span>`).join('')}${s.op.rem.map(x=>`<span class="lit rem">${esc(x)}</span>`).join('')}</p>`; }
   document.getElementById('nowv').innerHTML=h;
-  if(pl){ let acc=pl.step, html=`<p class="say">Cost ${pl.cost} steps. The hierarchical search generated <b>${pl.hier.generated.toLocaleString('en-US')}</b> nodes; the flat one, from the same state, would generate <b>${pl.flat.generated.toLocaleString('en-US')}</b>.</p><div class="chain">`;
-    pl.segments.forEach((sg,i)=>{ const a0=acc, a1=acc+sg.moves; if(sg.moves) html+=`<span class="seg mv ${t>=a0&&t<a1?'now':''}">${sg.moves} moves</span><span class="arrow">→</span>`; acc=a1;
+  if(pl){ let acc=pl.step, html=`<p class="say">Custo ${pl.cost} passos. A busca hierárquica gerou <b>${pl.hier.generated.toLocaleString('pt-BR')}</b> nós; a achatada, no mesmo estado, geraria <b>${pl.flat.generated.toLocaleString('pt-BR')}</b>.</p><div class="chain">`;
+    pl.segments.forEach((sg,i)=>{ const a0=acc, a1=acc+sg.moves; if(sg.moves) html+=`<span class="seg mv ${t>=a0&&t<a1?'now':''}">${sg.moves} mov.</span><span class="arrow">→</span>`; acc=a1;
       html+=`<span class="seg ev ${t===acc?'now':''}">${esc(evName(sg.event))}</span>${i<pl.segments.length-1?'<span class="arrow">→</span>':''}`; acc+=1; });
     document.getElementById('planv').innerHTML=html+'</div>';
-  } else document.getElementById('planv').innerHTML='<p class="say">None: the agent is exploring.</p>';
+  } else document.getElementById('planv').innerHTML='<p class="say">Nenhum: o agente está explorando.</p>';
   const prev=t>0?pstate[t-1]:null, box=document.getElementById('pis'); box.innerHTML='';
   pstate[t].forEach((st,p)=>{ const d=document.createElement('div'); d.className='pt'+(prev&&prev[p]!==st?' chg':''); let o='';
     for(let k=0;k<KEYS.length;k++){ const ch=st[k]; o+=`<span class="o ${ch==='V'?'v':ch==='F'?'f':''}" style="${ch==='V'?`background:var(${OPTC[k]})`:''}" title="${KEYS[k]}">${OPTL[k]}</span>`; }
-    d.innerHTML=`<div class="id">point ${p}</div><div class="opts">${o}</div>`; box.appendChild(d); });
+    d.innerHTML=`<div class="id">ponto ${p}</div><div class="opts">${o}</div>`; box.appendChild(d); });
   const known=pstate[t].filter(s=>s.includes('V')).length;
-  document.getElementById('knowv').textContent=`${known} known, ${PTS.length-known} unknown`;
-  const ib=document.getElementById('invv'); const ks=Object.keys(invAt[t]); ib.innerHTML=ks.length?'':'<span class="note">empty</span>';
+  document.getElementById('knowv').textContent=`${known} conhecidos, ${PTS.length-known} desconhecidos`;
+  const ib=document.getElementById('invv'); const ks=Object.keys(invAt[t]); ib.innerHTML=ks.length?'':'<span class="note">vazia</span>';
   ks.forEach(k=>{ const c=document.createElement('span'); c.className='chip'; c.textContent=`${NAMES[k]||k} ×${invAt[t][k]}`; ib.appendChild(c); });
   seek.value=t;
 }
 function draw(){ drawMap(); drawStrip(); panel(); drawLegend(); }
 function go(n){ t=Math.max(0,Math.min(T-1,n)); draw(); }
-function play(){ const b=document.getElementById('play'); if(timer){ clearInterval(timer); timer=null; b.textContent='Play'; return; } if(t>=T-1) t=0; b.textContent='Pause';
+function play(){ const b=document.getElementById('play'); if(timer){ clearInterval(timer); timer=null; b.textContent='Reproduzir'; return; } if(t>=T-1) t=0; b.textContent='Pausar';
   timer=setInterval(()=>{ if(t>=T-1){ play(); return;} go(t+1); }, +document.getElementById('speed').value); }
 document.getElementById('play').onclick=play; document.getElementById('back').onclick=()=>go(t-1); document.getElementById('fwd').onclick=()=>go(t+1);
 document.getElementById('speed').onchange=()=>{ if(timer){ play(); play(); } }; seek.oninput=()=>go(+seek.value);
 document.getElementById('reveal').onchange=draw;
 strip.onclick=e=>{ const r=strip.getBoundingClientRect(); go(Math.round((e.clientX-r.left)/r.width*(T-1))); };
 const firstObs=D.steps.findIndex((s,i)=>i>0&&s.obs), firstPlan=D.plans[0].step;
-[['start',0],['first new observation',firstObs],['first plan found',firstPlan],['first collect',D.steps.findIndex(s=>s.ev)],['goal 3: iron pickaxe',starts[2]],['goal 5: lantern (explores again)',starts[4]]]
+[['início',0],['primeira observação nova',firstObs],['primeiro plano',firstPlan],['primeira coleta',D.steps.findIndex(s=>s.ev)],['meta 3: iron pickaxe',starts[2]],['meta 5: lantern (volta a explorar)',starts[4]]]
  .forEach(([l,s])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=l; b.onclick=()=>go(s); document.getElementById('jump').appendChild(b); });
 window.addEventListener('resize',draw);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{draw();});
@@ -689,38 +708,38 @@ const litS=(p,o)=>o==='empty'?`empty(${p})`:`has(${p}, ${o})`;
   const newSeen=(sB.obs||[]).filter(l=>l[2]).map(l=>litS(l[0],l[1])).join(', ')||'—';
   const LY={L:250,R:770,M:510,W:230,NH:72,c:40,x:156,XH:40,ay:226,ar:24,ev:290,p:252,P:380,plan:[450,120,390],del:[570,120,436],zones:[[28,98],[140,198],[362,108]]};
   const S=[
-    {k:'overview',t:'Fig. 4: two factors and the agent',n:'all',a:'all',
-     d:'The environment state is the pair (c, x). The factor c is hidden; x, the action and the observation are observable. Below: what the agent keeps and decides.',
+    {k:'visão geral',t:'Fig. 4: dois fatores e o agente',n:'all',a:'all',
+     d:'O estado do ambiente é o par (c, x). O fator c é escondido; x, a ação e a observação são observáveis. Embaixo, o que o agente mantém e decide.',
      f:'(cₜ, xₜ) —aₜ→ (cₜ₊₁, xₜ₊₁)\nψₜ = Φ(cₜ, xₜ)',
-     e:`Step ${t0} of the run: the robot at ${fmtPos(sA.x)} moves ${aSym} to ${fmtPos(sB.x)} and starts to see ${newSeen}.`},
-    {k:'1 · hidden factor',t:'c: the complete theory',n:['c0','c1'],a:['cc'],
-     d:'c gives the value of every proposition: the content of each of the 16 points and the inventory. The agent never reads c directly.',
+     e:`Passo ${t0} da execução: o robô em ${fmtPos(sA.x)} anda ${aSym} para ${fmtPos(sB.x)} e passa a ver ${newSeen}.`},
+    {k:'1 · fator escondido',t:'c: a teoria completa',n:['c0','c1'],a:['cc'],
+     d:'c dá o valor de toda proposição: o conteúdo de cada um dos 16 pontos e a carga. O agente nunca lê c diretamente.',
      f:'c ∈ C_S,  Γ⁺ ∪ Γ⁻ = P',
      e:'c = { '+D.content.slice(0,6).map((v,p)=>litS(p,v)).join(', ')+', …, qty(wood, 0), load(0) }'},
-    {k:'2 · observable factor',t:'x and the low-level action',n:['x0','x1','a'],a:['xx','ax'],
-     d:'x is the robot\'s cell in the grid, which it sees completely. The action is low level: one move, collect, craft. Movement does not depend on c.',
+    {k:'2 · fator observável',t:'x e a ação de baixo nível',n:['x0','x1','a'],a:['xx','ax'],
+     d:'x é a célula do robô, que ele vê por inteiro. A ação é de baixo nível: um passo, coletar, fabricar. O movimento não depende de c.',
      f:'xₜ₊₁ = T_X(xₜ, aₜ)',
-     e:`x = ${fmtPos(sA.x)}, a = ${aSym}, x′ = ${fmtPos(sB.x)}<br>13 × 13 grid; the agent does not know T_X and stores transitions in the buffer H`},
-    {k:'3 · events',t:'Only events change c',n:['c0','c1','x0','a','ev'],a:['cc','xc','ac'],
-     d:'An event links a low-level action at a place to an operator. Collecting at a point, or crafting and discarding at the workshop, fire operators; moving never changes c.',
-     f:'T_S(c, x, a) = δ_Γ(c, ω_e)  if (x, a) is an event\n           = c              otherwise',
-     e:`e = ( ${fmtPos(evStep.x)}, collect, ${fmtPos(evStep.x)}, ${evStep.ev} )<br>pre: ${evStep.op.pre.join(', ')}<br>effect: ${evStep.op.add.filter(x=>!evStep.op.pre.includes(x)).join(', ')}`},
-    {k:'4 · observation',t:'ψ: partial and truthful',n:['c0','x0','p0','c1','x1','p1'],a:['cp0','xp0','cp1','xp1'],
-     d:'At every step the agent receives ψ = Φ(c, x) without choosing to observe: the content of the points within 2 cells and the inventory. ψ is part of c: it never lies.',
+     e:`x = ${fmtPos(sA.x)}, a = ${aSym}, x′ = ${fmtPos(sB.x)}<br>grade 13 × 13; o agente não conhece T_X e guarda as transições no buffer H`},
+    {k:'3 · eventos',t:'Só eventos mudam c',n:['c0','c1','x0','a','ev'],a:['cc','xc','ac'],
+     d:'Um evento liga uma ação de baixo nível num lugar a um operador. Coletar num ponto, ou fabricar e descartar na oficina, disparam operadores; andar nunca muda c.',
+     f:'T_S(c, x, a) = δ_Γ(c, ω_e)  se (x, a) é evento\n           = c              senão',
+     e:`e = ( ${fmtPos(evStep.x)}, collect, ${fmtPos(evStep.x)}, ${evStep.ev} )<br>pré: ${evStep.op.pre.join(', ')}<br>efeito: ${evStep.op.add.filter(x=>!evStep.op.pre.includes(x)).join(', ')}`},
+    {k:'4 · observação',t:'ψ: parcial e verdadeira',n:['c0','x0','p0','c1','x1','p1'],a:['cp0','xp0','cp1','xp1'],
+     d:'A cada passo o agente recebe ψ = Φ(c, x) sem escolher observar: o conteúdo dos pontos a até 2 células e a carga. ψ é parte de c: nunca mente.',
      f:'ψₜ = Φ(cₜ, xₜ) ⊆ cₜ',
-     e:`at ${fmtPos(sA.x)} it sees ${Object.keys(MAP.p0).length} points; at ${fmtPos(sB.x)} it sees ${Object.keys(MAP.p1).length}.<br>new: ${newSeen}`},
-    {k:'5 · knowledge and rules',t:'Π: I know, I see, I record',n:['P0','P1','p1','del'],a:['Pd','dP','pd'],
-     d:'The agent keeps a partial theory Π. After every step it applies the rules of Υ that match what it knows and what it sees.',
+     e:`em ${fmtPos(sA.x)} vê ${Object.keys(MAP.p0).length} pontos; em ${fmtPos(sB.x)} vê ${Object.keys(MAP.p1).length}.<br>novo: ${newSeen}`},
+    {k:'5 · base e regras',t:'Π: sei, vejo, anoto',n:['P0','P1','p1','del'],a:['Pd','dP','pd'],
+     d:'O agente guarda uma teoria parcial Π. Depois de cada passo aplica as regras de Υ que casam com o que sabe e o que vê.',
      f:'ρ = (Γ_kb, Γ_obs, Γ_new)\nΠₜ₊₁ = Δ(Πₜ, ψₜ₊₁, Υ)',
-     e:`copy: I see has(p, t) → I record has(p, t)<br>exactly-one / exclusion: implemented, but in this run they never added anything<br>Π knew ${Object.keys(MAP.P0).length} points; now it knows ${Object.keys(MAP.P1).length}`},
-    {k:'6 · planning',t:'Search over (x, Π)',n:['P0','x0','plan','a'],a:['Pp','pa'],
-     d:'The search chains events applicable in Π; for each one it finds, in the buffer H, a route to the event location. With no plan, the agent explores by the least-used (x, a) pair.',
-     f:'ξ = (x, Π)  →  ξ′ = (x′_e, δ_Γ(Π, ω_e))\ngoal: Γ_G ⊆ Π',
-     e:`goal: iron pickaxe<br>plan: ${pl.segments.map(sg=>(sg.moves?sg.moves+' moves → ':'')+evName(sg.event)).join(' → ')}`},
-    {k:'7 · many environments',t:'One domain, many θ',n:['c0','c1','x0','x1'],a:[],
-     d:'Each seed generates other point contents, with the same physics, the same recipes and the same rules. Operators and rules transfer; Π and the buffer H do not.',
+     e:`cópia: vejo has(p, t) → anoto has(p, t)<br>exatamente um / exclusão: implementadas, mas nesta execução nunca acrescentaram nada<br>Π conhecia ${Object.keys(MAP.P0).length} pontos; passa a conhecer ${Object.keys(MAP.P1).length}`},
+    {k:'6 · planejamento',t:'Buscar sobre (x, Π)',n:['P0','x0','plan','a'],a:['Pp','pa'],
+     d:'A busca encadeia eventos aplicáveis em Π; para cada um, acha no buffer H uma rota até o lugar do evento. Sem plano, o agente explora.',
+     f:'ξ = (x, Π)  →  ξ′ = (x′_e, δ_Γ(Π, ω_e))\nmeta: Γ_G ⊆ Π',
+     e:`meta: iron pickaxe<br>plano: ${pl.segments.map(sg=>(sg.moves?sg.moves+' mov. → ':'')+evName(sg.event)).join(' → ')}`},
+    {k:'7 · muitos ambientes',t:'Um domínio, muitos θ',n:['c0','c1','x0','x1'],a:[],
+     d:'Cada semente gera outro conteúdo dos pontos, com a mesma física, as mesmas receitas e as mesmas regras. Operadores e regras se transferem; Π e o buffer H, não.',
      f:'Env^θ = (C_S, X, A, T_S, T_X, Φ),  θ ∈ Θ',
-     e:'another seed: other resources at each point, the same point layout and the same workshop'}];
+     e:'outra semente: outros recursos em cada ponto, mesmo mapa de pontos e mesma oficina'}];
   let k=0, G;
   function mini(g,cx,y,spec,s){ const ox=cx-2*s;
     for(let p=0;p<16;p++){ const [pi,pj]=PTS[p]; const gi=ROWS.indexOf(pi), gj=COLS.indexOf(pj);
@@ -786,7 +805,7 @@ const litS=(p,o)=>o==='empty'?`empty(${p})`:`has(${p}, ${o})`;
     G.pulse.replaceChildren();
     if(st.a!=='all'&&!matchMedia('(prefers-reduced-motion: reduce)').matches) st.a.forEach(id=>{ const c=elS('circle',{r:5,style:'fill:var(--fg)'},G.pulse); const am=elS('animateMotion',{dur:'1.5s',repeatCount:'indefinite'},c); elS('mpath',{href:'#fwp-'+id},am); });
     document.getElementById('fw-k').textContent=st.k; document.getElementById('fw-t').textContent=st.t; document.getElementById('fw-d').textContent=st.d;
-    document.getElementById('fw-f').textContent=st.f; document.getElementById('fw-e').innerHTML='<div class="k" style="margin-bottom:4px">in Forja</div>'+st.e;
+    document.getElementById('fw-f').textContent=st.f; document.getElementById('fw-e').innerHTML='<div class="k" style="margin-bottom:4px">no Forja</div>'+st.e;
     document.getElementById('fw-pos').textContent=(k+1)+' / '+S.length; document.getElementById('fw-p').disabled=k===0; document.getElementById('fw-n').disabled=k===S.length-1; }
   document.getElementById('fw-p').onclick=()=>{ if(k>0) go(k-1); }; document.getElementById('fw-n').onclick=()=>{ if(k<S.length-1) go(k+1); };
   build();
@@ -812,13 +831,13 @@ flow('p-e1',[
   '9 size/regime configurations × 5 seeds × 2 searches = 90 searches.');
 flow('p-e2',[
   {n:'1 · WORLDS',t:'Generate 10 worlds',lines:['13 × 13 grid, 16 points','seeds 0 to 9','point contents sampled,','with at least 1 source of','every resource']},
-  {n:'2 · GOALS',t:'Same sequence of 15 goals',cls:'box-acc',lines:['for every world and alternative:','stone pickaxe, furnace, stone p.,','bridge, furnace, stone p., stone p.,','bridge, lantern, lantern, furnace,','furnace, stone p., iron p., iron p.']},
+  {n:'2 · GOALS',t:'Same sequence of 15 goals',cls:'box-acc',lines:['for every world and alternative:','stone pickaxe, furnace, stone p.,','ladder, furnace, stone p., stone p.,','ladder, lantern, lantern, furnace,','furnace, stone p., iron p., iron p.']},
   {n:'3 · EXECUTION',t:'Run the agent loop',cls:'box-h',lines:['each alternative, each world:','observe → update Π →','plan or explore → act','goal met → item delivered','limit: 30,000 steps']},
   {n:'4 · MEASURES',t:'Per goal',lines:['steps (exploring + plan)','plan searches made','nodes generated, search time','mean over the 10 worlds','1st goal vs goals 6 to 15']}],
   '6 alternatives × 10 worlds × 15 goals. Every alternative met all 15 goals in every world. The map (T_X) is unknown.');
 flow('p-e3',[
   {n:'1 · WORLDS',t:'Generate worlds',lines:['13 × 13 grid, map known','k ∈ {6, 8, 10, 12, 16} points','5 seeds per k','at least 1 source of','every resource']},
-  {n:'2 · GOALS',t:'One goal, from the start',cls:'box-acc',lines:['stone pickaxe, iron pickaxe,','furnace, bridge, lantern','= 25 instances per k']},
+  {n:'2 · GOALS',t:'One goal, from the start',cls:'box-acc',lines:['stone pickaxe, iron pickaxe,','furnace, ladder, lantern','= 25 instances per k']},
   {n:'3 · METHODS',t:'Solve each instance',cls:'box-h',lines:['contingent: optimal and any','  (with the guarantee, 20 s limit)','contingent without guarantee','ours: count and directed','oracle']},
   {n:'4 · MEASURES',t:'Compare',lines:['does a plan exist? solved in time?','nodes generated, belief states','policy size (OR nodes)','steps in the real world','planning time']}],
   '5 values of k × 5 seeds × 5 goals = 125 instances per method.');
@@ -939,8 +958,8 @@ function lineChartLin(svg,cfg){ const W=520,H=340,l=50,r=16,tp=44,b=50,xs=cfg.xs
     inv.forEach((tx,i)=>{ s+=`<text x="${x+bw/2}" y="${y+46+i*15}" text-anchor="middle" font-size="11" class="t-muted t-mono">${tx}</text>`; });
     x+=bw; });
   svg.setAttribute('viewBox',`0 0 ${Math.max(1120,x+20)} 260`); svg.innerHTML=s;
-  document.getElementById('hiercount').innerHTML=`In this plan: <b>${pl.hier.expanded.toLocaleString('en-US')}</b> nodes expanded, <b>${pl.hier.generated.toLocaleString('en-US')}</b> generated.`;
-  document.getElementById('flatcount').innerHTML=`From the same state: <b>${pl.flat.expanded.toLocaleString('en-US')}</b> nodes expanded, <b>${pl.flat.generated.toLocaleString('en-US')}</b> generated. Same cost: ${pl.flat.cost} steps.`;
+  document.getElementById('hiercount').innerHTML=`Neste plano: <b>${pl.hier.expanded.toLocaleString('pt-BR')}</b> nós expandidos, <b>${pl.hier.generated.toLocaleString('pt-BR')}</b> gerados.`;
+  document.getElementById('flatcount').innerHTML=`No mesmo estado: <b>${pl.flat.expanded.toLocaleString('pt-BR')}</b> nós expandidos, <b>${pl.flat.generated.toLocaleString('pt-BR')}</b> gerados. Mesmo custo: ${pl.flat.cost} passos.`;
 })();
 // nodes generated per plan
 (function(){
@@ -954,6 +973,22 @@ function lineChartLin(svg,cfg){ const W=520,H=340,l=50,r=16,tp=44,b=50,xs=cfg.xs
   s+=`<rect x="${W-250}" y="16" width="12" height="12" style="fill:var(--hier)"/><text x="${W-232}" y="27" font-size="12">hierarchical (ours)</text><rect x="${W-110}" y="16" width="12" height="12" style="fill:var(--flat)"/><text x="${W-92}" y="27" font-size="12">flat</text>`;
   svg.innerHTML=s;
 })();
+
+// agent loop (Algorithm 5)
+(function(){ const sv=document.getElementById('loopfig'); let h='';
+  h+=`<defs><marker id="lpa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs>`;
+  const B=(x,y,w,t,sub,cls)=>`<rect class="${cls||'box'}" x="${x}" y="${y}" width="${w}" height="58" rx="10"/><text x="${x+w/2}" y="${y+25}" text-anchor="middle" font-size="13.5" font-weight="600">${t}</text><text x="${x+w/2}" y="${y+44}" text-anchor="middle" font-size="11" class="t-muted">${sub}</text>`;
+  const A=(d,lab,lx,ly)=>`<path class="ln" d="${d}" marker-end="url(#lpa)"/>`+(lab?`<text x="${lx}" y="${ly}" font-size="11.5" font-weight="600" class="t-muted">${lab}</text>`:'');
+  h+=B(20,96,170,'observe ψ = Φ(c, x)','points within 2 cells + inventory');
+  h+=B(230,96,170,'update Π with Υ','and record the move in H');
+  h+=B(440,96,210,'plan over (x, Π, H)?','hierarchical search to Γ_G','box-acc');
+  h+=B(720,20,220,'execute the plan','to the end, no replanning','box-h');
+  h+=B(720,172,220,'explore one step','count · directed · random');
+  h+=B(980,96,120,'act','one low-level action');
+  h+=A('M190,125 H226')+A('M400,125 H436')+A('M650,112 C690,112 690,49 716,49','yes',672,66)+A('M650,138 C690,138 690,201 716,201','no',676,196);
+  h+=A('M940,49 C965,49 965,112 976,112')+A('M940,201 C965,201 965,138 976,138');
+  h+=`<path class="ln" d="M1040,154 V250 H105 V158" marker-end="url(#lpa)"/><text x="560" y="272" text-anchor="middle" font-size="11.5" class="t-muted">next step · when the goal is met, the next goal arrives and Π and H are kept</text>`;
+  sv.innerHTML=h; })();
 // flat grid drawing
 const fg=document.getElementById('flatgrid');
 for(let i=0;i<7;i++) for(let j=0;j<11;j++){ const cx=318+j*20.5, cy=68+i*20.5;
@@ -975,25 +1010,23 @@ lineChart(document.getElementById('e1'),{title:'E1 · nodes generated to plan',x
   {name:'flat, points ∝ area',c:'--flat',dash:true,dy:20,x:[13,19,25,31],y:[45441,35460,66860,113626]},
   {name:'ours, points ∝ area',c:'--hier',dash:true,dy:-10,x:[13,19,25,31],y:[5216,7974,14865,29175]},
   {name:'ours, 16 points',c:'--hier',dy:18,x:[13,19,25,31,37],y:[5216,5026,5030,5067,5043]}]});
-const E2=[['ours (count)',428.9,29.4,'--hier'],['ours, directed',374.8,38.3,'--hier'],['flat',428.9,29.4,'--flat'],['ours, random exploration',440.8,32.8,'--hier'],['ours, no memory',428.9,206.4,'--hier'],['oracle (world known)',22.2,18.9,'--muted']];
+const E2D=JSON.parse(document.getElementById('e2data').textContent);
+const E2LAB={hier:['ours (count)','--hier'],'hier-directed':['ours, directed','--accent'],flat:['flat','--flat'],'random-explore':['ours, random exploration','--other'],'no-memory':['ours, no memory','--flat'],oracle:['oracle (world known)','--muted']};
+const E2=['hier','hier-directed','flat','random-explore','no-memory','oracle'].map(k=>[E2LAB[k][0],E2D[k].first,E2D[k].later,E2LAB[k][1]]);
 (function(){ const svg=document.getElementById('e2'); const rows=E2;
   const W=520,l=180,r=24,tp=70,rowH=42; const X=v=>l+Math.log10(v/10)/Math.log10(60)*(W-l-r);
   let s=`<text x="16" y="26" font-family="var(--display)" font-weight="700" font-size="16">E2 · steps per goal</text><circle cx="22" cy="46" r="5" style="fill:var(--muted)"/><text x="32" y="50" font-size="11.5" class="t-muted">1st goal</text><circle cx="100" cy="46" r="5" style="fill:var(--accent)"/><text x="110" y="50" font-size="11.5" class="t-muted">mean of goals 6 to 15</text>`;
   [10,30,100,300].forEach(v=>{ s+=`<line class="gridl" x1="${X(v)}" x2="${X(v)}" y1="${tp-12}" y2="${tp+rows.length*rowH-16}"/><text x="${X(v)}" y="${tp+rows.length*rowH+2}" text-anchor="middle" font-size="11" class="t-muted t-mono">${v}</text>`; });
   rows.forEach((rw,i)=>{ const y=tp+i*rowH+8; s+=`<text x="${l-12}" y="${y+4}" text-anchor="end" font-size="12" style="fill:var(${rw[3]})" font-weight="600">${rw[0]}</text><line x1="${X(rw[2])}" x2="${X(rw[1])}" y1="${y}" y2="${y}" style="stroke:var(--line);stroke-width:3"/><circle cx="${X(rw[1])}" cy="${y}" r="6" style="fill:var(--muted)"/><circle cx="${X(rw[2])}" cy="${y}" r="6" style="fill:var(--accent)"/><text x="${X(rw[2])}" y="${y-10}" text-anchor="middle" font-size="10.5" class="t-mono">${rw[2]}</text>`;
-    if(Math.abs(rw[1]-rw[2])>3) s+=`<text x="${X(rw[1])}" y="${y-10}" text-anchor="middle" font-size="10.5" class="t-mono t-muted">${rw[1]}</text>`; });
+    if(Math.abs(rw[1]-rw[2])>3){ const near=Math.abs(X(rw[1])-X(rw[2]))<34; s+=`<text x="${X(rw[1])+(near?10:0)}" y="${near?y+4:y-10}" text-anchor="${near?'start':'middle'}" font-size="10.5" class="t-mono t-muted">${rw[1]}</text>`; } });
   s+=`<text x="${(l+W-r)/2}" y="${tp+rows.length*rowH+22}" text-anchor="middle" font-size="12" class="t-muted">steps (log scale)</text>`; svg.innerHTML=s; })();
 // E2 per-goal curve
 (function(){ const svg=document.getElementById('e2b'), W=1120,H=360,l=60,r=190,tp=56,b=58;
-  const goals=['stone p.','furnace','stone p.','bridge','furnace','stone p.','stone p.','bridge','lantern','lantern','furnace','furnace','stone p.','iron p.','iron p.'];
-  const S=[['ours, no memory','--flat',[428.9,166.2,209.1,126.4,146.5,320.9,215.5,93.1,257.5,187.4,158.6,134.8,238,250.1,208.2]],
-    ['ours, random exploration','--other',[440.8,29,34.4,27.8,29,34.4,34.4,27.8,49.3,32.6,25.8,25.8,31.8,33.2,33.2]],
-    ['ours, directed','--accent',[374.8,24.8,33.4,23.2,24.8,33.4,33.4,23.2,136.2,28,19.8,19.8,26.4,31.6,31.6]],
-    ['ours (count) = flat','--hier',[428.9,20.6,25.2,18.4,20.6,25.2,25.2,18.4,78.6,26.2,19,19,24.6,28.9,28.9]],
-    ['oracle','--muted',[22.2,15.2,19,14.2,15.2,19,19,14.2,20.8,20.8,15.2,15.2,19,22.7,22.7]]];
+  const goals=E2D.hier.goals.map(g=>({stone_pickaxe:'stone p.',iron_pickaxe:'iron p.'})[g]||g);
+  const S=[['no-memory','ours, no memory','--flat'],['random-explore','ours, random exploration','--other'],['hier-directed','ours, directed','--accent'],['hier','ours (count) = flat','--hier'],['oracle','oracle','--muted']].map(([k,n,c])=>[n,c,E2D[k].per_goal]);
   const X=i=>l+i*(W-l-r)/14, ymin=10, ymax=600, Y=v=>tp+(1-(Math.log10(v)-1)/(Math.log10(ymax)-1))*(H-tp-b);
   let s=`<text x="16" y="26" font-family="var(--display)" font-weight="700" font-size="16">E2 · steps for each goal of the sequence (mean of 10 worlds, log scale)</text>`;
-  s+=`<text x="16" y="44" font-size="12" class="t-muted">The flat search takes exactly the same steps as ours: it finds the same plans. Goal 9 is the first lantern, which needs routes to coal or fiber.</text>`;
+  s+=`<text x="16" y="44" font-size="12" class="t-muted">The flat search takes exactly the same steps as ours: it finds the same plans. Peaks mark goals that need resources the agent has no route to yet.</text>`;
   [10,30,100,300].forEach(v=>{ s+=`<line class="gridl" x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" class="t-muted t-mono">${v}</text>`; });
   goals.forEach((g,i)=>{ s+=`<text x="${X(i)}" y="${H-b+16}" text-anchor="middle" font-size="11" class="t-mono">${i+1}</text><text x="${X(i)}" y="${H-b+30}" text-anchor="middle" font-size="9.5" class="t-muted">${g}</text>`; });
   s+=`<text x="${(l+W-r)/2}" y="${H-6}" text-anchor="middle" font-size="12" class="t-muted">goal in the sequence</text>`;
@@ -1003,7 +1036,7 @@ const E2=[['ours (count)',428.9,29.4,'--hier'],['ours, directed',374.8,38.3,'--h
   svg.innerHTML=s; })();
 // E2 nodes and time
 (function(){ const svg=document.getElementById('e2c'), W=1120,l=230,r=150,tp=64,rowH=34;
-  const rows=[['flat',6396040,128.5,'--flat'],['ours, no memory',963762,101.7,'--hier'],['ours, directed',894104,76.5,'--hier'],['ours (count)',210954,39.7,'--hier'],['ours, random exploration',55192,6.8,'--hier'],['oracle (world known)',38940,3.8,'--muted']];
+  const rows=['flat','no-memory','hier-directed','hier','random-explore','oracle'].map(k=>[E2LAB[k][0],E2D[k].nodes,E2D[k].plan_s,E2LAB[k][1]]);
   const lo=1e4, hi=1e7, X=v=>l+(Math.log10(v)-4)/(Math.log10(hi)-4)*(W-l-r);
   let s=`<text x="16" y="26" font-family="var(--display)" font-weight="700" font-size="16">E2 · search effort over all 15 goals (median of 10 worlds; log scale)</text><text x="16" y="44" font-size="12" class="t-muted">Bars: nodes generated. Right: total planning time.</text>`;
   [1e4,1e5,1e6,1e7].forEach(v=>{ s+=`<line class="gridl" x1="${X(v)}" x2="${X(v)}" y1="${tp-6}" y2="${tp+rows.length*rowH-6}"/><text x="${X(v)}" y="${tp+rows.length*rowH+10}" text-anchor="middle" font-size="11" class="t-muted t-mono">${v.toLocaleString('en-US')}</text>`; });
@@ -1013,7 +1046,7 @@ const E2=[['ours (count)',428.9,29.4,'--hier'],['ours, directed',374.8,38.3,'--h
 // ---------- Fig. A: map shaded where the agent does not know
 (function(){
   const cv=document.getElementById('kmap'); let kt=firstPlan;
-  const snaps=[['step 1',0],['first plan',firstPlan],['goal 3 starts',starts[2]],['goal 5 starts',starts[4]],['last step',T-1]];
+  const snaps=[['passo 1',0],['primeiro plano',firstPlan],['início da meta 3',starts[2]],['início da meta 5',starts[4]],['último passo',T-1]];
   const box=document.getElementById('kjump');
   snaps.forEach(([l,s])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=l; b.onclick=()=>{ kt=s; drawK(); }; box.appendChild(b); });
   function drawK(){
@@ -1046,7 +1079,7 @@ const E2=[['ours (count)',428.9,29.4,'--hier'],['ours, directed',374.8,38.3,'--h
     ICON.agent(ctx,aj*cs+cs/2,ai*cs+cs*.55,cs*.86,D.steps[kt].e?'explore':'plan');
     let nw=0; for(let i=0;i<N;i++) for(let j=0;j<N;j++) if(walked(i,j)) nw++;
     const nk=pstate[kt].filter(s=>s.includes('V')).length;
-    document.getElementById('kcap').innerHTML=`<b>Step ${kt+1}</b> (goal ${goalIdx[kt]+1}: ${NAMES[D.goals[goalIdx[kt]]]}). The agent has walked <b>${nw}</b> of ${N*N} cells and knows the content of <b>${nk}</b> of ${PTS.length} points. It is ${D.steps[kt].e?'<b>exploring</b>: no plan exists yet with what it knows':'<b>following a plan</b>'}.`;
+    document.getElementById('kcap').innerHTML=`<b>Passo ${kt+1}</b> (meta ${goalIdx[kt]+1}: ${NAMES[D.goals[goalIdx[kt]]]}). O agente já andou por <b>${nw}</b> das ${N*N} células e conhece o conteúdo de <b>${nk}</b> dos ${PTS.length} pontos. Está ${D.steps[kt].e?'<b>explorando</b>: com o que sabe, ainda não há plano':'<b>seguindo um plano</b>'}.`;
     document.querySelectorAll('#kjump button').forEach((b,i)=>b.classList.toggle('primary',snaps[i][1]===kt));
   }
   window.drawK=drawK; drawK();
@@ -1054,10 +1087,10 @@ const E2=[['ours (count)',428.9,29.4,'--hier'],['ours, directed',374.8,38.3,'--h
 
 // ---------- Fig. B: build paths
 (function(){
-  const RAWS=['wood','fiber','stone','clay','iron','coal'], INTS=['plank','rope','brick','ingot'], GOALS=['bridge','stone_pickaxe','furnace','iron_pickaxe','lantern'];
+  const RAWS=['wood','fiber','stone','clay','iron','coal'], INTS=['plank','rope','brick','ingot'], GOALS=['ladder','stone_pickaxe','furnace','iron_pickaxe','lantern'];
   const RECS=[['plank','plank',[['wood',1]]],['rope','rope',[['fiber',1]]],['brick_coal','brick',[['clay',1],['coal',1]]],['brick_wood','brick',[['clay',1],['wood',1]]],
     ['ingot_coal','ingot',[['iron',1],['coal',1]]],['ingot_wood','ingot',[['iron',1],['wood',2]]],
-    ['bridge_plank','bridge',[['plank',2]]],['bridge_mixed','bridge',[['plank',1],['rope',1]]],['bridge_rope','bridge',[['rope',2]]],
+    ['ladder_plank','ladder',[['plank',2]]],['ladder_mixed','ladder',[['plank',1],['rope',1]]],['ladder_rope','ladder',[['rope',2]]],
     ['stone_pickaxe_plank','stone_pickaxe',[['stone',1],['plank',1]]],['stone_pickaxe_rope','stone_pickaxe',[['stone',1],['rope',1]]],
     ['furnace_stone','furnace',[['stone',2]]],['furnace_mixed','furnace',[['stone',1],['brick',1]]],['furnace_brick','furnace',[['brick',2]]],
     ['iron_pickaxe_plank','iron_pickaxe',[['ingot',1],['plank',1]]],['iron_pickaxe_rope','iron_pickaxe',[['ingot',1],['rope',1]]],
@@ -1079,7 +1112,7 @@ const E2=[['ours (count)',428.9,29.4,'--hier'],['ours, directed',374.8,38.3,'--h
   const svg=document.getElementById('bp'), cards=document.getElementById('bpcards');
   const OY=96, POS={wood:[90,0],fiber:[90,90],stone:[90,180],clay:[90,290],iron:[90,390],coal:[90,500],
     plank:[490,10],rope:[490,100],brick:[490,300],ingot:[490,400],
-    bridge:[960,20],stone_pickaxe:[960,135],furnace:[960,255],iron_pickaxe:[960,385],lantern:[960,500]};
+    ladder:[960,20],stone_pickaxe:[960,135],furnace:[960,255],iron_pickaxe:[960,385],lantern:[960,500]};
   const colOf=i=>RAWS.includes(i)?`var(--${i})`:'var(--hier)';
   function build(){
     const cache={}; const url=k=>{ if(cache[k]) return cache[k]; const c=document.createElement('canvas'); c.width=c.height=96; const x=c.getContext('2d'); ICON[k](x,48,50,84); return cache[k]=c.toDataURL(); };

@@ -17,7 +17,7 @@ from forja.base.planner import apply_op, applicable, goal_item, search  # noqa: 
 P = Params(size=13)
 OPS = build_operators(P)
 SEED = 3
-GOALS = ["stone_pickaxe", "bridge", "iron_pickaxe", "furnace", "lantern", "bridge"]
+GOALS = ["stone_pickaxe", "ladder", "iron_pickaxe", "furnace", "lantern", "ladder"]
 OPT = [o or "empty" for o in OPTIONS]
 
 

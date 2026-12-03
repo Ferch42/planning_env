@@ -24,7 +24,7 @@ from typing import Dict, FrozenSet, List, Optional, Tuple
 
 RESOURCES = ("wood", "stone", "iron", "coal", "clay", "fiber")
 INTERMEDIATES = ("plank", "rope", "brick", "ingot")
-GOAL_ITEMS = ("stone_pickaxe", "iron_pickaxe", "furnace", "bridge", "lantern")
+GOAL_ITEMS = ("stone_pickaxe", "iron_pickaxe", "furnace", "ladder", "lantern")
 PRODUCTS = INTERMEDIATES + GOAL_ITEMS                 # everything that is crafted
 ITEMS = RESOURCES + PRODUCTS
 OPTIONS = RESOURCES + (None,)                         # possible content of a point (None = empty)
@@ -60,9 +60,9 @@ RECIPES = (
     Recipe("furnace_stone", "furnace", (("stone", 2),)),
     Recipe("furnace_mixed", "furnace", (("stone", 1), ("brick", 1))),
     Recipe("furnace_brick", "furnace", (("brick", 2),)),
-    Recipe("bridge_plank", "bridge", (("plank", 2),)),
-    Recipe("bridge_mixed", "bridge", (("plank", 1), ("rope", 1))),
-    Recipe("bridge_rope", "bridge", (("rope", 2),)),
+    Recipe("ladder_plank", "ladder", (("plank", 2),)),
+    Recipe("ladder_mixed", "ladder", (("plank", 1), ("rope", 1))),
+    Recipe("ladder_rope", "ladder", (("rope", 2),)),
     Recipe("lantern_rope", "lantern", (("ingot", 1), ("rope", 1))),
     Recipe("lantern_coal", "lantern", (("ingot", 1), ("coal", 1))),
 )
