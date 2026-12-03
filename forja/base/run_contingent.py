@@ -3,7 +3,8 @@
 For each number of points k, seed and goal (one goal, from the start):
   C-ótimo     strong policy with the best worst-case cost (with the generator guarantee)
   C-qualquer  any strong policy, greedy AND/OR DFS (with the guarantee)
-  C-sem       does a strong policy exist without the generator guarantee?
+  (Without the generator guarantee no strong policy exists: the world where every point is
+   empty is consistent with I. This is argued analytically, not searched.)
   proposta / proposta-dirigida   the thesis agent (count / frontier-directed exploration), known map
   k-replanner same search with optimistic assumptions, replans when one is refuted
   oráculo     knows everything
@@ -55,8 +56,6 @@ def run_instance(job):
         out, r = contingent(fn, d0, g, limit, wall)
         out["realized"] = C.execute(r, d0, g, w.content) if r.exists else None
         row[name] = out
-    Cn = ContingentForja(P, guarantee=False)
-    row["C-sem"], _ = contingent(Cn.plan_any, Cn.initial_beliefs(w.content)[0], g, limit, wall)
     for name, kw in (("proposta", dict(know_map=True)),
                      ("proposta-dirigida", dict(know_map=True, explore="directed")),
                      ("k-replanner", dict(know_map=True, mode="kreplan", plan_limit=kre_limit)),
@@ -94,7 +93,7 @@ def main():
             rows.append(row)
             rows.sort(key=lambda r: (r["k"], GOALS.index(r["goal"]), r["seed"]))
             print(f"[{len(rows)}/{len(jobs)} {time.time()-t0:.0f}s]", row["k"], row["goal"], row["seed"],
-                  {m: (row[m]["exists"], row[m]["expanded"], row[m]["seconds"]) for m in ("C-ótimo", "C-qualquer", "C-sem")},
+                  {m: (row[m]["exists"], row[m]["expanded"], row[m]["seconds"]) for m in ("C-ótimo", "C-qualquer")},
                   "ours", row["proposta-dirigida"]["steps"], "kre", row["k-replanner"]["steps"], flush=True)
             with open(a.out, "w") as f:
                 json.dump(dict(meta=meta, rows=rows), f, ensure_ascii=False)

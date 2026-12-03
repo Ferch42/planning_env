@@ -44,6 +44,5 @@ for k, rs in sorted(G.items()):
         out["kre"].setdefault("replans", []).append(round(st.mean(r["k-replanner"]["replans"] for r in rs), 2))
         out["kre"].setdefault("hit_limit", []).append(sum(1 for r in rs if r["k-replanner"]["explore"] > 0))
     out["steps"].setdefault("plan_s", []).append(round(st.mean(r["proposta-dirigida"]["plan_seconds"] for r in rs), 3))
-    out["csem"].append(sum(1 for r in rs if r["C-sem"]["exists"]))
 json.dump(out, open(os.path.join(HERE, "results", "e3_resumo.json"), "w"), ensure_ascii=False, indent=1)
 print(json.dumps(out, ensure_ascii=False))
