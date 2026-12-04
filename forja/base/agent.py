@@ -36,6 +36,7 @@ class GoalRecord:
     plan_seconds: float
     expanded: int
     generated: int = 0         # nós gerados, somando todas as buscas da meta
+    known_points: int = -1     # pontos de coleta com conteúdo conhecido em Π ao cumprir a meta (só registro)
 
 
 @dataclass
@@ -135,7 +136,8 @@ class Agent:
                 x = x2
                 steps += 1
                 g_steps += 1
-            res.records.append(GoalRecord(g, g_steps, g_explore, calls, g_secs, expanded, generated))
+            known = len({q[1] for q in self.pi[0] if q[0] in ("has", "empty")})
+            res.records.append(GoalRecord(g, g_steps, g_explore, calls, g_secs, expanded, generated, known))
             env.deliver(g)
             obs = env.observe()
             if self.memory:

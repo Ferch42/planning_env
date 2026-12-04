@@ -3,8 +3,8 @@
 A  separation: one planning call with full knowledge, hierarchical vs flat. Same plan cost, fewer nodes.
      varies grid size n (N = 6 points) and number of collection points N (n = 13).
 B  single goal, growing number of hidden points N: flat, ours, contingent (optimal strong policy), oracle.
-D  long sequence (20 goals) in the same world: count-based vs directed exploration vs oracle; does the
-     count-based agent converge once knowledge accumulates?
+D  long sequence (20 goals) in the same world: ours (count-based exploration) with and without memory,
+     and the oracle; does ours converge to the oracle as knowledge accumulates?
 C  five goals in sequence in the same world: ours with memory, ours without memory, flat with memory,
      contingent recomputed at every goal from what it already knows.
 
@@ -72,7 +72,8 @@ def run_agent(P, s, goals, **kw):
     t0 = time.time()
     res = Agent(P, seed=s, know_map=True, **kw).run(Env(generate(P, s), build_operators(P)), goals, max_steps=50_000)
     return [dict(goal=r.goal, steps=r.steps, explore=r.explore_steps, calls=r.plan_calls,
-                 expanded=r.expanded, generated=r.generated, plan_seconds=round(r.plan_seconds, 3))
+                 expanded=r.expanded, generated=r.generated, plan_seconds=round(r.plan_seconds, 3),
+                 known_points=r.known_points)
             for r in res.records], res.finished, round(time.time() - t0, 3)
 
 
@@ -157,7 +158,7 @@ def job_D(args):
     goals = [rng.choice(GOAL_ITEMS) for _ in range(D_GOALS)]
     P = Params(size=13, n_points=N)
     row = dict(N=N, seed=s, goals=goals)
-    for name, kw in (("count", dict(mode="hier")), ("directed", dict(mode="hier", explore="directed")),
+    for name, kw in (("ours", dict(mode="hier")), ("ours-no-memory", dict(mode="hier", memory=False)),
                      ("oracle", dict(mode="hier", oracle=True))):
         recs, fin, secs = run_agent(P, s, goals, **kw)
         row[name] = dict(records=recs, finished=fin, seconds=secs)
