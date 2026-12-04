@@ -2,7 +2,9 @@
 
 A  separation: one planning call with full knowledge, hierarchical vs flat. Same plan cost, fewer nodes.
      varies grid size n (N = 6 points) and number of collection points N (n = 13).
-B  single goal, growing number of hidden points N: flat, ours, contingent (optimal strong policy), oracle.
+B  single goal, growing number of hidden points N (2 to 16): flat, ours, contingent (optimal strong
+     policy, run without a node budget up to the largest N it can process), oracle. The world
+     guarantees only the resources of the goal's cheapest recipe tree (GOAL_REQUIRE).
 C  20 goals in sequence in the same world: ours with memory, ours without memory, flat with memory,
      contingent recomputed at every goal from what it already knows, oracle as reference. Records how
      many collection points are known after each goal.
@@ -25,7 +27,7 @@ from multiprocessing import Pool
 
 from .agent import Agent
 from .contingent import IIDX, ContingentForja
-from .domain import GOAL_ITEMS, MOVES, Params, all_props, build_operators, generate, move
+from .domain import GOAL_ITEMS, GOAL_REQUIRE, MOVES, RESOURCES, Params, all_props, build_operators, generate, move
 from .env import Env
 from .planner import goal_item, search
 
@@ -35,7 +37,7 @@ WALL = 4 * 3600.0          # safety net only, reported separately
 MEM_GB = 4.0               # per-process memory cap (safety net; reported as "memory")
 A_SIZES = (13, 19, 25, 31)
 A_NS = (6, 8, 12, 16)
-B_NS = (6, 7, 8, 9)
+B_NS = (2, 3, 4, 5, 6, 7)
 C_N = 6
 
 
@@ -67,20 +69,20 @@ def jobs_A(seeds):
 
 
 # ------------------------------------------------------------------ agents
-def run_agent(P, s, goals, **kw):
+def run_agent(P, s, goals, require=RESOURCES, **kw):
     t0 = time.time()
-    res = Agent(P, seed=s, know_map=True, **kw).run(Env(generate(P, s), build_operators(P)), goals, max_steps=50_000)
+    res = Agent(P, seed=s, know_map=True, **kw).run(Env(generate(P, s, require), build_operators(P)), goals, max_steps=50_000)
     return [dict(goal=r.goal, steps=r.steps, explore=r.explore_steps, calls=r.plan_calls,
                  expanded=r.expanded, generated=r.generated, plan_seconds=round(r.plan_seconds, 3),
                  known_points=r.known_points)
             for r in res.records], res.finished, round(time.time() - t0, 3)
 
 
-def contingent_sequence(P, s, goals):
+def contingent_sequence(P, s, goals, require=RESOURCES):
     """Contingent planner chained over goals: after each goal it keeps its own knowledge,
     position and load, and plans the next goal from there."""
-    w = generate(P, s)
-    C = ContingentForja(P, guarantee=True)
+    w = generate(P, s, require)
+    C = ContingentForja(P, guarantee=True, require=require)
     dom, place, inv = C.initial_beliefs(w.content)[0], None, None
     out = []
     for g in goals:
@@ -105,7 +107,7 @@ def contingent_sequence(P, s, goals):
 
 
 # ------------------------------------------------------------------ B
-B_AGENT_ONLY = (12, 16)    # HKNP and flat only: the contingent planner is out of reach there
+B_AGENT_ONLY = (8, 12, 16)  # HKNP and flat only: the contingent planner is out of reach there
 
 
 def job_B(args):
@@ -114,12 +116,13 @@ def job_B(args):
     resource.setrlimit(resource.RLIMIT_AS, (int(MEM_GB * 2**30), int(MEM_GB * 2**30)))
     sys.setrecursionlimit(1_000_000)
     P = Params(size=13, n_points=N)
-    row = dict(N=N, seed=s, goal=g)
+    req = GOAL_REQUIRE[g]                    # the world guarantees only what the goal needs
+    row = dict(N=N, seed=s, goal=g, require=list(req))
     for name, kw in (("ours", dict(mode="hier")), ("flat", dict(mode="flat")), ("oracle", dict(mode="hier", oracle=True))):
-        recs, fin, secs = run_agent(P, s, [g], **kw)
+        recs, fin, secs = run_agent(P, s, [g], require=req, **kw)
         row[name] = dict(recs[0], finished=fin, seconds=secs)
     if N not in B_AGENT_ONLY:
-        row["contingent"] = contingent_sequence(P, s, [g])[0]
+        row["contingent"] = contingent_sequence(P, s, [g], require=req)[0]
     return row
 
 

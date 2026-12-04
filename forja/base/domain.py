@@ -280,16 +280,22 @@ class World:
         return c
 
 
-def generate(params: Params, seed: int) -> World:
+# Resources of the cheapest recipe tree of each goal item: guaranteeing only these keeps the goal
+# achievable in every world (used to run with fewer collection points than resource types).
+GOAL_REQUIRE = {"ladder": ("wood",), "furnace": ("stone",), "stone_pickaxe": ("stone", "wood"),
+                "iron_pickaxe": ("iron", "wood"), "lantern": ("iron", "coal")}
+
+
+def generate(params: Params, seed: int, require=RESOURCES) -> World:
     """Samples the content of every point uniformly, guaranteeing at least one source of
-    each resource (generator guarantee). Requires at least len(RESOURCES) points."""
+    each resource in `require` (generator guarantee; default: every resource)."""
     rng = random.Random(seed)
     n = len(points(params))
-    if n < len(RESOURCES):
-        raise ValueError(f"need at least {len(RESOURCES)} points to place every resource")
+    if n < len(require):
+        raise ValueError(f"need at least {len(require)} points to place every required resource")
     while True:
         content = [rng.choice(OPTIONS) for _ in range(n)]
-        if all(t in content for t in RESOURCES):
+        if all(t in content for t in require):
             return World(params, seed, content)
 
 

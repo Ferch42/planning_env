@@ -85,9 +85,10 @@ class CPlanResult:
 
 
 class ContingentForja:
-    def __init__(self, params: Params, guarantee: bool = True):
+    def __init__(self, params: Params, guarantee: bool = True, require=RESOURCES):
         self.P = params
         self.guarantee = guarantee
+        self.require = tuple(require)        # resources the generator guarantees
         self.pts = points(params)
         self.ws = workshop(params)
         self.places = self.pts + [self.ws]
@@ -108,7 +109,7 @@ class ContingentForja:
             return False
         if not self.guarantee:
             return True
-        cand = [[p for p in range(self.n) if dom[p] >> RIDX[r] & 1] for r in RESOURCES]
+        cand = [[p for p in range(self.n) if dom[p] >> RIDX[r] & 1] for r in self.require]
         used = set()
 
         def match(k):
@@ -159,7 +160,7 @@ class ContingentForja:
         # recursos garantidos em todo mundo consistente: os já vistos e, com a garantia, todos
         avail = set(held)
         for t in RESOURCES:
-            if self.guarantee or any(dom[p] == 1 << RIDX[t] for p in range(self.n)):
+            if (self.guarantee and t in self.require) or any(dom[p] == 1 << RIDX[t] for p in range(self.n)):
                 avail.add(t)
         if not self._achievable(goal, avail):
             return INF                                   # beco sem saída: não há plano forte
