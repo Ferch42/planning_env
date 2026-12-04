@@ -3,6 +3,8 @@
 A  separation: one planning call with full knowledge, hierarchical vs flat. Same plan cost, fewer nodes.
      varies grid size n (N = 6 points) and number of collection points N (n = 13).
 B  single goal, growing number of hidden points N: flat, ours, contingent (optimal strong policy), oracle.
+D  long sequence (20 goals) in the same world: count-based vs directed exploration vs oracle; does the
+     count-based agent converge once knowledge accumulates?
 C  five goals in sequence in the same world: ours with memory, ours without memory, flat with memory,
      contingent recomputed at every goal from what it already knows.
 
@@ -144,15 +146,38 @@ def jobs_C(seeds):
     return [(o, s) for o in range(C_ORDERS) for s in range(seeds)]
 
 
+# ------------------------------------------------------------------ D
+D_NS = (6, 10)
+D_GOALS = 20
+
+
+def job_D(args):
+    N, s = args
+    rng = random.Random(1000 + s)
+    goals = [rng.choice(GOAL_ITEMS) for _ in range(D_GOALS)]
+    P = Params(size=13, n_points=N)
+    row = dict(N=N, seed=s, goals=goals)
+    for name, kw in (("count", dict(mode="hier")), ("directed", dict(mode="hier", explore="directed")),
+                     ("oracle", dict(mode="hier", oracle=True))):
+        recs, fin, secs = run_agent(P, s, goals, **kw)
+        row[name] = dict(records=recs, finished=fin, seconds=secs)
+    return row
+
+
+def jobs_D(seeds):
+    return [(N, s) for N in D_NS for s in range(seeds)]
+
+
 # ------------------------------------------------------------------ main
 EXPS = {"A": (job_A, jobs_A, ("size", "N", "seed", "goal")),
         "B": (job_B, jobs_B, ("N", "seed", "goal")),
-        "C": (job_C, jobs_C, ("order", "seed"))}
+        "C": (job_C, jobs_C, ("order", "seed")),
+        "D": (job_D, jobs_D, ("N", "seed"))}
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("exp", choices=list(EXPS))
+    ap.add_argument("exp", choices=["A", "B", "C", "D"])
     ap.add_argument("--seeds", type=int, default=10)
     ap.add_argument("--procs", type=int, default=4)
     ap.add_argument("--resume", action="store_true")
