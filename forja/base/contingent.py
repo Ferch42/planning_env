@@ -226,10 +226,11 @@ class ContingentForja:
         return [(place, tuple(inv), dom)]
 
     # ---- AND/OR com aprofundamento iterativo no custo (política forte ótima no pior caso)
-    def plan(self, dom0, goal, limit=500_000, timeout=60.0) -> CPlanResult:
+    def plan(self, dom0, goal, limit=500_000, timeout=60.0, place=None, inv=None) -> CPlanResult:
+        """place/inv: start state (default: the start cell, empty load). Used to chain goals."""
         t0 = time.time()
-        inv0 = tuple([0] * len(ITEMS))
-        root = (None, inv0, dom0)
+        inv0 = tuple(inv) if inv is not None else tuple([0] * len(ITEMS))
+        root = (place, inv0, dom0)
         solved: Dict = {}
         lb: Dict = {}
         best_act: Dict = {}
@@ -379,8 +380,12 @@ class ContingentForja:
 
     # ---- executa a política no mundo real
     def execute(self, res: CPlanResult, dom0, goal, content) -> int:
-        inv = tuple([0] * len(ITEMS))
-        s, steps = (None, inv, dom0), 0
+        return self.execute_state(res, dom0, goal, content)[0]
+
+    def execute_state(self, res: CPlanResult, dom0, goal, content, place=None, inv=None):
+        """Runs the policy in the real world; returns (steps, final state (place, inv, dom))."""
+        inv = tuple(inv) if inv is not None else tuple([0] * len(ITEMS))
+        s, steps = (place, inv, dom0), 0
         real = [1 << OPTIONS.index(o) for o in content]
         while s[1][IIDX[goal]] == 0:
             a = res.policy[s]
@@ -391,4 +396,4 @@ class ContingentForja:
                 kids = [k for k in kids if all(k[2][p] == real[p] for p in vis)]
             assert len(kids) == 1
             s = kids[0]
-        return steps
+        return steps, s
