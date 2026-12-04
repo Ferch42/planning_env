@@ -161,6 +161,7 @@ EXPS = {"A": (job_A, jobs_A, ("size", "N", "seed", "goal")),
 
 
 def main():
+    global LIMIT
     ap = argparse.ArgumentParser()
     ap.add_argument("exp", choices=list(EXPS))
     ap.add_argument("--seeds", type=int, default=10)
@@ -170,7 +171,6 @@ def main():
     ap.add_argument("--ns", type=str, default="", help="B only: comma-separated N values to run")
     ap.add_argument("--seed-list", type=str, default="", help="comma-separated seeds (default: range(--seeds))")
     a = ap.parse_args()
-    global LIMIT
     LIMIT = a.limit
     job, mk, key = EXPS[a.exp]
     jobs = mk(a.seeds)
