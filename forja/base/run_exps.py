@@ -30,11 +30,12 @@ from .env import Env
 from .planner import goal_item, search
 
 HERE = os.path.dirname(__file__)
-LIMIT = 2_000_000          # contingent: max expansions per search
-WALL = 3600.0              # safety net only, reported separately
+LIMIT = 2_000_000          # contingent: max expansions per search (0 = no limit; set by --limit)
+WALL = 4 * 3600.0          # safety net only, reported separately
+MEM_GB = 4.0               # per-process memory cap (safety net; reported as "memory")
 A_SIZES = (13, 19, 25, 31)
 A_NS = (6, 8, 12, 16)
-B_NS = (6, 7, 8, 9, 10)
+B_NS = (6, 7, 8, 9)
 C_N = 6
 
 
@@ -83,11 +84,15 @@ def contingent_sequence(P, s, goals):
     dom, place, inv = C.initial_beliefs(w.content)[0], None, None
     out = []
     for g in goals:
-        r = C.plan(dom, g, limit=LIMIT, timeout=WALL, place=place, inv=inv)
+        try:
+            r = C.plan(dom, g, limit=LIMIT if LIMIT > 0 else 1 << 62, timeout=WALL, place=place, inv=inv)
+        except MemoryError:
+            out.append(dict(goal=g, solved=None, stopped_by="memory", expanded=C._exp, generated=C._gen))
+            break
         rec = dict(goal=g, solved=r.exists, worst=r.cost if r.exists else None, policy=r.policy_nodes,
                    expanded=r.expanded, generated=r.generated, seconds=round(r.seconds, 3))
         if r.exists is None:
-            rec["stopped_by"] = "nodes" if r.expanded > LIMIT else "wall"
+            rec["stopped_by"] = "nodes" if (LIMIT > 0 and r.expanded > LIMIT) else "wall"
         if not r.exists:
             out.append(rec)
             break                                    # cannot continue the sequence
@@ -100,20 +105,26 @@ def contingent_sequence(P, s, goals):
 
 
 # ------------------------------------------------------------------ B
+B_AGENT_ONLY = (12, 16)    # HKNP and flat only: the contingent planner is out of reach there
+
+
 def job_B(args):
     N, s, g = args
+    import resource
+    resource.setrlimit(resource.RLIMIT_AS, (int(MEM_GB * 2**30), int(MEM_GB * 2**30)))
     sys.setrecursionlimit(1_000_000)
     P = Params(size=13, n_points=N)
     row = dict(N=N, seed=s, goal=g)
     for name, kw in (("ours", dict(mode="hier")), ("flat", dict(mode="flat")), ("oracle", dict(mode="hier", oracle=True))):
         recs, fin, secs = run_agent(P, s, [g], **kw)
         row[name] = dict(recs[0], finished=fin, seconds=secs)
-    row["contingent"] = contingent_sequence(P, s, [g])[0]
+    if N not in B_AGENT_ONLY:
+        row["contingent"] = contingent_sequence(P, s, [g])[0]
     return row
 
 
 def jobs_B(seeds):
-    return [(N, s, g) for N in B_NS for s in range(seeds) for g in GOAL_ITEMS]
+    return [(N, s, g) for N in B_NS + B_AGENT_ONLY for s in range(seeds) for g in GOAL_ITEMS]
 
 
 # ------------------------------------------------------------------ C
@@ -155,14 +166,27 @@ def main():
     ap.add_argument("--seeds", type=int, default=10)
     ap.add_argument("--procs", type=int, default=4)
     ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--limit", type=int, default=LIMIT, help="contingent expansions cap; 0 = none")
+    ap.add_argument("--ns", type=str, default="", help="B only: comma-separated N values to run")
+    ap.add_argument("--seed-list", type=str, default="", help="comma-separated seeds (default: range(--seeds))")
     a = ap.parse_args()
+    global LIMIT
+    LIMIT = a.limit
     job, mk, key = EXPS[a.exp]
     jobs = mk(a.seeds)
+    if a.ns:
+        keep = {int(x) for x in a.ns.split(",")}
+        jobs = [j for j in jobs if j[0] in keep]
+    if a.seed_list:
+        keep = {int(x) for x in a.seed_list.split(",")}
+        jobs = [j for j in jobs if j[1 if a.exp != "C" else 0] in keep]
     out = os.path.join(HERE, "results", f"exp{a.exp}.json")
-    meta = dict(exp=a.exp, seeds=a.seeds, limit=LIMIT, map_known=True, exploration="count")
+    meta = dict(exp=a.exp, seeds=a.seeds, limit=LIMIT, mem_gb=MEM_GB, map_known=True, exploration="count")
     rows = []
     if a.resume and os.path.exists(out):
         rows = json.load(open(out))["rows"]
+        # an instance is done unless its contingent search stopped early (it is rerun)
+        rows = [r for r in rows if not (isinstance(r.get("contingent"), dict) and r["contingent"].get("solved") is None)]
         done = {tuple(r[k] for k in key) for r in rows}
         jobs = [j for j in jobs if tuple(j[:len(key)]) not in done]
     total, t0 = len(rows) + len(jobs), time.time()
