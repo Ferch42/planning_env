@@ -107,7 +107,7 @@ def contingent_sequence(P, s, goals, require=RESOURCES):
 
 
 # ------------------------------------------------------------------ B
-B_AGENT_ONLY = (8, 12, 16)  # HKNP and flat only: the contingent planner is out of reach there
+B_AGENT_ONLY = (8,)       # HKNP and flat only: the contingent planner is out of reach there
 
 
 def job_B(args):
