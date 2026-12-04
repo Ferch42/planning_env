@@ -191,52 +191,54 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   <div class="arrow"></div>
   <div class="step core"><div class="lab">Ideia</div><div><p>Tratar cada nível com sua ferramenta. No de cima, planejamento clássico sobre o que se sabe; no de baixo, rotas. A ligação são ações de alto nível ancoradas em lugares. Sem plano, explora; o conhecimento se acumula entre metas.</p><div class="where">Formalização (seção 3) e abordagem (seção 4)</div></div></div>
   <div class="arrow"></div>
-  <div class="step"><div class="lab">Afirmações</div><div><p>Sob a hipótese 1 (independência), o custo cai muito (C1), a perda em passos é pequena (C2) e as metas seguintes ficam baratas (C3). C4 diz que o ganho vem da estrutura de níveis, e não de outra coisa.</p><div class="where">Fim da introdução · seção 3 desta página</div></div></div>
+  <div class="step"><div class="lab">Afirmações</div><div><p>Sob a hipótese 1 (independência), separar os níveis reduz a busca sem mudar o plano (C1); o custo de lidar com o oculto não explode com o número de pontos ocultos, ao contrário de uma política contingente (C2); e, em metas sequenciais, o conhecimento acumulado leva o HKNP ao desempenho do oráculo (C3). C4 diz que o ganho vem da estrutura de níveis.</p><div class="where">Fim da introdução · seção 3 desta página</div></div></div>
   <div class="arrow"></div>
-  <div class="step"><div class="lab">Evidência</div><div><p>Um domínio com essa estrutura (Forja) e três experimentos contra três baselines. A achatada tem a mesma informação, sem níveis. O contingente e o K-replanner tratam o oculto sem explorar os níveis.</p><div class="where">Domínio (seção 5) · Análise experimental (seção 6)</div></div></div>
+  <div class="step"><div class="lab">Evidência</div><div><p>Um domínio com essa estrutura (Forja) e três experimentos, um por afirmação, contra duas alternativas: a busca flat, com a mesma informação e sem níveis, e o contingente, que trata o oculto calculando uma política para todos os casos.</p><div class="where">Domínio (seção 4) · Análise experimental (seção 5)</div></div></div>
 </div>
 
 <h2>3. As afirmações e o que sustenta cada uma</h2>
-<p>O artigo vive ou morre aqui. Cada afirmação traz a evidência que já temos, os gráficos que a sustentam e o que falta para ela aguentar um revisor. Os gráficos estão em inglês, como vão para o artigo.</p>
+<p>O artigo vive ou morre aqui. Cada afirmação traz o experimento que a sustenta, o gráfico e o que ainda falta. Métodos comparados: flat, HKNP (<i>Hierarchical Knowledge and Navigation Planner</i>, exploração por contagem) e contingente; o oráculo é só referência. Mapa conhecido, 10 sementes. Gráficos em inglês, como vão para o artigo.</p>
 <div class="legend"><span><span class="pill ok">sólida</span> aguenta como está</span><span><span class="pill warn">parcial</span> precisa de reforço</span><span><span class="pill bad">fraca</span> falta evidência</span></div>
 <div class="claims">
   <div class="claim">
-    <div class="head"><span class="cid">C1</span><h3>O custo de planejar cresce com as ações de alto nível, não com o produto do estado</h3></div>
+    <div class="head"><span class="cid">C1</span><h3>Separar os níveis reduz a busca sem mudar o plano</h3></div>
     <div class="ev">
-      <div class="evrow"><span class="x">E1</span><span>Contra a busca achatada, com a mesma informação e os mesmos planos: a nossa fica constante quando só a grade cresce.</span></div>
-      <div class="evrow"><span class="x">E2</span><span>Somando 15 metas, uma ordem de grandeza a menos que a achatada.</span></div>
-      <div class="evrow"><span class="x">E3</span><span>O contingente deixa de resolver com mais pontos ocultos; o K-replanner gera de duas a três ordens de grandeza mais nós.</span></div>
+      <div class="evrow"><span class="x">Exp. A</span><span>Uma chamada de planejamento com conhecimento completo: o custo do plano é idêntico ao da flat nas 350 instâncias.</span></div>
+      <div class="evrow"><span class="x">Exp. A</span><span>O HKNP expande cerca de 330 nós em qualquer grade; a flat vai de 12,9 mil (13 × 13) a 30,5 mil (31 × 31). A vantagem sobe de 39× para 94×.</span></div>
+      <div class="evrow"><span class="x">Exp. A</span><span>Com mais pontos numa grade pequena a vantagem cai (18× com N = 16): o ganho é maior quando o espaço de navegação é grande em relação aos pontos de contato.</span></div>
     </div>
     <div><span class="pill ok">sólida</span></div>
-    <div class="gap"><b>Falta:</b> trocar o limite de tempo do contingente por limite de nós, e idealmente comparar com um planejador contingente do estado da arte.</div><div class="figs"><figure><img src="figs/fig3_e1_nodes.png" alt="E1 chart" loading="lazy"><figcaption><b>E1</b> · Com a mesma informação, a busca hierárquica (azul) fica constante quando só a grade cresce; a achatada (vermelha) cresce com a área.</figcaption></figure><figure class="wide"><img src="figs/fig4_e2_effort.png" alt="E2 chart" loading="lazy"><figcaption><b>E2</b> · Nós gerados nas 15 metas (barras) e tempo total (à direita): a achatada gera ~30× mais que a nossa; o K-replanner com mapa, ~80× mais que a nossa com mapa.</figcaption></figure><figure><img src="figs/fig6a_e3_solved.png" alt="E3 chart" loading="lazy"><figcaption><b>E3</b> · Instâncias em que o contingente acha política em 20 s: de 24 de 25 com 6 pontos ocultos para nenhuma com 12.</figcaption></figure><figure class="wide"><img src="figs/fig6b_e3_nodes.png" alt="E3 chart" loading="lazy"><figcaption><b>E3</b> · Nós por meta (escala log): o contingente passa de 1 milhão; o K-replanner sobe até ~870 mil; a nossa fica perto de mil.</figcaption></figure></div>
+    <div class="gap"><b>Falta:</b> a proposição formal que explica a constância do HKNP na grade.</div><div class="figs one"><figure><img src="figs/figA_separation.png" alt="Experiment A chart" loading="lazy"><figcaption><b>Exp. A</b> · Nós expandidos numa chamada de planejamento (mediana, escala log). (a) Crescendo a grade com N = 6: o HKNP fica constante; a flat cresce. (b) Crescendo N na grade 13 × 13.</figcaption></figure></div>
   </div>
   <div class="claim">
-    <div class="head"><span class="cid">C2</span><h3>O preço em passos é pequeno</h3></div>
+    <div class="head"><span class="cid">C2</span><h3>O custo de lidar com o oculto não explode com o número de pontos ocultos</h3></div>
     <div class="ev">
-      <div class="evrow"><span class="x">E3</span><span>Com exploração dirigida, fica perto da política contingente ótima e um pouco atrás do K-replanner.</span></div>
-      <div class="evrow"><span class="x">E3</span><span>Com exploração por contagem (a da qualificação), anda muito mais.</span></div>
+      <div class="evrow"><span class="x">Exp. B</span><span>O contingente, sem limite de nós, multiplica o esforço por 4 a 14 a cada ponto oculto: de 96 nós com N = 2 a 1,8 milhão com N = 7. N = 8 não foi processável.</span></div>
+      <div class="evrow"><span class="x">Exp. B</span><span>O HKNP vai de 46 a 436 nós entre N = 2 e 8; a flat fica de 50 a 80 vezes acima dele.</span></div>
+      <div class="evrow"><span class="x">Exp. B</span><span>Só esforço de planejamento: com uma meta, os passos refletem a política de exploração, discutida em C3.</span></div>
     </div>
-    <div><span class="pill warn">parcial</span></div>
-    <div class="gap"><b>Falta:</b> escolher a exploração dirigida como parte do método (e justificar), mais sementes com intervalo de confiança, e o contingente ótimo só existe para poucos pontos.</div><div class="figs"><figure><img src="figs/fig7b_e3_steps.png" alt="E3 chart" loading="lazy"><figcaption><b>E3</b> · Passos até a meta: a nossa com exploração dirigida (azul) fica pouco acima do K-replanner e da política ótima (só existe em k = 6); o oráculo é o piso.</figcaption></figure><figure class="wide"><img src="figs/fig7_steps_vs_effort.png" alt="E3 chart" loading="lazy"><figcaption><b>E3</b> · Passos × esforço: a nossa à esquerda (barata), o K-replanner embaixo e à direita (anda menos, busca muito mais). É a figura-síntese da troca.</figcaption></figure></div>
+    <div><span class="pill ok">sólida</span></div>
+    <div class="gap"><b>Falta:</b> o contingente é implementação própria (AND/OR); comparar com PO-PRP ou CLG em instâncias pequenas fortalece.</div><div class="figs one"><figure><img src="figs/figB_complexity.png" alt="Experiment B chart" loading="lazy"><figcaption><b>Exp. B</b> · Nós expandidos por instância (mediana, escala log) contra o número de pontos ocultos N. O contingente cruza a flat entre N = 4 e 5 e para em N = 7; o HKNP cresce pouco.</figcaption></figure></div>
   </div>
   <div class="claim">
-    <div class="head"><span class="cid">C3</span><h3>Em metas sequenciais, o conhecimento acumulado amortiza o custo</h3></div>
+    <div class="head"><span class="cid">C3</span><h3>Em metas sequenciais, o conhecimento acumulado leva o HKNP ao desempenho do oráculo</h3></div>
     <div class="ev">
-      <div class="evrow"><span class="x">E2</span><span>Sem memória, cada meta custa quase tanto quanto a primeira; com memória, as metas seguintes ficam perto do oráculo.</span></div>
-      <div class="evrow"><span class="x">E2</span><span>Contra o K-replanner com mapa: a diferença em passos some depois das primeiras metas.</span></div>
+      <div class="evrow"><span class="x">Exp. C</span><span>20 metas no mesmo mundo: o HKNP faz 120 passos na primeira meta (exploração por contagem) e cai a cerca de 27 em 3 a 4 metas, o nível do oráculo e do contingente.</span></div>
+      <div class="evrow"><span class="x">Exp. C</span><span>A causa é o conhecimento: com memória, os pontos conhecidos sobem de 67% para 93%; sem memória ficam em ~60% e os passos continuam em ~120.</span></div>
+      <div class="evrow"><span class="x">Exp. C</span><span>O contingente paga ~100 mil nós na primeira meta e depois cai ao patamar do HKNP (~1 mil).</span></div>
     </div>
-    <div><span class="pill warn">parcial</span></div>
-    <div class="gap"><b>Falta:</b> o contingente em metas sequenciais, grades maiores (na 13×13 o mapa satura cedo) e mundos novos para medir a primeira meta.</div><div class="figs"><figure class="wide"><img src="figs/fig5_e2_steps_per_goal.png" alt="E2 chart" loading="lazy"><figcaption><b>E2</b> · Passos em cada meta da sequência: sem memória (vermelho) fica alto o tempo todo; as demais caem para perto do oráculo depois da 1ª meta. O pico na meta 9 é uma meta que pede recursos ainda sem rota.</figcaption></figure><figure><img src="figs/fig5b_e2_first_vs_later.png" alt="E2 chart" loading="lazy"><figcaption><b>E2</b> · Por alternativa: 1ª meta (cinza) contra a média das metas 6 a 15 (laranja). A distância é o quanto o conhecimento acumulado barateia as metas seguintes.</figcaption></figure></div>
+    <div><span class="pill ok">sólida</span></div>
+    <div class="gap"><b>Falta:</b> nada essencial; mapa desconhecido (memória de rotas) fica como extensão.</div><div class="figs one"><figure><img src="figs/figC_sequence.png" alt="Experiment C chart" loading="lazy"><figcaption><b>Exp. C</b> · Ao longo de 20 metas: (a) passos por meta, (b) nós gerados por meta (escala log), (c) fração de pontos conhecidos. Sem memória, o conhecimento não cresce e os passos não caem.</figcaption></figure></div>
   </div>
   <div class="claim">
     <div class="head"><span class="cid">C4</span><h3>O ganho vem da estrutura de níveis</h3></div>
     <div class="ev">
-      <div class="evrow"><span class="x">teoria</span><span>Proposição: sob a hipótese 1, o problema se separa em dois níveis, e as buscas hierárquica e achatada devolvem planos de mesmo custo.</span></div>
-      <div class="evrow"><span class="x">E1 E2</span><span>A achatada tem a mesma informação e acha os mesmos planos; a diferença de custo só pode vir dos níveis.</span></div>
+      <div class="evrow"><span class="x">teoria</span><span>Proposição: sob a hipótese 1, o problema se separa em dois níveis, e as buscas hierárquica e flat devolvem planos de mesmo custo.</span></div>
+      <div class="evrow"><span class="x">Exp. A</span><span>A flat tem a mesma informação e acha planos de mesmo custo; a diferença de esforço só pode vir dos níveis.</span></div>
       <div class="evrow"><span class="x">—</span><span>Nenhum experimento mostra o que acontece quando a hipótese 1 só vale em parte.</span></div>
     </div>
     <div><span class="pill bad">fraca</span></div>
-    <div class="gap"><b>Falta:</b> enunciar e provar a proposição. A independência é exata no modelo e "quase" no mundo real: discutir um caso em que ela falha (porta trancada cujo estado é oculto) e deixar o acoplamento fraco como trabalho futuro.</div>
+    <div class="gap"><b>Falta:</b> enunciar e provar a proposição. A independência é exata no modelo e aproximada no mundo real; o acoplamento fraco fica como trabalho futuro.</div>
   </div>
 </div>
 
@@ -244,25 +246,25 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <p>Para cada seção do artigo: o que ela precisa fazer o leitor acreditar, os argumentos que tem de articular, a peça central e o estado atual.</p>
 <div class="secs">
   <div class="sec"><div><div class="n">§1</div><h3>Introdução</h3><div class="job">Partir do planejamento clássico, mostrar que o mundo real foge das hipóteses dele, mas tem uma estrutura de níveis aproveitável.</div></div>
-    <div><ul><li>O clássico pressupõe observabilidade completa e um único nível.</li><li>Problemas reais têm níveis; o de cima é parcialmente observável.</li><li>A dinâmica de baixo é quase independente da de cima (exemplos concretos).</li><li>Explorar isso estende o clássico à observabilidade parcial a baixo custo.</li><li>Contribuições e o resultado principal em uma frase.</li></ul><div class="piece">Peça central: Fig. 1, o mapa escurecido onde o agente não sabe.</div></div>
+    <div><ul><li>O clássico pressupõe observabilidade completa e um único nível.</li><li>Problemas reais têm níveis; o de cima é parcialmente observável.</li><li>A dinâmica de baixo é quase independente da de cima (exemplos concretos).</li><li>Parágrafo curto de posicionamento: os dois eixos e o MOB-MOMDP.</li><li>Contribuições e o resultado principal em uma frase.</li></ul><div class="piece">Peça central: Fig. 1, o Forja nos dois níveis e a rede bayesiana.</div></div>
     <div class="st"><span class="pill warn">roteiro</span></div></div>
-  <div class="sec"><div><div class="n">§2</div><h3>Trabalhos relacionados</h3><div class="job">Situar o trabalho na interseção de dois eixos: planejamento em níveis de abstração e planejamento sob observabilidade parcial.</div></div>
-    <div><ul><li>Hierarquia e abstração (ABSTRIPS, HTN, semântica angélica, TAMP): exploram níveis, mas com observabilidade completa.</li><li>Observabilidade parcial (contingente, K-replanner, POMDP): lidam com o oculto, mas sem níveis.</li><li>MOMDP: o modelo mais próximo; somos um caso particular, qualitativo e em níveis.</li><li>Pré-condições de conhecimento vêm do planejamento epistêmico (PKS).</li></ul><div class="piece">Peça central: um diagrama dos dois eixos, com o nosso trabalho na interseção.</div></div>
-    <div class="st"><span class="pill warn">rascunho</span></div></div>
-  <div class="sec"><div><div class="n">§3</div><h3>Formalização</h3><div class="job">Definir o problema em níveis e enunciar a hipótese 1 (independência), da qual tudo depende.</div></div>
-    <div><ul><li>Estado s = (σ, x): x é o nível de navegação (observável); σ, o simbólico (parcialmente observável).</li><li>Hipótese 1 (independência): T<sub>x</sub> não depende de σ; os níveis se tocam só em ações ancoradas.</li><li>Conhecimento Π = (Π⁺, Π⁻), com Π⁺ = {L : KL} e Π⁻ = {L : K¬L} na notação de Palacios &amp; Geffner (o K<sub>0</sub> deles), e sua atualização U(Π, o; R).</li><li>Metas sequenciais e custo total.</li><li>Proposição de separabilidade.</li><li>A formulação contingente equivalente, para comparar tamanhos.</li></ul><div class="piece">Peça central: a proposição e os tamanhos dos espaços.</div></div>
+  <div class="sec"><div><div class="n">§2</div><h3>Formalização</h3><div class="job">Definir o problema em níveis e enunciar a hipótese 1 (independência), da qual tudo depende.</div></div>
+    <div><ul><li>Estado s = (σ, x): x é o nível de navegação (observável); σ, o simbólico (parcialmente observável).</li><li>Hipótese 1: T<sub>x</sub> não depende de σ; os níveis se tocam só em ações de contato.</li><li>Conhecimento Π = (Π⁺, Π⁻), K-literais de Palacios &amp; Geffner, atualizado por U(Π, o; R).</li><li>N: número de pontos de coleta.</li><li>Metas sequenciais; proposição de separabilidade.</li></ul><div class="piece">Peça central: a rede bayesiana dos dois níveis e a tabela de notação.</div></div>
     <div class="st"><span class="pill bad">falta a prova</span></div></div>
-  <div class="sec"><div><div class="n">§4</div><h3>Abordagem hierárquica</h3><div class="job">Mostrar que o método é simples e dizer o que ele garante e o que não garante.</div></div>
-    <div><ul><li>Nível alto: busca sobre o que se sabe.</li><li>Nível baixo: rotas no fator observável.</li><li>Exploração quando não há plano.</li><li>Garantias: ótimo dado o que se sabe; sem limite de pior caso.</li></ul><div class="piece">Peça central: Fig. 2, o laço do agente, e pseudocódigo curto.</div></div>
-    <div class="st"><span class="pill warn">decidir exploração</span></div></div>
-  <div class="sec"><div><div class="n">§5</div><h3>Domínio Forja</h3><div class="job">Mostrar que o domínio exercita o que afirmamos e não foi feito para nos favorecer.</div></div>
-    <div><ul><li>Caminhos alternativos de construção: dá para cumprir metas com o que se sabe.</li><li>Metas em sequência no mesmo mundo.</li><li>Navegação independente do conteúdo.</li></ul><div class="piece">Peça central: Fig. 1b, caminhos de construção.</div></div>
+  <div class="sec"><div><div class="n">§3</div><h3>Abordagem: HKNP</h3><div class="job">Mostrar que o método é simples e dizer o que ele garante e o que não garante.</div></div>
+    <div><ul><li>Nível alto: busca sobre o que se sabe, só nos pontos de contato.</li><li>Nível baixo: rotas no fator observável.</li><li>Exploração por contagem quando não há plano.</li><li>Garantias: ótimo dado o que se sabe; sem limite de pior caso.</li></ul><div class="piece">Peça central: o laço do agente e pseudocódigo curto.</div></div>
+    <div class="st"><span class="pill ok">definido</span></div></div>
+  <div class="sec"><div><div class="n">§4</div><h3>Domínio Forja</h3><div class="job">Mostrar que o domínio exercita o que afirmamos e não foi feito para nos favorecer.</div></div>
+    <div><ul><li>Caminhos alternativos de construção.</li><li>Metas em sequência no mesmo mundo.</li><li>Navegação independente do conteúdo.</li><li>Garantia do gerador: todos os recursos, ou só os da meta (Exp. B).</li></ul><div class="piece">Peça central: o mapa e os caminhos de construção.</div></div>
     <div class="st"><span class="pill ok">pronto</span></div></div>
-  <div class="sec"><div><div class="n">§6</div><h3>Análise experimental</h3><div class="job">Provar C1, C2 e C3, uma subseção por afirmação.</div></div>
-    <div><ul><li>Baselines e a pergunta que cada uma responde.</li><li>C1: figuras de custo (E1, E2, E3).</li><li>C2: passos contra contingente e K-replanner.</li><li>C3: passos por meta e ablação sem memória.</li><li>Ressalvas declaradas.</li></ul><div class="piece">Peça central: Fig. 7, passos × esforço, que resume a troca.</div></div>
-    <div class="st"><span class="pill warn">dados parciais</span></div></div>
+  <div class="sec"><div><div class="n">§5</div><h3>Análise experimental</h3><div class="job">Sustentar C1, C2 e C3, um experimento por afirmação.</div></div>
+    <div><ul><li>Métodos: flat, HKNP, contingente; oráculo como referência.</li><li>Exp. A: separação (Fig. A).</li><li>Exp. B: complexidade contra N (Fig. B).</li><li>Exp. C: 20 metas em sequência e convergência (Fig. C).</li><li>Ressalvas declaradas.</li></ul><div class="piece">Peça central: Fig. B, o contingente cruzando a flat.</div></div>
+    <div class="st"><span class="pill ok">dados completos</span></div></div>
+  <div class="sec"><div><div class="n">§6</div><h3>Trabalhos relacionados</h3><div class="job">Situar o trabalho, já com o vocabulário e os números, na interseção de níveis e observabilidade parcial.</div></div>
+    <div><ul><li>Planejamento hierárquico: explora níveis, com o estado observado.</li><li>Observabilidade parcial (contingente, K-replanner): a representação do conhecimento que adotamos.</li><li>MOB-MOMDP e TAMP em crença: a interseção, em forma probabilística.</li><li>Benchmarks de fabricação.</li></ul><div class="piece">Peça central: o diagrama de dois eixos (página Trabalhos relacionados).</div></div>
+    <div class="st"><span class="pill warn">rascunho</span></div></div>
   <div class="sec"><div><div class="n">§7</div><h3>Discussão e limites</h3><div class="job">Delimitar o escopo antes que o revisor o faça.</div></div>
-    <div><ul><li>A troca central: poucos passos por muito menos busca.</li><li>"Quase independente": o que acontece quando a hipótese 1 só vale em parte (portas, passagens que dependem do estado oculto).</li><li>Mapa desconhecido: suposições otimistas não ajudam.</li><li>Mundo estático, um domínio, sem RL.</li></ul><div class="piece">Peça central: um parágrafo por limite, cada um com o que seria preciso para removê-lo.</div></div>
+    <div><ul><li>A troca: o custo extra em passos é transitório (Exp. C); o custo de planejar não explode (Exp. B).</li><li>"Quase independente": o que acontece quando a hipótese 1 só vale em parte.</li><li>Mundo estático, mapa conhecido, um domínio, sem RL.</li></ul><div class="piece">Peça central: um parágrafo por limite.</div></div>
     <div class="st"><span class="pill warn">roteiro</span></div></div>
 </div>
 
@@ -270,17 +272,15 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <p>As que vieram das revisões do ICAPS e do BRACIS e as que os novos resultados abrem. Cada uma com onde é respondida e se a resposta já existe.</p>
 <div class="cols"><span>Objeção</span><span>Resposta</span><span style="text-align:right">Estado</span></div>
 <div class="objs">
-  <div class="obj"><div class="q">"No mundo real os níveis não são independentes."<span>§3, §7</span></div><div>A hipótese 1 é uma idealização: exata no modelo, aproximada no mundo real. O caso que a quebra (uma porta cujo estado é oculto) é discutido; o acoplamento fraco fica como trabalho futuro.</div><div class="st"><span class="pill warn">escrever</span></div></div>
-  <div class="obj"><div class="q">"Que problemas reais têm essa estrutura?"<span>§1</span></div><div>Robô doméstico que busca objetos, logística de coleta, fabricação: em todos, mover-se não depende do que há em cada lugar. Precisa de dois ou três exemplos concretos, com referência.</div><div class="st"><span class="pill bad">aberta</span></div></div>
-  <div class="obj"><div class="q">"Isso é só um MOMDP."<span>§2, §3</span></div><div>Sim, é um caso particular, qualitativo e em níveis. A contribuição é estender o planejamento clássico explorando os níveis, não o modelo.</div><div class="st"><span class="pill ok">respondida</span></div></div>
-  <div class="obj"><div class="q">"As afirmações são fortes demais."<span>§1, §7 · revisões anteriores</span></div><div>Afirmar a troca (custo × passos) e a condição em que vale, sem dizer que resolve observabilidade parcial.</div><div class="st"><span class="pill ok">respondida</span></div></div>
-  <div class="obj"><div class="q">"O K-replanner anda menos."<span>§6</span></div><div>Anda, e isso é dito. Em troca, busca de duas a três ordens de grandeza maior; em metas sequenciais a diferença some; sem mapa os dois são idênticos.</div><div class="st"><span class="pill ok">respondida</span></div></div>
-  <div class="obj"><div class="q">"O contingente é uma implementação caseira."<span>§6</span></div><div>Hoje não há resposta. Usar um planejador contingente conhecido ou, no mínimo, limite de nós em vez de tempo.</div><div class="st"><span class="pill bad">aberta</span></div></div>
-  <div class="obj"><div class="q">"Na grade 13×13 o mapa satura cedo."<span>§5, §6 · revisor I-R3</span></div><div>Rodar grades de 24 ou mais e mundos novos para a primeira meta.</div><div class="st"><span class="pill bad">aberta</span></div></div>
-  <div class="obj"><div class="q">"Por que não RL com options?"<span>§2, §6 · BRACIS</span></div><div>Implementar como baseline ou justificar a ausência: as metas mudam e RL precisaria reaprender.</div><div class="st"><span class="pill bad">aberta</span></div></div>
-  <div class="obj"><div class="q">"As regras de dedução não fazem nada."<span>§3</span></div><div>Ou apresentar as regras R só como cópia da observação, ou introduzir observação parcial para que elas tenham papel.</div><div class="st"><span class="pill warn">decidir</span></div></div>
-  <div class="obj"><div class="q">"Não há garantia de desempenho."<span>§4</span></div><div>Declarar: ótimo dado o conhecimento, completo em mundo estático e finito, sem limite de pior caso.</div><div class="st"><span class="pill warn">escrever</span></div></div>
-  <div class="obj"><div class="q">"Poucas sementes, um domínio."<span>§6, §7</span></div><div>50 sementes com IC de 95%. O domínio único entra como limite.</div><div class="st"><span class="pill warn">parcial</span></div></div>
+  <div class="obj"><div class="q">"No mundo real os níveis não são independentes."<span>§2, §7</span></div><div>A hipótese 1 é exata no modelo e aproximada no mundo real. O acoplamento fraco fica como trabalho futuro.</div><div class="st"><span class="pill warn">escrever</span></div></div>
+  <div class="obj"><div class="q">"Que problemas reais têm essa estrutura?"<span>§1</span></div><div>Robô doméstico que busca objetos, logística de coleta, fabricação. Precisa de dois ou três exemplos concretos, com referência.</div><div class="st"><span class="pill bad">aberta</span></div></div>
+  <div class="obj"><div class="q">"Isso é só um MOMDP."<span>§6</span></div><div>Um caso particular: MOB-MOMDP determinístico, σ estático, sem prior, resolvido por planejamento com modelo, não por RL. Uma frase de posicionamento.</div><div class="st"><span class="pill ok">respondida</span></div></div>
+  <div class="obj"><div class="q">"O HKNP anda mais que o contingente."<span>§5</span></div><div>Só nas primeiras metas, por causa da exploração por contagem. Em 3 a 4 metas os passos chegam ao nível do oráculo (Exp. C), e o contingente paga ~100 mil nós para andar menos na primeira.</div><div class="st"><span class="pill ok">respondida</span></div></div>
+  <div class="obj"><div class="q">"O contingente foi limitado artificialmente."<span>§5</span></div><div>Não há mais limite de nós: rodou até o maior N processável (7). O que falta é comparar com um planejador conhecido.</div><div class="st"><span class="pill warn">parcial</span></div></div>
+  <div class="obj"><div class="q">"Na grade 13×13 o mapa satura cedo."<span>§5 · revisor I-R3</span></div><div>O Exp. A vai até 31 × 31 e mostra o HKNP constante na grade. Os Exp. B e C seguem em 13 × 13.</div><div class="st"><span class="pill warn">parcial</span></div></div>
+  <div class="obj"><div class="q">"Por que não RL com options?"<span>§6 · BRACIS</span></div><div>Justificar a ausência: as metas mudam e RL precisaria reaprender; o MOB-MOMDP é a referência de RL na interseção.</div><div class="st"><span class="pill warn">escrever</span></div></div>
+  <div class="obj"><div class="q">"Não há garantia de desempenho."<span>§3</span></div><div>Declarar: ótimo dado o conhecimento, completo em mundo estático e finito, sem limite de pior caso.</div><div class="st"><span class="pill warn">escrever</span></div></div>
+  <div class="obj"><div class="q">"Poucas sementes, um domínio."<span>§5, §7</span></div><div>10 sementes por configuração; o domínio único entra como limite.</div><div class="st"><span class="pill warn">parcial</span></div></div>
 </div>
 
 <h2>6. O que falta para fechar o argumento</h2>
@@ -288,16 +288,14 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <div class="todo">
   <div class="tcol"><div class="k">Sem isso o artigo não passa</div><ol>
     <li>Enunciar a hipótese 1 e provar a separação<span>sustenta C4, a ideia central</span></li>
-    <li>Exemplos reais com essa estrutura, com referência<span>sustenta o passo "mundo real" da introdução</span></li>
-    <li>Contingente com limite de nós (ou um planejador conhecido)<span>sustenta C1 contra a objeção da implementação caseira</span></li>
-    <li>Grades maiores e mundos novos<span>responde ao revisor I-R3; sustenta C3</span></li></ol></div>
+    <li>Exemplos reais com essa estrutura, com referência<span>sustenta o passo "mundo real" da introdução</span></li></ol></div>
   <div class="tcol"><div class="k">Fortalece</div><ol>
-    <li>50 sementes com IC de 95%<span>sustenta C2</span></li>
-    <li>Contingente em metas sequenciais<span>completa C3</span></li>
-    <li>Decidir a exploração do método<span>dirigida, se C2 for central</span></li></ol></div>
+    <li>Contingente conhecido (PO-PRP ou CLG) em instâncias pequenas<span>responde à implementação própria</span></li>
+    <li>Intervalos de confiança nas tabelas<span>C1 a C3</span></li>
+    <li>Exp. C com mapa desconhecido<span>mostra a memória de rotas</span></li></ol></div>
   <div class="tcol"><div class="k">Pode ficar como limite</div><ol>
-    <li>RL com options<span>implementar ou justificar a ausência</span></li>
-    <li>Observação parcial e o papel das regras R<span>trabalho futuro, se não entrar</span></li>
+    <li>RL com options<span>justificar a ausência</span></li>
+    <li>Observação parcial e o papel das regras R<span>trabalho futuro</span></li>
     <li>Um segundo domínio<span>trabalho futuro</span></li>
     <li>Acoplamento fraco entre níveis<span>variar quanto o movimento depende do oculto</span></li></ol></div>
 </div>
