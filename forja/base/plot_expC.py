@@ -9,8 +9,8 @@ import matplotlib.pyplot as plt
 HERE = os.path.dirname(__file__)
 data = json.load(open(os.path.join(HERE, "results", "expC.json")))
 d, N = data["rows"], 6
-STY = {"ours": ("#2a5bd7", "-", 2.2, "ours"),
-       "ours-no-memory": ("#d27a1f", "-", 1.6, "ours, knowledge reset each goal"),
+STY = {"ours": ("#2a5bd7", "-", 2.2, "HKNP"),
+       "ours-no-memory": ("#d27a1f", "-", 1.6, "HKNP, knowledge reset each goal"),
        "flat": ("#0f8a8c", ":", 1.8, "flat"),
        "contingent": ("#7a55c9", "-", 1.6, "contingent (re-planned each goal)"),
        "oracle": ("#5b6676", "--", 1.3, "oracle")}
