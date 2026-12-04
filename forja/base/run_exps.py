@@ -3,10 +3,9 @@
 A  separation: one planning call with full knowledge, hierarchical vs flat. Same plan cost, fewer nodes.
      varies grid size n (N = 6 points) and number of collection points N (n = 13).
 B  single goal, growing number of hidden points N: flat, ours, contingent (optimal strong policy), oracle.
-D  long sequence (20 goals) in the same world: ours (count-based exploration) with and without memory,
-     and the oracle; does ours converge to the oracle as knowledge accumulates?
-C  five goals in sequence in the same world: ours with memory, ours without memory, flat with memory,
-     contingent recomputed at every goal from what it already knows.
+C  20 goals in sequence in the same world: ours with memory, ours without memory, flat with memory,
+     contingent recomputed at every goal from what it already knows, oracle as reference. Records how
+     many collection points are known after each goal.
 
 Machine-independent budget: the contingent search may expand at most LIMIT nodes; above that the
 instance counts as unsolved and its node count is a lower bound.
@@ -37,7 +36,6 @@ A_SIZES = (13, 19, 25, 31)
 A_NS = (6, 8, 12, 16)
 B_NS = (6, 7, 8, 9, 10)
 C_N = 6
-C_ORDERS = 3
 
 
 def full_graph(P):
@@ -119,24 +117,22 @@ def jobs_B(seeds):
 
 
 # ------------------------------------------------------------------ C
-def orders():
-    rng = random.Random(7)
-    out = []
-    for _ in range(C_ORDERS):
-        o = list(GOAL_ITEMS)
-        rng.shuffle(o)
-        out.append(o)
-    return out
+C_GOALS = 20
+
+
+def goal_sequence(s):
+    rng = random.Random(1000 + s)
+    return [rng.choice(GOAL_ITEMS) for _ in range(C_GOALS)]
 
 
 def job_C(args):
-    o, s = args
+    (s,) = args
     sys.setrecursionlimit(1_000_000)
-    goals = orders()[o]
+    goals = goal_sequence(s)
     P = Params(size=13, n_points=C_N)
-    row = dict(order=o, goals=goals, seed=s)
+    row = dict(seed=s, goals=goals)
     for name, kw in (("ours", dict(mode="hier")), ("ours-no-memory", dict(mode="hier", memory=False)),
-                     ("flat", dict(mode="flat"))):
+                     ("flat", dict(mode="flat")), ("oracle", dict(mode="hier", oracle=True))):
         recs, fin, secs = run_agent(P, s, goals, **kw)
         row[name] = dict(records=recs, finished=fin, seconds=secs)
     row["contingent"] = dict(records=contingent_sequence(P, s, goals))
@@ -144,41 +140,18 @@ def job_C(args):
 
 
 def jobs_C(seeds):
-    return [(o, s) for o in range(C_ORDERS) for s in range(seeds)]
-
-
-# ------------------------------------------------------------------ D
-D_NS = (6, 10)
-D_GOALS = 20
-
-
-def job_D(args):
-    N, s = args
-    rng = random.Random(1000 + s)
-    goals = [rng.choice(GOAL_ITEMS) for _ in range(D_GOALS)]
-    P = Params(size=13, n_points=N)
-    row = dict(N=N, seed=s, goals=goals)
-    for name, kw in (("ours", dict(mode="hier")), ("ours-no-memory", dict(mode="hier", memory=False)),
-                     ("oracle", dict(mode="hier", oracle=True))):
-        recs, fin, secs = run_agent(P, s, goals, **kw)
-        row[name] = dict(records=recs, finished=fin, seconds=secs)
-    return row
-
-
-def jobs_D(seeds):
-    return [(N, s) for N in D_NS for s in range(seeds)]
+    return [(s,) for s in range(seeds)]
 
 
 # ------------------------------------------------------------------ main
 EXPS = {"A": (job_A, jobs_A, ("size", "N", "seed", "goal")),
         "B": (job_B, jobs_B, ("N", "seed", "goal")),
-        "C": (job_C, jobs_C, ("order", "seed")),
-        "D": (job_D, jobs_D, ("N", "seed"))}
+        "C": (job_C, jobs_C, ("seed",))}
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("exp", choices=["A", "B", "C", "D"])
+    ap.add_argument("exp", choices=list(EXPS))
     ap.add_argument("--seeds", type=int, default=10)
     ap.add_argument("--procs", type=int, default=4)
     ap.add_argument("--resume", action="store_true")
