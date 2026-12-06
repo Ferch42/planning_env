@@ -11,7 +11,7 @@ B  Growing hidden part. One goal per instance, N = 2..8 points. hknp, flat and o
    agent loop; contingent computes one strong policy over the primitive actions (only for the
    N given in --contingent-ns) and executes it.
    The world guarantees only the resources of the goal's cheapest recipe (GOAL_REQUIRE).
-C  Sequence of 20 goals in the same world, N = 4, goals drawn with Random(1000 + seed).
+C  Sequence of 20 goals in the same world, N = 5, goals drawn with Random(1000 + seed).
    hknp, hknp without memory, flat, oracle; contingent re-plans each goal from what it knows.
    The world guarantees the resources of the cheapest recipe of every goal item
    (wood, stone, iron, coal), so every goal of the sequence is achievable.
@@ -42,8 +42,8 @@ WALL = 4 * 3600.0                  # per contingent search
 CONTINGENT_NS = (2, 3, 4)
 
 
-def cap_memory():
-    lim = int(MEM_GB * 2**30)
+def cap_memory(gb=MEM_GB):
+    lim = int(gb * 2**30)
     resource.setrlimit(resource.RLIMIT_AS, (lim, lim))
 
 
@@ -123,7 +123,7 @@ def jobs_B(seeds, args):
 
 
 # ---------------------------------------------------------------- C
-C_N = 4
+C_N = 5
 C_REQUIRE = tuple(sorted({t for g in GOAL_ITEMS for t in GOAL_REQUIRE[g]}))
 
 
@@ -134,6 +134,7 @@ def goal_sequence(s, n=20):
 
 def job_C(args):
     (s,) = args
+    cap_memory(6.0)
     P = Params(size=13, n_points=C_N)
     w = generate(P, s, C_REQUIRE)
     goals = goal_sequence(s)
