@@ -13,8 +13,9 @@ B  Growing hidden part. One goal per instance, N = 2..8 points. hknp, flat and o
 C  Sequence of 20 goals in the same world, 31x31 grid, N = 36 points (several sources of each
    resource, so knowing more keeps paying off). The world is drawn until some goal item is
    achievable; the goals are drawn among the achievable ones (Random(1000 + seed)).
-   hknp, hknp without memory, flat, oracle. No contingent planner: its policy is already optimal
-   in the worst case and does not learn across goals (and it does not fit at this size).
+   hknp against the optimum (the same agent knowing every content from the start). Neither flat
+   (same steps as hknp, only more planning) nor contingent (optimal in the worst case, learns
+   nothing across goals, and does not fit at this size) is run here.
 
 Usage: python -m forja.clean.experiments A|B|B_agents|C [--seeds 10] [--procs 4] [--resume]
        (B_agents: B without the contingent planner, written to expB_agents.json)
@@ -131,8 +132,7 @@ def job_C(args):
     content = generate(P, s)
     goals = goal_sequence(content, 1000 + s, C_GOALS)
     row = dict(seed=s, content=content, goals=goals)
-    for name, kw in (("hknp", dict(planner="hknp")), ("hknp-no-memory", dict(planner="hknp", memory=False)),
-                     ("flat", dict(planner="flat")), ("oracle", dict(planner="hknp", oracle=True))):
+    for name, kw in (("hknp", dict(planner="hknp")), ("optimal", dict(planner="hknp", oracle=True))):
         row[name] = agent(P, content, goals, s, **kw)
     return row
 

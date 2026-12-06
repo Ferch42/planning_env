@@ -108,38 +108,25 @@ def fig_B(rows):
 
 
 def fig_C(rows):
-    """Along the goal sequence: (a) steps relative to the oracle, (b) nodes expanded,
-    (c) points known. (a) is per world and goal: steps of the method / steps of the oracle."""
+    """Along the goal sequence: (a) HKNP steps / optimal steps, per world and goal;
+    (b) fraction of collection points whose content HKNP knows."""
     n = len(rows[0]["goals"])
     xs = list(range(1, n + 1))
     N = len(rows[0]["content"])
-    fig, ax = plt.subplots(1, 3, figsize=(7.2, 2.5))
-    methods = [m for m in ("hknp", "hknp-no-memory", "flat", "contingent", "oracle") if m in rows[0]]
-    for m in methods:
-        recs = [r[m]["records"] for r in rows]
-        orc = [r["oracle"]["records"] for r in rows]
-        per_goal = lambda f: [[rc[i][f] for rc in recs if len(rc) > i and f in rc[i]] for i in range(n)]
-        ratio = [[rc[i]["steps"] / oc[i]["steps"] for rc, oc in zip(recs, orc) if len(rc) > i and "steps" in rc[i]]
-                 for i in range(n)]
-        curve(ax[0], xs, ratio, m)
-        if m != "oracle":
-            eff = per_goal("expanded") if m == "contingent" else \
-                [[rc[i]["expanded"] + rc[i]["nav"] for rc in recs if len(rc) > i] for i in range(n)]
-            curve(ax[1], xs, eff, m)
-        if m in ("hknp", "hknp-no-memory"):
-            curve(ax[2], xs, [[k / N for k in g] for g in per_goal("known")], m)
-    tidy(ax[0], "goal index", "steps / oracle steps", log=False)
-    ax[0].axhline(1, color=STYLE["oracle"][0], lw=1, ls="--")
-    ax[0].set_ylim(0.8, 4)
-    tidy(ax[1], "goal index", "nodes expanded")
-    tidy(ax[2], "goal index", "fraction of points known", log=False)
-    ax[2].set_ylim(0, 1.05)
+    H = [r["hknp"]["records"] for r in rows]
+    O = [r["optimal"]["records"] for r in rows]
+    fig, ax = plt.subplots(1, 2, figsize=(5.2, 2.3))
+    curve(ax[0], xs, [[h[i]["steps"] / o[i]["steps"] for h, o in zip(H, O)] for i in range(n)], "hknp")
+    ax[0].axhline(1, color=STYLE["oracle"][0], lw=1.2, ls="--", label="optimal")
+    curve(ax[1], xs, [[h[i]["known"] / N for h in H] for i in range(n)], "hknp")
+    tidy(ax[0], "goal index", "steps / optimal steps", log=False)
+    tidy(ax[1], "goal index", "fraction of points known", log=False)
+    ax[0].set_ylim(bottom=0.9)
+    ax[1].set_ylim(0, 1.05)
     for a in ax:
         a.set_xticks([1, 5, 10, 15, 20])
-    h, l = ax[1].get_legend_handles_labels()
-    h2, l2 = ax[0].get_legend_handles_labels()
-    fig.legend(h2, l2, loc="lower center", ncol=5, fontsize=7, frameon=False, bbox_to_anchor=(.5, -.06))
-    fig.tight_layout(rect=(0, .06, 1, 1))
+    ax[0].legend(fontsize=7, frameon=False)
+    fig.tight_layout()
     save(fig, "figC")
 
 
