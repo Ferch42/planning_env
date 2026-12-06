@@ -114,7 +114,7 @@ def fig_C(rows):
     xs = list(range(1, n + 1))
     N = len(rows[0]["content"])
     fig, ax = plt.subplots(1, 3, figsize=(7.2, 2.5))
-    methods = ("hknp", "hknp-no-memory", "flat", "contingent", "oracle")
+    methods = [m for m in ("hknp", "hknp-no-memory", "flat", "contingent", "oracle") if m in rows[0]]
     for m in methods:
         recs = [r[m]["records"] for r in rows]
         orc = [r["oracle"]["records"] for r in rows]

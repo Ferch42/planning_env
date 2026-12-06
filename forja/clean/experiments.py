@@ -10,9 +10,11 @@ A  Separation. Content of every point known; ONE planning call from the start, e
 B  Growing hidden part. One goal per instance, N = 2..8 points. hknp, flat and oracle run the
    agent loop; contingent computes one strong policy (only for the N in --contingent-ns) and
    executes it. The contingent planner is told that the goal is achievable.
-C  Sequence of 20 goals in the same world, N = 6. The world is drawn until some goal item is
+C  Sequence of 20 goals in the same world, 31x31 grid, N = 36 points (several sources of each
+   resource, so knowing more keeps paying off). The world is drawn until some goal item is
    achievable; the goals are drawn among the achievable ones (Random(1000 + seed)).
-   hknp, hknp without memory, flat, oracle; contingent re-plans each goal from what it knows.
+   hknp, hknp without memory, flat, oracle. No contingent planner: its policy is already optimal
+   in the worst case and does not learn across goals (and it does not fit at this size).
 
 Usage: python -m forja.clean.experiments A|B|B_agents|C [--seeds 10] [--procs 4] [--resume]
        (B_agents: B without the contingent planner, written to expB_agents.json)
@@ -37,7 +39,7 @@ HERE = os.path.dirname(__file__)
 MEM_GB = 6.0                       # per-process memory cap
 WALL = 4 * 3600.0                  # per contingent search
 CONTINGENT_NS = (2, 3, 4, 5, 6)
-C_N, C_GOALS = 6, 20
+C_SIZE, C_N, C_GOALS = 31, 36, 20
 
 
 def cap_memory(gb=MEM_GB):
@@ -125,14 +127,13 @@ def jobs_B(seeds, args):
 def job_C(args):
     (s,) = args
     cap_memory()
-    P = Params(size=13, n_points=C_N)
+    P = Params(size=C_SIZE, n_points=C_N)
     content = generate(P, s)
     goals = goal_sequence(content, 1000 + s, C_GOALS)
     row = dict(seed=s, content=content, goals=goals)
     for name, kw in (("hknp", dict(planner="hknp")), ("hknp-no-memory", dict(planner="hknp", memory=False)),
                      ("flat", dict(planner="flat")), ("oracle", dict(planner="hknp", oracle=True))):
         row[name] = agent(P, content, goals, s, **kw)
-    row["contingent"] = dict(records=contingent_sequence(P, content, goals))
     return row
 
 
