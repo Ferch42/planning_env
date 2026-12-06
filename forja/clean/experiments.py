@@ -11,9 +11,10 @@ B  Growing hidden part. One goal per instance, N = 2..8 points. hknp, flat and o
    agent loop; contingent computes one strong policy over the primitive actions (only for the
    N given in --contingent-ns) and executes it.
    The world guarantees only the resources of the goal's cheapest recipe (GOAL_REQUIRE).
-C  Sequence of 20 goals in the same world, N = 6, goals drawn with Random(1000 + seed).
+C  Sequence of 20 goals in the same world, N = 4, goals drawn with Random(1000 + seed).
    hknp, hknp without memory, flat, oracle; contingent re-plans each goal from what it knows.
-   The world guarantees all 6 resources.
+   The world guarantees the resources of the cheapest recipe of every goal item
+   (wood, stone, iron, coal), so every goal of the sequence is achievable.
 
 Usage: python -m forja.clean.experiments A|B|C [--seeds 10] [--procs 4] [--resume]
        [--contingent-ns 2,3,4,5,6,7]
@@ -122,6 +123,10 @@ def jobs_B(seeds, args):
 
 
 # ---------------------------------------------------------------- C
+C_N = 4
+C_REQUIRE = tuple(sorted({t for g in GOAL_ITEMS for t in GOAL_REQUIRE[g]}))
+
+
 def goal_sequence(s, n=20):
     rng = random.Random(1000 + s)
     return [rng.choice(GOAL_ITEMS) for _ in range(n)]
@@ -129,14 +134,14 @@ def goal_sequence(s, n=20):
 
 def job_C(args):
     (s,) = args
-    P = Params(size=13, n_points=6)
-    w = generate(P, s)
+    P = Params(size=13, n_points=C_N)
+    w = generate(P, s, C_REQUIRE)
     goals = goal_sequence(s)
     row = dict(seed=s, goals=goals)
     for name, kw in (("hknp", dict(planner="hknp")), ("hknp-no-memory", dict(planner="hknp", memory=False)),
                      ("flat", dict(planner="flat")), ("oracle", dict(planner="hknp", oracle=True))):
         row[name] = agent(P, w.content, goals, s, **kw)
-    row["contingent"] = dict(records=contingent_sequence(P, w.content, goals, RESOURCES))
+    row["contingent"] = dict(records=contingent_sequence(P, w.content, goals, C_REQUIRE))
     return row
 
 
