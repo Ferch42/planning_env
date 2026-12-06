@@ -66,6 +66,8 @@ body = body.replace('<circle cx="{x}" cy="{y}" r="11" fill="var(--fg)"/><text x=
 g = {}
 exec(body, g)
 svg_b = "".join(g["o"])
+import re                                                    # no numbered badges (1, 2, 3)
+svg_b = re.sub(r'<circle cx="[^"]*" cy="[^"]*" r="15" fill="var\(--fg\)"/><text [^>]*class="bn">\d</text>', "", svg_b)
 
 T = os.path.join(ROOT, "forja", "base", "viz", "template.html")
 tpl = open(T).read()
