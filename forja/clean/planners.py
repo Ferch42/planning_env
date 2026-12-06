@@ -1,10 +1,10 @@
-"""The three planners. All of them use the same Model, the same high-level actions and the
-same admissible heuristic; they differ only in what a search node is.
+"""The three planners. All of them use the same Model and the same high-level actions, and
+none uses a heuristic (blind, cost-optimal search); they differ only in what a search node is.
 
-  hknp        OR search (A*) over (cell, inv). From a node, it jumps straight to any place of
+  hknp        OR search (uniform cost) over (cell, inv). From a node, it jumps straight to any place of
               contact where a high-level action is applicable with what is KNOWN; the jump
               costs the route length (BFS, counted in nav_expanded) plus 1.
-  flat        OR search (A*) over (cell, inv), one primitive action at a time: the four moves,
+  flat        OR search (uniform cost) over (cell, inv), one primitive action at a time: the four moves,
               and the high-level action of the cell when it is a place of contact.
   contingent  AND/OR search over (place, inv, dom) for a strong policy with the best worst-case
               cost (iterative deepening on the cost bound). go(q) jumps to a place of contact
@@ -33,15 +33,15 @@ class Plan:
     seconds: float
 
 
-def astar(start, succ, h, is_goal):
-    """A* with a closed set. succ(s) -> [(cost, action list, s')]. Returns (actions, cost, expanded)."""
+def uniform_cost(start, succ, is_goal):
+    """Dijkstra with a closed set. succ(s) -> [(cost, action list, s')]. Returns (actions, cost, expanded)."""
     tie = itertools.count()
     g = {start: 0}
     back = {start: None}
-    heap = [(h(start), next(tie), 0, start)]
+    heap = [(0, next(tie), start)]
     expanded = 0
     while heap:
-        f, _, cost, s = heapq.heappop(heap)
+        cost, _, s = heapq.heappop(heap)
         if cost > g[s]:
             continue                                   # stale entry
         if is_goal(s):
@@ -54,21 +54,14 @@ def astar(start, succ, h, is_goal):
         for c, a, s2 in succ(s):
             n = cost + c
             if n < g.get(s2, INF):
-                hs = h(s2)
-                if hs == INF:
-                    continue
                 g[s2], back[s2] = n, (s, a)
-                heapq.heappush(heap, (n + hs, next(tie), n, s2))
+                heapq.heappush(heap, (n, next(tie), s2))
     return None, INF, expanded
 
 
-def _or_plan(M: Model, x0, inv0, dom, goal, succ) -> Plan:
+def _or_plan(M: Model, x0, inv0, goal, succ) -> Plan:
     t0, nav0 = time.time(), M.nav_expanded
-    h = lambda s: M.h(s[0], s[1], dom, goal, possible=False)
-    start = (x0, tuple(inv0))
-    if h(start) == INF:                                # nothing known suffices: no plan
-        return Plan(None, INF, 0, M.nav_expanded - nav0, time.time() - t0)
-    acts, cost, exp = astar(start, succ, h, lambda s: s[1][IDX[goal]] > 0)
+    acts, cost, exp = uniform_cost((x0, tuple(inv0)), succ, lambda s: s[1][IDX[goal]] > 0)
     return Plan(acts, cost, exp, M.nav_expanded - nav0, time.time() - t0)
 
 
@@ -82,7 +75,7 @@ def hknp(M: Model, x0, inv0, dom, goal) -> Plan:
             for a in acts:
                 out.append((len(route) + 1, route + [primitive(a)], (c, apply_high(inv, a))))
         return out
-    return _or_plan(M, x0, inv0, dom, goal, succ)
+    return _or_plan(M, x0, inv0, goal, succ)
 
 
 def flat(M: Model, x0, inv0, dom, goal) -> Plan:
@@ -98,7 +91,7 @@ def flat(M: Model, x0, inv0, dom, goal) -> Plan:
             for a in M.high_actions(e, inv, dom, goal):
                 out.append((1, [primitive(a)], (x, apply_high(inv, a))))
         return out
-    return _or_plan(M, x0, inv0, dom, goal, succ)
+    return _or_plan(M, x0, inv0, goal, succ)
 
 
 # ---------------------------------------------------------------------------- contingent
@@ -114,7 +107,9 @@ class Policy:
 
 
 def contingent(M: Model, place, inv0, dom0, goal, limit=0, timeout=INF) -> Policy:
-    """Strong policy with minimum worst-case cost. place None = the start cell."""
+    """Strong policy with minimum worst-case cost. place None = the start cell.
+    Iterative deepening on the cost bound, starting at 0 (no heuristic): each iteration searches
+    again from the root with the smallest cost that exceeded the previous bound."""
     from ..base.domain import start
     t0, nav0 = time.time(), M.nav_expanded
     cell = lambda pl: M.cell[pl] if pl is not None else start(M.P)
@@ -136,15 +131,12 @@ def contingent(M: Model, place, inv0, dom0, goal, limit=0, timeout=INF) -> Polic
             return [(a[1], inv, d) for d in M.outcomes(dom, M.cell[a[1]])]
         return [(pl, apply_high(inv, a), dom)]
 
-    def H(s):
-        return M.h(cell(s[0]), s[1], s[2], goal, possible=True)
-
     def solve(s, bound):
         if s[1][IDX[goal]] > 0:
             return 0
         if s in solved:
             return solved[s]
-        hs = max(H(s), lb.get(s, 0))
+        hs = lb.get(s, 0)
         if hs > bound:
             return hs
         count[0] += 1
@@ -169,9 +161,7 @@ def contingent(M: Model, place, inv0, dom0, goal, limit=0, timeout=INF) -> Polic
 
     root = (place, tuple(inv0), dom0)
     done = lambda e, v: Policy(e, v, count[0], len(solved) + len(lb), M.nav_expanded - nav0, time.time() - t0, best_act)
-    bound = H(root)
-    if bound == INF:
-        return done(False, INF)
+    bound = 0
     try:
         while True:
             v = solve(root, bound)

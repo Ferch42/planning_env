@@ -30,10 +30,6 @@ def cheb(a: Pos, b: Pos) -> int:
     return max(abs(a[0] - b[0]), abs(a[1] - b[1]))
 
 
-def manhattan(a: Pos, b: Pos) -> int:
-    return abs(a[0] - b[0]) + abs(a[1] - b[1])
-
-
 def load(inv) -> int:
     return sum(inv)
 
@@ -77,13 +73,6 @@ def relevant_items(goal: str) -> frozenset:
             if r.output == i:
                 todo += [j for j, _ in r.inputs]
     return frozenset(out)
-
-
-def achievable(goal: str, avail: set) -> bool:
-    """Can the goal be crafted from items in `avail`, ignoring quantities and capacity?"""
-    if goal in avail:
-        return True
-    return any(r.output == goal and all(achievable(i, avail) for i, _ in r.inputs) for r in RECIPES)
 
 
 # ---------------------------------------------------------------------------- simulator
@@ -239,33 +228,6 @@ class Model:
                 if inv[IDX[i]] > 0:
                     acts.append(("discard", i))
         return acts
-
-    # ---- heuristic (admissible, the same for every planner)
-    def h(self, c: Pos, inv, dom, goal: str, possible: bool) -> float:
-        """Lower bound on the cost to hold the goal from cell c.
-
-        possible=False (plans over what is known): a resource counts only if some point is
-        known to hold it. possible=True (contingent): also points that may hold it, and the
-        resources the guarantee promises. INF = the goal cannot be reached.
-        """
-        if inv[IDX[goal]] > 0:
-            return 0
-        held = {i for i in ITEMS if inv[IDX[i]] > 0}
-        usable = [p for p in range(self.n) if (len(dom[p]) == 1 or possible)]
-        avail = held | {t for p in usable for t in dom[p] if t is not None}
-        if possible and self.guarantee:
-            avail |= set(self.require)
-        if not achievable(goal, avail):
-            return INF
-        ws = self.cell[self.WS]
-        if held:
-            return manhattan(c, ws) + 1
-        rel = relevant_items(goal)
-        best = INF
-        for p in usable:
-            if any(t in rel for t in dom[p]):
-                best = min(best, manhattan(c, self.pts[p]) + 1 + manhattan(self.pts[p], ws) + 1)
-        return best
 
 
 def _product(lists):
