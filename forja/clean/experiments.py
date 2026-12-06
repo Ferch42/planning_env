@@ -14,7 +14,8 @@ C  Sequence of 20 goals in the same world, N = 6. The world is drawn until some 
    achievable; the goals are drawn among the achievable ones (Random(1000 + seed)).
    hknp, hknp without memory, flat, oracle; contingent re-plans each goal from what it knows.
 
-Usage: python -m forja.clean.experiments A|B|C [--seeds 10] [--procs 4] [--resume]
+Usage: python -m forja.clean.experiments A|B|B_agents|C [--seeds 10] [--procs 4] [--resume]
+       (B_agents: B without the contingent planner, written to expB_agents.json)
        [--contingent-ns 2,3,4,5]
 Writes forja/clean/results/exp{A,B,C}.json.
 """
@@ -110,6 +111,11 @@ def job_B(args):
     return row
 
 
+def job_B_agents(args):
+    """Experiment B without the contingent planner (written to expB_agents.json)."""
+    return job_B(args[:3] + (False,))
+
+
 def jobs_B(seeds, args):
     cns = {int(x) for x in args.contingent_ns.split(",")} if args.contingent_ns else set(CONTINGENT_NS)
     return [(N, s, g, N in cns) for N in range(2, 9) for s in range(seeds) for g in GOALS]
@@ -137,6 +143,7 @@ def jobs_C(seeds, args):
 # ---------------------------------------------------------------- runner
 EXPS = {"A": (job_A, jobs_A, ("size", "N", "seed", "goal")),
         "B": (job_B, jobs_B, ("N", "seed", "goal")),
+        "B_agents": (job_B_agents, jobs_B, ("N", "seed", "goal")),
         "C": (job_C, jobs_C, ("seed",))}
 
 

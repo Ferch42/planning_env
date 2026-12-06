@@ -214,22 +214,22 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   <div class="claim">
     <div class="head"><span class="cid">C1</span><h3>Separar os níveis reduz a busca sem mudar o plano</h3></div>
     <div class="ev">
-      <div class="evrow"><span class="x">Exp. A</span><span>Uma chamada de planejamento com conhecimento completo: o custo do plano é idêntico ao da flat nas 350 instâncias.</span></div>
-      <div class="evrow"><span class="x">Exp. A</span><span>O HKNP expande cerca de 330 nós em qualquer grade; a flat vai de 12,9 mil (13 × 13) a 30,5 mil (31 × 31). A vantagem sobe de 39× para 94×.</span></div>
-      <div class="evrow"><span class="x">Exp. A</span><span>Com mais pontos numa grade pequena a vantagem cai (18× com N = 16): o ganho é maior quando o espaço de navegação é grande em relação aos pontos de contato.</span></div>
+      <div class="evrow"><span class="x">Exp. A</span><span>Uma chamada de planejamento com conhecimento completo, sem heurística: o custo do plano é idêntico ao da busca plana nas 500 instâncias. Esforço do HKNP = busca + rotas.</span></div>
+      <div class="evrow"><span class="x">Exp. A</span><span>Mapa crescendo (N = 6): HKNP 1,0 mil → 4,0 mil nós; busca plana 2,9 mil → 17,5 mil. A vantagem sobe de 2,8× (13 × 13) para 4,4× (31 × 31).</span></div>
+      <div class="evrow"><span class="x">Exp. A</span><span>Mais pontos no 31 × 31: 5,1× com N = 4; empate perto de N = 64 (≈ 7% do mapa em eventos); 0,7× com N = 100. Nem sempre é melhor: compensa com eventos esparsos.</span></div>
     </div>
     <div><span class="pill ok">sólida</span></div>
-    <div class="gap"><b>Falta:</b> a proposição formal que explica a constância do HKNP na grade.</div><div class="figs one"><figure><img src="figs/figA_separation.png" alt="Experiment A chart" loading="lazy"><figcaption><b>Exp. A</b> · Nós expandidos numa chamada de planejamento (mediana, escala log). (a) Crescendo a grade com N = 6: o HKNP fica constante; a flat cresce. (b) Crescendo N na grade 13 × 13.</figcaption></figure></div>
+    <div class="gap"><b>Discussão:</b> a vantagem ≈ |S<sub>K</sub>| / |E| neste regime (nível de conhecimento raso); ver §7.</div><div class="figs one"><figure><img src="figs/figA_separation.png" alt="Experiment A chart" loading="lazy"><figcaption><b>Exp. A</b> · Nós expandidos numa chamada de planejamento (mediana e faixa interquartil, escala log; HKNP = busca + rotas). (a) Mapa crescendo com N = 6. (b) N crescendo no 31 × 31: cruzamento perto de N = 64.</figcaption></figure></div>
   </div>
   <div class="claim">
     <div class="head"><span class="cid">C2</span><h3>O custo de lidar com o oculto não explode com o número de pontos ocultos</h3></div>
     <div class="ev">
-      <div class="evrow"><span class="x">Exp. B</span><span>O contingente, sem limite de nós, multiplica o esforço por 4 a 14 a cada ponto oculto: de 96 nós com N = 2 a 1,8 milhão com N = 7. N = 8 não foi processável.</span></div>
-      <div class="evrow"><span class="x">Exp. B</span><span>O HKNP vai de 46 a 436 nós entre N = 2 e 8; a flat fica de 50 a 80 vezes acima dele.</span></div>
+      <div class="evrow"><span class="x">Exp. B</span><span>O contingente, com as mesmas ações primitivas e sem heurística, cresce de 10 mil nós (N = 2) a 22,7 milhões (N = 6), cerca de 7× por ponto oculto. N = 7 não cabe em 16 GB.</span></div>
+      <div class="evrow"><span class="x">Exp. B</span><span>O HKNP fica entre 350 e 750 nós (busca + rotas) de N = 2 a 8; a busca plana, entre 7 mil e 16 mil.</span></div>
       <div class="evrow"><span class="x">Exp. B</span><span>Só esforço de planejamento: com uma meta, os passos refletem a política de exploração, discutida em C3.</span></div>
     </div>
     <div><span class="pill ok">sólida</span></div>
-    <div class="gap"><b>Falta:</b> o contingente é implementação própria (AND/OR); comparar com PO-PRP ou CLG em instâncias pequenas fortalece.</div><div class="figs one"><figure><img src="figs/figB_complexity.png" alt="Experiment B chart" loading="lazy" style="max-width:480px;display:block;margin:0 auto"><figcaption><b>Exp. B</b> · Nós expandidos por instância (mediana, escala log) contra o número de pontos ocultos N. O contingente cruza a flat entre N = 4 e 5 e para em N = 7; o HKNP cresce pouco.</figcaption></figure></div>
+    <div class="gap"><b>Falta:</b> o contingente é implementação própria (AND/OR); comparar com PO-PRP ou CLG em instâncias pequenas fortalece.</div><div class="figs one"><figure><img src="figs/figB_complexity.png" alt="Experiment B chart" loading="lazy" style="max-width:480px;display:block;margin:0 auto"><figcaption><b>Exp. B</b> · Nós expandidos por instância (mediana e faixa interquartil, escala log) contra o número de pontos N. O contingente cresce exponencialmente até N = 6 (parcial: 25 de 50 instâncias); HKNP e busca plana ficam estáveis.</figcaption></figure></div>
   </div>
   <div class="claim">
     <div class="head"><span class="cid">C3</span><h3>Em metas sequenciais, o conhecimento acumulado leva o HKNP ao desempenho do oráculo</h3></div>

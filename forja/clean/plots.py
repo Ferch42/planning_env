@@ -83,21 +83,28 @@ def fig_A(rows):
 
 
 def fig_B(rows):
-    """Planning effort per instance vs N (one goal)."""
+    """Planning effort per instance vs N (one goal). Agents from expB_agents.json when present
+    (rerun with the current route counting); contingent from expB.json."""
+    agents = load("B_agents") or rows
     G = defaultdict(list)
-    for r in rows:
+    for r in agents:
         G[r["N"]].append(r)
     xs = sorted(G)
-    fig, ax = plt.subplots(figsize=(3.6, 2.7))
+    fig, ax = plt.subplots(figsize=(3.4, 2.6))
     for m in ("hknp", "flat"):
         curve(ax, xs, [[sum(x["expanded"] + x["nav"] for x in r[m]["records"]) for r in G[N]] for N in xs], m)
-    cx = [N for N in xs if all("contingent" in r and r["contingent"].get("exists") for r in G[N])]
+    C = defaultdict(list)
+    for r in rows:
+        if r.get("contingent", {}).get("exists"):
+            C[r["N"]].append(r["contingent"]["expanded"])
+    cx = sorted(C)
     if cx:
-        curve(ax, cx, [[r["contingent"]["expanded"] for r in G[N]] for N in cx], "contingent")
+        curve(ax, cx, [C[N] for N in cx], "contingent")
     tidy(ax, "collection points N", "nodes expanded per instance")
     ax.set_xticks(xs)
-    ax.legend(fontsize=7, frameon=False)
+    ax.legend(fontsize=7, frameon=False, loc="center right", bbox_to_anchor=(1, .62))
     save(fig, "figB")
+    return {N: len(C[N]) for N in cx}
 
 
 def fig_C(rows):
@@ -132,5 +139,4 @@ if __name__ == "__main__":
     for e in which:
         rows = load(e)
         if rows:
-            globals()[f"fig_{e}"](rows)
-            print("ok", e)
+            print("ok", e, globals()[f"fig_{e}"](rows) or "")
