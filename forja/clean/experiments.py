@@ -6,7 +6,7 @@ until the goal is achievable. Planning effort = search nodes expanded; the BFS e
 routes are stored apart as "nav". No planner uses a heuristic or pruning.
 
 A  Separation. Content of every point known; ONE planning call from the start, empty inventory.
-   hknp vs flat, same cost required. Grid 13/19/25/31 with N = 6, and N = 4/8/12/16 on 13x13.
+   hknp vs flat, same cost required. Grid 13/19/25/31 with N = 6, and N = 4/8/16/32/64/100 on 31x31.
 B  Growing hidden part. One goal per instance, N = 2..8 points. hknp, flat and oracle run the
    agent loop; contingent computes one strong policy (only for the N in --contingent-ns) and
    executes it. The contingent planner is told that the goal is achievable.
@@ -92,7 +92,7 @@ def job_A(args):
 
 def jobs_A(seeds, args):
     out = [(n, 6, s, g) for n in (13, 19, 25, 31) for s in range(seeds) for g in GOALS]
-    return out + [(13, N, s, g) for N in (4, 8, 12, 16) for s in range(seeds) for g in GOALS]
+    return out + [(31, N, s, g) for N in (4, 8, 16, 32, 64, 100) for s in range(seeds) for g in GOALS]
 
 
 # ---------------------------------------------------------------- B

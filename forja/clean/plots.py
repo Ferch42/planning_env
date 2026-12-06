@@ -60,10 +60,10 @@ def save(fig, name):
 
 
 def fig_A(rows):
-    """(a) nodes expanded vs grid side (N = 6); (b) vs N (13 x 13)."""
+    """(a) nodes expanded vs grid side (N = 6); (b) vs N (31 x 31)."""
     fig, ax = plt.subplots(1, 2, figsize=(7, 2.6))
     for k, (sel, xkey, xl) in enumerate(((lambda r: r["N"] == 6, "size", "grid side"),
-                                          (lambda r: r["size"] == 13, "N", "collection points N"))):
+                                          (lambda r: r["size"] == 31, "N", "collection points N (31 x 31)"))):
         G = defaultdict(list)
         for r in rows:
             if sel(r):
@@ -73,7 +73,12 @@ def fig_A(rows):
             curve(ax[k], xs, [[r[m]["expanded"] + r[m]["nav"] for r in G[x]] for x in xs], m)
         tidy(ax[k], xl, "nodes expanded")
         ax[k].set_xticks(xs)
+    ax[1].set_xscale("log")
+    ax[1].set_xticks([4, 8, 16, 32, 64, 100])
+    ax[1].set_xticklabels(["4", "8", "16", "32", "64", "100"])
+    ax[1].minorticks_off()
     ax[0].legend(fontsize=7, frameon=False)
+    fig.subplots_adjust(wspace=0.35)
     save(fig, "figA")
 
 
