@@ -21,7 +21,7 @@ HERE = os.path.dirname(__file__)
 OUT = os.path.join(HERE, "figures")
 STYLE = {"hknp": ("#2a5bd7", "-", "HKNP"), "flat": ("#0f8a8c", ":", "flat"),
          "contingent": ("#7a55c9", "-", "contingent"), "oracle": ("#5b6676", "--", "oracle"),
-         "hknp-no-memory": ("#d27a1f", "-", "HKNP, knowledge reset each goal")}
+         "hknp-no-memory": ("#d27a1f", "-", "HKNP without memory")}
 
 
 def load(exp):
@@ -113,15 +113,19 @@ def fig_C(rows):
     n = len(rows[0]["goals"])
     xs = list(range(1, n + 1))
     N = len(rows[0]["content"])
-    H = [r["hknp"]["records"] for r in rows]
     O = [r["optimal"]["records"] for r in rows]
     fig, ax = plt.subplots(1, 2, figsize=(5.2, 2.3))
-    curve(ax[0], xs, [[h[i]["steps"] / o[i]["steps"] for h, o in zip(H, O)] for i in range(n)], "hknp")
+    for m in ("hknp", "hknp-no-memory"):
+        H = [r[m]["records"] for r in rows]
+        curve(ax[0], xs, [[h[i]["steps"] / o[i]["steps"] for h, o in zip(H, O)] for i in range(n)], m)
+        curve(ax[1], xs, [[h[i]["known"] / N for h in H] for i in range(n)], m)
     ax[0].axhline(1, color=STYLE["oracle"][0], lw=1.2, ls="--", label="optimal")
-    curve(ax[1], xs, [[h[i]["known"] / N for h in H] for i in range(n)], "hknp")
-    tidy(ax[0], "goal index", "steps / optimal steps", log=False)
+    tidy(ax[0], "goal index", "steps / optimal steps (log)")
+    ax[0].set_yticks([1, 1.5, 2, 3, 5, 10])
+    ax[0].set_yticklabels(["1", "1.5", "2", "3", "5", "10"])
+    ax[0].minorticks_off()
     tidy(ax[1], "goal index", "fraction of points known", log=False)
-    ax[0].set_ylim(bottom=0.9)
+    ax[0].set_ylim(0.9, 20)
     ax[1].set_ylim(0, 1.05)
     for a in ax:
         a.set_xticks([1, 5, 10, 15, 20])
