@@ -70,7 +70,7 @@ def hknp(M: Model, x0, inv0, dom, goal) -> Plan:
         x, inv = s
         out = []
         for e, c in enumerate(M.cell):
-            acts = M.high_actions(e, inv, dom, goal)
+            acts = M.high_actions(e, inv, dom)
             route = M.route(x, c) if acts else None
             for a in acts:
                 out.append((len(route) + 1, route + [primitive(a)], (c, apply_high(inv, a))))
@@ -88,7 +88,7 @@ def flat(M: Model, x0, inv0, dom, goal) -> Plan:
                 out.append((1, [m], (x2, inv)))
         e = M.place_at.get(x)
         if e is not None:
-            for a in M.high_actions(e, inv, dom, goal):
+            for a in M.high_actions(e, inv, dom):
                 out.append((1, [primitive(a)], (x, apply_high(inv, a))))
         return out
     return _or_plan(M, x0, inv0, goal, succ)
@@ -118,9 +118,8 @@ def contingent(M: Model, place, inv0, dom0, goal, limit=0, timeout=INF) -> Polic
 
     def actions(s):
         pl, inv, dom = s
-        rel_possible = lambda q: q == M.WS or any(t is not None and t in _rel(goal) for t in dom[q])
-        out = [("go", q) for q in range(M.n + 1) if q != pl and rel_possible(q)]
-        return out + M.high_actions(pl, inv, dom, goal)
+        out = [("go", q) for q in range(M.n + 1) if q != pl]
+        return out + M.high_actions(pl, inv, dom)
 
     def cost(s, a):
         return M.dist(cell(s[0]), M.cell[a[1]]) if a[0] == "go" else 1
@@ -190,13 +189,3 @@ def execute_policy(M: Model, pol: Policy, s, goal, content):
             steps += 1
             s = (pl, apply_high(inv, a), dom)
     return steps, s
-
-
-_REL = {}
-
-
-def _rel(goal):
-    if goal not in _REL:
-        from .world import relevant_items
-        _REL[goal] = relevant_items(goal)
-    return _REL[goal]

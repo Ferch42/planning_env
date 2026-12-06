@@ -61,20 +61,6 @@ def primitive(act) -> str:
     return "discard:" + act[1]
 
 
-def relevant_items(goal: str) -> frozenset:
-    """The goal and every item that appears in some recipe tree of it."""
-    out, todo = set(), [goal]
-    while todo:
-        i = todo.pop()
-        if i in out:
-            continue
-        out.add(i)
-        for r in RECIPES:
-            if r.output == i:
-                todo += [j for j, _ in r.inputs]
-    return frozenset(out)
-
-
 # ---------------------------------------------------------------------------- simulator
 class Sim:
     """The real world: true content of the points, the agent's cell and load."""
@@ -209,20 +195,21 @@ class Model:
                 outs.append(d)
         return outs
 
-    # ---- high-level actions (same set and same relevance pruning for every planner)
-    def high_actions(self, place: int, inv, dom, goal: str) -> list:
-        cap, rel, acts = self.P.capacity, relevant_items(goal), []
+    # ---- high-level actions (the same set for every planner; no pruning)
+    def high_actions(self, place: int, inv, dom) -> list:
+        """Actions applicable at a place with what is KNOWN: collect needs the content known."""
+        cap, acts = self.P.capacity, []
         if place is None:
             return acts
         if place < self.n:
             d = dom[place]
             if len(d) == 1:
                 t = next(iter(d))
-                if t is not None and t in rel and load(inv) < cap:
+                if t is not None and load(inv) < cap:
                     acts.append(("collect", place, t))
         else:
             for r in RECIPES:
-                if r.output in rel and craftable(inv, r, cap):
+                if craftable(inv, r, cap):
                     acts.append(("craft", r))
             for i in ITEMS:
                 if inv[IDX[i]] > 0:
