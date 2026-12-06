@@ -124,7 +124,7 @@ def fig_C(rows):
             curve(ax[1], xs, eff, m)
         if m in ("hknp", "hknp-no-memory"):
             curve(ax[2], xs, [[k / N for k in g] for g in per_goal("known")], m)
-    tidy(ax[0], "goal index", "steps", log=False)
+    tidy(ax[0], "goal index", "steps")
     tidy(ax[1], "goal index", "nodes expanded")
     tidy(ax[2], "goal index", "fraction of points known", log=False)
     ax[2].set_ylim(0, 1.05)
