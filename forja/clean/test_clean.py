@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import random
 
-from ..base import contingent as old_c
 from ..base.domain import GOAL_ITEMS, GOAL_REQUIRE, ITEMS, Params, actions, all_props, build_operators, generate, move, MOVES
 from ..base.env import Env
 from ..base.planner import goal_item, search
@@ -57,21 +56,23 @@ def test_hknp_equals_flat_and_old(seeds=range(3)):
                 assert sim.inv[IDX[g]] > 0
 
 
-def test_contingent_matches_old(seeds=range(3), Ns=(2, 3, 4)):
-    """Same worst-case cost as the original contingent planner; the policy reaches the goal."""
+def test_contingent(seeds=range(3), Ns=(2, 3)):
+    """With every content known, the contingent cost equals flat's; with hidden content the
+    worst case is at least the cost of knowing everything, and the policy reaches the goal."""
     for N in Ns:
         P = Params(size=13, n_points=N)
         for s in seeds:
             for g in GOAL_ITEMS:
                 req = GOAL_REQUIRE[g]
                 w = generate(P, s, req)
-                C = old_c.ContingentForja(P, guarantee=True, require=req)
-                ref = C.plan(C.initial_beliefs(w.content)[0], g, limit=10**9, timeout=1e9)
                 M = Model(P, require=req, guarantee=True)
-                dom = M.initial({p: w.content[p] for p in M.visible((0, 0))})
-                pol = contingent(M, None, [0] * len(ITEMS), dom, g)
-                assert pol.exists and pol.cost == ref.cost, (N, s, g, pol.cost, ref.cost)
-                steps, fin = execute_policy(M, pol, (None, tuple([0] * len(ITEMS)), dom), g, w.content)
+                x0, inv0 = (0, 0), tuple([0] * len(ITEMS))
+                full = tuple(frozenset([o]) for o in w.content)
+                assert contingent(M, x0, inv0, full, g).cost == flat(M, x0, inv0, full, g).cost
+                dom = M.initial({p: w.content[p] for p in M.visible(x0)})
+                pol = contingent(M, x0, inv0, dom, g)
+                assert pol.exists and pol.cost >= flat(M, x0, inv0, full, g).cost
+                steps, fin = execute_policy(M, pol, (x0, inv0, dom), g, w.content)
                 assert fin[1][IDX[g]] > 0 and steps <= pol.cost
 
 

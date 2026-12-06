@@ -6,9 +6,9 @@ none uses a heuristic (blind, cost-optimal search); they differ only in what a s
               costs the route length (BFS, counted in nav_expanded) plus 1.
   flat        OR search (uniform cost) over (cell, inv), one primitive action at a time: the four moves,
               and the high-level action of the cell when it is a place of contact.
-  contingent  AND/OR search over (place, inv, dom) for a strong policy with the best worst-case
-              cost (iterative deepening on the cost bound). go(q) jumps to a place of contact
-              like hknp does, and branches (AND) on every possible observation at arrival.
+  contingent  AND/OR search over (cell, inv, dom) for a strong policy with the best worst-case
+              cost (iterative deepening on the cost bound), with the same primitive actions as
+              flat; after every move it branches (AND) on every possible observation.
 
 Planning effort = nodes expanded by the search (+ BFS expansions for the routes, reported apart).
 """
@@ -97,77 +97,75 @@ def flat(M: Model, x0, inv0, dom, goal) -> Plan:
 # ---------------------------------------------------------------------------- contingent
 @dataclass
 class Policy:
-    exists: Optional[bool]           # True; False = proved impossible; None = stopped by a limit
+    exists: Optional[bool]           # True; None = stopped by a limit
     cost: float                      # worst-case cost
     expanded: int                    # OR nodes expanded, re-expansions of later iterations included
     states: int                      # distinct belief states stored
-    nav: int
     seconds: float
     act: Dict = field(default_factory=dict)          # OR node -> chosen action
 
 
-def contingent(M: Model, place, inv0, dom0, goal, limit=0, timeout=INF) -> Policy:
-    """Strong policy with minimum worst-case cost. place None = the start cell.
+def contingent(M: Model, x0, inv0, dom0, goal, limit=0, timeout=INF) -> Policy:
+    """Strong policy with minimum worst-case cost, over the same primitive actions as flat.
+
+    OR node (cell, inv, dom). Actions: the four moves (cost 1) and the high-level actions of the
+    cell (cost 1). After a move the agent observes every point within the radius of the new
+    cell: one AND child per possible observation consistent with the generator guarantee.
     Iterative deepening on the cost bound, starting at 0 (no heuristic): each iteration searches
     again from the root with the smallest cost that exceeded the previous bound."""
-    from ..base.domain import start
-    t0, nav0 = time.time(), M.nav_expanded
-    cell = lambda pl: M.cell[pl] if pl is not None else start(M.P)
+    t0 = time.time()
     solved, lb, best_act = {}, {}, {}
     count = [0]
 
-    def actions(s):
-        pl, inv, dom = s
-        out = [("go", q) for q in range(M.n + 1) if q != pl]
-        return out + M.high_actions(pl, inv, dom)
-
-    def cost(s, a):
-        return M.dist(cell(s[0]), M.cell[a[1]]) if a[0] == "go" else 1
-
-    def children(s, a):
-        pl, inv, dom = s
-        if a[0] == "go":
-            return [(a[1], inv, d) for d in M.outcomes(dom, M.cell[a[1]])]
-        return [(pl, apply_high(inv, a), dom)]
+    def options(s):
+        """[(action, children)] for an OR node."""
+        x, inv, dom = s
+        out = []
+        for m in MOVES:
+            x2 = move(M.P, x, m)
+            if x2 != x:
+                out.append((m, [(x2, inv, d) for d in M.outcomes(dom, x2)]))
+        e = M.place_at.get(x)
+        if e is not None:
+            for a in M.high_actions(e, inv, dom):
+                out.append((primitive(a), [(x, apply_high(inv, a), dom)]))
+        return out
 
     def solve(s, bound):
         if s[1][IDX[goal]] > 0:
             return 0
         if s in solved:
             return solved[s]
-        hs = lb.get(s, 0)
-        if hs > bound:
-            return hs
+        if lb.get(s, 0) > bound:
+            return lb[s]
+        if bound < 1:
+            lb[s] = 1                                   # every action costs 1
+            return 1
         count[0] += 1
         if (limit and count[0] > limit) or time.time() - t0 > timeout:
             raise TimeoutError
         best = INF
-        for c, a in sorted(((cost(s, a), a) for a in actions(s)), key=lambda t: t[0]):
-            if c > bound:
-                best = min(best, c)
-                continue
+        for a, kids in options(s):
             worst = 0
-            for k in children(s, a):
-                worst = max(worst, solve(k, bound - c))
-                if c + worst > bound:
+            for k in kids:
+                worst = max(worst, solve(k, bound - 1))
+                if 1 + worst > bound:
                     break
-            if c + worst < best:
-                best = c + worst
+            if 1 + worst < best:
+                best = 1 + worst
                 if best <= bound:
                     best_act[s] = a
         (solved if best <= bound else lb)[s] = best
         return best
 
-    root = (place, tuple(inv0), dom0)
-    done = lambda e, v: Policy(e, v, count[0], len(solved) + len(lb), M.nav_expanded - nav0, time.time() - t0, best_act)
+    root = (x0, tuple(inv0), dom0)
+    done = lambda e, v: Policy(e, v, count[0], len(solved) + len(lb), time.time() - t0, best_act)
     bound = 0
     try:
         while True:
             v = solve(root, bound)
             if v <= bound:
                 return done(True, v)
-            if v == INF:
-                return done(False, INF)
             bound = v
     except TimeoutError:
         return done(None, INF)
@@ -175,17 +173,17 @@ def contingent(M: Model, place, inv0, dom0, goal, limit=0, timeout=INF) -> Polic
 
 def execute_policy(M: Model, pol: Policy, s, goal, content):
     """Follows the policy in the real world. Returns (steps, final state)."""
-    from ..base.domain import start
     steps = 0
     while s[1][IDX[goal]] == 0:
         a = pol.act[s]
-        pl, inv, dom = s
-        if a[0] == "go":
-            c = M.cell[a[1]]
-            steps += M.dist(M.cell[pl] if pl is not None else start(M.P), c)
-            obs = {p: content[p] for p in M.visible(c)}
-            s = (a[1], inv, M.update(dom, obs))
+        x, inv, dom = s
+        if a in MOVES:
+            x = move(M.P, x, a)
+            dom = M.update(dom, {p: content[p] for p in M.visible(x)})
         else:
-            steps += 1
-            s = (pl, apply_high(inv, a), dom)
+            e = M.place_at[x]
+            act = next(h for h in M.high_actions(e, inv, dom) if primitive(h) == a)
+            inv = apply_high(inv, act)
+        s = (x, inv, dom)
+        steps += 1
     return steps, s

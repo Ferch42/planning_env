@@ -8,7 +8,8 @@ A  Separation. Content of every point known; ONE planning call from the start.
    hknp vs flat, same cost required. Grid 13/19/25/31 with N = 6, and N = 8/12/16 on 13x13.
    The world guarantees all 6 resources.
 B  Growing hidden part. One goal per instance, N = 2..8 points. hknp, flat and oracle run the
-   agent loop; contingent computes one strong policy (N <= 7 by default) and executes it.
+   agent loop; contingent computes one strong policy over the primitive actions (only for the
+   N given in --contingent-ns) and executes it.
    The world guarantees only the resources of the goal's cheapest recipe (GOAL_REQUIRE).
 C  Sequence of 20 goals in the same world, N = 6, goals drawn with Random(1000 + seed).
    hknp, hknp without memory, flat, oracle; contingent re-plans each goal from what it knows.
@@ -37,7 +38,7 @@ from .world import IDX, INF, Model
 HERE = os.path.dirname(__file__)
 MEM_GB = 4.0                       # per-process memory cap (contingent only needs it)
 WALL = 4 * 3600.0                  # per contingent search
-CONTINGENT_NS = (2, 3, 4, 5, 6, 7)
+CONTINGENT_NS = (2, 3, 4)
 
 
 def cap_memory():
@@ -58,7 +59,7 @@ def agent(P, content, goals, seed, **kw):
 def contingent_sequence(P, content, goals, require):
     """The contingent planner over a sequence of goals: it keeps its place, load and knowledge."""
     M = Model(P, require=require, guarantee=True)
-    s = (None, empty_inv(), M.initial({p: content[p] for p in M.visible(start(P))}))
+    s = (start(P), empty_inv(), M.initial({p: content[p] for p in M.visible(start(P))}))
     out = []
     for g in goals:
         try:
@@ -67,9 +68,9 @@ def contingent_sequence(P, content, goals, require):
             out.append(dict(goal=g, exists=None, stopped_by="memory"))
             break
         rec = dict(goal=g, exists=pol.exists, worst=pol.cost if pol.exists else None, expanded=pol.expanded,
-                   states=pol.states, nav=pol.nav, seconds=round(pol.seconds, 3))
+                   states=pol.states, seconds=round(pol.seconds, 3))
         if not pol.exists:
-            rec["stopped_by"] = "wall" if pol.exists is None else "impossible"
+            rec["stopped_by"] = "wall"
             out.append(rec)
             break
         rec["steps"], s = execute_policy(M, pol, s, g, content)
