@@ -1,16 +1,18 @@
-"""The three planners. All of them use the same Model and the same high-level actions, and
-none uses a heuristic (blind, cost-optimal search); they differ only in what a search node is.
+"""The three planners. They use the same Model, the same actions and the same compact state, no
+heuristic and no pruning (blind, cost-optimal search). They differ only in what a node is:
 
-  hknp        OR search (uniform cost) over (cell, inv). From a node, it jumps straight to any place of
-              contact where a high-level action is applicable with what is KNOWN; the jump
-              costs the route length (BFS, counted in nav_expanded) plus 1.
-  flat        OR search (uniform cost) over (cell, inv), one primitive action at a time: the four moves,
-              and the high-level action of the cell when it is a place of contact.
+  hknp        OR search (uniform cost) over (cell, inv). From a node it jumps straight to any
+              place of contact where an action is applicable with what is KNOWN; the jump costs
+              the route length (BFS, counted in nav) plus 1.
+  flat        OR search (uniform cost) over (cell, inv), one primitive action at a time: the four
+              moves, and the actions of the cell when it is a place of contact.
   contingent  AND/OR search over (cell, inv, dom) for a strong policy with the best worst-case
-              cost (iterative deepening on the cost bound), with the same primitive actions as
-              flat; after every move it branches (AND) on every possible observation.
+              cost, with the same primitive actions as flat. After every move it branches (AND)
+              on every possible observation. Iterative deepening on the cost bound.
 
-Planning effort = nodes expanded by the search (+ BFS expansions for the routes, reported apart).
+hknp and flat plan with the knowledge `dom` as it is (unknown points cannot be collected from);
+contingent reasons about every world consistent with it.
+Planning effort = nodes expanded by the search (+ BFS expansions for routes, kept apart as nav).
 """
 from __future__ import annotations
 
@@ -20,8 +22,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
-from ..base.domain import MOVES, move
-from .world import IDX, INF, Model, apply_high, primitive
+from .world import INF, MOVES, Model, count
 
 
 @dataclass
@@ -34,10 +35,9 @@ class Plan:
 
 
 def uniform_cost(start, succ, is_goal):
-    """Dijkstra with a closed set. succ(s) -> [(cost, action list, s')]. Returns (actions, cost, expanded)."""
+    """Dijkstra. succ(s) -> [(cost, actions, s')]. Returns (actions, cost, expanded)."""
     tie = itertools.count()
-    g = {start: 0}
-    back = {start: None}
+    g, back = {start: 0}, {start: None}
     heap = [(0, next(tie), start)]
     expanded = 0
     while heap:
@@ -59,45 +59,38 @@ def uniform_cost(start, succ, is_goal):
     return None, INF, expanded
 
 
-def _or_plan(M: Model, x0, inv0, goal, succ) -> Plan:
+def _plan(M: Model, cell, inv, goal, succ) -> Plan:
     t0, nav0 = time.time(), M.nav_expanded
-    acts, cost, exp = uniform_cost((x0, tuple(inv0)), succ, lambda s: s[1][IDX[goal]] > 0)
+    acts, cost, exp = uniform_cost((cell, inv), succ, lambda s: count(s[1], goal) > 0)
     return Plan(acts, cost, exp, M.nav_expanded - nav0, time.time() - t0)
 
 
-def hknp(M: Model, x0, inv0, dom, goal) -> Plan:
+def hknp(M: Model, cell: int, inv: int, dom: int, goal: str) -> Plan:
     def succ(s):
         x, inv = s
         out = []
-        for e, c in enumerate(M.cell):
+        for e, c in enumerate(M.place_cell):
             acts = M.high_actions(e, inv, dom)
-            route = M.route(x, c) if acts else None
-            for a in acts:
-                out.append((len(route) + 1, route + [primitive(a)], (c, apply_high(inv, a))))
+            if acts:
+                route = M.route(x, c)
+                out += [(len(route) + 1, route + [a], (c, inv2)) for a, inv2 in acts]
         return out
-    return _or_plan(M, x0, inv0, goal, succ)
+    return _plan(M, cell, inv, goal, succ)
 
 
-def flat(M: Model, x0, inv0, dom, goal) -> Plan:
+def flat(M: Model, cell: int, inv: int, dom: int, goal: str) -> Plan:
     def succ(s):
         x, inv = s
-        out = []
-        for m in MOVES:
-            x2 = move(M.P, x, m)
-            if x2 != x:
-                out.append((1, [m], (x2, inv)))
-        e = M.place_at.get(x)
-        if e is not None:
-            for a in M.high_actions(e, inv, dom):
-                out.append((1, [primitive(a)], (x, apply_high(inv, a))))
+        out = [(1, [m], (x2, inv)) for m, x2 in M.next[x]]
+        out += [(1, [a], (x, inv2)) for a, inv2 in M.high_actions(M.place_at.get(x), inv, dom)]
         return out
-    return _or_plan(M, x0, inv0, goal, succ)
+    return _plan(M, cell, inv, goal, succ)
 
 
 # ---------------------------------------------------------------------------- contingent
 @dataclass
 class Policy:
-    exists: Optional[bool]           # True; None = stopped by a limit
+    exists: Optional[bool]           # True; None = stopped by the time limit
     cost: float                      # worst-case cost
     expanded: int                    # OR nodes expanded, re-expansions of later iterations included
     states: int                      # distinct belief states stored
@@ -105,65 +98,52 @@ class Policy:
     act: Dict = field(default_factory=dict)          # OR node -> chosen action
 
 
-def contingent(M: Model, x0, inv0, dom0, goal, limit=0, timeout=INF) -> Policy:
-    """Strong policy with minimum worst-case cost, over the same primitive actions as flat.
+def key(cell: int, inv: int, dom: int) -> int:
+    """One int per OR node (cell: 10 bits, inv: 36 bits, dom: the rest)."""
+    return cell | inv << 10 | dom << 46
 
-    OR node (cell, inv, dom). Actions: the four moves (cost 1) and the high-level actions of the
-    cell (cost 1). After a move the agent observes every point within the radius of the new
-    cell: one AND child per possible observation consistent with the generator guarantee.
-    Iterative deepening on the cost bound, starting at 0 (no heuristic): each iteration searches
-    again from the root with the smallest cost that exceeded the previous bound."""
+
+def contingent(M: Model, cell: int, inv: int, dom: int, goal: str, timeout=INF) -> Policy:
+    """Strong policy with minimum worst-case cost. M must have guarantee=True."""
     t0 = time.time()
     solved, lb, best_act = {}, {}, {}
-    count = [0]
+    expanded = [0]
 
-    def options(s):
-        """[(action, children)] for an OR node."""
-        x, inv, dom = s
-        out = []
-        for m in MOVES:
-            x2 = move(M.P, x, m)
-            if x2 != x:
-                out.append((m, [(x2, inv, d) for d in M.outcomes(dom, x2)]))
-        e = M.place_at.get(x)
-        if e is not None:
-            for a in M.high_actions(e, inv, dom):
-                out.append((primitive(a), [(x, apply_high(inv, a), dom)]))
+    def options(x, inv, dom):
+        out = [(m, [(x2, inv, d) for d in M.outcomes(dom, x2, goal)]) for m, x2 in M.next[x]]
+        out += [(a, [(x, inv2, dom)]) for a, inv2 in M.high_actions(M.place_at.get(x), inv, dom)]
         return out
 
-    def solve(s, bound):
-        if s[1][IDX[goal]] > 0:
+    def solve(x, inv, dom, bound):
+        if count(inv, goal) > 0:
             return 0
-        if s in solved:
-            return solved[s]
-        if lb.get(s, 0) > bound:
-            return lb[s]
-        if bound < 1:
-            lb[s] = 1                                   # every action costs 1
-            return 1
-        count[0] += 1
-        if (limit and count[0] > limit) or time.time() - t0 > timeout:
+        k = key(x, inv, dom)
+        if k in solved:
+            return solved[k]
+        if lb.get(k, 1) > bound:                       # every action costs 1
+            return lb.get(k, 1)
+        expanded[0] += 1
+        if time.time() - t0 > timeout:
             raise TimeoutError
         best = INF
-        for a, kids in options(s):
+        for a, kids in options(x, inv, dom):
             worst = 0
-            for k in kids:
-                worst = max(worst, solve(k, bound - 1))
+            for kid in kids:
+                worst = max(worst, solve(*kid, bound - 1))
                 if 1 + worst > bound:
                     break
             if 1 + worst < best:
                 best = 1 + worst
                 if best <= bound:
-                    best_act[s] = a
-        (solved if best <= bound else lb)[s] = best
+                    best_act[k] = a
+        (solved if best <= bound else lb)[k] = best
         return best
 
-    root = (x0, tuple(inv0), dom0)
-    done = lambda e, v: Policy(e, v, count[0], len(solved) + len(lb), time.time() - t0, best_act)
+    done = lambda e, v: Policy(e, v, expanded[0], len(solved) + len(lb), time.time() - t0, best_act)
     bound = 0
     try:
         while True:
-            v = solve(root, bound)
+            v = solve(cell, inv, dom, bound)
             if v <= bound:
                 return done(True, v)
             bound = v
@@ -171,19 +151,15 @@ def contingent(M: Model, x0, inv0, dom0, goal, limit=0, timeout=INF) -> Policy:
         return done(None, INF)
 
 
-def execute_policy(M: Model, pol: Policy, s, goal, content):
-    """Follows the policy in the real world. Returns (steps, final state)."""
+def execute_policy(M: Model, pol: Policy, cell, inv, dom, goal, content):
+    """Follows the policy in the real world. Returns (steps, cell, inv, dom)."""
     steps = 0
-    while s[1][IDX[goal]] == 0:
-        a = pol.act[s]
-        x, inv, dom = s
+    while count(inv, goal) == 0:
+        a = pol.act[key(cell, inv, dom)]
         if a in MOVES:
-            x = move(M.P, x, a)
-            dom = M.update(dom, {p: content[p] for p in M.visible(x)})
+            cell = dict(M.next[cell])[a]
+            dom = M.update(dom, {p: content[p] for p in M.visible[cell]})
         else:
-            e = M.place_at[x]
-            act = next(h for h in M.high_actions(e, inv, dom) if primitive(h) == a)
-            inv = apply_high(inv, act)
-        s = (x, inv, dom)
+            inv = dict(M.high_actions(M.place_at[cell], inv, dom))[a]
         steps += 1
-    return steps, s
+    return steps, cell, inv, dom

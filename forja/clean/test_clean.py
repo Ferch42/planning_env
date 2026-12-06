@@ -1,88 +1,85 @@
-"""Checks of the clean version against the original implementation (forja/base).
-
-Usage: python -m forja.clean.test_clean
-"""
+"""Checks of the clean version.  Usage: python -m forja.clean.test_clean"""
 from __future__ import annotations
 
+import itertools
 import random
 
-from ..base.domain import GOAL_ITEMS, GOAL_REQUIRE, ITEMS, Params, actions, all_props, build_operators, generate, move, MOVES
-from ..base.env import Env
-from ..base.planner import goal_item, search
 from .agent import run
 from .planners import contingent, execute_policy, flat, hknp
-from .world import IDX, Model, Sim
+from .world import (CONTENTS, GOALS, ITEMS, MOVES, RECIPES, Model, Params, Sim, achievable, count,
+                    generate, goal_sequence, load, points, workshop, world_resources)
 
 
-def test_sim_matches_old_env(seeds=range(5), steps=3000):
-    """Same actions -> same cell, same inventory, same observed contents."""
-    P = Params(size=13)
-    ops = build_operators(P)
-    for s in seeds:
-        w = generate(P, s)
-        old, new = Env(w, ops), Sim(P, w.content)
-        rng = random.Random(s)
-        for _ in range(steps):
-            a = rng.choice(actions(P))
-            _, obs, _ = old.step(a)
-            o = new.step(a)
-            assert old.x == new.x
-            inv_old = old.inventory()
-            assert {i: new.inv[IDX[i]] for i in ITEMS if new.inv[IDX[i]]} == inv_old, (s, a)
-            seen = {q[1] for q in obs[0] if q[0] in ("has", "empty")}
-            assert seen == set(o), (s, a)
+def test_recipes_in_sim():
+    """Crafting at the workshop consumes the inputs and adds the output, exactly as the book says."""
+    P = Params(size=13, n_points=4)
+    for r in RECIPES:
+        sim = Sim(P, [None] * 4)
+        sim.x = workshop(P)
+        for i, k in r.inputs:                                    # give the inputs by hand
+            for _ in range(k):
+                sim.inv += 1 << (3 * ITEMS.index(i))
+        before = load(sim.inv)
+        sim.step("craft:" + r.name)
+        assert count(sim.inv, r.output) == 1, r
+        assert all(count(sim.inv, i) == 0 for i, _ in r.inputs), r
+        assert load(sim.inv) == before - sum(k for _, k in r.inputs) + 1
 
 
-def test_hknp_equals_flat_and_old(seeds=range(3)):
-    """Full knowledge: hknp and flat find the same cost, equal to the original planner's."""
-    for N in (6, 16):
+def test_collect_and_capacity():
+    P = Params(size=13, n_points=4)
+    sim = Sim(P, ["wood", None, None, None])
+    sim.x = points(P)[0]
+    for _ in range(6):
+        sim.step("collect")
+    assert count(sim.inv, "wood") == P.capacity
+
+
+def test_full_knowledge_same_cost():
+    """Every content known: hknp, flat and contingent find the same (optimal) cost, and the
+    hknp plan really reaches the goal in the simulator."""
+    for N in (2, 4):
         P = Params(size=13, n_points=N)
-        ops = build_operators(P)
-        for s in seeds:
-            w = generate(P, s)
-            M = Model(P)
-            dom = tuple(frozenset([o]) for o in w.content)
-            env = Env(w, ops)
-            x0, _ = env.reset()
-            pi = (frozenset(env.c), frozenset(q for q in all_props(P) if q not in env.c))
-            G = {(i, j): {a: move(P, (i, j), a) for a in MOVES} for i in range(P.size) for j in range(P.size)}
-            for g in GOAL_ITEMS:
-                a, b = hknp(M, x0, [0] * len(ITEMS), dom, g), flat(M, x0, [0] * len(ITEMS), dom, g)
-                ref = search(x0, pi, goal_item(g, P.capacity), ops, G, "hier", limit=50_000_000)
-                assert a.cost == b.cost == ref.cost, (N, s, g, a.cost, b.cost, ref.cost)
-                sim = Sim(P, w.content)                 # the plan really reaches the goal
+        for s in range(3):
+            for g in GOALS:
+                content = generate(P, s, g)
+                M = Model(P, guarantee=True)
+                dom = M.update(M.full, dict(enumerate(content)))
+                a, b = hknp(M, M.start, 0, dom, g), flat(M, M.start, 0, dom, g)
+                c = contingent(M, M.start, 0, dom, g)
+                assert a.cost == b.cost == c.cost, (N, s, g, a.cost, b.cost, c.cost)
+                sim = Sim(P, content)
                 for act in a.actions:
                     sim.step(act)
-                assert sim.inv[IDX[g]] > 0
+                assert count(sim.inv, g) > 0
 
 
-def test_contingent(seeds=range(3), Ns=(2, 3)):
-    """With every content known, the contingent cost equals flat's; with hidden content the
-    worst case is at least the cost of knowing everything, and the policy reaches the goal."""
-    for N in Ns:
+def test_contingent_policy_works_in_every_world():
+    """The policy reaches the goal in EVERY world consistent with the start, within its worst case."""
+    for N in (2, 3):
         P = Params(size=13, n_points=N)
-        for s in seeds:
-            for g in GOAL_ITEMS:
-                req = GOAL_REQUIRE[g]
-                w = generate(P, s, req)
-                M = Model(P, require=req, guarantee=True)
-                x0, inv0 = (0, 0), tuple([0] * len(ITEMS))
-                full = tuple(frozenset([o]) for o in w.content)
-                assert contingent(M, x0, inv0, full, g).cost == flat(M, x0, inv0, full, g).cost
-                dom = M.initial({p: w.content[p] for p in M.visible(x0)})
-                pol = contingent(M, x0, inv0, dom, g)
-                assert pol.exists and pol.cost >= flat(M, x0, inv0, full, g).cost
-                steps, fin = execute_policy(M, pol, (x0, inv0, dom), g, w.content)
-                assert fin[1][IDX[g]] > 0 and steps <= pol.cost
+        M = Model(P, guarantee=True)
+        start_vis = M.visible[M.start]
+        for g in GOALS:
+            content = generate(P, 0, g)
+            dom = M.initial({p: content[p] for p in start_vis})
+            pol = contingent(M, M.start, 0, dom, g)
+            assert pol.exists
+            for w in itertools.product(CONTENTS, repeat=N):
+                if any(w[p] != content[p] for p in start_vis) or not achievable(g, world_resources(w)):
+                    continue
+                steps, *_ = execute_policy(M, pol, M.start, 0, dom, g, list(w))
+                assert steps <= pol.cost, (N, g, w)
 
 
-def test_agent_reaches_goals(seeds=range(3)):
-    P = Params(size=13, n_points=6)
-    for s in seeds:
-        w = generate(P, s)
+def test_agent_reaches_goals():
+    P = Params(size=13, n_points=5)
+    for s in range(3):
+        content = generate(P, s)
+        goals = goal_sequence(content, s, 10)
         for planner in ("hknp", "flat"):
-            recs, ok = run(P, w.content, list(GOAL_ITEMS), planner=planner, seed=s)
-            assert ok and len(recs) == len(GOAL_ITEMS)
+            recs, ok = run(P, content, goals, planner=planner, seed=s)
+            assert ok and len(recs) == len(goals)
 
 
 if __name__ == "__main__":

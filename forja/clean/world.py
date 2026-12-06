@@ -1,173 +1,307 @@
-"""Forja: the simulator and the interface the planners use.
+"""Forja: the environment, the simulator and the interface the planners use.
 
-The world (grid, collection points, recipes, generator) is the one in forja/base/domain.py,
-imported unchanged. This file adds two things:
+World
+  Grid n x n (4-connected, no obstacles), the agent starts at (0,0), the workshop is at the centre.
+  N collection points at fixed cells (4 per 6x6 region). Each point holds one resource or nothing,
+  drawn uniformly; the content never changes and a point never runs out.
+  The agent carries at most `capacity` items in total.
+  Actions (all deterministic, cost 1): the moves N S E W; collect (on a point: +1 of its resource);
+  craft:<recipe> and discard:<item> (at the workshop).
+  Observation after every step: the content of every point within Chebyshev distance `radius`,
+  and the inventory.
+  Goal: hold one unit of a goal item; it is then delivered (removed) and the next goal starts.
 
-  Sim    the simulator the agent acts in: primitive actions and observations.
-  Model  what a planner is allowed to use: the map, the recipes, the places of contact,
-         and how knowledge changes. It never sees the content of the points.
+Recipe book (two levels, several build paths per goal):
+  plank <- wood      rope <- fiber      ingot <- iron
+  ladder        <- 2 plank | 2 rope | plank + rope
+  stone_pickaxe <- stone + plank | stone + rope
+  iron_pickaxe  <- ingot + plank | ingot + rope
+  furnace       <- 2 stone | 2 ingot
+  lantern       <- ingot + rope | stone + rope
 
-Knowledge (the K-literals of the paper, in set form):
-  dom[p]  the contents still possible at point p.  K has(p,t)  <=>  dom[p] == {t};
-          K not has(p,t)  <=>  t not in dom[p].  "Exactly one content per point" and
-          "exclusion" (the update rules R) hold by construction.
-  inv     the quantity of every item carried, a tuple indexed like ITEMS (always observed).
+Compact state (the same encoding for every planner)
+  cell  int, i * n + j
+  inv   int, 3 bits per item (count of ITEMS[k] in bits 3k..3k+2)
+  dom   int, 5 bits per point: bit c of point p is set while content CONTENTS[c] is still possible
+        there. Knowing has(p,t) = only bit t set; knowing not has(p,t) = bit t cleared. This is the
+        K-literal knowledge of the paper; "exactly one content per point" holds by construction.
 """
 from __future__ import annotations
 
+import itertools
+import random
 from collections import deque
+from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
-from ..base.domain import (GOAL_ITEMS, GOAL_REQUIRE, ITEMS, MOVES, OPTIONS, PRODUCTS, RECIPES,
-                           RESOURCES, Params, generate, move, points, start, workshop)
-
 INF = float("inf")
+
+# ---------------------------------------------------------------------------- items and recipes
+RESOURCES = ("wood", "stone", "iron", "fiber")
+INTERMEDIATES = ("plank", "rope", "ingot")
+GOALS = ("ladder", "stone_pickaxe", "iron_pickaxe", "furnace", "lantern")
+ITEMS = RESOURCES + INTERMEDIATES + GOALS
 IDX = {i: k for k, i in enumerate(ITEMS)}
-Pos = Tuple[int, int]
+CONTENTS = RESOURCES + (None,)                 # possible content of a point; None = empty
+NC = len(CONTENTS)
+FULL_POINT = (1 << NC) - 1
+MOVES = {"N": (-1, 0), "S": (1, 0), "E": (0, 1), "W": (0, -1)}
 
 
-def cheb(a: Pos, b: Pos) -> int:
+@dataclass(frozen=True)
+class Recipe:
+    name: str
+    output: str
+    inputs: Tuple[Tuple[str, int], ...]
+
+
+RECIPES = (
+    Recipe("plank", "plank", (("wood", 1),)),
+    Recipe("rope", "rope", (("fiber", 1),)),
+    Recipe("ingot", "ingot", (("iron", 1),)),
+    Recipe("ladder_plank", "ladder", (("plank", 2),)),
+    Recipe("ladder_rope", "ladder", (("rope", 2),)),
+    Recipe("ladder_mixed", "ladder", (("plank", 1), ("rope", 1))),
+    Recipe("stone_pickaxe_plank", "stone_pickaxe", (("stone", 1), ("plank", 1))),
+    Recipe("stone_pickaxe_rope", "stone_pickaxe", (("stone", 1), ("rope", 1))),
+    Recipe("iron_pickaxe_plank", "iron_pickaxe", (("ingot", 1), ("plank", 1))),
+    Recipe("iron_pickaxe_rope", "iron_pickaxe", (("ingot", 1), ("rope", 1))),
+    Recipe("furnace_stone", "furnace", (("stone", 2),)),
+    Recipe("furnace_ingot", "furnace", (("ingot", 2),)),
+    Recipe("lantern_ingot", "lantern", (("ingot", 1), ("rope", 1))),
+    Recipe("lantern_stone", "lantern", (("stone", 1), ("rope", 1))),
+)
+RECIPE = {r.name: r for r in RECIPES}
+
+
+def _raw_options(item: str) -> List[frozenset]:
+    """Sets of resources that suffice to make `item` (points never run out, so counts do not matter)."""
+    if item in RESOURCES:
+        return [frozenset([item])]
+    out = []
+    for r in RECIPES:
+        if r.output == item:
+            for combo in itertools.product(*[_raw_options(i) for i, _ in r.inputs]):
+                out.append(frozenset().union(*combo))
+    return out
+
+
+# goal -> minimal resource sets that suffice, as bit masks over RESOURCES
+_OPTS = {g: set(_raw_options(g)) for g in GOALS}
+GOAL_OPTIONS = {g: [sum(1 << RESOURCES.index(t) for t in o) for o in opts if not any(p < o for p in opts)]
+                for g, opts in _OPTS.items()}
+
+
+def achievable(goal: str, resource_mask: int) -> bool:
+    """Can the goal be made from the resources in the mask (one bit per RESOURCES entry)?"""
+    return any(m & resource_mask == m for m in GOAL_OPTIONS[goal])
+
+
+def world_resources(content) -> int:
+    return sum(1 << RESOURCES.index(c) for c in set(content) if c is not None)
+
+
+# ---------------------------------------------------------------------------- inventory encoding
+def count(inv: int, item: str) -> int:
+    return (inv >> (3 * IDX[item])) & 7
+
+
+def add(inv: int, item: str, k: int = 1) -> int:
+    return inv + (k << (3 * IDX[item]))
+
+
+def load(inv: int) -> int:
+    total = 0
+    while inv:
+        total += inv & 7
+        inv >>= 3
+    return total
+
+
+def inv_dict(inv: int) -> Dict[str, int]:
+    return {i: count(inv, i) for i in ITEMS if count(inv, i)}
+
+
+# ---------------------------------------------------------------------------- geometry
+@dataclass(frozen=True)
+class Params:
+    size: int = 13          # side of the grid (odd: the workshop sits at the exact centre)
+    region: int = 6         # side of a region
+    radius: int = 2         # field of view (Chebyshev distance)
+    capacity: int = 4       # maximum load (at most 7: 3 bits per item)
+    n_points: int = 0       # 0 = all points; otherwise the first N, spread over the regions
+
+
+OFFSETS = ((1, 1), (1, 4), (4, 1), (4, 4))       # collection points inside each 6x6 region
+START = (0, 0)
+
+
+def points(P: Params) -> List[Tuple[int, int]]:
+    R = P.size // P.region
+    extra = P.size - R * P.region                  # with an odd side, a corridor in the middle
+    origin = lambda a: a * P.region + (extra if a >= R / 2 else 0)
+    f = P.region / 6
+    pts = [(origin(a) + round(di * f), origin(b) + round(dj * f))
+           for a in range(R) for b in range(R) for di, dj in OFFSETS]
+    if P.n_points:
+        k = len(OFFSETS)
+        order = [r * k + i for i in range(k) for r in range(R * R)]   # 1st of each region, then 2nd...
+        pts = [pts[j] for j in order][:P.n_points]
+    return pts
+
+
+def workshop(P: Params) -> Tuple[int, int]:
+    return (P.size // 2, P.size // 2)
+
+
+def move(P: Params, x, a):
+    di, dj = MOVES[a]
+    i, j = x[0] + di, x[1] + dj
+    return (i, j) if 0 <= i < P.size and 0 <= j < P.size else x
+
+
+def cheb(a, b) -> int:
     return max(abs(a[0] - b[0]), abs(a[1] - b[1]))
 
 
-def load(inv) -> int:
-    return sum(inv)
+# ---------------------------------------------------------------------------- world generator
+def generate(P: Params, seed: int, goal: Optional[str] = None) -> List[Optional[str]]:
+    """Content of every point, drawn uniformly from CONTENTS. With `goal`, drawn again until the
+    goal is achievable; without it, until at least one goal item is achievable."""
+    rng = random.Random(seed)
+    n = len(points(P))
+    while True:
+        content = [rng.choice(CONTENTS) for _ in range(n)]
+        res = world_resources(content)
+        if achievable(goal, res) if goal else any(achievable(g, res) for g in GOALS):
+            return content
 
 
-def craftable(inv, r, cap) -> bool:
-    return all(inv[IDX[i]] >= k for i, k in r.inputs) and inv[IDX[r.output]] < cap
-
-
-def apply_high(inv, act) -> tuple:
-    """Effect of a high-level action on the inventory."""
-    inv = list(inv)
-    if act[0] == "collect":
-        inv[IDX[act[2]]] += 1
-    elif act[0] == "craft":
-        for i, k in act[1].inputs:
-            inv[IDX[i]] -= k
-        inv[IDX[act[1].output]] += 1
-    elif act[0] == "discard":
-        inv[IDX[act[1]]] -= 1
-    return tuple(inv)
-
-
-def primitive(act) -> str:
-    """The simulator action that executes a high-level action."""
-    if act[0] == "collect":
-        return "collect"
-    if act[0] == "craft":
-        return "craft:" + act[1].name
-    return "discard:" + act[1]
+def goal_sequence(content, seed: int, length: int) -> List[str]:
+    """Goals drawn uniformly among the goal items achievable in this world."""
+    rng = random.Random(seed)
+    possible = [g for g in GOALS if achievable(g, world_resources(content))]
+    return [rng.choice(possible) for _ in range(length)]
 
 
 # ---------------------------------------------------------------------------- simulator
 class Sim:
-    """The real world: true content of the points, the agent's cell and load."""
+    """The real world: true content of the points, the agent's cell and inventory."""
 
     def __init__(self, P: Params, content: List[Optional[str]]):
         self.P, self.content = P, list(content)
         self.pts = points(P)
         self.at_point = {q: p for p, q in enumerate(self.pts)}
         self.ws = workshop(P)
-        self.x = start(P)
-        self.inv = [0] * len(ITEMS)
+        self.x = START
+        self.inv = 0
 
     def observe(self) -> Dict[int, Optional[str]]:
-        """Content of every point within Chebyshev distance radius."""
         return {p: self.content[p] for p, q in enumerate(self.pts) if cheb(q, self.x) <= self.P.radius}
 
     def step(self, a: str) -> Dict[int, Optional[str]]:
-        cap = self.P.capacity
         if a in MOVES:
             self.x = move(self.P, self.x, a)
         elif a == "collect":
             p = self.at_point.get(self.x)
-            if p is not None and self.content[p] is not None and load(self.inv) < cap:
-                self.inv[IDX[self.content[p]]] += 1
+            if p is not None and self.content[p] is not None and load(self.inv) < self.P.capacity:
+                self.inv = add(self.inv, self.content[p])
         elif a.startswith("craft:") and self.x == self.ws:
-            r = next(r for r in RECIPES if r.name == a[6:])
-            if craftable(self.inv, r, cap):
-                self.inv = list(apply_high(self.inv, ("craft", r)))
+            r = RECIPE[a[6:]]
+            if all(count(self.inv, i) >= k for i, k in r.inputs):
+                for i, k in r.inputs:
+                    self.inv = add(self.inv, i, -k)
+                self.inv = add(self.inv, r.output)
         elif a.startswith("discard:") and self.x == self.ws:
-            i = a[8:]
-            if self.inv[IDX[i]] > 0:
-                self.inv[IDX[i]] -= 1
+            if count(self.inv, a[8:]) > 0:
+                self.inv = add(self.inv, a[8:], -1)
         return self.observe()
 
     def deliver(self, goal: str) -> None:
-        self.inv[IDX[goal]] -= 1
+        self.inv = add(self.inv, goal, -1)
 
 
 # ---------------------------------------------------------------------------- planner interface
 class Model:
-    """What planners may use. Places of contact: the points (0..n-1) and the workshop (n).
+    """What the planners may use: the map, the recipes, the places of contact, and how knowledge
+    changes. Never the content of the points. Places of contact: the points 0..n-1 and the
+    workshop n. Cells are ints (i * size + j).
 
-    guarantee: whether the planner may use the generator guarantee ("every resource in
-    `require` is at some point"). Only the contingent planner uses it.
+    guarantee=True (contingent only): the planner knows that the current goal is achievable in
+    the world, so a belief is kept only if some world agrees with it and makes the goal achievable.
     """
 
-    def __init__(self, P: Params, require=RESOURCES, guarantee=False):
-        self.P = P
+    def __init__(self, P: Params, guarantee: bool = False):
+        self.P, self.guarantee = P, guarantee
+        n = P.size
         self.pts = points(P)
         self.n = len(self.pts)
         self.WS = self.n
-        self.cell = self.pts + [workshop(P)]               # place -> cell
-        self.place_at = {c: k for k, c in enumerate(self.cell)}
-        self.require, self.guarantee = tuple(require), guarantee
-        self.nav_expanded = 0                               # BFS expansions, counted as planning effort
-        self._bfs: Dict[Pos, Dict[Pos, Tuple[Pos, str]]] = {}
+        self.cell_xy = [(i, j) for i in range(n) for j in range(n)]
+        self.cid = lambda xy: xy[0] * n + xy[1]
+        self.place_cell = [self.cid(q) for q in self.pts] + [self.cid(workshop(P))]
+        self.place_at = {c: k for k, c in enumerate(self.place_cell)}
+        self.start = self.cid(START)
+        self.next = [[(a, self.cid(move(P, xy, a))) for a in MOVES if move(P, xy, a) != xy]
+                     for xy in self.cell_xy]
+        self.visible = [[p for p, q in enumerate(self.pts) if cheb(q, xy) <= P.radius] for xy in self.cell_xy]
+        self.full = sum(FULL_POINT << (NC * p) for p in range(self.n))
+        self.nav_expanded = 0                         # BFS expansions for routes (planning effort)
+        self._bfs: Dict[int, dict] = {}
+        self._consistent: Dict[Tuple[int, str], bool] = {}
 
     # ---- navigation (the map is known)
-    def _tree(self, src: Pos):
-        if src not in self._bfs:
-            parent = {src: (None, None)}
-            q = deque([src])
+    def route(self, a: int, b: int) -> List[str]:
+        if a not in self._bfs:
+            parent, q = {a: None}, deque([a])
             while q:
                 u = q.popleft()
                 self.nav_expanded += 1
-                for a in MOVES:
-                    v = move(self.P, u, a)
+                for m, v in self.next[u]:
                     if v not in parent:
-                        parent[v] = (u, a)
+                        parent[v] = (u, m)
                         q.append(v)
-            self._bfs[src] = parent
-        return self._bfs[src]
-
-    def route(self, a: Pos, b: Pos) -> List[str]:
-        parent, acts = self._tree(a), []
-        while parent[b][0] is not None:
-            b, m = parent[b][0], parent[b][1]
+            self._bfs[a] = parent
+        parent, acts = self._bfs[a], []
+        while parent[b] is not None:
+            b, m = parent[b]
             acts.append(m)
         return acts[::-1]
 
-    def dist(self, a: Pos, b: Pos) -> int:
-        return len(self.route(a, b))
-
-    def visible(self, c: Pos) -> List[int]:
-        return [p for p, q in enumerate(self.pts) if cheb(q, c) <= self.P.radius]
-
     # ---- knowledge
-    def initial(self, obs) -> tuple:
-        return self.update(tuple([frozenset(OPTIONS)] * self.n), obs)
-
     @staticmethod
-    def update(dom, obs) -> tuple:
-        d = list(dom)
+    def field(dom: int, p: int) -> int:
+        return (dom >> (NC * p)) & FULL_POINT
+
+    def known_content(self, dom: int, p: int):
+        """CONTENTS index if the content of p is known, else None."""
+        f = self.field(dom, p)
+        return f.bit_length() - 1 if f & (f - 1) == 0 else None
+
+    def update(self, dom: int, obs: Dict[int, Optional[str]]) -> int:
         for p, o in obs.items():
-            d[p] = frozenset([o])
-        return tuple(d)
+            dom = (dom & ~(FULL_POINT << (NC * p))) | ((1 << CONTENTS.index(o)) << (NC * p))
+        return dom
 
-    def known(self, dom) -> int:
-        return sum(len(d) == 1 for d in dom)
+    def initial(self, obs) -> int:
+        return self.update(self.full, obs)
 
-    def consistent(self, dom) -> bool:
-        """Some world agrees with dom and the generator guarantee (distinct point per resource)."""
-        if any(not d for d in dom):
-            return False
+    def known(self, dom: int) -> int:
+        return sum(self.known_content(dom, p) is not None for p in range(self.n))
+
+    def consistent(self, dom: int, goal: str) -> bool:
+        """Some world agrees with dom (and, with the guarantee, makes the goal achievable)."""
         if not self.guarantee:
             return True
-        cand = [[p for p in range(self.n) if t in dom[p]] for t in self.require]
+        key = (dom, goal)
+        if key not in self._consistent:
+            self._consistent[key] = any(self._covers(dom, m) for m in GOAL_OPTIONS[goal])
+        return self._consistent[key]
+
+    def _covers(self, dom: int, mask: int) -> bool:
+        """Distinct points can hold the resources in mask (a point has one content)."""
+        need = [r for r in range(len(RESOURCES)) if mask >> r & 1]
+        cand = [[p for p in range(self.n) if self.field(dom, p) >> r & 1] for r in need]
         used = set()
 
         def match(k):
@@ -182,45 +316,37 @@ class Model:
             return False
         return match(0)
 
-    def outcomes(self, dom, c: Pos) -> List[tuple]:
-        """Knowledge after arriving at cell c, one per possible observation (the AND branches)."""
-        unk = [p for p in self.visible(c) if len(dom[p]) > 1]
+    def outcomes(self, dom: int, cell: int, goal: str) -> List[int]:
+        """Knowledge after arriving at cell, one per possible observation (the AND branches)."""
+        unknown = [p for p in self.visible[cell] if self.known_content(dom, p) is None]
         outs = []
-        for combo in _product([sorted(dom[p], key=str) for p in unk]):
-            d = list(dom)
-            for p, o in zip(unk, combo):
-                d[p] = frozenset([o])
-            d = tuple(d)
-            if self.consistent(d):
+        for combo in itertools.product(*[[c for c in range(NC) if self.field(dom, p) >> c & 1] for p in unknown]):
+            d = dom
+            for p, c in zip(unknown, combo):
+                d = (d & ~(FULL_POINT << (NC * p))) | ((1 << c) << (NC * p))
+            if self.consistent(d, goal):
                 outs.append(d)
         return outs
 
     # ---- high-level actions (the same set for every planner; no pruning)
-    def high_actions(self, place: int, inv, dom) -> list:
-        """Actions applicable at a place with what is KNOWN: collect needs the content known."""
-        cap, acts = self.P.capacity, []
+    def high_actions(self, place: Optional[int], inv: int, dom: int) -> List[Tuple[str, int]]:
+        """(primitive action, inventory after) for every action applicable at the place with what
+        is KNOWN: collect needs the content of the point known."""
+        out = []
         if place is None:
-            return acts
+            return out
         if place < self.n:
-            d = dom[place]
-            if len(d) == 1:
-                t = next(iter(d))
-                if t is not None and load(inv) < cap:
-                    acts.append(("collect", place, t))
+            c = self.known_content(dom, place)
+            if c is not None and CONTENTS[c] is not None and load(inv) < self.P.capacity:
+                out.append(("collect", add(inv, CONTENTS[c])))
         else:
             for r in RECIPES:
-                if craftable(inv, r, cap):
-                    acts.append(("craft", r))
+                if all(count(inv, i) >= k for i, k in r.inputs):
+                    new = inv
+                    for i, k in r.inputs:
+                        new = add(new, i, -k)
+                    out.append(("craft:" + r.name, add(new, r.output)))
             for i in ITEMS:
-                if inv[IDX[i]] > 0:
-                    acts.append(("discard", i))
-        return acts
-
-
-def _product(lists):
-    if not lists:
-        yield ()
-        return
-    for x in lists[0]:
-        for rest in _product(lists[1:]):
-            yield (x,) + rest
+                if count(inv, i):
+                    out.append(("discard:" + i, add(inv, i, -1)))
+        return out

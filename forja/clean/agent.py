@@ -18,9 +18,8 @@ from collections import deque
 from dataclasses import dataclass
 from typing import List
 
-from ..base.domain import MOVES, Params
 from .planners import flat, hknp
-from .world import IDX, Model, Sim
+from .world import CONTENTS, MOVES, Model, Params, Sim, count
 
 PLANNERS = {"hknp": hknp, "flat": flat}
 
@@ -45,7 +44,7 @@ def run(P: Params, content, goals: List[str], planner="hknp", memory=True, oracl
 
     def fresh_knowledge():
         if oracle:
-            return tuple(frozenset([o]) for o in content)
+            return M.update(M.full, dict(enumerate(content)))
         return M.initial(sim.observe())
 
     dom = fresh_knowledge()
@@ -53,11 +52,12 @@ def run(P: Params, content, goals: List[str], planner="hknp", memory=True, oracl
     for g in goals:
         rec = GoalRecord(g, 0, 0, 0, 0, 0, 0.0, 0)
         plan, changed = None, True
-        while sim.inv[IDX[g]] == 0:
+        while count(sim.inv, g) == 0:
             if total >= max_steps:
                 return records, False
+            x = M.cid(sim.x)
             if plan is None and changed:
-                r = plan_fn(M, sim.x, sim.inv, dom, g)
+                r = plan_fn(M, x, sim.inv, dom, g)
                 rec.calls += 1
                 rec.expanded += r.expanded
                 rec.nav += r.nav
@@ -68,10 +68,10 @@ def run(P: Params, content, goals: List[str], planner="hknp", memory=True, oracl
                 a = plan.popleft()
                 plan = plan or None
             else:
-                a = min(MOVES, key=lambda m: (tried.get((sim.x, m), 0), rng.random()))
+                a = min(MOVES, key=lambda m: (tried.get((x, m), 0), rng.random()))
                 rec.explore += 1
             if a in MOVES:
-                tried[(sim.x, a)] = tried.get((sim.x, a), 0) + 1
+                tried[(x, a)] = tried.get((x, a), 0) + 1
             dom2 = M.update(dom, sim.step(a))
             changed |= dom2 != dom
             dom = dom2
