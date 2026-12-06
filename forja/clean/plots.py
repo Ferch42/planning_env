@@ -1,5 +1,6 @@
 """Figures for experiments A, B and C. Every curve is the median over the instances of a
 configuration; the band is the interquartile range (25th to 75th percentile).
+Planning effort of HKNP = search nodes + route BFS expansions (total).
 
 Usage: python -m forja.clean.plots [A] [B] [C]      (default: all that have results)
 Writes forja/clean/figures/fig{A,B,C}.{png,pdf}.
@@ -69,9 +70,7 @@ def fig_A(rows):
                 G[r[xkey]].append(r)
         xs = sorted(G)
         for m in ("hknp", "flat"):
-            curve(ax[k], xs, [[r[m]["expanded"] for r in G[x]] for x in xs], m)
-        curve(ax[k], xs, [[r["hknp"]["nav"] for r in G[x]] for x in xs], "hknp", label="HKNP, route BFS")
-        ax[k].lines[-1].set_linestyle("--")
+            curve(ax[k], xs, [[r[m]["expanded"] + r[m]["nav"] for r in G[x]] for x in xs], m)
         tidy(ax[k], xl, "nodes expanded")
         ax[k].set_xticks(xs)
     ax[0].legend(fontsize=7, frameon=False)
@@ -86,7 +85,7 @@ def fig_B(rows):
     xs = sorted(G)
     fig, ax = plt.subplots(figsize=(3.6, 2.7))
     for m in ("hknp", "flat"):
-        curve(ax, xs, [[sum(x["expanded"] for x in r[m]["records"]) for r in G[N]] for N in xs], m)
+        curve(ax, xs, [[sum(x["expanded"] + x["nav"] for x in r[m]["records"]) for r in G[N]] for N in xs], m)
     cx = [N for N in xs if all("contingent" in r and r["contingent"].get("exists") for r in G[N])]
     if cx:
         curve(ax, cx, [[r["contingent"]["expanded"] for r in G[N]] for N in cx], "contingent")
@@ -108,7 +107,9 @@ def fig_C(rows):
         per_goal = lambda f: [[rc[i][f] for rc in recs if len(rc) > i and f in rc[i]] for i in range(n)]
         curve(ax[0], xs, per_goal("steps"), m)
         if m != "oracle":
-            curve(ax[1], xs, per_goal("expanded"), m)
+            eff = per_goal("expanded") if m == "contingent" else \
+                [[rc[i]["expanded"] + rc[i]["nav"] for rc in recs if len(rc) > i] for i in range(n)]
+            curve(ax[1], xs, eff, m)
         if m in ("hknp", "hknp-no-memory"):
             curve(ax[2], xs, [[k / N for k in g] for g in per_goal("known")], m)
     tidy(ax[0], "goal index", "steps", log=False)

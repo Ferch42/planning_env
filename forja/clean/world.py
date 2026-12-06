@@ -252,17 +252,20 @@ class Model:
 
     # ---- navigation (the map is known)
     def route(self, a: int, b: int) -> List[str]:
+        """Shortest route from cell a to cell b. Breadth-first search from a that stops as soon
+        as b is reached; it is kept and resumed if another destination is asked from a.
+        Every cell taken from the queue counts in nav_expanded."""
         if a not in self._bfs:
-            parent, q = {a: None}, deque([a])
-            while q:
-                u = q.popleft()
-                self.nav_expanded += 1
-                for m, v in self.next[u]:
-                    if v not in parent:
-                        parent[v] = (u, m)
-                        q.append(v)
-            self._bfs[a] = parent
-        parent, acts = self._bfs[a], []
+            self._bfs[a] = ({a: None}, deque([a]))
+        parent, q = self._bfs[a]
+        while b not in parent:
+            u = q.popleft()
+            self.nav_expanded += 1
+            for m, v in self.next[u]:
+                if v not in parent:
+                    parent[v] = (u, m)
+                    q.append(v)
+        acts = []
         while parent[b] is not None:
             b, m = parent[b]
             acts.append(m)
