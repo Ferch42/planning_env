@@ -1,0 +1,162 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@700&display=swap">
+<style>
+:root{
+  --bg:#f4f6f8; --surface:#ffffff; --fg:#17202b; --muted:#5d6877; --line:#d8dee6; --grid:#e8ecf1; --learned:#dde9f6;
+  --accent:#c4621c; --accent-soft:#f7e3d3; --explore:#7a8696; --plan:#c4621c; --hier:#2f6fb3; --hier-soft:#e2edf9; --flat:#b8452e; --other:#6b5ca8;
+  --ok:#2c7a51; --ok-soft:#e1f2e8;
+  --wood:#4c8a3f; --stone:#98a1ab; --iron:#4d76a6; --coal:#2a2c31; --clay:#b8643c; --fiber:#b39a22; --empty:#b9a58a; --unknown:#c9d0d9;
+  --ground:#e3eed6; --ground2:#d9e8ca; --fog:#cdd3da; --fog2:#c3cad2; --trunk:#7a5230; --leaf:#4c8a3f; --leaf2:#6aab55; --rock:#a9b1ba; --rockhi:#d3d8de; --ore:#59636f; --orespec:#9cc8f2; --coal:#26282c; --coalhi:#5a5f66; --dirt:#c9b08e; --anvil:#3a3f47; --spark:#f08a2c; --robot:#e07a2a; --robot2:#ffffff; --view:#d3eff3; --viewline:#128a9b; --shade:#1c2530; --shadea:.58; --clayhi:#de9a74; --reed:#7f8f2a;
+  --fwc:#c2417f; --fwx:#3a6fd8; --fwa:#a67c00; --fwpsi:#2c8a5a; --fwk:#0f7fa8;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+;
+ --surface:#fff; --fg:#17202b; --muted:#5d6877; --line:#c9d0d9; --soft:#eef1f5; --hi:#2a5bd7; --hi-soft:#eef3fd; --lo:#0f8a8c; --obs:#7a55c9;
+ --route:#d27a1f; --route-soft:#fbe6d2; --bad:#b4372b; --fogc:#cdd3da; --groundc:#eef5e6; --gridc:#dde8d2; --rockc:#98a1ab; --crate-dk:#9a6b37}
+@page{size:7in 2.5in;margin:0}
+html,body{margin:0;background:#fff}
+body{width:7in;height:2.5in;font-family:Inter,Helvetica,Arial,sans-serif;color:#17202b;overflow:hidden}
+.row{display:flex;gap:.1in;align-items:flex-start;justify-content:center;padding:.03in 0 0}
+.panel{position:relative;padding-top:.12in}
+.tagp{position:absolute;left:0;top:0;font:700 7pt Inter,sans-serif;line-height:1}
+.a svg{height:1.92in;width:1.92in;display:block}
+.b svg{height:1.92in;width:auto;display:block}
+.c svg{height:1.92in;width:auto;display:block}
+svg text{font-family:Inter,Helvetica,Arial,sans-serif}
+.pl{font:700 24px 'JetBrains Mono',monospace;letter-spacing:.08em}
+.qm{font:700 22px Inter,sans-serif;fill:var(--crate-dk);text-anchor:middle}
+.bn{font:700 18px Inter,sans-serif;fill:var(--surface);text-anchor:middle}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 8px;margin:.07in .05in 0;font-size:5.9pt;line-height:1}
+.legend span{display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
+.legend canvas{width:11px;height:11px}
+.legend .sep{width:100%;height:2px}
+</style></head><body>
+<div class="row">
+ <div class="panel a"><div class="tagp">(a)</div><svg id="map" viewBox="0 0 390 390"></svg></div>
+ <div class="panel b"><div class="tagp">(b)</div><svg class="illus" viewBox="40 34 740 516" role="img" aria-label="Forja on two levels: the robot always sees where it is; it knows what a point holds only after seeing it; contents never change how it moves; it collects only at the point"><defs><marker id="g-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--route)"/></marker><filter id="g-sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity=".12"/></filter></defs><polygon points="180.0,334.0 740.0,334.0 620.0,504.0 60.0,504.0" fill="var(--groundc)" stroke="var(--lo)" stroke-width="1.6" filter="url(#g-sh)"/><line x1="201.5" y1="334.0" x2="81.5" y2="504.0" stroke="var(--gridc)" stroke-width="1"/><line x1="223.1" y1="334.0" x2="103.1" y2="504.0" stroke="var(--gridc)" stroke-width="1"/><line x1="244.6" y1="334.0" x2="124.6" y2="504.0" stroke="var(--gridc)" stroke-width="1"/><line x1="266.2" y1="334.0" x2="146.2" y2="504.0" stroke="var(--gridc)" stroke-width="1"/><line x1="287.7" y1="334.0" x2="167.7" y2="504.0" stroke="var(--gridc)" stroke-width="1"/><line x1="309.2" y1="334.0" x2="189.2" y2="504.0" stroke="var(--gridc)" stroke-width="1"/><line x1="330.8" y1="334.0" x2="210.8" y2="504.0" stroke="var(--gridc)" stroke-width="1"/><line x1="352.3" y1="334.0" x2="232.3" y2="504.0" stroke="var(--gridc)" stroke-width="1"/><line x1="373.8" y1="334.0" x2="253.8" y2="504.0" stroke="var(--gridc)" stroke-width="1"/><line x1="395.4" y1="334.0" x2="275.4" y2="504.0" stroke="var(--gridc)" stroke-width="1"/><line x1="416.9" y1="334.0" x2="296.9" y2="504.0" stroke="var(--gridc)" stroke-width="1"/><line x1="438.5" y1="334.0" x2="318.5" y2="504.0" stroke="var(--gridc)" stroke-width="1"/><line x1="460.0" y1="334.0" x2="340.0" y2="504.0" stroke="var(--gridc)" stroke-width="1"/><line x1="481.5" y1="334.0" x2="361.5" y2="504.0" stroke="var(--gridc)" stroke-width="1"/><line x1="503.1" y1="334.0" x2="383.1" y2="504.0" stroke="var(--gridc)" stroke-width="1"/><line x1="524.6" y1="334.0" x2="404.6" y2="504.0" stroke="var(--gridc)" stroke-width="1"/><line x1="546.2" y1="334.0" x2="426.2" y2="504.0" stroke="var(--gridc)" stroke-width="1"/><line x1="567.7" y1="334.0" x2="447.7" y2="504.0" stroke="var(--gridc)" stroke-width="1"/><line x1="589.2" y1="334.0" x2="469.2" y2="504.0" stroke="var(--gridc)" stroke-width="1"/><line x1="610.8" y1="334.0" x2="490.8" y2="504.0" stroke="var(--gridc)" stroke-width="1"/><line x1="632.3" y1="334.0" x2="512.3" y2="504.0" stroke="var(--gridc)" stroke-width="1"/><line x1="653.8" y1="334.0" x2="533.8" y2="504.0" stroke="var(--gridc)" stroke-width="1"/><line x1="675.4" y1="334.0" x2="555.4" y2="504.0" stroke="var(--gridc)" stroke-width="1"/><line x1="696.9" y1="334.0" x2="576.9" y2="504.0" stroke="var(--gridc)" stroke-width="1"/><line x1="718.5" y1="334.0" x2="598.5" y2="504.0" stroke="var(--gridc)" stroke-width="1"/><line x1="165.0" y1="355.2" x2="725.0" y2="355.2" stroke="var(--gridc)" stroke-width="1"/><line x1="150.0" y1="376.5" x2="710.0" y2="376.5" stroke="var(--gridc)" stroke-width="1"/><line x1="135.0" y1="397.8" x2="695.0" y2="397.8" stroke="var(--gridc)" stroke-width="1"/><line x1="120.0" y1="419.0" x2="680.0" y2="419.0" stroke="var(--gridc)" stroke-width="1"/><line x1="105.0" y1="440.2" x2="665.0" y2="440.2" stroke="var(--gridc)" stroke-width="1"/><line x1="90.0" y1="461.5" x2="650.0" y2="461.5" stroke="var(--gridc)" stroke-width="1"/><line x1="75.0" y1="482.8" x2="635.0" y2="482.8" stroke="var(--gridc)" stroke-width="1"/><polygon points="180.0,74.0 740.0,74.0 620.0,224.0 60.0,224.0" fill="var(--hi-soft)" stroke="var(--hi)" stroke-width="1.6" filter="url(#g-sh)"/><text x="180" y="58" class="pl" fill="var(--hi)">SYMBOLIC LEVEL</text><text x="60" y="534" class="pl" fill="var(--lo)">NAVIGATIONAL LEVEL</text><ellipse cx="385.6" cy="439.4" rx="96" ry="36" fill="var(--obs)" fill-opacity=".12" stroke="var(--obs)" stroke-opacity=".55" stroke-dasharray="4 3"/><path d="M385.6 439.4 L371.2 459.8 L158.4 459.8 L177.6 432.6" fill="none" stroke="var(--route)" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#g-r)"/><ellipse cx="448.8" cy="486.8" rx="24" ry="8" fill="var(--anvil)" opacity=".15"/><g transform="translate(448.8 474.8) scale(0.62)"><path d="M-26 -10H22Q28 -3 14 0L7 2L8 12L17 20H-17L-8 12L-7 2L-16 0Z" fill="var(--anvil)"/><path d="M-8 -16L-15 -26M0 -16V-28M8 -16L15 -26" stroke="var(--spark)" stroke-width="2.4" stroke-linecap="round"/></g><line x1="187.2" y1="411.0" x2="187.2" y2="175.0" stroke="var(--route)" stroke-width="2.4" marker-end="url(#g-r)"/><ellipse cx="187.2" cy="419.0" rx="13" ry="6" fill="var(--surface)" stroke="var(--route)" stroke-width="2.2"/><line x1="310.4" y1="411.0" x2="310.4" y2="175.0" stroke="var(--obs)" stroke-width="2.4"/><ellipse cx="310.4" cy="419.0" rx="13" ry="6" fill="var(--surface)" stroke="var(--muted)" stroke-width="2.2"/><line x1="433.6" y1="411.0" x2="433.6" y2="175.0" stroke="var(--line)" stroke-width="1.4" stroke-dasharray="2 5"/><ellipse cx="433.6" cy="419.0" rx="13" ry="6" fill="var(--surface)" stroke="var(--muted)" stroke-width="2.2"/><line x1="556.8" y1="411.0" x2="556.8" y2="175.0" stroke="var(--line)" stroke-width="1.4" stroke-dasharray="2 5"/><ellipse cx="556.8" cy="419.0" rx="13" ry="6" fill="var(--surface)" stroke="var(--muted)" stroke-width="2.2"/><g transform="translate(385.6 445.4) scale(0.9)"><line x1="0" y1="-30" x2="0" y2="-38" stroke="var(--robot)" stroke-width="3"/><circle cx="0" cy="-40" r="3.5" fill="var(--robot)"/><rect x="-18" y="-30" width="36" height="26" rx="8" fill="var(--robot)"/><rect x="-12" y="-24" width="24" height="13" rx="4" fill="var(--surface)"/><circle cx="-5" cy="-17.5" r="2.6" fill="var(--robot)"/><circle cx="5" cy="-17.5" r="2.6" fill="var(--robot)"/><rect x="-14" y="-1" width="28" height="15" rx="4" fill="var(--robot)"/></g><ellipse cx="187.2" cy="171.0" rx="22" ry="6" fill="var(--fg)" opacity=".10"/><g transform="translate(187.2 147.0) scale(1.0)"><rect x="-5" y="2" width="10" height="22" rx="3" fill="var(--trunk)"/><circle cx="0" cy="-10" r="15" fill="var(--leaf)"/><circle cx="-12" cy="0" r="11" fill="var(--leaf)"/><circle cx="12" cy="0" r="11" fill="var(--leaf)"/><circle cx="-3" cy="-15" r="6.5" fill="var(--leaf2)"/></g><ellipse cx="310.4" cy="171.0" rx="22" ry="6" fill="var(--fg)" opacity=".10"/><g transform="translate(310.4 147.0) scale(1.0)"><path d="M-23 18L-20 -5L-4 -19L17 -12L24 6L19 18Z" fill="var(--ore)"/><path d="M-9 -7.5L-4.5 -3L-9 1.5L-13.5 -3Z" fill="var(--orespec)"/><path d="M7 -12.5L11.5 -8L7 -3.5L2.5 -8Z" fill="var(--orespec)"/><path d="M3 2.5L7.5 7L3 11.5L-1.5 7Z" fill="var(--orespec)"/><path d="M-12 5.5L-7.5 10L-12 14.5L-16.5 10Z" fill="var(--orespec)"/></g><ellipse cx="433.6" cy="171.0" rx="22" ry="6" fill="var(--fg)" opacity=".10"/><g transform="translate(433.6 147.0) scale(1.0)"><g fill="var(--fogc)"><circle cx="-12" cy="4" r="13"/><circle cx="11" cy="4" r="13"/><circle cx="0" cy="-6" r="15"/><circle cx="0" cy="10" r="11"/></g><text x="0" y="9" class="qm">?</text></g><ellipse cx="556.8" cy="171.0" rx="22" ry="6" fill="var(--fg)" opacity=".10"/><g transform="translate(556.8 147.0) scale(1.0)"><g fill="var(--fogc)"><circle cx="-12" cy="4" r="13"/><circle cx="11" cy="4" r="13"/><circle cx="0" cy="-6" r="15"/><circle cx="0" cy="10" r="11"/></g><text x="0" y="9" class="qm">?</text></g><line x1="385.6" y1="395.4" x2="370.8" y2="217.0" stroke="var(--robot)" stroke-width="1.6" stroke-dasharray="2 4"/><rect x="327.3" y="189.0" width="87.0" height="28" rx="8" fill="var(--surface)" stroke="var(--robot)" stroke-width="1.8"/><rect x="332.3" y="194.0" width="17" height="18" rx="4" fill="var(--soft)" stroke="var(--line)"/><rect x="352.3" y="194.0" width="17" height="18" rx="4" fill="var(--soft)" stroke="var(--line)"/><rect x="372.3" y="194.0" width="17" height="18" rx="4" fill="var(--soft)" stroke="var(--line)"/><rect x="392.3" y="194.0" width="17" height="18" rx="4" fill="var(--soft)" stroke="var(--line)"/><path d="M333.8 209.0L334.8 201.0L339.8 197.0L345.8 199.0L347.8 204.0L346.8 209.0Z" fill="var(--rockc)"/><circle cx="328.4" cy="276" r="15" fill="var(--fg)"/><text x="328.4" y="282.5" class="bn">1</text><path d="M275.4 276Q290.4 264 305.4 276Q290.4 288 275.4 276Z" fill="var(--surface)" stroke="var(--obs)" stroke-width="2"/><circle cx="290.4" cy="276" r="5" fill="var(--obs)"/><circle cx="292.0" cy="274.4" r="1.5" fill="var(--surface)"/><g fill="var(--route-soft)" stroke="var(--route)" stroke-width="1.6"><rect x="209.2" y="268.5" width="5.4" height="16" rx="2.7"/><rect x="215.6" y="265.5" width="5.4" height="16" rx="2.7"/><rect x="222.0" y="265.5" width="5.4" height="16" rx="2.7"/><rect x="228.39999999999998" y="268.5" width="5.4" height="16" rx="2.7"/><rect x="208.2" y="276" width="27" height="20" rx="7"/><rect x="200.2" y="280" width="12" height="6" rx="3" transform="rotate(-35 206.2 283)"/></g><circle cx="169.2" cy="276" r="15" fill="var(--fg)"/><text x="169.2" y="282.5" class="bn">3</text><path d="M604 232V326" stroke="var(--muted)" stroke-width="2.2" stroke-dasharray="5 4"/><path d="M598 318L604 328L610 318" fill="none" stroke="var(--muted)" stroke-width="2.2"/><circle cx="604" cy="278" r="11" fill="var(--surface)" stroke="var(--bad)" stroke-width="2.4"/><path d="M598.5 272.5L609.5 283.5M609.5 272.5L598.5 283.5" stroke="var(--bad)" stroke-width="2.4"/><circle cx="632" cy="278" r="15" fill="var(--fg)"/><text x="632" y="284.5" class="bn">2</text></svg></div>
+ <div class="panel c"><div class="tagp">(c)</div><svg id="book" viewBox="0 0 330 330"></svg></div>
+</div>
+<div class="legend" id="legend"></div>
+<script>
+const SNAP = {"seed": 0, "goal": "stone_pickaxe", "steps": 80, "agent": [10, 6], "trail": [[0, 0], [0, 0], [1, 0], [0, 0], [0, 0], [0, 1], [0, 1], [1, 1], [1, 2], [1, 1], [2, 1], [1, 1], [0, 1], [0, 0], [0, 0], [0, 0], [1, 0], [1, 0], [1, 1], [1, 0], [2, 0], [2, 0], [3, 0], [3, 0], [2, 0], [2, 1], [2, 2], [1, 2], [2, 2], [2, 1], [3, 1], [3, 2], [4, 2], [3, 2], [2, 2], [2, 3], [3, 3], [2, 3], [2, 4], [1, 4], [1, 3], [2, 3], [2, 2], [3, 2], [3, 3], [4, 3], [4, 2], [4, 3], [5, 3], [5, 2], [5, 1], [5, 2], [4, 2], [5, 2], [5, 3], [6, 3], [6, 2], [7, 2], [6, 2], [6, 3], [7, 3], [7, 4], [7, 3], [6, 3], [6, 4], [6, 5], [6, 6], [6, 7], [5, 7], [6, 7], [6, 6], [6, 5], [7, 5], [8, 5], [8, 6], [8, 7], [8, 6], [8, 5], [9, 5], [10, 5], [10, 6]], "points": [{"pos": [1, 1], "content": "fiber"}, {"pos": [1, 8], "content": "?"}, {"pos": [8, 1], "content": "wood"}, {"pos": [8, 8], "content": "iron"}, {"pos": [1, 4], "content": null}, {"pos": [1, 11], "content": "?"}, {"pos": [8, 4], "content": "fiber"}, {"pos": [8, 11], "content": "?"}, {"pos": [4, 1], "content": "fiber"}, {"pos": [4, 8], "content": "iron"}, {"pos": [11, 1], "content": "?"}, {"pos": [11, 8], "content": "stone"}], "workshop": [6, 6], "route": [[10, 6], [11, 6], [11, 7], [11, 8], [11, 8], [10, 8], [9, 8], [8, 8], [8, 7], [8, 6], [8, 5], [8, 4], [8, 4], [7, 4], [6, 4], [6, 5], [6, 6], [6, 6], [6, 6]], "size": 13, "radius": 2};
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); }
+const ICON = {
+  wood(ctx,cx,cy,s){ ctx.fillStyle=css('--trunk'); rr(ctx,cx-s*.07,cy+s*.05,s*.14,s*.32,s*.03); ctx.fill();
+    [[0,-.12,.25,'--leaf'],[-.16,.02,.19,'--leaf'],[.16,.02,.19,'--leaf'],[0,-.18,.15,'--leaf2']].forEach(([dx,dy,r,c])=>{ ctx.beginPath(); ctx.arc(cx+dx*s,cy+dy*s,r*s,0,7); ctx.fillStyle=css(c); ctx.fill(); }); },
+  stone(ctx,cx,cy,s){ ctx.beginPath(); ctx.moveTo(cx-s*.34,cy+s*.26); ctx.lineTo(cx-s*.28,cy-s*.06); ctx.lineTo(cx-s*.08,cy-s*.26); ctx.lineTo(cx+s*.2,cy-s*.2); ctx.lineTo(cx+s*.36,cy+s*.04); ctx.lineTo(cx+s*.3,cy+s*.26); ctx.closePath(); ctx.fillStyle=css('--rock'); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx-s*.2,cy-s*.06); ctx.lineTo(cx-s*.06,cy-s*.18); ctx.lineTo(cx+s*.12,cy-s*.13); ctx.lineTo(cx-s*.02,cy-s*.02); ctx.closePath(); ctx.fillStyle=css('--rockhi'); ctx.fill(); },
+  iron(ctx,cx,cy,s){ ctx.beginPath(); ctx.moveTo(cx-s*.34,cy+s*.26); ctx.lineTo(cx-s*.3,cy-s*.08); ctx.lineTo(cx-s*.06,cy-s*.28); ctx.lineTo(cx+s*.24,cy-s*.18); ctx.lineTo(cx+s*.36,cy+s*.08); ctx.lineTo(cx+s*.28,cy+s*.26); ctx.closePath(); ctx.fillStyle=css('--ore'); ctx.fill();
+    [[-.14,-.06,.07],[.1,-.1,.06],[.04,.1,.075],[-.18,.14,.05],[.22,.08,.045]].forEach(([dx,dy,r])=>{ ctx.beginPath(); ctx.moveTo(cx+dx*s,cy+(dy-r)*s); ctx.lineTo(cx+(dx+r)*s,cy+dy*s); ctx.lineTo(cx+dx*s,cy+(dy+r)*s); ctx.lineTo(cx+(dx-r)*s,cy+dy*s); ctx.closePath(); ctx.fillStyle=css('--orespec'); ctx.fill(); }); },
+  coal(ctx,cx,cy,s){ [[-.15,.1,.17],[.13,.12,.16],[0,-.08,.18]].forEach(([dx,dy,r])=>{ ctx.beginPath(); ctx.arc(cx+dx*s,cy+dy*s,r*s,0,7); ctx.fillStyle=css('--coal'); ctx.fill(); ctx.beginPath(); ctx.arc(cx+(dx-.05)*s,cy+(dy-.06)*s,r*.35*s,0,7); ctx.fillStyle=css('--coalhi'); ctx.fill(); }); },
+  clay(ctx,cx,cy,s){ // a mound of clay with a cut brick on top
+    ctx.beginPath(); ctx.ellipse(cx,cy+s*.14,s*.36,s*.16,0,0,7); ctx.fillStyle=css('--clay'); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx-s*.3,cy+s*.12); ctx.quadraticCurveTo(cx,cy-s*.3,cx+s*.3,cy+s*.12); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle=css('--clayhi'); ctx.lineWidth=Math.max(1,s*.035); [[-.16,.02,.02,-.04],[-.02,.1,.18,.04]].forEach(([a,b,c,d])=>{ ctx.beginPath(); ctx.moveTo(cx+a*s,cy+b*s); ctx.lineTo(cx+c*s,cy+d*s); ctx.stroke(); });
+    ctx.fillStyle=css('--clayhi'); rr(ctx,cx+s*.06,cy-s*.3,s*.24,s*.13,s*.02); ctx.fill(); },
+  fiber(ctx,cx,cy,s){ // a tuft of reeds
+    ctx.lineCap='round'; ctx.strokeStyle=css('--reed'); ctx.lineWidth=Math.max(1.4,s*.05);
+    [[-.2,-.22],[-.08,-.32],[.06,-.34],[.18,-.24],[.27,-.12],[-.28,-.08]].forEach(([dx,dy])=>{ ctx.beginPath(); ctx.moveTo(cx,cy+s*.3); ctx.quadraticCurveTo(cx+dx*s*.3,cy,cx+dx*s,cy+dy*s); ctx.stroke(); });
+    ctx.fillStyle=css('--fiber'); [[-.08,-.32],[.06,-.34],[-.2,-.22]].forEach(([dx,dy])=>{ ctx.beginPath(); ctx.ellipse(cx+dx*s,cy+dy*s,s*.045,s*.1,dx*1.5,0,7); ctx.fill(); }); ctx.lineCap='butt'; },
+  empty(ctx,cx,cy,s){ ctx.beginPath(); ctx.ellipse(cx,cy+s*.08,s*.3,s*.16,0,0,7); ctx.fillStyle=css('--dirt'); ctx.globalAlpha=.55; ctx.fill(); ctx.globalAlpha=1;
+    ctx.strokeStyle=css('--empty'); ctx.lineWidth=Math.max(1.5,s*.05); ctx.beginPath(); ctx.moveTo(cx-s*.12,cy-s*.04); ctx.lineTo(cx+s*.12,cy+s*.2); ctx.moveTo(cx+s*.12,cy-s*.04); ctx.lineTo(cx-s*.12,cy+s*.2); ctx.stroke(); },
+  fogpt(ctx,cx,cy,s){ ctx.fillStyle=css('--unknown'); [[-.16,.06,.18],[.14,.06,.18],[0,-.06,.22],[0,.12,.16]].forEach(([dx,dy,r])=>{ ctx.beginPath(); ctx.arc(cx+dx*s,cy+dy*s,r*s,0,7); ctx.fill(); });
+    ctx.fillStyle=css('--muted'); ctx.font=`700 ${s*.34}px ${css('--display')}`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('?',cx,cy+s*.04); },
+  workshop(ctx,cx,cy,s){ ctx.fillStyle=css('--anvil'); ctx.beginPath(); ctx.moveTo(cx-s*.34,cy-s*.14); ctx.lineTo(cx+s*.3,cy-s*.14); ctx.quadraticCurveTo(cx+s*.36,cy-s*.04,cx+s*.18,cy); ctx.lineTo(cx+s*.08,cy+s*.02); ctx.lineTo(cx+s*.1,cy+s*.16); ctx.lineTo(cx+s*.22,cy+s*.26); ctx.lineTo(cx-s*.22,cy+s*.26); ctx.lineTo(cx-s*.1,cy+s*.16); ctx.lineTo(cx-s*.08,cy+s*.02); ctx.lineTo(cx-s*.2,cy); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle=css('--spark'); ctx.lineWidth=Math.max(1.5,s*.05); [[-.1,-.22,-.2,-.36],[0,-.22,0,-.38],[.1,-.22,.2,-.36]].forEach(([a,b,c,d])=>{ ctx.beginPath(); ctx.moveTo(cx+a*s,cy+b*s); ctx.lineTo(cx+c*s,cy+d*s); ctx.stroke(); }); },
+  agent(ctx,cx,cy,s,mode){ const body=css('--robot'), face=css('--robot2');
+    ctx.strokeStyle=body; ctx.lineWidth=Math.max(1.5,s*.05); ctx.beginPath(); ctx.moveTo(cx,cy-s*.3); ctx.lineTo(cx,cy-s*.4); ctx.stroke(); ctx.beginPath(); ctx.arc(cx,cy-s*.42,s*.04,0,7); ctx.fillStyle=body; ctx.fill();
+    rr(ctx,cx-s*.26,cy-s*.3,s*.52,s*.38,s*.1); ctx.fillStyle=body; ctx.fill();
+    rr(ctx,cx-s*.18,cy-s*.22,s*.36,s*.2,s*.06); ctx.fillStyle=face; ctx.fill();
+    ctx.fillStyle=body; [-.08,.08].forEach(d=>{ ctx.beginPath(); ctx.arc(cx+d*s,cy-s*.12,s*.04,0,7); ctx.fill(); });
+    rr(ctx,cx-s*.2,cy+s*.1,s*.4,s*.2,s*.05); ctx.fillStyle=body; ctx.fill();
+    if(mode==='explore'){ ctx.fillStyle=css('--fg'); ctx.font=`700 ${s*.26}px ${css('--display')}`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('?',cx+s*.34,cy-s*.32); } },
+  plank(ctx,cx,cy,s){ [[-.24],[.02]].forEach(([dy],i)=>{ ctx.fillStyle=css('--trunk'); rr(ctx,cx-s*.36+i*s*.06,cy+dy*s,s*.66,s*.18,s*.04); ctx.fill();
+      ctx.strokeStyle=css('--dirt'); ctx.lineWidth=Math.max(1,s*.025); ctx.beginPath(); ctx.moveTo(cx-s*.26+i*s*.06,cy+(dy+.09)*s); ctx.lineTo(cx+s*.16+i*s*.06,cy+(dy+.09)*s); ctx.stroke(); });
+    ctx.fillStyle=css('--trunk'); rr(ctx,cx-s*.3,cy+s*.24,s*.6,s*.08,s*.03); ctx.globalAlpha=.6; ctx.fill(); ctx.globalAlpha=1; },
+  rope(ctx,cx,cy,s){ ctx.strokeStyle=css('--fiber'); ctx.lineWidth=Math.max(1.6,s*.075); ctx.lineCap='round';
+    ctx.beginPath(); for(let a=0;a<=Math.PI*5.2;a+=.15){ const r=s*(.05+a*.02); const x=cx+Math.cos(a)*r, y=cy+Math.sin(a)*r*.85; a===0?ctx.moveTo(x,y):ctx.lineTo(x,y); } ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx+s*.34,cy+s*.02); ctx.quadraticCurveTo(cx+s*.42,cy+s*.3,cx+s*.22,cy+s*.38); ctx.stroke(); ctx.lineCap='butt'; },
+  brick(ctx,cx,cy,s){ ctx.fillStyle=css('--clay'); rr(ctx,cx-s*.36,cy-s*.02,s*.34,s*.2,s*.03); ctx.fill(); rr(ctx,cx+s*.02,cy-s*.02,s*.34,s*.2,s*.03); ctx.fill(); rr(ctx,cx-s*.17,cy-s*.26,s*.34,s*.2,s*.03); ctx.fill();
+    ctx.fillStyle=css('--clayhi'); [[-.33,.01],[.05,.01],[-.14,-.23]].forEach(([dx,dy])=>{ ctx.fillRect(cx+dx*s,cy+dy*s,s*.28,s*.035); }); },
+  ingot(ctx,cx,cy,s){ ctx.beginPath(); ctx.moveTo(cx-s*.38,cy+s*.2); ctx.lineTo(cx-s*.24,cy-s*.12); ctx.lineTo(cx+s*.24,cy-s*.12); ctx.lineTo(cx+s*.38,cy+s*.2); ctx.closePath(); ctx.fillStyle=css('--iron'); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx-s*.24,cy-s*.12); ctx.lineTo(cx+s*.24,cy-s*.12); ctx.lineTo(cx+s*.18,cy-s*.02); ctx.lineTo(cx-s*.18,cy-s*.02); ctx.closePath(); ctx.fillStyle=css('--orespec'); ctx.fill(); },
+  _pick(ctx,cx,cy,s,head){ ctx.lineCap='round'; ctx.strokeStyle=css('--trunk'); ctx.lineWidth=Math.max(2,s*.09); ctx.beginPath(); ctx.moveTo(cx-s*.28,cy+s*.32); ctx.lineTo(cx+s*.12,cy-s*.12); ctx.stroke();
+    ctx.strokeStyle=css(head); ctx.lineWidth=Math.max(2.4,s*.12); ctx.beginPath(); ctx.moveTo(cx-s*.24,cy-s*.3); ctx.quadraticCurveTo(cx+s*.16,cy-s*.36,cx+s*.32,cy+s*.06); ctx.stroke(); ctx.lineCap='butt'; },
+  stone_pickaxe(ctx,cx,cy,s){ ICON._pick(ctx,cx,cy,s,'--rock'); },
+  iron_pickaxe(ctx,cx,cy,s){ ICON._pick(ctx,cx,cy,s,'--iron'); },
+  furnace(ctx,cx,cy,s){ ctx.fillStyle=css('--rock'); rr(ctx,cx+s*.1,cy-s*.4,s*.12,s*.16,s*.02); ctx.fill(); rr(ctx,cx-s*.32,cy-s*.26,s*.64,s*.58,s*.06); ctx.fill();
+    ctx.strokeStyle=css('--rockhi'); ctx.lineWidth=Math.max(1,s*.03); [[-.08],[.1]].forEach(([dy])=>{ ctx.beginPath(); ctx.moveTo(cx-s*.32,cy+dy*s); ctx.lineTo(cx+s*.32,cy+dy*s); ctx.stroke(); });
+    ctx.beginPath(); ctx.moveTo(cx-s*.15,cy+s*.32); ctx.lineTo(cx-s*.15,cy+s*.12); ctx.arc(cx,cy+s*.12,s*.15,Math.PI,0); ctx.lineTo(cx+s*.15,cy+s*.32); ctx.closePath(); ctx.fillStyle=css('--coal'); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx-s*.08,cy+s*.3); ctx.quadraticCurveTo(cx-s*.1,cy+s*.14,cx,cy+s*.06); ctx.quadraticCurveTo(cx+s*.1,cy+s*.14,cx+s*.08,cy+s*.3); ctx.closePath(); ctx.fillStyle=css('--spark'); ctx.fill(); },
+  ladder(ctx,cx,cy,s){ ctx.strokeStyle=css('--trunk'); ctx.lineCap='round'; ctx.lineWidth=Math.max(2,s*.08);
+    ctx.beginPath(); ctx.moveTo(cx-s*.2,cy+s*.38); ctx.lineTo(cx-s*.12,cy-s*.38); ctx.moveTo(cx+s*.2,cy+s*.38); ctx.lineTo(cx+s*.12,cy-s*.38); ctx.stroke();
+    ctx.lineWidth=Math.max(1.6,s*.06); [-.24,-.06,.12,.3].forEach(dy=>{ const w=.165-dy*.1; ctx.beginPath(); ctx.moveTo(cx-w*s,cy+dy*s); ctx.lineTo(cx+w*s,cy+dy*s); ctx.stroke(); }); ctx.lineCap='butt'; },
+  lantern(ctx,cx,cy,s){ ctx.beginPath(); ctx.arc(cx,cy,s*.34,0,7); ctx.fillStyle='rgba(255,200,80,.25)'; ctx.fill();
+    ctx.strokeStyle=css('--anvil'); ctx.lineWidth=Math.max(1.4,s*.05); ctx.beginPath(); ctx.arc(cx,cy-s*.28,s*.1,Math.PI,0); ctx.stroke();
+    ctx.fillStyle=css('--anvil'); rr(ctx,cx-s*.18,cy-s*.22,s*.36,s*.07,s*.02); ctx.fill(); rr(ctx,cx-s*.18,cy+s*.24,s*.36,s*.07,s*.02); ctx.fill();
+    rr(ctx,cx-s*.14,cy-s*.15,s*.28,s*.39,s*.04); ctx.fillStyle='#ffcf4d'; ctx.fill(); ctx.strokeStyle=css('--anvil'); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx,cy+s*.06,s*.05,s*.09,0,0,7); ctx.fillStyle='#f08a2c'; ctx.fill(); }
+};
+
+const url=k=>{ const c=document.createElement('canvas'); c.width=c.height=192; const x=c.getContext('2d'); ICON[k](x,96,100,168); return c.toDataURL(); };
+const NAMES={wood:'wood',stone:'stone',iron:'iron',fiber:'fiber',plank:'plank',rope:'rope',ingot:'ingot',
+ stone_pickaxe:'stone pickaxe',iron_pickaxe:'iron pickaxe',furnace:'furnace',ladder:'ladder',lantern:'lantern'};
+
+// ---- (a) map
+(function(){
+  const C=30, n=SNAP.size, s=document.getElementById('map'); let o='';
+  o+=`<rect x="0" y="0" width="${n*C}" height="${n*C}" fill="${css('--groundc')}"/>`;
+  for(let i=0;i<=n;i++){ o+=`<line x1="0" y1="${i*C}" x2="${n*C}" y2="${i*C}" stroke="${css('--gridc')}" stroke-width="1"/><line x1="${i*C}" y1="0" x2="${i*C}" y2="${n*C}" stroke="${css('--gridc')}" stroke-width="1"/>`; }
+  const seen=new Set(); SNAP.trail.forEach(([i,j])=>{ const k=i+','+j; if(!seen.has(k)){ seen.add(k); o+=`<circle cx="${j*C+C/2}" cy="${i*C+C/2}" r="2.6" fill="${css('--muted')}" fill-opacity=".45"/>`; } });
+  const [ai,aj]=SNAP.agent, r=SNAP.radius;
+  o+=`<rect x="${(aj-r)*C}" y="${(ai-r)*C}" width="${(2*r+1)*C}" height="${(2*r+1)*C}" rx="6" fill="${css('--lo')}" fill-opacity=".07" stroke="${css('--lo')}" stroke-width="2.2" stroke-dasharray="6 3"/>`;
+  const [wi,wj]=SNAP.workshop;
+  o+=`<rect x="${wj*C+2}" y="${wi*C+2}" width="${C-4}" height="${C-4}" rx="6" fill="${css('--route-soft')}" stroke="${css('--route')}" stroke-width="1.6"/><image href="${url('workshop')}" x="${wj*C+3}" y="${wi*C+3}" width="${C-6}" height="${C-6}"/>`;
+  const pts=SNAP.route.map(([i,j])=>`${j*C+C/2},${i*C+C/2}`).join(' ');
+  o+=`<polyline points="${pts}" fill="none" stroke="${css('--route')}" stroke-width="3.2" stroke-dasharray="7 5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  SNAP.points.forEach(p=>{ const [i,j]=p.pos, k=p.content==='?'?'fogpt':(p.content===null?'empty':p.content);
+    o+=`<circle cx="${j*C+C/2}" cy="${i*C+C/2}" r="14.5" fill="#fff" stroke="${css('--line')}" stroke-width="1.2"/><image href="${url(k)}" x="${j*C+1}" y="${i*C+1}" width="${C-2}" height="${C-2}"/>`; });
+  o+=`<rect x="2" y="2" width="${C-4}" height="${C-4}" rx="5" fill="#fff" stroke="${css('--muted')}" stroke-width="1.4"/><text x="${C/2}" y="${C/2+5}" font-size="13" font-weight="700" fill="${css('--muted')}" text-anchor="middle">S</text>`;
+  o+=`<image href="${url('agent')}" x="${aj*C+1}" y="${ai*C+1}" width="${C-2}" height="${C-2}"/>`;
+  o+=`<rect x="0.5" y="0.5" width="${n*C-1}" height="${n*C-1}" fill="none" stroke="${css('--line')}" stroke-width="1.5"/>`;
+  s.innerHTML=o;
+})();
+
+// ---- (c) recipe book
+(function(){
+  const s=document.getElementById('book'); let o='';
+  const I=(k,x,y,z=26)=>`<image href="${url(k)}" x="${x-z/2}" y="${y-z/2}" width="${z}" height="${z}"/>`;
+  const chip=(x,y,w)=>`<rect x="${x}" y="${y-17}" width="${w}" height="34" rx="9" fill="${css('--soft')}" stroke="${css('--line')}" stroke-width="1"/>`;
+  const arrow=(x,y)=>`<path d="M${x},${y} h14" stroke="${css('--muted')}" stroke-width="2"/><path d="M${x+14},${y} l-5,-4 v8 z" fill="${css('--muted')}"/>`;
+  o+=`<text x="4" y="14" font-size="12.5" font-weight="600" fill="${css('--muted')}">intermediates</text>`;
+  [['wood','plank'],['fiber','rope'],['iron','ingot']].forEach(([a,b],k)=>{ const x=6+k*108, y=42;
+    o+=chip(x,y,92)+I(a,x+22,y)+arrow(x+38,y)+I(b,x+72,y); });
+  o+=`<text x="4" y="84" font-size="12.5" font-weight="600" fill="${css('--muted')}">goal items (any one recipe)</text>`;
+  const rows=[['ladder',[['plank','plank'],['rope','rope'],['plank','rope']]],['stone_pickaxe',[['stone','plank'],['stone','rope']]],
+              ['iron_pickaxe',[['ingot','plank'],['ingot','rope']]],['furnace',[['stone','stone'],['ingot','ingot']]],['lantern',[['ingot','rope'],['stone','rope']]]];
+  rows.forEach(([gk,alts],r)=>{ const y=112+r*44;
+    o+=`<circle cx="24" cy="${y}" r="18" fill="#fff" stroke="${css('--accent')}" stroke-width="2.2"/>`+I(gk,24,y,28);
+    o+=`<text x="54" y="${y+5}" font-size="15" fill="${css('--muted')}" text-anchor="middle">=</text>`;
+    alts.forEach((pair,k)=>{ const x=66+k*88;
+      if(k) o+=`<text x="${x-10}" y="${y+4}" font-size="10.5" font-weight="600" fill="${css('--muted')}" text-anchor="middle">or</text>`;
+      o+=chip(x,y,70)+I(pair[0],x+19,y,24)+`<text x="${x+35}" y="${y+4.5}" font-size="13" fill="${css('--muted')}" text-anchor="middle">+</text>`+I(pair[1],x+51,y,24); });
+  });
+  s.innerHTML=o;
+})();
+
+// ---- legend
+const L=document.getElementById('legend');
+const add=(draw,label)=>{ const s=document.createElement('span'); const c=document.createElement('canvas'); c.width=c.height=78; const x=c.getContext('2d'); draw(x); s.appendChild(c); s.append(label); L.appendChild(s); };
+const ic=k=>x=>ICON[k](x,39,41,66);
+['wood','stone','iron','fiber','plank','rope','ingot','ladder','stone_pickaxe','iron_pickaxe','furnace','lantern'].forEach(k=>add(ic(k),NAMES[k]));
+const br=document.createElement('div'); br.className='sep'; L.appendChild(br);
+add(ic('empty'),'empty point');
+add(ic('fogpt'),'content not seen yet');
+add(x=>{ x.fillStyle=css('--route-soft'); rr(x,4,4,70,70,12); x.fill(); ICON.workshop(x,39,44,60); },'workshop');
+add(ic('agent'),'agent');
+add(x=>{ x.fillStyle=css('--muted'); x.globalAlpha=.5; x.beginPath(); x.arc(39,39,9,0,7); x.fill(); },'cells walked so far');
+add(x=>{ x.strokeStyle=css('--muted'); x.lineWidth=5; rr(x,8,8,62,62,10); x.stroke(); x.fillStyle=css('--muted'); x.font='bold 44px Inter'; x.textAlign='center'; x.fillText('S',39,55); },'start');
+add(x=>{ x.fillStyle=css('--lo'); x.globalAlpha=.1; rr(x,5,5,68,68,10); x.fill(); x.globalAlpha=1; x.strokeStyle=css('--lo'); x.lineWidth=6; x.setLineDash([10,5]); x.stroke(); },'field of view');
+add(x=>{ x.strokeStyle=css('--route'); x.lineWidth=8; x.setLineDash([12,9]); x.beginPath(); x.moveTo(6,58); x.lineTo(39,58); x.lineTo(39,20); x.lineTo(72,20); x.stroke(); },'planned route');
+document.body.dataset.ready='1';
+</script></body></html>
