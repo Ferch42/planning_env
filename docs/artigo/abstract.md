@@ -1,5 +1,7 @@
 # Abstract
 
+Título: Multilevel Planning with Navigation and Knowledge in Partially Observable Domains
+
 ## v4 (4 dez 2026, 242 palavras) — versão atual
 
 v3 com cortes mínimos.
