@@ -10,7 +10,7 @@ A  Separation. Content of every point known; ONE planning call from the start, e
 B  Growing hidden part. One goal per instance, N = 2..8 points. hknp, flat and oracle run the
    agent loop; contingent computes one strong policy (only for the N in --contingent-ns) and
    executes it. The contingent planner is told that the goal is achievable.
-C  Sequence of 20 goals in the same world, N = 5. The world is drawn until some goal item is
+C  Sequence of 20 goals in the same world, N = 6. The world is drawn until some goal item is
    achievable; the goals are drawn among the achievable ones (Random(1000 + seed)).
    hknp, hknp without memory, flat, oracle; contingent re-plans each goal from what it knows.
 
@@ -33,10 +33,10 @@ from .planners import contingent, execute_policy, flat, hknp
 from .world import GOALS, Model, Params, add, generate, goal_sequence
 
 HERE = os.path.dirname(__file__)
-MEM_GB = 4.0                       # per-process memory cap
+MEM_GB = 6.0                       # per-process memory cap
 WALL = 4 * 3600.0                  # per contingent search
-CONTINGENT_NS = (2, 3, 4, 5)
-C_N, C_GOALS = 5, 20
+CONTINGENT_NS = (2, 3, 4, 5, 6)
+C_N, C_GOALS = 6, 20
 
 
 def cap_memory(gb=MEM_GB):
@@ -118,7 +118,7 @@ def jobs_B(seeds, args):
 # ---------------------------------------------------------------- C
 def job_C(args):
     (s,) = args
-    cap_memory(6.0)
+    cap_memory()
     P = Params(size=13, n_points=C_N)
     content = generate(P, s)
     goals = goal_sequence(content, 1000 + s, C_GOALS)
