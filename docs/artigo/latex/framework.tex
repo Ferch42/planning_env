@@ -48,7 +48,7 @@ there.
 The agent perceives the navigational factor completely, but not the symbolic factor. To model
 what it perceives of the symbolic factor, we define an \emph{observation function}
 \[
-w = \omega(\mu, \sigma) = (w^+, w^-),
+w = \Omega(\mu, \sigma) = (w^+, w^-),
 \]
 where $w^+$ are the fluents observed to be true and $w^-$ those observed to be false. The
 observation depends on both factors: on $\sigma$, because it reports facts of the world, and on
@@ -84,7 +84,7 @@ $\Pi_1 = w_1$. Then, at every step $t$:
   \item the agent selects an action $a_t \in A$;
   \item the environment changes to $\mu_{t+1} = T(\mu_t, a_t)$ and
         $\sigma_{t+1} = T_\sigma(\sigma_t, \mu_t, a_t)$;
-  \item the agent perceives $\mu_{t+1}$, receives $w_{t+1} = \omega(\mu_{t+1}, \sigma_{t+1})$
+  \item the agent perceives $\mu_{t+1}$, receives $w_{t+1} = \Omega(\mu_{t+1}, \sigma_{t+1})$
         and updates $\Pi_{t+1} = \Delta(\Pi_t, w_{t+1})$.
 \end{enumerate}
 Figure~\ref{fig:dbn} shows this process as a dynamic Bayesian network.
@@ -93,7 +93,7 @@ Figure~\ref{fig:dbn} shows this process as a dynamic Bayesian network.
 \centering
 \includegraphics[width=\columnwidth]{Figures/fig_two_level_dbn.pdf}
 \caption{The interaction as a dynamic Bayesian network. Symbolic level: the symbolic factor
-$\sigma$ is hidden and is seen only through the observation $w_t = \omega(\mu_t, \sigma_t)$
+$\sigma$ is hidden and is seen only through the observation $w_t = \Omega(\mu_t, \sigma_t)$
 (dashed). The knowledge base is updated as $\Pi_{t+1} = \Delta(\Pi_t, w_{t+1})$, here by a single
 set of rules $R$, the same at every step (Assumption~3). Navigational level:
 $\mu_{t+1} = T(\mu_t, a_t)$ does not depend on $\sigma$. The symbolic transition $T_\sigma$ reads
@@ -150,7 +150,7 @@ depend on the order in which the rules are applied.
 environment: for every $\sigma$, $\mu$, $a$ and $\Pi$, with $\mu' = T(\mu, a)$ and
 $\sigma' = T_\sigma(\sigma, \mu, a)$,
 \[
-\Pi \sqsubseteq \sigma \;\Rightarrow\; \delta_R\big(\Pi, \omega(\mu', \sigma')\big) \sqsubseteq \sigma'.
+\Pi \sqsubseteq \sigma \;\Rightarrow\; \delta_R\big(\Pi, \Omega(\mu', \sigma')\big) \sqsubseteq \sigma'.
 \]
 Since $\Pi_1 = w_1 \sqsubseteq \sigma_1$, by induction $\Pi_t \sqsubseteq \sigma_t$ at every
 step: what the agent knows is always true.
