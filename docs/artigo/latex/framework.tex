@@ -42,9 +42,11 @@ dependencies.
 \centering
 \includegraphics[width=0.95\columnwidth]{fig_two_level_dbn.pdf}
 \caption{The two factors as a dynamic Bayesian network. The navigational factor $\mu$ is
-observed and does not depend on the symbolic factor $\sigma$ (A1); $\sigma$ changes only at
-places of contact (A2) and is seen through $\omega$; the agent's knowledge base $\Gamma$ is updated
-from the observations by the rules $\Pi$.}
+observed and does not depend on the symbolic factor $\sigma$ (A1); $\sigma$ changes only at an
+annotated transition, here at $a_{t+1}$ (A2), and is seen through the observation $w$. The
+knowledge base $\Gamma$ is updated from the observations by a single set of rules $\Pi$, the
+same at every step. The actions are inputs: the network models the environment, not the agent's
+policy.}
 \label{fig:dbn}
 \end{figure}
 
