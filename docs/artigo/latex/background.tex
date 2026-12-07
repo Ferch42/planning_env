@@ -7,12 +7,15 @@
 \section{Background}
 
 \paragraph{Classical planning.} A classical planning problem is a tuple $P = (F, O, s_0, G)$,
-where $F$ is a set of fluents, a state $s \subseteq F$ is the set of fluents that hold, $O$ is
-a set of operators, $s_0$ is the initial state and $G$ is a set of literals, the goal
-\citep{automated_planning}. An operator $o = (Pre, Eff)$ has a precondition and an effect, both
-sets of literals; it is applicable in $s$ if $s \models Pre$, and the resulting state
-$\delta(s, o)$ makes the literals of $Eff$ true and leaves the other fluents unchanged. A plan is
-a sequence of operators that, applied from $s_0$, reaches a state $s \models G$.
+where $F$ is a set of fluents, $O$ a set of operators, $s_0$ the initial state and $G$ a set of
+literals, the goal \citep{automated_planning}. A state $s \subseteq F$ lists the fluents that
+hold, and every fluent not in $s$ is taken to be false. This is the closed-world assumption: the
+state is a complete description of the world, and the agent is assumed to know it, i.e.\ to have
+full observability. An operator $o = (Pre, Eff)$ has a precondition and an effect, both sets of
+literals; it is applicable in $s$ if $s \models Pre$, and the resulting state $\delta(s, o)$ makes
+the literals of $Eff$ true and leaves the other fluents unchanged. Since the initial state is
+known and the operators are deterministic, a plan is simply a sequence of operators that, applied
+from $s_0$, reaches a state $s \models G$.
 
 \paragraph{Planning under partial observability.} When the initial state is not fully known, the
 problem becomes one of planning under partial observability: the agent only knows a set of
