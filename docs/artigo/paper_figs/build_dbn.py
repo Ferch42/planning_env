@@ -1,13 +1,13 @@
 """Two-level DBN for the paper (notation of the framework section).
 
 Nodes per time slice t: sigma_t (symbolic factor, hidden), w_t (observation), Gamma_t (knowledge
-base), mu_t (navigational factor), a_t (action, an input). One rule base Pi, shared by every
+base Pi_t), mu_t (navigational factor), a_t (action, an input). One rule base R, shared by every
 slice (the rules do not change over time). Edges:
   sigma_t -> sigma_{t+1}, mu_t -> mu_{t+1}, a_t -> mu_{t+1}            (dynamics; T ignores sigma: A1)
-  a_t -> sigma_{t+1} only at a contact (orange, slice t+1)            (A2)
+  a_t -> sigma_{t+1} for every action; it changes sigma only at a contact (orange)  (A2)
   sigma_t, mu_t -> w_t                                                  (observation)
-  Gamma_{t-1}, w_t, Pi -> Gamma_t                                       (update rules)
-No edge from Gamma to the action: the network models the environment, the action is an input.
+  Pi_{t-1}, w_t, R -> Pi_t                                             (update rules)
+No edge from the knowledge base to the action: the network models the environment, the action is an input.
 
 Usage: python docs/artigo/paper_figs/build_dbn.py && node docs/artigo/paper_figs/render_dbn.js
 """
@@ -73,7 +73,9 @@ for k, x in enumerate(CX):
         ax = x + 150
         col = "route" if contact else "muted"
         arrow(f'M{ax + 17} {Y["a"] - 10} L{nx - BW / 2 + 12} {Y["mu"] + BH / 2 + 2}', col, w=1.6)
-        if contact:                                      # a_{t+1}, mu_{t+1} -> sigma_{t+2}
+        if not contact:                                  # a_t -> sigma_{t+1}: input of T_sigma, no change here
+            arrow(f'M{ax + 8} {Y["a"] - 18} C{ax + 75} {Y["a"] - 120} {ax + 70} {Y["sig"] + 110} {nx - 36} {Y["sig"] + BH / 2 + 4}', "muted", w=1.4)
+        if contact:                                      # a_{t+1} -> sigma_{t+2}
             arrow(f'M{ax + 6} {Y["a"] - 19} C{ax + 40} {Y["a"] - 160} {nx - 120} {Y["sig"] + 120} {nx - 34} {Y["sig"] + BH / 2 + 4}', "route", w=2)
 A(f'<path d="M{CX[2] + BW / 2 + 2} {Y["sig"]} H1010" stroke="var(--hi)" stroke-width="1.6" stroke-dasharray="3 3"/>')
 A(f'<path d="M{CX[2] + BW / 2 + 2} {Y["mu"]} H1010" stroke="var(--lo)" stroke-width="1.6" stroke-dasharray="3 3"/>')
@@ -83,7 +85,7 @@ for k, x in enumerate(CX):
     box(x, Y["sig"], sub("σ", k), "url(#hatch)", "var(--hi)", dash=True)
     A(f'<rect x="{WX[k] - 30}" y="{Y["w"] - 17}" width="60" height="34" rx="17" fill="var(--surface)" stroke="var(--obs)" stroke-width="1.6"/>')
     A(f'<text x="{WX[k]}" y="{Y["w"] + 6}" class="node sm">{sub("w", k)}</text>')
-    box(GX[k], Y["gam"], sub("Γ", k), "var(--surface)", "var(--hi)", w=96, h=40)
+    box(GX[k], Y["gam"], sub("Π", k), "var(--surface)", "var(--hi)", w=96, h=40)
     box(x, Y["mu"], sub("μ", k), "color-mix(in srgb, var(--lo) 16%, transparent)", "var(--lo)")
     if k < 2:
         ax = x + 150
@@ -94,7 +96,7 @@ for k, x in enumerate(CX):
 px = CX[1] + 120
 A(f'<circle cx="{px}" cy="{Y["pi"]}" r="20" fill="var(--soft)" stroke="var(--muted)" stroke-width="1.6"/>')
 A(f'<circle cx="{px}" cy="{Y["pi"]}" r="15.5" fill="none" stroke="var(--muted)" stroke-width="1"/>')
-A(f'<text x="{px}" y="{Y["pi"] + 6}" class="node sm">Π</text>')
+A(f'<text x="{px}" y="{Y["pi"] + 6}" class="node sm">R</text>')
 A('</svg>')
 svg = "".join(o)
 

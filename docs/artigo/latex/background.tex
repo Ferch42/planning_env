@@ -37,17 +37,17 @@ represent the agent's beliefs exactly, and \citet{muise2014} use this representa
 contingent problems as fully observable non-deterministic ones.
 
 \paragraph{Knowledge base.} We adopt the K-literal representation in set-theoretic form. A
-\emph{knowledge base} is a pair $\Gamma = (\Gamma^+, \Gamma^-)$ of disjoint sets of fluents:
-$\Gamma^+$ holds the fluents known to be true ($Kp$) and $\Gamma^-$ those known to be false
-($K\neg p$); the remaining fluents are unknown. We write $\Gamma_1 \subseteq \Gamma_2$ when
-$\Gamma_1^+ \subseteq \Gamma_2^+$ and $\Gamma_1^- \subseteq \Gamma_2^-$. An operator is applicable
-under $\Gamma$ if $Pre \subseteq \Gamma^+$, and it updates the knowledge base as $K_0$ does:
+\emph{knowledge base} is a pair $\Pi = (\Pi^+, \Pi^-)$ of disjoint sets of fluents:
+$\Pi^+$ holds the fluents known to be true ($Kp$) and $\Pi^-$ those known to be false
+($K\neg p$); the remaining fluents are unknown. We write $\Pi_1 \subseteq \Pi_2$ when
+$\Pi_1^+ \subseteq \Pi_2^+$ and $\Pi_1^- \subseteq \Pi_2^-$. An operator is applicable
+under $\Pi$ if $Pre \subseteq \Pi^+$, and it updates the knowledge base as $K_0$ does:
 \[
-\delta(\Gamma, o) = \big( (\Gamma^+ - Eff^-) \cup Eff^+,\; (\Gamma^- - Eff^+) \cup Eff^- \big).
+\delta(\Pi, o) = \big( (\Pi^+ - Eff^-) \cup Eff^+,\; (\Pi^- - Eff^+) \cup Eff^- \big).
 \]
 The positive part is updated as a classical state; in the negative part, the positive effects are
 removed and the negative effects added. A knowledge base is \emph{consistent} with a state $s$,
-written $\Gamma \sqsubseteq s$, if $\Gamma^+ \subseteq s$ and $\Gamma^- \cap s = \emptyset$. If
-$\Gamma \sqsubseteq s$ and $o$ is applicable under $\Gamma$, then $o$ is applicable in $s$ and
-$\delta(\Gamma, o) \sqsubseteq \delta(s, o)$; hence a plan found over the knowledge base is valid
+written $\Pi \sqsubseteq s$, if $\Pi^+ \subseteq s$ and $\Pi^- \cap s = \emptyset$. If
+$\Pi \sqsubseteq s$ and $o$ is applicable under $\Pi$, then $o$ is applicable in $s$ and
+$\delta(\Pi, o) \sqsubseteq \delta(s, o)$; hence a plan found over the knowledge base is valid
 in the world.

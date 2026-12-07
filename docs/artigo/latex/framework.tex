@@ -44,7 +44,7 @@ dependencies.
 \caption{The two factors as a dynamic Bayesian network. The navigational factor $\mu$ is
 observed and does not depend on the symbolic factor $\sigma$ (A1); $\sigma$ changes only at an
 annotated transition, here at $a_{t+1}$ (A2), and is seen through the observation $w$. The
-knowledge base $\Gamma$ is updated from the observations by a single set of rules $\Pi$, the
+knowledge base $\Pi$ is updated from the observations by a single set of rules $R$, the
 same at every step. The actions are inputs: the network models the environment, not the agent's
 policy.}
 \label{fig:dbn}
@@ -52,26 +52,26 @@ policy.}
 
 \subsection{Knowledge Base and Update Rules}
 
-Since the agent cannot perceive $\sigma$, it keeps a knowledge base $\Gamma_t$ about it, as
+Since the agent cannot perceive $\sigma$, it keeps a knowledge base $\Pi_t$ about it, as
 defined in the background, and updates it after each observation. In the running example, the
 robot records which objects it has seen at each place and which places it knows to be empty. The
-knowledge base starts consistent with the world, $\Gamma_1 \sqsubseteq \sigma_1$, and is updated
+knowledge base starts consistent with the world, $\Pi_1 \sqsubseteq \sigma_1$, and is updated
 by rules.
 
-\paragraph{Update rules.} An observation update rule is a tuple $\rho = (\Gamma_{kb},
-\Gamma_{obs}, \Gamma_{new})$ of knowledge bases: $\Gamma_{kb}$ is a condition on the knowledge
-base, $\Gamma_{obs}$ a condition on the observation, and $\Gamma_{new}$ the effect. The rule is
-applicable to a knowledge base $\Gamma$ and an observation $w$ if $\Gamma_{kb} \subseteq \Gamma$
-and $\Gamma_{obs} \subseteq w$, and it updates $\Gamma$ in the same way as an operator with
-effects $\Gamma_{new}^+$ and $\Gamma_{new}^-$. A rule thus works like an operator with an extra
-precondition on the observation. Given a set of rules $\Pi$, $\delta_\Pi(\Gamma, w)$ applies every
-rule of $\Pi$ applicable to $\Gamma$ and $w$, and the knowledge base evolves as
+\paragraph{Update rules.} An observation update rule is a tuple $\rho = (\Pi_{kb},
+\Pi_{obs}, \Pi_{new})$ of knowledge bases: $\Pi_{kb}$ is a condition on the knowledge
+base, $\Pi_{obs}$ a condition on the observation, and $\Pi_{new}$ the effect. The rule is
+applicable to a knowledge base $\Pi$ and an observation $w$ if $\Pi_{kb} \subseteq \Pi$
+and $\Pi_{obs} \subseteq w$, and it updates $\Pi$ in the same way as an operator with
+effects $\Pi_{new}^+$ and $\Pi_{new}^-$. A rule thus works like an operator with an extra
+precondition on the observation. Given a set of rules $R$, $\delta_R(\Pi, w)$ applies every
+rule of $R$ applicable to $\Pi$ and $w$, and the knowledge base evolves as
 \[
-\Gamma_{t+1} = \delta_\Pi(\Gamma_t, w_{t+1}),
+\Pi_{t+1} = \delta_R(\Pi_t, w_{t+1}),
 \]
-which is the progression $\Gamma_t \to \Gamma_{t+1}$ of Figure~\ref{fig:dbn}. We assume that the
+which is the progression $\Pi_t \to \Pi_{t+1}$ of Figure~\ref{fig:dbn}. We assume that the
 effects of rules applicable together never conflict, so that their order does not matter, and
-that the rules preserve consistency: $\Gamma_t \sqsubseteq \sigma_t$ implies $\Gamma_{t+1}
+that the rules preserve consistency: $\Pi_t \sqsubseteq \sigma_t$ implies $\Pi_{t+1}
 \sqsubseteq \sigma_{t+1}$. In the running example, a rule copies what the robot sees into the
 knowledge base, and another one states that a place stores a single kind of object, so that once
 the robot has seen wood at a place it knows that the place holds nothing else.

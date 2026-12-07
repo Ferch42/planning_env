@@ -16,22 +16,22 @@ shortest sequence of actions from $\mu$ to $m$ under $T$ that does not go throug
 transition, of length $d(\mu, m)$. By A1 it needs no knowledge of $\sigma$, and by A2 it never
 changes $\sigma$.
 
-\paragraph{Knowledge level.} Given $\mu$, a knowledge base $\Gamma$ and a goal $G$, it searches
-over nodes $(\mu, \Gamma)$. Every annotated transition $(m, \alpha, m', o) \in \Phi$ whose
-operator is applicable under $\Gamma$ yields the successor $(m', \delta(\Gamma, o))$, at cost
-$d(\mu, m) + 1$. A node is a goal if $G \subseteq \Gamma^+$. Only places where an
+\paragraph{Knowledge level.} Given $\mu$, a knowledge base $\Pi$ and a goal $G$, it searches
+over nodes $(\mu, \Pi)$. Every annotated transition $(m, \alpha, m', o) \in \Phi$ whose
+operator is applicable under $\Pi$ yields the successor $(m', \delta(\Pi, o))$, at cost
+$d(\mu, m) + 1$. A node is a goal if $G \subseteq \Pi^+$. Only places where an
 action is possible \emph{with what is known} are considered: a place whose content is unknown
 yields no successor.
 
 \begin{proposition}[Separation]\label{prop:sep}
-Under A1 and A2, for any knowledge base $\Gamma$, a cost-optimal plan of the knowledge level, with
+Under A1 and A2, for any knowledge base $\Pi$, a cost-optimal plan of the knowledge level, with
 each step expanded by the navigational level, is a cost-optimal plan of the single-level problem
-over $(\mu, \Gamma)$ with primitive actions.
+over $(\mu, \Pi)$ with primitive actions.
 \end{proposition}
 
 \begin{proof}
 A primitive plan splits into segments that go through no annotated transition, each followed by
-one annotated transition. By A2 a segment does not change $\Gamma$, so it can be replaced by a shortest route to the
+one annotated transition. By A2 a segment does not change $\Pi$, so it can be replaced by a shortest route to the
 same place of contact without affecting the rest of the plan; by A1 this route exists whatever
 $\sigma$ is. The resulting plan is a knowledge-level plan of no greater cost. Conversely, every
 expanded knowledge-level plan is a primitive plan.
