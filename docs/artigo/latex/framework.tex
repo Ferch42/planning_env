@@ -1,0 +1,101 @@
+% ============================================================================
+% Section 3: Theoretical Framework.
+% ============================================================================
+
+\section{Theoretical Framework}
+
+\subsection{Two-Level Environments}
+
+The state of the environment is a pair $e = (\mu, \sigma)$. The \emph{navigational level}
+$\mu \in S$ is the part tied to the agent's sensors and motion, such as its position; it is
+fully observable. The \emph{symbolic level} $\sigma \subseteq F$ is a state over a set of
+fluents describing objects and their relations; it is only partially observable. In the running
+example, $\mu$ is the robot's position and $\sigma$ says which object is stored at each place and
+what the robot carries.
+
+The agent has a set of actions $A = A_{nav} \cup A_{int}$, split into navigation actions, which
+move the agent, and interaction actions, which act on objects. The dynamics are deterministic:
+\[
+\mu_{t+1} = T(\mu_t, a_t), \qquad \sigma_{t+1} = T_\sigma(\sigma_t, \mu_t, a_t).
+\]
+After each step the agent observes $\mu_{t+1}$ and a set of literals $w_{t+1} =
+\omega(\mu_{t+1}, \sigma_{t+1})$ that hold in $\sigma_{t+1}$, such as the contents of the places
+within view. Figure~\ref{fig:dbn} shows the dependencies. The framework rests on three
+assumptions.
+
+\paragraph{A1 (Independence).} The navigational dynamics do not depend on the symbolic level:
+$T$ depends only on $\mu$ and $a$. The robot reaches a place in the same way whatever is stored
+there.
+
+\paragraph{A2 (Contact).} The symbolic level changes only through interaction actions, at a few
+\emph{places of contact}, and each change is described by an operator. Formally, there is a set
+$\Phi$ of annotated transitions $(m, \alpha, m', o)$, with $m, m' \in S$, $\alpha \in A_{int}$ and
+$o \in O$: when the agent executes $\alpha$ at $m$ and $o$ is applicable in $\sigma$, the
+symbolic level becomes $\delta(\sigma, o)$; otherwise it does not change. Navigation actions
+never change $\sigma$. In the example, the places of contact are the places where objects are
+stored, where the robot can pick them up, and the workbench, where it can assemble them.
+
+\paragraph{A3 (Static hidden facts).} Fluents that no operator affects never change. What is
+hidden, such as which object is stored at each place, is fixed from the start and only has to be
+discovered.
+
+\paragraph{Goals.} The agent receives a sequence of goals $G_1, G_2, \ldots$, each a set of
+literals over $F$, such as holding a pickaxe. Goal $i$ is achieved at the first step at which
+$\sigma \models G_i$, and the next goal starts from the state reached. With $c_i$ the number of
+steps spent on goal $i$, the agent should keep the average $\frac{1}{n}\sum_{i \le n} c_i$ low.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{fig_two_level_dbn.pdf}
+\caption{The two levels as a dynamic Bayesian network. The navigational level $\mu$ is observed
+and does not depend on the symbolic level $\sigma$ (A1); $\sigma$ changes only at places of
+contact (A2) and is seen through $\omega$; the knowledge base $\Gamma$ is updated from the
+observations by the rules $\Pi$.}
+\label{fig:dbn}
+\end{figure}
+
+\subsection{Knowledge and Its Update}
+
+The agent keeps a knowledge base $\Gamma_t$ about $\sigma_t$, consistent with it
+($\Gamma_t \sqsubseteq \sigma_t$). An \emph{update rule} $\rho = (C_{kb}, C_{obs}, C_{new})$ adds
+the K-literals $C_{new}$ to the knowledge base when $C_{kb} \subseteq \Gamma$ and the literals
+$C_{obs}$ are observed. Given a set of rules $\Pi$, $\delta_\Pi(\Gamma, w)$ applies every
+applicable rule. We assume that rules applicable together do not conflict, and that they preserve
+consistency: $\Gamma_t \sqsubseteq \sigma_t$ implies $\delta_\Pi(\Gamma_t, w_{t+1}) \sqsubseteq
+\sigma_{t+1}$. Rules copy what is observed into the knowledge base and derive new facts from
+domain constraints; in the example, a rule stating that a place stores exactly one kind of object
+lets the robot conclude that a place holds iron once it has ruled out everything else.
+
+\subsection{Two Planning Levels}
+
+Assumptions A1 and A2 split planning into two levels that meet only at places of contact.
+
+\paragraph{Navigational level.} Given the current $\mu$ and a place of contact $m$, it returns a
+shortest sequence of navigation actions from $\mu$ to $m$ under $T$, of length $d(\mu, m)$. By
+A1 it needs no knowledge of $\sigma$, and by A2 it never changes $\sigma$.
+
+\paragraph{Knowledge level.} Given $\mu$, a knowledge base $\Gamma$ and a goal $G$, it searches
+over nodes $(\mu, \Gamma)$. Every annotated transition $(m, \alpha, m', o) \in \Phi$ whose
+operator is applicable under $\Gamma$ yields the successor $(m', \delta(\Gamma, o))$, at cost
+$d(\mu, m) + 1$. A node is a goal if $KL \in \Gamma$ for every $L \in G$. Only places where an
+action is possible \emph{with what is known} are considered: a place whose content is unknown
+yields no successor.
+
+\begin{proposition}[Separation]\label{prop:sep}
+Under A1 and A2, for any knowledge base $\Gamma$, a cost-optimal plan of the knowledge level, with
+each step expanded by the navigational level, is a cost-optimal plan of the single-level problem
+over $(\mu, \Gamma)$ with primitive actions.
+\end{proposition}
+
+\begin{proof}
+A primitive plan splits into segments of navigation actions, each followed by one interaction
+action. By A2 a segment does not change $\Gamma$, so it can be replaced by a shortest route to the
+same place of contact without affecting the rest of the plan; by A1 this route exists whatever
+$\sigma$ is. The resulting plan is a knowledge-level plan of no greater cost. Conversely, every
+expanded knowledge-level plan is a primitive plan.
+\end{proof}
+
+The two levels also explain the gain in search effort. Let $K$ be the set of knowledge bases
+reached, $X$ the navigation space and $E$ the places of contact. A single-level search works on
+up to $|K|\,|X|$ nodes, while the two levels need about $|K|\,|E|$ nodes plus the routes,
+$|E|\,|X|$. The separation pays off when places of contact are sparse in the navigation space.
