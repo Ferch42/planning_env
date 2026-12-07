@@ -50,7 +50,7 @@ resume it instead of starting again.
 
 \paragraph{Knowledge level.} Given $x$, a knowledge base $\Pi$ and a goal $G$, the knowledge
 level searches over nodes $(x, \Pi)$ (Algorithm~\ref{alg:know}). Every event
-$(m, \alpha, m', o) \in E$ whose operator is applicable under $\Pi$ yields the successor
+$(m, \alpha, m', o) \in E$ whose operator is applicable in $\Pi$ yields the successor
 \[
 (m', \delta(\Pi, o)) \quad \text{at cost} \quad d(x, m) + 1,
 \]
@@ -98,16 +98,16 @@ on $\sigma$, this route exists whatever $\sigma$ is. The resulting plan is a kno
 of no greater cost. Conversely, every expanded knowledge-level plan is a primitive plan.
 \end{proof}
 
-The two levels also explain the gain in search effort. Let $\mathcal{K}_r \subseteq \mathcal{K}$
-be the set of knowledge bases reached by the search. A single-level search works on up to
-$|\mathcal{K}_r|\,|X|$ nodes, while the two levels need about $|\mathcal{K}_r|\,|E|$ nodes plus the
+The two levels also explain the gain in search effort. Let $K \subseteq 2^{2F}$ be the
+set of knowledge bases reached by the search. A single-level search works on up to
+$|K|\,|X|$ nodes, while the two levels need about $|K|\,|E|$ nodes plus the
 routes, about $|E|\,|X|$. The separation pays off when events are sparse in the navigation space.
 
 \subsection{HKNP}
 
 Algorithm~\ref{alg:hknp} shows the agent loop. The agent plans with what it knows. If the
 knowledge level finds a plan, the agent executes it; since $\Pi \sqsubseteq \sigma$
-(Assumption~4), every operator applicable under $\Pi$ is applicable in $\sigma$, events trigger
+(Assumption~4), every operator applicable in $\Pi$ is applicable in $\sigma$, events trigger
 their operators (Assumption~1) and routes do not change $\sigma$ (Assumption~2), so the plan
 achieves $G$ in the environment.
 

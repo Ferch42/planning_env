@@ -1,22 +1,18 @@
 % ============================================================================
 % Section 2: Background. Three parts: classical planning, planning under partial
-% observability (contingent), knowledge as K-literals.
+% observability (contingent), partial states (K-literals in set form).
 % Citation keys: automated_planning (previous bib), bonet2011, palacios2009, muise2014.
 % ============================================================================
 
 \section{Background}
 
-\paragraph{Classical planning.} A \emph{planning domain} is a tuple
-\[
-D = (F, O, \delta),
-\]
-where $F$ is a set of fluents, $O$ a set of operators and $\delta$ a transition
-function \citep{automated_planning}. A state
-$s \in 2^F$ is the set of fluents that hold, and every fluent not in $s$ is taken to be false.
-Under this closed-world assumption, a state is a complete description of the world, and the agent
-is assumed to know it. An operator is a tuple $o = (Pre, Eff^+, Eff^-)$ of sets of fluents: it is
-applicable in $s$ if $Pre \subseteq s$, and the transition function
-$\delta : 2^F \times O \to 2^F$ yields
+\paragraph{Classical planning.} A \emph{planning domain} is a tuple $D = (F, O, \delta)$, where
+$F$ is a set of fluents, $O$ a set of operators and $\delta$ a transition function
+\citep{automated_planning}. A state $s \in 2^F$ is the set of fluents that hold, and every fluent
+not in $s$ is taken to be false. Under this closed-world assumption, a state is a complete
+description of the world, and the agent is assumed to know it. An operator is a tuple
+$o = (Pre, Eff^+, Eff^-)$ of sets of fluents: it is applicable in $s$ if $Pre \subseteq s$, and
+the transition function $\delta : 2^F \times O \to 2^F$ yields
 \[
 \delta(s, o) = (s - Eff^-) \cup Eff^+ .
 \]
@@ -42,22 +38,24 @@ the conditions of conditional effects, K-literals together with the invariants o
 represent the agent's beliefs exactly, and \citet{muise2014} use this representation to solve
 contingent problems as fully observable non-deterministic ones.
 
-\paragraph{Knowledge base.} We adopt the K-literal representation in set-theoretic form. A
-\emph{knowledge base} is a pair $\Pi = (\Pi^+, \Pi^-)$ of disjoint sets of fluents:
-$\Pi^+$ holds the fluents known to be true ($Kp$) and $\Pi^-$ those known to be false
-($K\neg p$); the remaining fluents are unknown. We denote the set of knowledge bases over $F$ by
+\paragraph{Partial states.} We write the K-literals in the same set form as classical states. A
+\emph{partial state} is a pair
 \[
-\mathcal{K} = \{ (P, N) \mid P, N \subseteq F,\; P \cap N = \emptyset \}.
+\Pi = (\Pi^+, \Pi^-), \qquad \Pi^+, \Pi^- \subseteq F, \quad \Pi^+ \cap \Pi^- = \emptyset,
 \]
-We write $\Pi_1 \subseteq \Pi_2$ when $\Pi_1^+ \subseteq \Pi_2^+$ and $\Pi_1^- \subseteq \Pi_2^-$. An operator is applicable
-under $\Pi$ if $Pre \subseteq \Pi^+$, and it updates the knowledge base as $K_0$ does, with
-$\delta : \mathcal{K} \times O \to \mathcal{K}$:
+where $\Pi^+$ holds the fluents known to be true ($Kp$) and $\Pi^-$ those known to be false
+($K\neg p$); the remaining fluents are unknown. To simplify the notation, we denote the set of
+partial states over $F$ by $2^{2F}$, and write $\Pi_1 \subseteq \Pi_2$ when
+$\Pi_1^+ \subseteq \Pi_2^+$ and $\Pi_1^- \subseteq \Pi_2^-$. A classical state $s$ corresponds to
+the complete partial state $(s, F - s)$. An operator is applicable in $\Pi$ if
+$Pre \subseteq \Pi^+$, and the transition function extends to partial states as in $K_0$,
+$\delta : 2^{2F} \times O \to 2^{2F}$:
 \[
 \delta(\Pi, o) = \big( (\Pi^+ - Eff^-) \cup Eff^+,\; (\Pi^- - Eff^+) \cup Eff^- \big).
 \]
 The positive part is updated as a classical state; in the negative part, the positive effects are
-removed and the negative effects added. A knowledge base is \emph{consistent} with a state $s$,
+removed and the negative effects added. A partial state is \emph{consistent} with a state $s$,
 written $\Pi \sqsubseteq s$, if $\Pi^+ \subseteq s$ and $\Pi^- \cap s = \emptyset$. If
-$\Pi \sqsubseteq s$ and $o$ is applicable under $\Pi$, then $o$ is applicable in $s$ and
-$\delta(\Pi, o) \sqsubseteq \delta(s, o)$; hence a plan found over the knowledge base is valid
-in the world.
+$\Pi \sqsubseteq s$ and $o$ is applicable in $\Pi$, then $o$ is applicable in $s$ and
+$\delta(\Pi, o) \sqsubseteq \delta(s, o)$; hence a plan found over a partial state is valid in
+every state consistent with it.

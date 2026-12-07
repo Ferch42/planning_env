@@ -17,22 +17,16 @@ environment. At the end of the section we state some simplifying assumptions to 
 
 \subsection{Environment}
 
-We define the state of the environment as a pair of two factors,
-\[
-e = (x, \sigma), \qquad x \in X, \quad \sigma \in 2^F,
-\]
-where $x$ is the \emph{navigational factor}, the situation of the agent as given by its
+We define the state of the environment as a pair of two factors, $e = (x, \sigma)$, with
+$x \in X$ and $\sigma \in 2^F$, where $x$ is the \emph{navigational factor}, the situation of the agent as given by its
 sensors, from a set of sensor states $X$, and $\sigma$ is the \emph{symbolic factor}, which
 describes the objects of the world and their relations. We model the symbolic factor with a
-planning domain $D = (F, O, \delta)$, as defined in the background: $\sigma$ is a classical state
+planning domain $D = (F, O, \delta)$: $\sigma$ is a classical state
 over the fluents $F$, and the operators $O$ describe how it can change. The symbolic factor is
 fully determined, under the closed-world assumption, even though the agent does not know it.
 
 The agent acts on the environment with a set of actions $A$. We define a deterministic transition
-function for each factor,
-\[
-T : X \times A \to X, \qquad T_\sigma : 2^F \times X \times A \to 2^F,
-\]
+function for each factor, $T : X \times A \to X$ and $T_\sigma : 2^F \times X \times A \to 2^F$,
 so that
 \[
 x_{t+1} = T(x_t, a_t), \qquad \sigma_{t+1} = T_\sigma(\sigma_t, x_t, a_t).
@@ -50,8 +44,9 @@ there.
 
 The agent perceives the navigational factor completely, but not the symbolic factor. To model
 what it perceives of the symbolic factor, we define an \emph{observation function}
+$\Omega : X \times 2^F \to 2^{2F}$, which returns a partial state, the \emph{observation}
 \[
-\Omega : X \times 2^F \to \mathcal{K}, \qquad w = \Omega(x, \sigma) = (w^+, w^-),
+w = \Omega(x, \sigma) = (w^+, w^-),
 \]
 where $w^+$ are the fluents observed to be true and $w^-$ those observed to be false. The
 observation depends on both factors: on $\sigma$, because it reports facts of the world, and on
@@ -66,10 +61,10 @@ of view store. What the other shelves store is not observed.
 
 \subsection{Knowledge Base}
 
-Since each observation shows only part of $\sigma$, we give the agent a knowledge base
-$\Pi_t = (\Pi_t^+, \Pi_t^-) \in \mathcal{K}$, as defined in the background, in which it accumulates what it
-observes. The knowledge base is initialized with the first observation, and we define a
-\emph{knowledge update function} $\Delta : \mathcal{K} \times \mathcal{K} \to \mathcal{K}$, which computes the new knowledge base from the
+Since each observation shows only part of $\sigma$, we give the agent a \emph{knowledge base}
+$\Pi_t \in 2^{2F}$, a partial state in which it accumulates what it observes: $\Pi_t^+$ holds the
+fluents it knows to be true and $\Pi_t^-$ those it knows to be false. The knowledge base is initialized with the first observation, and we define a
+\emph{knowledge update function} $\Delta : 2^{2F} \times 2^{2F} \to 2^{2F}$, which computes the new knowledge base from the
 previous one and the new observation:
 \[
 \Pi_1 = w_1, \qquad \Pi_{t+1} = \Delta(\Pi_t, w_{t+1}).
@@ -113,11 +108,8 @@ state where and how the symbolic factor changes; the last two state how the know
 updated.
 
 \paragraph{Assumption 1 (Events).} The symbolic factor changes at specific transitions of the
-navigational factor, which we call \emph{events}. An event is a tuple
-\[
-(m, \alpha, m', o), \qquad m, m' \in X, \; \alpha \in A, \; o \in O,
-\]
-stating that executing $\alpha$ at $m$, which leads to $m'$, triggers the operator $o$; the set of events is
+navigational factor, which we call \emph{events}. An event is a tuple $(m, \alpha, m', o)$, with $m, m' \in X$,
+$\alpha \in A$ and $o \in O$, stating that executing $\alpha$ at $m$, which leads to $m'$, triggers the operator $o$; the set of events is
 $E \subseteq X \times A \times X \times O$. If $o$ is
 applicable in $\sigma_t$, then
 \[
@@ -135,13 +127,13 @@ Hence fluents that no operator affects never change, and only have to be discove
 \paragraph{Assumption 3 (Update rules).} The knowledge update function is specified by a set of
 \emph{update rules} $R$, known to the agent. An update rule is a tuple
 \[
-\rho = (\Pi_{kb}, \Pi_{obs}, \Pi_{new}) \in \mathcal{K} \times \mathcal{K} \times \mathcal{K},
+\rho = (\Pi_{kb}, \Pi_{obs}, \Pi_{new}) \in 2^{2F} \times 2^{2F} \times 2^{2F},
 \]
 where $\Pi_{kb}$ is a condition on the knowledge base, $\Pi_{obs}$ a condition on the
 observation and $\Pi_{new}$ the effect. The rule is applicable to $\Pi$ and $w$ if
 $\Pi_{kb} \subseteq \Pi$ and $\Pi_{obs} \subseteq w$, and it updates $\Pi$ as an operator with
 $Eff^+ = \Pi_{new}^+$ and $Eff^- = \Pi_{new}^-$. The knowledge update function applies every
-applicable rule, $\Delta(\Pi, w) = \delta_R(\Pi, w)$, with $\delta_R : \mathcal{K} \times \mathcal{K} \to \mathcal{K}$. The rules are independent: if $R(\Pi, w)$
+applicable rule, $\Delta(\Pi, w) = \delta_R(\Pi, w)$, with $\delta_R : 2^{2F} \times 2^{2F} \to 2^{2F}$. The rules are independent: if $R(\Pi, w)$
 is the set of rules applicable to $\Pi$ and $w$, then for every $\Pi$ and $w$
 \[
 \Big( \bigcup_{\rho \in R(\Pi, w)} \Pi_{new}^+ \Big) \cap
