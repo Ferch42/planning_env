@@ -1,0 +1,220 @@
+% ============================================================================
+% Draft: problem formulation and framework.
+% Notation follows the previous submission: Gamma (theories), mu / sigma (factors),
+% omega (observation), Op (theory operators), Pi (update rules), Phi (annotated
+% transitions). To be \input into the AAAI 2026 template.
+% ============================================================================
+
+\section{Background}
+
+We follow \citet{automated_planning}. A classical planning domain over a finite set of
+fluents $L$ is a tuple $D = (\mathbb{S}, \mathbb{O}, \delta)$, where a state $s \in
+\mathbb{S} = 2^L$ is the set of fluents that hold, an operator $o = (Pre, Eff^+, Eff^-)$ is
+applicable in $s$ iff $Pre \subseteq s$, and $\delta(s,o) = (s - Eff^-) \cup Eff^+$. Every
+fluent not in $s$ is false (closed world).
+
+\paragraph{Theories.} To represent what an agent knows, we use \emph{theories}
+$\Gamma = (\Gamma^+, \Gamma^-)$ with $\Gamma^+, \Gamma^- \subseteq L$ and $\Gamma^+ \cap
+\Gamma^- = \emptyset$: fluents in $\Gamma^+$ are known to be true, fluents in $\Gamma^-$
+are known to be false, and the remaining ones are unknown. This is the K-literal
+representation of \citet{palacios2009} and \citet{bonet2011}, with $KL$ for $l \in
+\Gamma^+$ and $K\neg L$ for $l \in \Gamma^-$. We write $2^{2L}$ for the set of theories and
+$\Gamma_1 \subseteq \Gamma_2$ iff $\Gamma_1^+ \subseteq \Gamma_2^+$ and $\Gamma_1^-
+\subseteq \Gamma_2^-$. A theory is \emph{complete} if $\Gamma^+ \cup \Gamma^- = L$; a
+complete theory is a classical state.
+
+A \emph{theory operator} $op = (\Gamma_{pre}, \Gamma_{eff})$ is applicable to $\Gamma$ iff
+$\Gamma_{pre} \subseteq \Gamma$, and yields $\delta_\Gamma(\Gamma, op) = \Gamma_*$ with
+\[
+\Gamma_*^+ = (\Gamma^+ - \Gamma_{eff}^-) \cup \Gamma_{eff}^+, \qquad
+\Gamma_*^- = (\Gamma^- - \Gamma_{eff}^+) \cup \Gamma_{eff}^- .
+\]
+On complete theories, $\delta_\Gamma$ coincides with the classical $\delta$. We denote the set
+of theory operators by $Op$.
+
+\begin{proposition}[Soundness of partial knowledge]\label{prop:sound}
+Let $\Gamma \subseteq \sigma$, with $\sigma$ complete, and let $op$ be applicable to
+$\Gamma$. Then $op$ is applicable to $\sigma$ and $\delta_\Gamma(\Gamma, op) \subseteq
+\delta_\Gamma(\sigma, op)$. Consequently, a sequence of theory operators that reaches a goal
+$\Gamma_g$ from $\Gamma$ also reaches $\Gamma_g$ from $\sigma$.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Applicability follows from $\Gamma_{pre} \subseteq \Gamma \subseteq \sigma$. For the result,
+$(\Gamma^+ - \Gamma_{eff}^-) \cup \Gamma_{eff}^+ \subseteq (\sigma^+ - \Gamma_{eff}^-) \cup
+\Gamma_{eff}^+$, and likewise for the negative part. The second claim follows by induction on
+the length of the sequence.
+\end{proof}
+
+Proposition~\ref{prop:sound} is what allows an agent to plan with what it knows: a plan built
+on a knowledge base that is consistent with the world is executable in the world.
+
+% ----------------------------------------------------------------------------
+\section{Two-Level Partially Observable Environments}
+
+An agent acts in an environment whose state is a pair $e = (\mu, \sigma)$:
+\begin{itemize}
+  \item $\mu \in S$ is the \emph{navigation level} (low level): the part of the state tied to
+        the agent's sensors and motion, such as its position. It is fully observable.
+  \item $\sigma \in 2^{2L}$ is the \emph{symbolic level} (high level): a complete theory over
+        $L$ that describes objects and their relations. It is only partially observable.
+\end{itemize}
+The agent has a finite set of actions $A = A_{nav} \cup A_{int}$, split into navigation
+actions and interaction actions. The dynamics are deterministic:
+\[
+\mu_{t+1} = T(\mu_t, a_t), \qquad \sigma_{t+1} = T_\sigma(\sigma_t, \mu_t, a_t).
+\]
+The agent observes $\mu_t$ and an observation $\omega(\mu_t, \sigma_t) \subseteq \sigma_t$,
+an incomplete theory of $\sigma_t$ (the observation is consistent with the world).
+Figure~\ref{fig:dbn} shows the dependencies.
+
+The framework rests on three assumptions.
+
+\paragraph{A1 (Independence).} The navigation dynamics do not depend on the symbolic level:
+$T$ takes $\mu$ and $a$ only. In the dynamic Bayesian network, there is no arc from $\sigma_t$
+to $\mu_{t+1}$.
+
+\paragraph{A2 (Contact).} The symbolic level changes only through interaction actions, and
+each change is described by a theory operator. Formally, there is a set of \emph{annotated
+transitions} $\Phi$, with elements $\tau = (m, \alpha, m', \theta)$, $m, m' \in S$, $\alpha
+\in A_{int}$, $\theta \in Op$, such that
+\[
+\sigma_{t+1} =
+\begin{cases}
+\delta_\Gamma(\sigma_t, \theta) & \text{if } (\mu_t, a_t, \mu_{t+1}) = (m, \alpha, m')
+  \text{ for some } \tau \in \Phi \text{ with } \theta \text{ applicable to } \sigma_t,\\
+\sigma_t & \text{otherwise.}
+\end{cases}
+\]
+Navigation actions never change $\sigma$. We call the states $m$ of $\Phi$ the \emph{places
+of contact} between the levels.
+
+\paragraph{A3 (Static hidden facts).} Fluents that no operator in $Op$ affects never change.
+The hidden part of $\sigma$ is of this kind: it is fixed from the start and only has to be
+discovered.
+
+\paragraph{Goals and objective.} The agent receives a sequence of goals $\Gamma_{g_1},
+\Gamma_{g_2}, \ldots$, each a theory. Goal $i$ is achieved at the first step $t$ with
+$\Gamma_{g_i} \subseteq \sigma_t$; the next goal starts from the environment state reached.
+We assume that the agent can tell when a goal is achieved, i.e.\ $\Gamma_{g} \subseteq
+\sigma \Rightarrow \Gamma_g \subseteq \omega(\mu, \sigma)$. With $c_i$ the number of steps
+spent on goal $i$, the agent should keep $\frac{1}{n}\sum_{i=1}^{n} c_i$ low as $n$ grows.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{fig_two_level_dbn.pdf}
+\caption{The two levels as a dynamic Bayesian network. The navigation level $\mu$ is
+observed and does not depend on the symbolic level $\sigma$ (A1); $\sigma$ changes only at
+places of contact (A2) and is seen through $\omega$. The agent's knowledge base $\Gamma$ is
+updated from observations by the rules $\Pi$.}
+\label{fig:dbn}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+\section{Knowledge and Its Update}
+
+The agent keeps a knowledge base $\Gamma_t \in 2^{2L}$ about $\sigma_t$, initially consistent
+with it ($\Gamma_1 \subseteq \sigma_1$).
+
+\begin{definition}[Observation update rule]
+An update rule is a tuple $\rho = (\Gamma_{kb}, \Gamma_{obs}, \Gamma_{new})$ of theories. It is
+applicable to a knowledge base $\Gamma$ and an observation $w$ iff $\Gamma_{kb} \subseteq
+\Gamma$ and $\Gamma_{obs} \subseteq w$, and it changes $\Gamma$ like a theory operator with
+effect $\Gamma_{new}$.
+\end{definition}
+
+Given a set of rules $\Pi$, the update $\delta_\Pi(\Gamma, w)$ applies every applicable rule.
+We assume that the effects of rules applicable together never conflict (so their order does
+not matter) and that the rules preserve consistency: $\Gamma_t \subseteq \sigma_t \Rightarrow
+\delta_\Pi(\Gamma_t, w_{t+1}) \subseteq \sigma_{t+1}$. Rules copy what is observed into the
+knowledge base and derive new facts from domain constraints, e.g.\ ``a collection point holds
+exactly one resource''.
+
+By Proposition~\ref{prop:sound} and this assumption, the knowledge base stays consistent with
+the world, and any plan the agent builds on it is executable.
+
+% ----------------------------------------------------------------------------
+\section{Two Planning Levels}
+
+The assumptions suggest splitting planning in two levels that meet only at places of contact.
+
+\paragraph{Navigation level.} Given the current $\mu$ and a place of contact $m$, the
+navigation level returns a shortest sequence of navigation actions from $\mu$ to $m$ under
+$T$, of length $d(\mu, m)$. By A1 it can be computed without any knowledge of $\sigma$, and
+by A2 it never changes $\sigma$.
+
+\paragraph{Knowledge level.} Given a knowledge base $\Gamma$, the current $\mu$ and a goal
+$\Gamma_g$, the knowledge level searches over nodes $(\mu, \Gamma)$. From a node, every
+annotated transition $\tau = (m, \alpha, m', \theta) \in \Phi$ whose operator is applicable to
+$\Gamma$ yields the successor $(m', \delta_\Gamma(\Gamma, \theta))$, at cost $d(\mu, m) + 1$.
+A node is a goal if $\Gamma_g \subseteq \Gamma$. Only places where an action is possible
+\emph{with what is known} are ever considered.
+
+\begin{proposition}[Separation]\label{prop:sep}
+Under A1--A3, for any knowledge base $\Gamma$, a cost-optimal plan of the knowledge level,
+with each step expanded by the navigation level, is a cost-optimal plan of the single-level
+problem over $(\mu, \Gamma)$ with primitive actions.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Any primitive plan splits into segments of navigation actions, each followed by one
+interaction action. By A2 a segment does not change $\Gamma$, so it can be replaced by a
+shortest route to the same place of contact without changing what follows, and by A1 that
+route exists whatever $\sigma$ is. The resulting plan is a knowledge-level plan of no greater
+cost. Conversely, every expanded knowledge-level plan is a primitive plan.
+\end{proof}
+
+The size of the two search spaces explains the gain. If $K$ is the set of knowledge bases
+reached, $X$ the navigation space and $E$ the places of contact, the single-level search
+works on up to $|K| \cdot |X|$ nodes, while the two levels need about $|K| \cdot |E|$ nodes
+plus the routes, $|E| \cdot |X|$. The separation pays off when places of contact are sparse
+in the navigation space.
+
+% ----------------------------------------------------------------------------
+\section{The Proposed Solution: HKNP}
+
+The framework admits several solutions. We propose HKNP (Hierarchical Knowledge and
+Navigation Planner), which plans only with what it knows (Algorithm~\ref{alg:hknp}). At each
+step, if it has no plan and its knowledge changed since the last attempt, it searches the
+knowledge level with uniform-cost search. If a plan exists, it executes it; otherwise, it
+explores, taking the navigation action least tried from the current $\mu$. After every step
+it updates $\Gamma$ with $\Pi$. Knowledge persists across goals.
+
+\begin{algorithm}[t]
+\caption{HKNP}
+\label{alg:hknp}
+\textbf{Input}: rules $\Pi$, annotated transitions $\Phi$, goals $\Gamma_{g_1}, \Gamma_{g_2}, \ldots$
+\begin{algorithmic}[1]
+\STATE $\mu \gets$ observe; $\Gamma \gets \delta_\Pi(\emptyset, \omega(\mu,\sigma))$; $count \gets 0$
+\FOR{each goal $\Gamma_g$}
+  \STATE $plan \gets \emptyset$; $changed \gets$ true
+  \WHILE{$\Gamma_g \not\subseteq \Gamma$}
+    \IF{$plan = \emptyset$ and $changed$}
+      \STATE $plan \gets$ \textsc{KnowledgeLevel}$(\mu, \Gamma, \Gamma_g, \Phi)$; $changed \gets$ false
+    \ENDIF
+    \IF{$plan \neq \emptyset$}
+      \STATE $a \gets$ next action of $plan$
+    \ELSE
+      \STATE $a \gets \arg\min_{a' \in A_{nav}} count(\mu, a')$; $count(\mu, a) \gets count(\mu, a) + 1$
+    \ENDIF
+    \STATE execute $a$; observe $\mu$ and $w = \omega(\mu, \sigma)$
+    \STATE $\Gamma' \gets \delta_\Pi(\Gamma, w)$; $changed \gets changed \lor (\Gamma' \neq \Gamma)$; $\Gamma \gets \Gamma'$
+  \ENDWHILE
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{What HKNP guarantees.} Every plan it executes is optimal with respect to its
+knowledge (Proposition~\ref{prop:sep}) and executable in the world
+(Proposition~\ref{prop:sound}). It is not optimal with respect to the world: it explores when
+its knowledge does not suffice, and it may use a known source when an unknown one is closer.
+If the navigation space is finite and strongly connected and every hidden fact is observed
+from some $\mu$, count-based exploration eventually visits every $\mu$, so every achievable
+goal is reached.
+
+\paragraph{Relation to contingent planning.} A contingent planner solves the same problem by
+reasoning over every world consistent with $\Gamma$: in the fully observable
+non-deterministic translation over K-literals \citep{muise2014}, each observation becomes a
+non-deterministic action with outcomes $KL$ and $K\neg L$, and the solution is a policy that
+branches on them. HKNP uses the same representation but never branches: what is unknown is
+handled by exploration, not by case analysis.
