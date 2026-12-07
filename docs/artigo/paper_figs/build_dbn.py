@@ -76,11 +76,12 @@ for k, x in enumerate(CX):
         col = "route" if contact else "muted"
         arrow(f'M{ax + 17} {Y["a"] - 10} L{nx - BW / 2 + 12} {Y["mu"] + BH / 2 + 2}', col, w=1.6)
         # mu_t -> sigma_{t+1}: T_sigma reads the navigational state (where the contact happens)
-        arrow(f'M{x + BW / 2 - 4} {Y["mu"] - BH / 2} C{x + 150} {Y["mu"] - 70} {nx - 110} {Y["sig"] + 150} {nx - 48} {Y["sig"] + BH / 2 + 4}', col, w=1.4 if not contact else 1.8)
+        sy, top = Y["mu"] - BH / 2, Y["sig"] + BH / 2 + 3          # mu_t -> sigma_{t+1}
+        arrow(f'M{x + 55} {sy} C{x + 55} {sy - 60} {nx - 46} {top + 200} {nx - 46} {top}', col, w=1.4 if not contact else 1.8)
         if not contact:                                  # a_t -> sigma_{t+1}: input of T_sigma, no change here
-            arrow(f'M{ax + 8} {Y["a"] - 18} C{ax + 75} {Y["a"] - 120} {ax + 70} {Y["sig"] + 110} {nx - 36} {Y["sig"] + BH / 2 + 4}', "muted", w=1.4)
+            arrow(f'M{ax} {Y["a"] - 20} C{ax} {Y["a"] - 96} {nx - 24} {top + 177} {nx - 24} {top}', "muted", w=1.4)
         if contact:                                      # a_{t+1} -> sigma_{t+2}
-            arrow(f'M{ax + 6} {Y["a"] - 19} C{ax + 40} {Y["a"] - 160} {nx - 120} {Y["sig"] + 120} {nx - 34} {Y["sig"] + BH / 2 + 4}', "route", w=2)
+            arrow(f'M{ax} {Y["a"] - 20} C{ax} {Y["a"] - 96} {nx - 24} {top + 177} {nx - 24} {top}', "route", w=2)
 A(f'<path d="M{CX[2] + BW / 2 + 2} {Y["sig"]} H1010" stroke="var(--hi)" stroke-width="1.6" stroke-dasharray="3 3"/>')
 A(f'<path d="M{CX[2] + BW / 2 + 2} {Y["mu"]} H1010" stroke="var(--lo)" stroke-width="1.6" stroke-dasharray="3 3"/>')
 
