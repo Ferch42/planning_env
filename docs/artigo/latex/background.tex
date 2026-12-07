@@ -7,24 +7,29 @@
 \section{Background}
 
 \paragraph{Classical planning.} We use the set-theoretic representation of classical planning
-\citep{automated_planning}. A planning problem is a tuple $P = (F, O, s_0, G)$, where $F$ is a set
-of fluents, $O$ a set of operators, $s_0$ the initial state and $G \subseteq F$ the goal. A state
-$s \subseteq F$, an element of $2^F$, lists the fluents that hold, and every fluent not in $s$ is taken to be false.
+\citep{automated_planning}. A \emph{planning domain} is a tuple
+\[
+D = (F, O, \delta),
+\]
+where $F$ is a set of fluents, $O$ a set of operators and $\delta$ a transition function. A state
+$s \in 2^F$ is the set of fluents that hold, and every fluent not in $s$ is taken to be false.
 Under this closed-world assumption, a state is a complete description of the world, and the agent
 is assumed to know it. An operator is a tuple $o = (Pre, Eff^+, Eff^-)$ of sets of fluents: it is
-applicable in $s$ if $Pre \subseteq s$, and the transition function $\delta : 2^F \times O \to 2^F$
-yields
+applicable in $s$ if $Pre \subseteq s$, and the transition function
+$\delta : 2^F \times O \to 2^F$ yields
 \[
 \delta(s, o) = (s - Eff^-) \cup Eff^+ .
 \]
-Since the initial state is known and the operators are deterministic, a plan is simply a sequence
-of operators that leads from $s_0$ to a state $s$ that satisfies the goal, $G \subseteq s$.
+A \emph{planning problem} is a tuple $P = (D, s_0, G)$, where $s_0 \in 2^F$ is the initial state
+and $G \subseteq F$ the goal. Since the initial state is known and the operators are
+deterministic, a plan is simply a sequence of operators that leads from $s_0$ to a state $s$ that
+satisfies the goal, $G \subseteq s$.
 
 \paragraph{Planning under partial observability.} When the agent does not know the initial state,
 the closed-world assumption no longer holds. In contingent planning, the initial state is
 described by a logical formula $I$, a set of clauses over $F$ whose models are the possible
 initial states, and the agent receives observations as it acts. A contingent planning problem is
-a tuple $P = (F, O, I, G, M)$, where $M$ is a sensor model stating which literals the agent
+a tuple $P = (D, I, G, M)$, where $D$ is a planning domain and $M$ is a sensor model stating which literals the agent
 observes in each state, and its solution is a policy whose actions depend on the observations
 received \citep{bonet2011}. \citet{palacios2009} proposed translations that turn such problems
 into problems over the agent's knowledge, with a fluent $KL$, ``$L$ is known to be true'', for

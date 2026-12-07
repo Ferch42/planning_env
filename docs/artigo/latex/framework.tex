@@ -24,13 +24,12 @@ e = (\mu, \sigma), \qquad \mu \in S, \quad \sigma \in 2^F,
 where $\mu$ is the \emph{navigational factor}, the situation of the agent as given by its
 sensors, from a set of sensor states $S$, and $\sigma$ is the \emph{symbolic factor}, which
 describes the objects of the world and their relations. We model the symbolic factor with a
-planning domain: $\sigma$ is a classical state over its fluents $F$, and $O$ is its set of
-operators. The symbolic factor is
+planning domain $D = (F, O, \delta)$, as defined in the background: $\sigma$ is a classical state
+over the fluents $F$, and the operators $O$ describe how it can change. The symbolic factor is
 fully determined, under the closed-world assumption, even though the agent does not know it.
 
-The agent is part of the environment: its own situation is the navigational factor, and it
-changes the environment with a set of actions $A$. We define a deterministic transition function
-for each factor,
+The agent acts on the environment with a set of actions $A$. We define a deterministic transition
+function for each factor,
 \[
 T : S \times A \to S, \qquad T_\sigma : 2^F \times S \times A \to 2^F,
 \]
