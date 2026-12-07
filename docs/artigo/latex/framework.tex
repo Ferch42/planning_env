@@ -25,9 +25,8 @@ state, under the closed-world assumption. In the running example, $\mu$ is the r
 given by its GPS, and $\sigma$ says which object is stored at each place and what the robot
 carries.
 
-The agent is the only actor in the environment. It has a set of actions $A = A_{nav} \cup
-A_{int}$, split into navigation actions, which move the agent, and interaction actions, which
-act on objects, such as picking up or assembling. Both factors change deterministically:
+The agent is the only actor in the environment, and it has a set of actions $A$, such as moving,
+picking up or assembling. Both factors change deterministically:
 \[
 \mu_{t+1} = T(\mu_t, a_t), \qquad \sigma_{t+1} = T_\sigma(\sigma_t, \mu_t, a_t).
 \]
@@ -56,12 +55,12 @@ $T$ depends only on $\mu$ and $a$, and there is no arc from $\sigma_t$ to $\mu_{
 Figure~\ref{fig:dbn}. The robot crosses a room in the same way whether a shelf in it holds wood
 or iron. This assumption lets the agent plan its routes without knowing $\sigma$.
 
-\paragraph{A2 (Contact).} The symbolic factor changes only through interaction actions, at a few
-\emph{places of contact}, and each change is described by an operator of the planning domain.
-Formally, there is a set $\Phi$ of \emph{annotated transitions} $(m, \alpha, m', o)$, with $m,
-m' \in S$, $\alpha \in A_{int}$ and $o \in O$: when the agent executes $\alpha$ at $m$ and $o$
-is applicable in $\sigma$, the symbolic factor becomes $\delta(\sigma, o)$; otherwise, and for
-every navigation action, it does not change. In the example, the places of contact are the
+\paragraph{A2 (Contact).} The symbolic factor changes only at a few transitions of the
+navigational factor, the \emph{places of contact}, and each change is described by an operator of
+the planning domain. Formally, there is a set $\Phi$ of \emph{annotated transitions} $(m,
+\alpha, m', o)$, with $m, m' \in S$, $\alpha \in A$ and $o \in O$: if $(\mu_t, a_t,
+\mu_{t+1}) = (m, \alpha, m')$ and $o$ is applicable in $\sigma_t$, then $\sigma_{t+1} =
+\delta(\sigma_t, o)$; at any other transition, $\sigma_{t+1} = \sigma_t$. In the example, the places of contact are the
 places where objects are stored and the workbench. This assumption tells the agent where its
 knowledge matters: only at the places of contact.
 

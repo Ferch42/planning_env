@@ -28,8 +28,9 @@ lets the robot conclude that a place holds iron once it has ruled out everything
 Assumptions A1 and A2 split planning into two levels that meet only at places of contact.
 
 \paragraph{Navigational level.} Given the current $\mu$ and a place of contact $m$, it returns a
-shortest sequence of navigation actions from $\mu$ to $m$ under $T$, of length $d(\mu, m)$. By
-A1 it needs no knowledge of $\sigma$, and by A2 it never changes $\sigma$.
+shortest sequence of actions from $\mu$ to $m$ under $T$ that does not go through any annotated
+transition, of length $d(\mu, m)$. By A1 it needs no knowledge of $\sigma$, and by A2 it never
+changes $\sigma$.
 
 \paragraph{Knowledge level.} Given $\mu$, a knowledge base $\Gamma$ and a goal $G$, it searches
 over nodes $(\mu, \Gamma)$. Every annotated transition $(m, \alpha, m', o) \in \Phi$ whose
@@ -45,8 +46,8 @@ over $(\mu, \Gamma)$ with primitive actions.
 \end{proposition}
 
 \begin{proof}
-A primitive plan splits into segments of navigation actions, each followed by one interaction
-action. By A2 a segment does not change $\Gamma$, so it can be replaced by a shortest route to the
+A primitive plan splits into segments that go through no annotated transition, each followed by
+one annotated transition. By A2 a segment does not change $\Gamma$, so it can be replaced by a shortest route to the
 same place of contact without affecting the rest of the plan; by A1 this route exists whatever
 $\sigma$ is. The resulting plan is a knowledge-level plan of no greater cost. Conversely, every
 expanded knowledge-level plan is a primitive plan.
