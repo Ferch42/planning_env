@@ -1,0 +1,47 @@
+% ============================================================================
+% Section 2: Background. Three parts: classical planning, planning under partial
+% observability (contingent), knowledge as K-literals.
+% Citation keys: automated_planning (previous bib), bonet2011, palacios2009, muise2014.
+% ============================================================================
+
+\section{Background}
+
+\paragraph{Classical planning.} A classical planning problem is a tuple $P = (F, O, s_0, G)$,
+where $F$ is a set of fluents, a state $s \subseteq F$ is the set of fluents that hold, $O$ is
+a set of operators, $s_0$ is the initial state and $G$ is a set of literals, the goal
+\citep{automated_planning}. An operator $o = (Pre, Eff)$ has a precondition and an effect, both
+sets of literals; it is applicable in $s$ if $s \models Pre$, and the resulting state
+$\delta(s, o)$ makes the literals of $Eff$ true and leaves the other fluents unchanged. A plan is
+a sequence of operators that, applied from $s_0$, reaches a state $s \models G$.
+
+\paragraph{Planning under partial observability.} In contingent planning the initial state is
+not fully known: the agent only knows a set of possible initial states, and it receives
+observations as it acts \citep{bonet2011}. Since the agent does not know which state it is in,
+a solution is no longer a sequence of operators but a policy that branches on observations. A
+\emph{strong} policy reaches the goal in every possible initial state. One way to compute it is
+to translate the problem into a fully observable non-deterministic (FOND) problem, in which each
+observation becomes an action with one outcome per possible value, and to solve the latter with
+a FOND planner \citep{muise2014}.
+
+\paragraph{Knowledge as K-literals.} The translations above represent what the agent knows with
+\emph{K-literals} \citep{palacios2009,bonet2011}: for every literal $L$ there is a K-literal
+$KL$, read ``$L$ is known to be true''. A \emph{knowledge base} $\Gamma$ is a set of K-literals
+that does not contain both $KL$ and $K\neg L$; a fluent with neither is unknown. An operator is
+applicable under $\Gamma$ if $KL \in \Gamma$ for every $L \in Pre$, and $\delta(\Gamma, o)$ adds
+$KL$ and removes $K\neg L$ for every $L \in Eff$. A knowledge base is \emph{consistent} with a
+state $s$, written $\Gamma \sqsubseteq s$, if $s \models L$ for every $KL \in \Gamma$.
+
+\begin{proposition}[Soundness]\label{prop:sound}
+If $\Gamma \sqsubseteq s$ and $o$ is applicable under $\Gamma$, then $o$ is applicable in $s$
+and $\delta(\Gamma, o) \sqsubseteq \delta(s, o)$. Hence, a plan that reaches the goal under
+$\Gamma$ also reaches it from $s$.
+\end{proposition}
+
+\begin{proof}
+Applicability follows from $\Gamma \sqsubseteq s$. The K-literals added by $o$ correspond to the
+literals that $o$ makes true in $s$, and those it does not touch keep their value in both. The
+second claim follows by induction on the length of the plan.
+\end{proof}
+
+Proposition~\ref{prop:sound} is what allows an agent to plan with what it knows: a plan built on
+a knowledge base consistent with the world is executable in the world.
