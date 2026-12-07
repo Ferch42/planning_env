@@ -10,22 +10,27 @@
 \section{Theoretical Framework}
 
 In this section we propose a framework for an agent that acts in an environment it perceives only
-partially. The framework has four parts: the environment, the agent, the agent's knowledge base,
-and the interaction between the agent and the environment. At the end of the section we state
-some simplifying assumptions to build a solution.
+partially. The framework has four parts: an environment whose state is divided into two factors,
+an observation function that defines what the agent perceives of it, a knowledge base in which
+the agent accumulates what it perceives, and the interaction between the agent and the
+environment. At the end of the section we state some simplifying assumptions to build a solution.
 
 \subsection{Environment}
 
-The state of the environment is a pair
+We define the state of the environment as a pair of two factors,
 \[
 e = (\mu, \sigma), \qquad \mu \in S, \quad \sigma \subseteq F,
 \]
 where $\mu$ is the \emph{navigational factor}, the situation of the agent as given by its
-sensors, from a set of sensor states $S$, and $\sigma$ is the \emph{symbolic factor}, a classical
-state over the fluents $F$ of a planning domain with operators $O$. The symbolic factor is
+sensors, from a set of sensor states $S$, and $\sigma$ is the \emph{symbolic factor}, which
+describes the objects of the world and their relations. We model the symbolic factor with a
+planning domain: $\sigma$ is a classical state over its fluents $F$, and $O$ is its set of
+operators. The symbolic factor is
 fully determined, under the closed-world assumption, even though the agent does not know it.
 
-The agent acts with a set of actions $A$, and both factors change deterministically:
+The agent is part of the environment: its own situation is the navigational factor, and it
+changes the environment with a set of actions $A$. We define a deterministic transition function
+for each factor:
 \[
 \mu_{t+1} = T(\mu_t, a_t), \qquad \sigma_{t+1} = T_\sigma(\sigma_t, \mu_t, a_t).
 \]
@@ -38,18 +43,17 @@ moves in the same way whatever the shelves store, so its movement does not depen
 What it carries, on the other hand, depends on where it picks objects up and on what is stored
 there.
 
-\subsection{Agent}
+\subsection{Observations}
 
-The agent is separate from the environment: it acts on it through its actions and perceives it
-through its sensors. It perceives $\mu$ completely, but what it perceives of $\sigma$ is given by
-an \emph{observation function}
+The agent perceives the navigational factor completely, but not the symbolic factor. To model
+what it perceives of the symbolic factor, we define an \emph{observation function}
 \[
 w = \omega(\mu, \sigma) = (w^+, w^-),
 \]
 where $w^+$ are the fluents observed to be true and $w^-$ those observed to be false. The
 observation depends on both factors: on $\sigma$, because it reports facts of the world, and on
-$\mu$, because the situation of the agent limits what it can perceive. An observation is
-incomplete, but always true:
+$\mu$, because the situation of the agent limits what it can perceive. We require observations
+to be true, although incomplete:
 \[
 w \sqsubseteq \sigma .
 \]
@@ -59,11 +63,11 @@ of view store. What the other shelves store is not observed.
 
 \subsection{Knowledge Base}
 
-Since each observation shows only part of $\sigma$, the agent accumulates what it observes in a
-knowledge base $\Pi_t = (\Pi_t^+, \Pi_t^-)$, as defined in the background. It initializes the
-knowledge base with its first observation, and after each step it computes the new knowledge
-base from the previous one and the new observation with a \emph{knowledge update function}
-$\Delta$:
+Since each observation shows only part of $\sigma$, we give the agent a knowledge base
+$\Pi_t = (\Pi_t^+, \Pi_t^-)$, as defined in the background, in which it accumulates what it
+observes. The knowledge base is initialized with the first observation, and we define a
+\emph{knowledge update function} $\Delta$, which computes the new knowledge base from the
+previous one and the new observation:
 \[
 \Pi_1 = w_1, \qquad \Pi_{t+1} = \Delta(\Pi_t, w_{t+1}).
 \]
