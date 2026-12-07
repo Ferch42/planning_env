@@ -1,18 +1,17 @@
 % ============================================================================
 % Section 3: Theoretical Framework.
-% Order: environment (what is true), observations (what is seen), knowledge base (what is known),
-% then the interaction loop once and complete, the problem, and the assumptions (qualification).
+% Order: environment, agent, knowledge base, interaction (loop once, complete), assumptions
+% (qualification). No problem formulation with sequential goals.
 % Each subsection: formal text with displayed formulas, then a "Running example" paragraph.
 % Figure path: Figures/fig_two_level_dbn.pdf
 % ============================================================================
 
 \section{Theoretical Framework}
 
-In this section we propose a framework for an agent that must achieve a sequence of goals in an
-environment it perceives only partially. The framework keeps apart what is true in the
-environment, what the agent observes and what it knows. We describe them in this order, then put
-them together in the interaction between the agent and the environment, which defines the
-problem, and end with the assumptions under which what the agent knows is true.
+In this section we propose a framework for an agent that acts in an environment it perceives only
+partially. The framework has four parts: the environment, the agent, the agent's knowledge base,
+and the interaction between the agent and the environment. We end with the assumptions under
+which what the agent knows is true.
 
 \subsection{Environment}
 
@@ -46,7 +45,7 @@ it changes what the robot carries. The robot knows where the shelves are, and th
 events, but not what the shelves store, and therefore not which of these operators can be
 applied.
 
-\subsection{Observations}
+\subsection{Agent}
 
 The agent is separate from the environment: it acts on it through its actions and perceives it
 through its sensors. It perceives $\mu$ completely, but what it perceives of $\sigma$ is given by
@@ -91,7 +90,7 @@ it remembers what a shelf stores after the shelf leaves its field of view. Anoth
 not seen: since a shelf stores a single kind of object, a shelf where the robot sees wood stores
 neither stone nor iron.
 
-\subsection{Interaction and Problem Formulation}
+\subsection{Interaction}
 
 The agent is given a priori the operators $O$, the events $E$ and the rules $R$, but not
 $\sigma$. It starts at some state $(\mu_1, \sigma_1)$, perceives $\mu_1$ and $w_1$, and sets
@@ -117,21 +116,6 @@ $\sigma$ changes only at events, as at step $t+1$ in orange. The actions are inp
 models the environment, not the agent's policy.}
 \label{fig:dbn}
 \end{figure}
-
-The agent receives a sequence of goals $G_1, G_2, \ldots \subseteq F$. It achieves goal $G_i$ at
-the first step $t$ at which it knows that the goal holds,
-\[
-G_i \subseteq \Pi_t^+,
-\]
-and then receives $G_{i+1}$, which it must achieve from the state it has reached. Let $c_i$ be the
-number of steps the agent takes to achieve goal $i$ after achieving goal $i-1$. The objective is
-to minimize the average number of steps per goal in the long run:
-\[
-\min \lim_{n \to \infty} \frac{1}{n} \sum_{i=1}^{n} c_i .
-\]
-
-\paragraph{Running example.} The robot receives goals such as holding a pickaxe. Steps it spends
-learning what the shelves store on early goals can be recovered on later ones.
 
 \subsection{Assumptions}
 
@@ -168,8 +152,7 @@ $\mu' = T(\mu, a)$ and $\sigma' = T_\sigma(\sigma, \mu, a)$,
 \Pi \sqsubseteq \sigma \;\Rightarrow\; \delta_R\big(\Pi, \omega(\mu', \sigma')\big) \sqsubseteq \sigma'.
 \]
 Since $\Pi_1 = w_1 \sqsubseteq \sigma_1$, by induction $\Pi_t \sqsubseteq \sigma_t$ at every
-step: what the agent knows is always true. In particular, a goal the agent knows to hold,
-$G_i \subseteq \Pi_t^+$, holds in the environment, $G_i \subseteq \sigma_t$.
+step: what the agent knows is always true.
 
 \paragraph{Running example.} Picking up wood changes only what the robot carries (Assumptions 1
 and 2), so what each shelf stores never changes. Neither of the robot's rules contradicts the
