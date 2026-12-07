@@ -56,8 +56,11 @@ observations by the rules $\Pi$.}
 
 \subsection{Knowledge and Its Update}
 
-The agent keeps a knowledge base $\Gamma_t$ about $\sigma_t$, consistent with it
-($\Gamma_t \sqsubseteq \sigma_t$). An \emph{update rule} $\rho = (C_{kb}, C_{obs}, C_{new})$ adds
+The agent keeps a knowledge base $\Gamma_t$ about $\sigma_t$, consistent with it: $\Gamma_t
+\sqsubseteq \sigma_t$, meaning that $\sigma_t \models L$ for every $KL \in \Gamma_t$. An operator
+is applicable under $\Gamma$ if $KL \in \Gamma$ for every $L \in Pre$, and $\delta(\Gamma, o)$
+adds $KL$ and removes $K\neg L$ for every $L \in Eff$; by the soundness of the K-literal
+representation, a plan applicable under $\Gamma \sqsubseteq \sigma$ is valid in $\sigma$. An \emph{update rule} $\rho = (C_{kb}, C_{obs}, C_{new})$ adds
 the K-literals $C_{new}$ to the knowledge base when $C_{kb} \subseteq \Gamma$ and the literals
 $C_{obs}$ are observed. Given a set of rules $\Pi$, $\delta_\Pi(\Gamma, w)$ applies every
 applicable rule. We assume that rules applicable together do not conflict, and that they preserve
