@@ -19,10 +19,10 @@ environment. At the end of the section we state some simplifying assumptions to 
 
 We define the state of the environment as a pair of two factors,
 \[
-e = (\mu, \sigma), \qquad \mu \in S, \quad \sigma \in 2^F,
+e = (x, \sigma), \qquad x \in X, \quad \sigma \in 2^F,
 \]
-where $\mu$ is the \emph{navigational factor}, the situation of the agent as given by its
-sensors, from a set of sensor states $S$, and $\sigma$ is the \emph{symbolic factor}, which
+where $x$ is the \emph{navigational factor}, the situation of the agent as given by its
+sensors, from a set of sensor states $X$, and $\sigma$ is the \emph{symbolic factor}, which
 describes the objects of the world and their relations. We model the symbolic factor with a
 planning domain $D = (F, O, \delta)$, as defined in the background: $\sigma$ is a classical state
 over the fluents $F$, and the operators $O$ describe how it can change. The symbolic factor is
@@ -31,11 +31,11 @@ fully determined, under the closed-world assumption, even though the agent does 
 The agent acts on the environment with a set of actions $A$. We define a deterministic transition
 function for each factor,
 \[
-T : S \times A \to S, \qquad T_\sigma : 2^F \times S \times A \to 2^F,
+T : X \times A \to X, \qquad T_\sigma : 2^F \times X \times A \to 2^F,
 \]
 so that
 \[
-\mu_{t+1} = T(\mu_t, a_t), \qquad \sigma_{t+1} = T_\sigma(\sigma_t, \mu_t, a_t).
+x_{t+1} = T(x_t, a_t), \qquad \sigma_{t+1} = T_\sigma(\sigma_t, x_t, a_t).
 \]
 The navigational transition $T$ does not depend on $\sigma$, whereas the symbolic transition
 $T_\sigma$ depends on both factors.
@@ -51,11 +51,11 @@ there.
 The agent perceives the navigational factor completely, but not the symbolic factor. To model
 what it perceives of the symbolic factor, we define an \emph{observation function}
 \[
-\Omega : S \times 2^F \to \mathcal{K}, \qquad w = \Omega(\mu, \sigma) = (w^+, w^-),
+\Omega : X \times 2^F \to \mathcal{K}, \qquad w = \Omega(x, \sigma) = (w^+, w^-),
 \]
 where $w^+$ are the fluents observed to be true and $w^-$ those observed to be false. The
 observation depends on both factors: on $\sigma$, because it reports facts of the world, and on
-$\mu$, because the situation of the agent limits what it can perceive. We require observations
+$x$, because the situation of the agent limits what it can perceive. We require observations
 to be true, although incomplete:
 \[
 w \sqsubseteq \sigma .
@@ -81,13 +81,13 @@ object, a shelf where it sees wood stores neither stone nor iron.
 
 \subsection{Interaction}
 
-The agent starts at some state $(\mu_1, \sigma_1)$, perceives $\mu_1$ and $w_1$, and sets
+The agent starts at some state $(x_1, \sigma_1)$, perceives $x_1$ and $w_1$, and sets
 $\Pi_1 = w_1$. Then, at every step $t$:
 \begin{enumerate}
   \item the agent selects an action $a_t \in A$;
-  \item the environment changes to $\mu_{t+1} = T(\mu_t, a_t)$ and
-        $\sigma_{t+1} = T_\sigma(\sigma_t, \mu_t, a_t)$;
-  \item the agent perceives $\mu_{t+1}$, receives $w_{t+1} = \Omega(\mu_{t+1}, \sigma_{t+1})$
+  \item the environment changes to $x_{t+1} = T(x_t, a_t)$ and
+        $\sigma_{t+1} = T_\sigma(\sigma_t, x_t, a_t)$;
+  \item the agent perceives $x_{t+1}$, receives $w_{t+1} = \Omega(x_{t+1}, \sigma_{t+1})$
         and updates $\Pi_{t+1} = \Delta(\Pi_t, w_{t+1})$.
 \end{enumerate}
 Figure~\ref{fig:dbn} shows this process as a dynamic Bayesian network.
@@ -96,11 +96,11 @@ Figure~\ref{fig:dbn} shows this process as a dynamic Bayesian network.
 \centering
 \includegraphics[width=\columnwidth]{Figures/fig_two_level_dbn.pdf}
 \caption{The interaction as a dynamic Bayesian network. Symbolic level: the symbolic factor
-$\sigma$ is hidden and is seen only through the observation $w_t = \Omega(\mu_t, \sigma_t)$
+$\sigma$ is hidden and is seen only through the observation $w_t = \Omega(x_t, \sigma_t)$
 (dashed). The knowledge base is updated as $\Pi_{t+1} = \Delta(\Pi_t, w_{t+1})$, here by a single
 set of rules $R$, the same at every step (Assumption~3). Navigational level:
-$\mu_{t+1} = T(\mu_t, a_t)$ does not depend on $\sigma$. The symbolic transition $T_\sigma$ reads
-$\sigma_t$, $\mu_t$ and $a_t$, but $\sigma$ changes only at events, as at step $t+1$ in orange
+$x_{t+1} = T(x_t, a_t)$ does not depend on $\sigma$. The symbolic transition $T_\sigma$ reads
+$\sigma_t$, $x_t$ and $a_t$, but $\sigma$ changes only at events, as at step $t+1$ in orange
 (Assumptions~1 and~2). The actions are inputs: the network models the environment, not the
 agent's policy.}
 \label{fig:dbn}
@@ -115,10 +115,10 @@ updated.
 \paragraph{Assumption 1 (Events).} The symbolic factor changes at specific transitions of the
 navigational factor, which we call \emph{events}. An event is a tuple
 \[
-(m, \alpha, m', o), \qquad m, m' \in S, \; \alpha \in A, \; o \in O,
+(m, \alpha, m', o), \qquad m, m' \in X, \; \alpha \in A, \; o \in O,
 \]
 stating that executing $\alpha$ at $m$, which leads to $m'$, triggers the operator $o$; the set of events is
-$E \subseteq S \times A \times S \times O$. If $o$ is
+$E \subseteq X \times A \times X \times O$. If $o$ is
 applicable in $\sigma_t$, then
 \[
 \sigma_{t+1} = \delta(\sigma_t, o).
@@ -151,10 +151,10 @@ so that no fluent is added as true by one rule and as false by another, and $\de
 depend on the order in which the rules are applied.
 
 \paragraph{Assumption 4 (Consistent rules).} The rules keep the knowledge base consistent with the
-environment: for every $\sigma$, $\mu$, $a$ and $\Pi$, with $\mu' = T(\mu, a)$ and
-$\sigma' = T_\sigma(\sigma, \mu, a)$,
+environment: for every $\sigma$, $x$, $a$ and $\Pi$, with $x' = T(x, a)$ and
+$\sigma' = T_\sigma(\sigma, x, a)$,
 \[
-\Pi \sqsubseteq \sigma \;\Rightarrow\; \delta_R\big(\Pi, \Omega(\mu', \sigma')\big) \sqsubseteq \sigma'.
+\Pi \sqsubseteq \sigma \;\Rightarrow\; \delta_R\big(\Pi, \Omega(x', \sigma')\big) \sqsubseteq \sigma'.
 \]
 Since $\Pi_1 = w_1 \sqsubseteq \sigma_1$, by induction $\Pi_t \sqsubseteq \sigma_t$ at every
 step: what the agent knows is always true.

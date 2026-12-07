@@ -91,7 +91,7 @@ for k, x in enumerate(CX):
     A(f'<rect x="{WX[k] - 30}" y="{Y["w"] - 17}" width="60" height="34" rx="17" fill="var(--surface)" stroke="var(--obs)" stroke-width="1.6"/>')
     A(f'<text x="{WX[k]}" y="{Y["w"] + 6}" class="node sm">{sub("w", k)}</text>')
     box(GX[k], Y["gam"], sub("Π", k), "var(--surface)", "var(--hi)", w=96, h=40)
-    box(x, Y["mu"], sub("μ", k), "color-mix(in srgb, var(--lo) 16%, transparent)", "var(--lo)")
+    box(x, Y["mu"], sub("x", k), "color-mix(in srgb, var(--lo) 16%, transparent)", "var(--lo)")
     if k < 2:
         ax = x + 150
         col = "route" if k == 1 else "muted"

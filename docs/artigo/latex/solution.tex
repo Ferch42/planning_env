@@ -1,47 +1,144 @@
 % ============================================================================
-% Section 4: Proposed Solution. The two planning levels; HKNP (algorithm) to be written.
+% Section 4: Proposed Solution. Two planning levels (Algorithms 2 and 3), the Separation
+% proposition, and HKNP, the agent loop (Algorithm 1).
+% Needs \usepackage{algorithm} and \usepackage{algorithmic} (recommended by the AAAI template).
 % ============================================================================
 
 \section{Proposed Solution}
 
-The solution plans over the agent's knowledge base, in two levels that meet at the events of
-Assumption~1.
+We propose the Hierarchical Knowledge and Navigation Planner (HKNP). The agent is given a goal
+$G \subseteq F$, which it achieves when it knows that the goal holds, $G \subseteq \Pi^+$; by
+Assumption~4, the goal then holds in the environment. HKNP plans only with what the agent knows,
+in two levels that meet at the events, and explores when what it knows is not enough to reach
+the goal.
 
 \subsection{Two Planning Levels}
 
-The independence of $T$ from $\sigma$ and Assumptions 1 and 2 split planning into two levels that
-meet only at events.
+The navigational transition $T$ does not depend on $\sigma$, and by Assumptions~1 and~2 the
+symbolic factor changes only at events. Planning can therefore be split into two levels that meet
+only at events.
 
-\paragraph{Navigational level.} Given the current $\mu$ and the start $m$ of an event, it returns a
-shortest sequence of actions from $\mu$ to $m$ under $T$ that goes through no event transition,
-of length $d(\mu, m)$. Since $T$ does not depend on $\sigma$, it needs no knowledge of $\sigma$,
-and by Assumption~2 it never changes $\sigma$.
+\paragraph{Navigational level.} Given the current navigational state $x$ and the start $m$ of an
+event, the navigational level returns a shortest sequence of actions from $x$ to $m$ under $T$
+that goes through no event transition (Algorithm~\ref{alg:route}). We denote its length by
+$d(x, m)$. Since $T$ does not depend on $\sigma$, the route needs no knowledge of $\sigma$, and by
+Assumption~2 following it does not change $\sigma$. The search is a breadth-first search that
+stops as soon as it reaches $m$; its frontier is kept, so that later calls from the same $x$
+resume it instead of starting again.
 
-\paragraph{Knowledge level.} Given $\mu$, a knowledge base $\Pi$ and a goal $G$, it searches
-over nodes $(\mu, \Pi)$. Every event $(m, \alpha, m', o) \in E$ whose
-operator is applicable under $\Pi$ yields the successor $(m', \delta(\Pi, o))$, at cost
-$d(\mu, m) + 1$. A node is a goal if $G \subseteq \Pi^+$. Only events whose operator is applicable \emph{with what is known} are considered: a place whose content is unknown
-yields no successor.
+\begin{algorithm}[t]
+\caption{$\textsc{Route}(x, m)$: navigational level}
+\label{alg:route}
+\begin{algorithmic}[1]
+\REQUIRE navigational state $x$, start $m$ of an event
+\ENSURE shortest action sequence from $x$ to $m$ with no event transition
+\STATE $\mathit{parent}(x) \leftarrow \bot$; $Q \leftarrow \langle x \rangle$
+\WHILE{$Q$ is not empty}
+  \STATE $y \leftarrow \textsc{Pop}(Q)$
+  \IF{$y = m$}
+    \RETURN the actions on the path from $x$ to $m$ given by $\mathit{parent}$
+  \ENDIF
+  \FORALL{$a \in A$ such that $(y, a, T(y, a))$ is not an event transition}
+    \IF{$T(y, a)$ has no parent}
+      \STATE $\mathit{parent}(T(y, a)) \leftarrow (y, a)$; $\textsc{Push}(Q, T(y, a))$
+    \ENDIF
+  \ENDFOR
+\ENDWHILE
+\RETURN \textsc{Fail}
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Knowledge level.} Given $x$, a knowledge base $\Pi$ and a goal $G$, the knowledge
+level searches over nodes $(x, \Pi)$ (Algorithm~\ref{alg:know}). Every event
+$(m, \alpha, m', o) \in E$ whose operator is applicable under $\Pi$ yields the successor
+\[
+(m', \delta(\Pi, o)) \quad \text{at cost} \quad d(x, m) + 1,
+\]
+reached by the route to $m$ followed by $\alpha$. A node is a goal if $G \subseteq \Pi^+$. Only
+events whose operator is applicable with what is known are considered: an event whose operator
+depends on an unknown fluent yields no successor. The search is uniform-cost and uses no
+heuristic.
+
+\begin{algorithm}[t]
+\caption{$\textsc{Plan}(x, \Pi, G)$: knowledge level}
+\label{alg:know}
+\begin{algorithmic}[1]
+\REQUIRE navigational state $x$, knowledge base $\Pi$, goal $G$
+\ENSURE cheapest action sequence that achieves $G$ with what is known, or \textsc{Fail}
+\STATE $g(x, \Pi) \leftarrow 0$; $Q \leftarrow \{(x, \Pi)\}$
+\WHILE{$Q$ is not empty}
+  \STATE $(y, \Pi') \leftarrow$ node of $Q$ with the lowest $g$; remove it from $Q$
+  \IF{$G \subseteq \Pi'^{+}$}
+    \RETURN the actions on the path to $(y, \Pi')$
+  \ENDIF
+  \FORALL{$(m, \alpha, m', o) \in E$ with $Pre(o) \subseteq \Pi'^{+}$}
+    \STATE $\pi \leftarrow \textsc{Route}(y, m)$
+    \STATE $c \leftarrow g(y, \Pi') + |\pi| + 1$
+    \IF{$c < g(m', \delta(\Pi', o))$}
+      \STATE $g(m', \delta(\Pi', o)) \leftarrow c$; record the actions $\pi, \alpha$
+      \STATE add $(m', \delta(\Pi', o))$ to $Q$
+    \ENDIF
+  \ENDFOR
+\ENDWHILE
+\RETURN \textsc{Fail}
+\end{algorithmic}
+\end{algorithm}
 
 \begin{proposition}[Separation]\label{prop:sep}
-Under Assumptions 1 and 2, for any knowledge base $\Pi$, a cost-optimal plan of the knowledge level, with
-each step expanded by the navigational level, is a cost-optimal plan of the single-level problem
-over $(\mu, \Pi)$ with primitive actions.
+Under Assumptions~1 and~2, for any knowledge base $\Pi$, a cost-optimal plan of the knowledge
+level, with each step expanded by the navigational level, is a cost-optimal plan of the
+single-level problem over $(x, \Pi)$ with primitive actions.
 \end{proposition}
 
 \begin{proof}
 A primitive plan splits into segments that go through no event transition, each followed by one
-event. By Assumption~2 a segment does not change $\Pi$, so it can be replaced by a shortest route to the
-start of the same event without affecting the rest of the plan; since $T$ does not depend on
-$\sigma$, this route exists whatever
-$\sigma$ is. The resulting plan is a knowledge-level plan of no greater cost. Conversely, every
-expanded knowledge-level plan is a primitive plan.
+event. By Assumption~2 a segment does not change $\Pi$, so it can be replaced by a shortest route
+to the start of the same event without affecting the rest of the plan; since $T$ does not depend
+on $\sigma$, this route exists whatever $\sigma$ is. The resulting plan is a knowledge-level plan
+of no greater cost. Conversely, every expanded knowledge-level plan is a primitive plan.
 \end{proof}
 
-The two levels also explain the gain in search effort. Let $K$ be the set of knowledge bases
-reached, $X$ the navigation space and $E$ the events. A single-level search works on
-up to $|K|\,|X|$ nodes, while the two levels need about $|K|\,|E|$ nodes plus the routes,
-$|E|\,|X|$. The separation pays off when events are sparse in the navigation space.
+The two levels also explain the gain in search effort. Let $\mathcal{K}_r \subseteq \mathcal{K}$
+be the set of knowledge bases reached by the search. A single-level search works on up to
+$|\mathcal{K}_r|\,|X|$ nodes, while the two levels need about $|\mathcal{K}_r|\,|E|$ nodes plus the
+routes, about $|E|\,|X|$. The separation pays off when events are sparse in the navigation space.
 
-% \subsection{HKNP}  -- to be written: the agent loop (plan with what is known, explore by
-% counts when there is no plan, keep knowledge across goals), Algorithm 1, guarantees.
+\subsection{HKNP}
+
+Algorithm~\ref{alg:hknp} shows the agent loop. The agent plans with what it knows. If the
+knowledge level finds a plan, the agent executes it; since $\Pi \sqsubseteq \sigma$
+(Assumption~4), every operator applicable under $\Pi$ is applicable in $\sigma$, events trigger
+their operators (Assumption~1) and routes do not change $\sigma$ (Assumption~2), so the plan
+achieves $G$ in the environment.
+
+If no plan exists, what the agent knows is not enough to reach the goal, and it explores to
+gather information: it executes the action least tried from its current navigational state,
+among the actions that trigger no event, breaking ties at random. After every step it updates
+its knowledge base, and it plans again only when the knowledge base has changed, since a search
+over the same knowledge base would fail again. By Assumption~2, what the agent learns about
+fluents that no operator affects remains true, so when the agent is given a new goal it keeps
+its knowledge base, and the knowledge gathered for one goal is reused for the next ones.
+
+\begin{algorithm}[t]
+\caption{HKNP: agent loop}
+\label{alg:hknp}
+\begin{algorithmic}[1]
+\REQUIRE events $E$, update rules $R$, goal $G$; knowledge base $\Pi$ (initially $w_1$)
+\STATE $\mathit{plan} \leftarrow \langle\rangle$; $\mathit{changed} \leftarrow \TRUE$
+\WHILE{$G \not\subseteq \Pi^+$}
+  \STATE $x \leftarrow$ current navigational state
+  \IF{$\mathit{plan}$ is empty \AND $\mathit{changed}$}
+    \STATE $\mathit{plan} \leftarrow \textsc{Plan}(x, \Pi, G)$; $\mathit{changed} \leftarrow \FALSE$
+  \ENDIF
+  \IF{$\mathit{plan}$ is not empty}
+    \STATE $a \leftarrow$ next action of $\mathit{plan}$
+  \ELSE
+    \STATE $a \leftarrow$ the action that triggers no event at $x$ with the fewest previous
+           executions at $x$ (ties at random)
+  \ENDIF
+  \STATE execute $a$; perceive $x'$ and the observation $w$
+  \STATE $\Pi' \leftarrow \delta_R(\Pi, w)$
+  \STATE $\mathit{changed} \leftarrow \mathit{changed} \lor (\Pi' \neq \Pi)$; $\Pi \leftarrow \Pi'$
+\ENDWHILE
+\end{algorithmic}
+\end{algorithm}
