@@ -5,19 +5,16 @@
 
 \subsection{Running Example}
 
-Consider an agent in an open world like Minecraft, a common testbed for planning and learning
-agents \citep{johnson2016malmo,guss2019minerl,hafner2022crafter}. The agent has to build tools
-from raw materials: a pickaxe needs stone and a handle, a handle can be made of wood or of
-rope, and so on. Each tool can usually be made in more than one way, and the materials are
-scattered over the world.
+Consider a robotic agent with basic sensing and manipulation capabilities: it can move, pick
+up objects and assemble them into new ones. Its sensors provide full observability of the
+space it moves in: at every moment it knows where it is and how to reach any other place.
+The world, however, has hidden facts. The agent does not know which materials are stored at
+each place until it gets close enough to see them, and what it can build depends on these
+materials through a combinatorial number of recipes, since most objects can be built in
+several ways. Open-world games such as Minecraft are a familiar instance of this setting
+\citep{johnson2016malmo}.
 
-The agent's sensors tell it, at every moment, where it is and how to move: its position and
-its surroundings are fully observable. What it does not know is where each material is. It
-only finds out what a place holds when it gets close enough to see it. Moving does not depend
-on what the places hold, and the materials only matter when the agent stops at a place to
-collect them or at a workbench to craft.
-
-This is the structure we study. The world splits into a low level of navigation, observed
-through the sensors, and a high level of objects and their relations, only partially observed.
-The levels meet only at the few places where the agent interacts with objects. We return to
-this example throughout the paper, and use a simplified version of it in the experiments.
+Two properties of this problem are central to our approach. First, moving does not depend on
+the hidden facts: the agent reaches a place in the same way whatever is stored there. Second,
+the hidden facts matter only at a few places, where the agent picks up materials or builds
+objects. We use a simplified version of this example in the experiments.
