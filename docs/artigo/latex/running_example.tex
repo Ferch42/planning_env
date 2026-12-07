@@ -14,7 +14,10 @@ does not know a priori which objects are available, or where, and therefore whic
 it will be able to use. Open-ended environments such as Minecraft are a familiar instance of
 this setting \citep{johnson2016malmo}.
 
-Even though the environment can be assumed to be deterministic, as in classical planning, the
-agent observes only a subset of its facts at any time. It therefore has to build, and keep
-refining, a knowledge base about the world. At the same time, its navigation dynamics are fully
-observable and do not depend on the hidden facts.
+This example has two levels of description. At the symbolic level, the world is made of facts
+about objects and their relations, such as which material is stored at each place. Even though
+these facts can be assumed to change deterministically, as in classical planning, the agent
+observes only a subset of them at any time, so it has to build, and keep refining, a knowledge
+base about them. At the navigational level, the agent relies on its sensors, which are not
+symbolic: they give continuous readings such as its position and the area around it, which are
+fully observable and do not depend on the hidden facts.
