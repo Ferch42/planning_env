@@ -6,15 +6,17 @@
 \subsection{Running Example}
 
 Consider a robotic agent with basic sensing and manipulation capabilities: it can move, pick
-up objects and assemble them into new ones. Its sensors provide full observability of the
-space it moves in: at every moment it knows where it is and how to reach any other place.
-The world, however, has hidden facts. The agent does not know which materials are stored at
-each place until it gets close enough to see them, and what it can build depends on these
-materials through a combinatorial number of recipes, since most objects can be built in
-several ways. Open-world games such as Minecraft are a familiar instance of this setting
-\citep{johnson2016malmo}.
+up objects and assemble them into new ones. It has a GPS, so it always knows where it is, and
+its sensors give it a full view of the area around it, but not of the rest of the world.
+
+The world contains many kinds of objects, and they can be combined in numerous ways: an object
+can usually be built from several different combinations of others, which can in turn be built
+in several ways. The agent does not know a priori which objects are available in the world, or
+where they are, and therefore which of these combinations it will be able to use. It learns
+this only by moving around and looking. Open-ended environments such as Minecraft are a
+familiar instance of this setting \citep{johnson2016malmo}.
 
 Two properties of this problem are central to our approach. First, moving does not depend on
 the hidden facts: the agent reaches a place in the same way whatever is stored there. Second,
-the hidden facts matter only at a few places, where the agent picks up materials or builds
-objects. We use a simplified version of this example in the experiments.
+the hidden facts matter only at a few places, where the agent picks up objects or assembles
+them. We use a simplified version of this example in the experiments.
