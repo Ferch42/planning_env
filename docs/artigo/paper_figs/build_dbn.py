@@ -4,7 +4,7 @@ Nodes per time slice t: sigma_t (symbolic factor, hidden), w_t (observation), Ga
 base Pi_t), mu_t (navigational factor), a_t (action, an input). One rule base R, shared by every
 slice (the rules do not change over time). Edges:
   sigma_t -> sigma_{t+1}, mu_t -> mu_{t+1}, a_t -> mu_{t+1}            (dynamics; T ignores sigma: A1)
-  a_t -> sigma_{t+1} for every action; it changes sigma only at a contact (orange)  (A2)
+  mu_t, a_t -> sigma_{t+1} for every step; sigma changes only at a contact (orange)  (A2)
   sigma_t, mu_t -> w_t                                                  (observation)
   Pi_{t-1}, w_t, R -> Pi_t                                             (update rules)
 No edge from the knowledge base to the action: the network models the environment, the action is an input.
@@ -75,6 +75,8 @@ for k, x in enumerate(CX):
         ax = x + 150
         col = "route" if contact else "muted"
         arrow(f'M{ax + 17} {Y["a"] - 10} L{nx - BW / 2 + 12} {Y["mu"] + BH / 2 + 2}', col, w=1.6)
+        # mu_t -> sigma_{t+1}: T_sigma reads the navigational state (where the contact happens)
+        arrow(f'M{x + BW / 2 - 4} {Y["mu"] - BH / 2} C{x + 150} {Y["mu"] - 70} {nx - 110} {Y["sig"] + 150} {nx - 48} {Y["sig"] + BH / 2 + 4}', col, w=1.4 if not contact else 1.8)
         if not contact:                                  # a_t -> sigma_{t+1}: input of T_sigma, no change here
             arrow(f'M{ax + 8} {Y["a"] - 18} C{ax + 75} {Y["a"] - 120} {ax + 70} {Y["sig"] + 110} {nx - 36} {Y["sig"] + BH / 2 + 4}', "muted", w=1.4)
         if contact:                                      # a_{t+1} -> sigma_{t+2}
