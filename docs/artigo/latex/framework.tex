@@ -1,108 +1,108 @@
 % ============================================================================
 % Section 3: Theoretical Framework.
-% Organized as: what is true (environment), what the agent observes (observation function),
-% what it knows (knowledge base and rules); then the interaction loop, described once and
-% complete, and the problem; assumptions (from the qualification) at the end.
+% Order: environment (what is true), observations (what is seen), knowledge base (what is known),
+% then the interaction loop once and complete, the problem, and the assumptions (qualification).
+% Each subsection: formal text with displayed formulas, then a "Running example" paragraph.
 % Figure path: Figures/fig_two_level_dbn.pdf
 % ============================================================================
 
 \section{Theoretical Framework}
 
-We now formalize the setting of the running example. The framework keeps apart three things
-that the example distinguishes: what is true in the world, what the robot observes, and what it
-knows. We describe them in this order: the environment, the observations and the knowledge base.
-We then put them together in the interaction between the agent and the environment, which
-defines the problem the agent must solve, and end with the assumptions under which what the
-agent knows is true.
+We now formalize the setting of the running example. In our framework, we consider an agent that,
+like the robot, moves through the world, perceives only part of it, and acts on the objects it
+finds to achieve a sequence of goals. The framework keeps apart what is true in the world, what
+the agent observes and what it knows. We describe them in this order, then put them together in
+the interaction between the agent and the environment, which defines the problem, and end with
+the assumptions under which what the agent knows is true.
 
 \subsection{Environment}
 
-The environment is the world in which the agent acts. Its state is a pair $(\mu, \sigma)$ of
-two factors, which correspond to the two levels of the running example.
+The state of the environment is a pair
+\[
+e = (\mu, \sigma), \qquad \mu \in S, \quad \sigma \subseteq F,
+\]
+where $\mu$ is the \emph{navigational factor}, the situation of the agent as given by its
+sensors, from a set of sensor states $S$, and $\sigma$ is the \emph{symbolic factor}, a classical
+state over the fluents $F$ of a planning domain with operators $O$. The symbolic factor is
+fully determined, under the closed-world assumption, even though the agent does not know it.
 
-The \emph{navigational factor} $\mu \in S$, where $S$ is a set of sensor states, describes the
-situation of the agent as given by its sensors: for the robot, its position, given by the GPS.
-The \emph{symbolic factor} $\sigma$ describes the objects of the world and their relations. It is
-described by a planning domain with fluents $F$ and operators $O$, so that $\sigma \subseteq F$
-is a classical state, under the closed-world assumption. For the robot, $F$ contains fluents such
-as $\mathit{stores}(p, \mathit{wood})$, ``shelf $p$ stores wood'', and
-$\mathit{holds}(\mathit{wood})$, ``the robot carries wood''; $O$ contains operators such as
-$\mathit{collect}(p, \mathit{wood})$, with $Pre = \{\mathit{stores}(p, \mathit{wood})\}$ and
-$Eff^+ = \{\mathit{holds}(\mathit{wood})\}$, and $\mathit{assemble}(\mathit{pickaxe})$, which
-consumes stone and a plank and produces a pickaxe. Although the robot does not know $\sigma$,
-$\sigma$ itself is fully determined: every shelf stores something definite.
-
-The agent changes the environment with a set of actions $A$: the robot can move, collect and
-assemble. Both factors change deterministically:
+The agent acts with a set of actions $A$, and both factors change deterministically:
 \[
 \mu_{t+1} = T(\mu_t, a_t), \qquad \sigma_{t+1} = T_\sigma(\sigma_t, \mu_t, a_t).
 \]
-The navigational transition $T$ does not depend on $\sigma$: the robot moves in the same way
-whatever the shelves store. The symbolic transition $T_\sigma$ depends on both factors, and
-$\sigma$ changes only when the agent acts on an object at a specific position, such as collecting
-in front of a shelf or assembling at the workbench. We call such a transition, together with the
-operator it triggers, an \emph{event}: a tuple $(m, \alpha, m', o)$, with $m, m' \in S$,
-$\alpha \in A$ and $o \in O$, stating that executing $\alpha$ at $m$, which leads to $m'$,
-triggers $o$. We denote the set of events by $E$. For every shelf $p$ and every kind of object
-$x$, collecting at the position of $p$ is an event with operator $\mathit{collect}(p, x)$, and
-only the operator of the kind that $p$ stores is applicable. The robot knows where the shelves
-are, but not what they store: it knows the events, but not which of their operators can be
-applied. Assumptions 1 and 2 (Section~3.5) state precisely how events change $\sigma$.
+The navigational transition $T$ does not depend on $\sigma$, whereas the symbolic transition
+$T_\sigma$ depends on both factors. The symbolic factor changes only at specific transitions of
+the navigational factor, which we call \emph{events}. An event is a tuple
+\[
+(m, \alpha, m', o), \qquad m, m' \in S, \; \alpha \in A, \; o \in O,
+\]
+stating that executing $\alpha$ at $m$, which leads to $m'$, triggers the operator $o$. We denote
+the set of events by $E$.
+
+\paragraph{Running example.} The navigational factor is the position of the robot, given by its
+GPS, and the symbolic factor says what each shelf stores and what the robot carries. The robot
+moves in the same way whatever the shelves store, so its movement does not depend on $\sigma$.
+Picking up an object in front of a shelf, or assembling objects at the workbench, is an event:
+it changes what the robot carries. The robot knows where the shelves are, and therefore the
+events, but not what the shelves store, and therefore not which of these operators can be
+applied.
 
 \subsection{Observations}
 
-The agent is separate from the environment: it acts on the environment through its actions and
-perceives it through its sensors. It perceives the navigational factor completely, but not the
-symbolic factor. What it perceives of $\sigma$ is given by an \emph{observation function}
-$\omega$, which returns an observation $w = \omega(\mu, \sigma) = (w^+, w^-)$: the fluents
-observed to be true and the fluents observed to be false. The observation depends on both
-factors: on $\sigma$, because it reports facts of the world, and on $\mu$, because the situation
-of the agent limits what it can perceive. The robot sees what it carries and what the shelves
-within its field of view store: in front of a shelf $p$ that stores wood,
-$\mathit{stores}(p, \mathit{wood}) \in w^+$, while what the other shelves store is not observed.
-An observation is incomplete, but true: $w \sqsubseteq \sigma$.
+The agent is separate from the environment: it acts on it through its actions and perceives it
+through its sensors. It perceives $\mu$ completely, but what it perceives of $\sigma$ is given by
+an \emph{observation function}
+\[
+w = \omega(\mu, \sigma) = (w^+, w^-),
+\]
+where $w^+$ are the fluents observed to be true and $w^-$ those observed to be false. The
+observation depends on both factors: on $\sigma$, because it reports facts of the world, and on
+$\mu$, because the situation of the agent limits what it can perceive. An observation is
+incomplete, but always true:
+\[
+w \sqsubseteq \sigma .
+\]
+
+\paragraph{Running example.} The robot sees what it carries and what the shelves within its field
+of view store. What the other shelves store is not observed.
 
 \subsection{Knowledge Base and Update Rules}
 
 Since each observation shows only part of $\sigma$, the agent accumulates what it observes in a
-knowledge base $\Pi = (\Pi^+, \Pi^-)$, as defined in the background: $\Pi^+$ holds the fluents
-it knows to be true, and $\Pi^-$ those it knows to be false. It initializes the knowledge base
-with its first observation, $\Pi_1 = w_1$, and updates it after each new observation with a set
-of \emph{update rules} $R$, which combine what it knows with what it observes.
+knowledge base $\Pi_t = (\Pi_t^+, \Pi_t^-)$, as defined in the background. It initializes the
+knowledge base with its first observation and updates it with a set of \emph{update rules} $R$,
+which combine what it knows with what it observes:
+\[
+\Pi_1 = w_1, \qquad \Pi_{t+1} = \delta_R(\Pi_t, w_{t+1}).
+\]
 
-An update rule is a tuple $\rho = (\Pi_{kb}, \Pi_{obs}, \Pi_{new})$ of knowledge bases:
-$\Pi_{kb}$ is a condition on the knowledge base, $\Pi_{obs}$ a condition on the observation, and
-$\Pi_{new}$ the effect. The rule is applicable to a knowledge base $\Pi$ and an observation $w$
-if $\Pi_{kb} \subseteq \Pi$ and $\Pi_{obs} \subseteq w$, and it updates $\Pi$ as an operator with
+An update rule is a tuple
+\[
+\rho = (\Pi_{kb}, \Pi_{obs}, \Pi_{new}),
+\]
+where $\Pi_{kb}$ is a condition on the knowledge base, $\Pi_{obs}$ a condition on the
+observation and $\Pi_{new}$ the effect. The rule is applicable to $\Pi$ and $w$ if
+$\Pi_{kb} \subseteq \Pi$ and $\Pi_{obs} \subseteq w$, and it updates $\Pi$ as an operator with
 $Eff^+ = \Pi_{new}^+$ and $Eff^- = \Pi_{new}^-$. A rule is thus an operator with an additional
-precondition on the observation. Given $R$, $\delta_R(\Pi, w)$ is the knowledge base obtained by
-applying every rule of $R$ applicable to $\Pi$ and $w$.
+precondition on the observation. The update $\delta_R(\Pi, w)$ applies every rule of $R$
+applicable to $\Pi$ and $w$.
 
-The robot uses two kinds of rules. The first copies observations into the knowledge base: for
-every fluent $f$, a rule with no condition on the knowledge base, $\Pi_{obs} = (\{f\},
-\emptyset)$ and $\Pi_{new} = (\{f\}, \emptyset)$ adds $f$ to $\Pi^+$ when $f$ is observed to be
-true, and a symmetric rule adds $f$ to $\Pi^-$ when $f$ is observed to be false. Since rules
-update the knowledge base as operators do, a fluent observed to be false is also removed from
-$\Pi^+$: after the robot uses its stone, $\mathit{holds}(\mathit{stone})$ moves from $\Pi^+$ to
-$\Pi^-$. The second kind infers facts that are not observed. Since a shelf stores a single kind
-of object, the rule with $\Pi_{obs} = (\{\mathit{stores}(p, \mathit{wood})\}, \emptyset)$ and
-$\Pi_{new} = (\emptyset, \{\mathit{stores}(p, x) : x \neq \mathit{wood}\})$ tells the robot that
-a shelf where it sees wood stores neither stone nor iron. Fluents that no rule changes stay in
-the knowledge base: the robot remembers what a shelf stores after the shelf leaves its field of
-view.
+\paragraph{Running example.} One rule copies what the robot sees into the knowledge base, so that
+it remembers what a shelf stores after the shelf leaves its field of view. Another infers what is
+not seen: since a shelf stores a single kind of object, a shelf where the robot sees wood stores
+neither stone nor iron.
 
 \subsection{Interaction and Problem Formulation}
 
-We can now describe how the agent interacts with the environment. The agent is given a priori
-the operators $O$, the events $E$ and the rules $R$, but not $\sigma$. It starts at some state
-$(\mu_1, \sigma_1)$, perceives $\mu_1$, receives the observation $w_1 = \omega(\mu_1, \sigma_1)$
-and sets $\Pi_1 = w_1$. Then, at every step $t$:
+The agent is given a priori the operators $O$, the events $E$ and the rules $R$, but not
+$\sigma$. It starts at some state $(\mu_1, \sigma_1)$, perceives $\mu_1$ and $w_1$, and sets
+$\Pi_1 = w_1$. Then, at every step $t$:
 \begin{enumerate}
   \item the agent selects an action $a_t \in A$;
   \item the environment changes to $\mu_{t+1} = T(\mu_t, a_t)$ and
         $\sigma_{t+1} = T_\sigma(\sigma_t, \mu_t, a_t)$;
   \item the agent perceives $\mu_{t+1}$, receives $w_{t+1} = \omega(\mu_{t+1}, \sigma_{t+1})$
-        and updates its knowledge base, $\Pi_{t+1} = \delta_R(\Pi_t, w_{t+1})$.
+        and updates $\Pi_{t+1} = \delta_R(\Pi_t, w_{t+1})$.
 \end{enumerate}
 Figure~\ref{fig:dbn} shows this process as a dynamic Bayesian network.
 
@@ -119,50 +119,62 @@ models the environment, not the agent's policy.}
 \label{fig:dbn}
 \end{figure}
 
-The agent receives a sequence of goals $G_1, G_2, \ldots$, with $G_i \subseteq F$, such as
-holding a pickaxe. It achieves goal $G_i$ at the first step $t$ at which it knows that the goal
-holds, $G_i \subseteq \Pi_t^+$, and then receives goal $G_{i+1}$, which it must achieve from the
-state it has reached. Let $c_i$ be the number of steps the agent takes to achieve goal $i$ after
-achieving goal $i-1$. The objective of the agent is to minimize the average number of steps per
-goal in the long run:
+The agent receives a sequence of goals $G_1, G_2, \ldots \subseteq F$. It achieves goal $G_i$ at
+the first step $t$ at which it knows that the goal holds,
+\[
+G_i \subseteq \Pi_t^+,
+\]
+and then receives $G_{i+1}$, which it must achieve from the state it has reached. Let $c_i$ be the
+number of steps the agent takes to achieve goal $i$ after achieving goal $i-1$. The objective is
+to minimize the average number of steps per goal in the long run:
 \[
 \min \lim_{n \to \infty} \frac{1}{n} \sum_{i=1}^{n} c_i .
 \]
-The agent is thus evaluated by its ability to solve many goals over time, not a single one:
-steps spent learning what the shelves store on early goals can be recovered on later ones.
+
+\paragraph{Running example.} The robot receives goals such as holding a pickaxe. Steps it spends
+learning what the shelves store on early goals can be recovered on later ones.
 
 \subsection{Assumptions}
 
 The framework relies on four assumptions. The first two state how events change the symbolic
 factor; the last two state that the rules keep the knowledge base true.
 
-\paragraph{Assumption 1 (Events).} Events trigger their operators: if the agent executes
-$\alpha$ at $m$ and moves to $m'$, for an event $(m, \alpha, m', o) \in E$, and $o$ is
-applicable in $\sigma_t$, then $\sigma_{t+1} = \delta(\sigma_t, o)$. Events that share a
-transition have operators that are never applicable together, such as
-$\mathit{collect}(p, \mathit{wood})$ and $\mathit{collect}(p, \mathit{stone})$.
+\paragraph{Assumption 1 (Events).} Events trigger their operators: if the agent executes $\alpha$
+at $m$ and moves to $m'$, for an event $(m, \alpha, m', o) \in E$ with $o$ applicable in
+$\sigma_t$, then
+\[
+\sigma_{t+1} = \delta(\sigma_t, o).
+\]
+Events that share a transition have operators that are never applicable together.
 
-\paragraph{Assumption 2 (No change outside events).} The symbolic factor changes only through
-events: if no operator is triggered at step $t$, then $\sigma_{t+1} = \sigma_t$. Hence fluents
-that no operator affects, such as what each shelf stores, never change: they only have to be
-discovered once.
+\paragraph{Assumption 2 (No change outside events).} If no operator is triggered at step $t$, then
+\[
+\sigma_{t+1} = \sigma_t .
+\]
+Hence fluents that no operator affects never change, and only have to be discovered once.
 
-\paragraph{Assumption 3 (Independent rules).} Rules applicable together do not contradict each
-other: for every knowledge base $\Pi$ and observation $w$, no fluent is in the positive effect of
-one rule applicable to $\Pi$ and $w$ and in the negative effect of another. Hence $\delta_R$ does
-not depend on the order in which the rules are applied, and complex updates can be written as
-combinations of simple rules, as in the robot's rules above.
+\paragraph{Assumption 3 (Independent rules).} Let $R(\Pi, w)$ be the set of rules of $R$
+applicable to $\Pi$ and $w$. For every $\Pi$ and $w$,
+\[
+\Big( \bigcup_{\rho \in R(\Pi, w)} \Pi_{new}^+ \Big) \cap
+\Big( \bigcup_{\rho \in R(\Pi, w)} \Pi_{new}^- \Big) = \emptyset .
+\]
+No fluent is added as true by one rule and as false by another, so $\delta_R$ does not depend on
+the order in which the rules are applied, and complex updates can be written as combinations of
+simple rules.
 
-\paragraph{Assumption 4 (Consistent rules).} The rules keep the knowledge base consistent with
-the environment: for every $\sigma$, $\mu$, $a$ and $\Pi$, with $\mu' = T(\mu, a)$ and
-$\sigma' = T_\sigma(\sigma, \mu, a)$,
+\paragraph{Assumption 4 (Consistent rules).} For every $\sigma$, $\mu$, $a$ and $\Pi$, with
+$\mu' = T(\mu, a)$ and $\sigma' = T_\sigma(\sigma, \mu, a)$,
 \[
 \Pi \sqsubseteq \sigma \;\Rightarrow\; \delta_R\big(\Pi, \omega(\mu', \sigma')\big) \sqsubseteq \sigma'.
 \]
-Since the first knowledge base is an observation, $\Pi_1 = w_1 \sqsubseteq \sigma_1$, and by
-induction $\Pi_t \sqsubseteq \sigma_t$ at every step: what the agent knows is always true. In
-particular, when the agent knows that a goal holds, $G_i \subseteq \Pi_t^+$, it holds in the
-environment, $G_i \subseteq \sigma_t$.
+Since $\Pi_1 = w_1 \sqsubseteq \sigma_1$, by induction $\Pi_t \sqsubseteq \sigma_t$ at every
+step: what the agent knows is always true. In particular, a goal the agent knows to hold,
+$G_i \subseteq \Pi_t^+$, holds in the environment, $G_i \subseteq \sigma_t$.
+
+\paragraph{Running example.} Picking up wood changes only what the robot carries (Assumptions 1
+and 2), so what each shelf stores never changes. Neither of the robot's rules contradicts the
+other, and both only state what is true (Assumptions 3 and 4).
 
 Assumptions 1 and 2 connect the two factors: the agent knows which transitions can change
 $\sigma$, and therefore where its knowledge matters. Assumptions 3 and 4 make the knowledge base
