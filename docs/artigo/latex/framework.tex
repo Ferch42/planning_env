@@ -11,8 +11,9 @@ goals. Following the two levels of the example, the state of the environment is 
 factors. One factor comes from the agent's sensors, such as its position, and is fully
 observable. The other describes the objects of the world and their relations, can be modeled
 with a classical planning domain, and is only partially observable. We first define the
-environment and the assumptions on how the two factors interact, then the agent's knowledge base
-and how it is updated, and finally the interaction process and the problem the agent must solve.
+environment, then the agent's knowledge base and how it is updated, and the interaction process
+and the problem the agent must solve; we end with the assumptions on how the two factors
+interact.
 
 \subsection{Environment}
 
@@ -46,30 +47,6 @@ places of contact (A2) and is seen through $\omega$; the agent's knowledge base 
 from the observations by the rules $\Pi$.}
 \label{fig:dbn}
 \end{figure}
-
-\subsection{Assumptions}
-
-We make three assumptions on how the factors interact. Each one comes from the running example,
-and each one is exploited by the solution of Section~4.
-
-\paragraph{A1 (Independence).} The navigational dynamics do not depend on the symbolic factor:
-$T$ depends only on $\mu$ and $a$, and there is no arc from $\sigma_t$ to $\mu_{t+1}$ in
-Figure~\ref{fig:dbn}. The robot crosses a room in the same way whether a shelf in it holds wood
-or iron. This assumption lets the agent plan its routes without knowing $\sigma$.
-
-\paragraph{A2 (Contact).} The symbolic factor changes only at a few transitions of the
-navigational factor, the \emph{places of contact}, and each change is described by an operator of
-the planning domain. Formally, there is a set $\Phi$ of \emph{annotated transitions} $(m,
-\alpha, m', o)$, with $m, m' \in S$, $\alpha \in A$ and $o \in O$: if $(\mu_t, a_t,
-\mu_{t+1}) = (m, \alpha, m')$ and $o$ is applicable in $\sigma_t$, then $\sigma_{t+1} =
-\delta(\sigma_t, o)$; at any other transition, $\sigma_{t+1} = \sigma_t$. In the example, the places of contact are the
-places where objects are stored and the workbench. This assumption tells the agent where its
-knowledge matters: only at the places of contact.
-
-\paragraph{A3 (Static hidden facts).} Fluents that no operator affects never change. What is
-hidden, such as which object is stored at each place, is fixed from the start and only has to be
-discovered. This assumption makes what the agent learns permanent, so knowledge gathered for one
-goal remains valid for the next ones.
 
 \subsection{Knowledge Base and Update Rules}
 
@@ -115,5 +92,32 @@ per goal in the long run:
 \]
 With this formulation, the agent is evaluated by its ability to solve many goals quickly over
 time, not by a single goal. An agent that spends steps learning about $\sigma$ early can recover
-that cost on later goals, since by A3 what it learns stays true. The solution we propose in the
-next section exploits this, together with A1 and A2.
+that cost on later goals, as long as what it learns stays true.
+
+\subsection{Assumptions}
+
+We make three assumptions on how the factors interact. Each one comes from the running example,
+and each one is exploited by the solution of Section~4.
+
+\paragraph{A1 (Independence).} The navigational dynamics do not depend on the symbolic factor:
+$T$ depends only on $\mu$ and $a$, and there is no arc from $\sigma_t$ to $\mu_{t+1}$ in
+Figure~\ref{fig:dbn}. The robot crosses a room in the same way whether a shelf in it holds wood
+or iron. This assumption lets the agent plan its routes without knowing $\sigma$.
+
+\paragraph{A2 (Contact).} The symbolic factor changes only at a few transitions of the
+navigational factor, the \emph{places of contact}, and each change is described by an operator of
+the planning domain. Formally, there is a set $\Phi$ of \emph{annotated transitions} $(m,
+\alpha, m', o)$, with $m, m' \in S$, $\alpha \in A$ and $o \in O$: if $(\mu_t, a_t,
+\mu_{t+1}) = (m, \alpha, m')$ and $o$ is applicable in $\sigma_t$, then $\sigma_{t+1} =
+\delta(\sigma_t, o)$; at any other transition, $\sigma_{t+1} = \sigma_t$. In the example, the places of contact are the
+places where objects are stored and the workbench. This assumption tells the agent where its
+knowledge matters: only at the places of contact.
+
+\paragraph{A3 (Static hidden facts).} Fluents that no operator affects never change. What is
+hidden, such as which object is stored at each place, is fixed from the start and only has to be
+discovered. This assumption makes what the agent learns permanent, so knowledge gathered for one
+goal remains valid for the next ones.
+
+Together, these assumptions let the agent plan its routes without knowledge (A1), restrict its
+reasoning about the symbolic factor to the places of contact (A2), and carry what it learns from
+one goal to the next (A3). The next section builds a solution on them.
