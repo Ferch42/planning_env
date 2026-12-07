@@ -4,43 +4,44 @@
 
 \section{Proposed Solution}
 
-The solution plans over the agent's knowledge base, in two levels that meet at the places of
-contact, following assumptions A1--A3.
+The solution plans over the agent's knowledge base, in two levels that meet at the events of
+Assumption~3.
 
 \subsection{Two Planning Levels}
 
-Assumptions A1 and A2 split planning into two levels that meet only at places of contact.
+The independence of $T$ from $\sigma$ and Assumptions 3 and 4 split planning into two levels that
+meet only at events.
 
-\paragraph{Navigational level.} Given the current $\mu$ and a place of contact $m$, it returns a
-shortest sequence of actions from $\mu$ to $m$ under $T$ that does not go through any annotated
-transition, of length $d(\mu, m)$. By A1 it needs no knowledge of $\sigma$, and by A2 it never
-changes $\sigma$.
+\paragraph{Navigational level.} Given the current $\mu$ and the start $m$ of an event, it returns a
+shortest sequence of actions from $\mu$ to $m$ under $T$ that goes through no event transition,
+of length $d(\mu, m)$. Since $T$ does not depend on $\sigma$, it needs no knowledge of $\sigma$,
+and by Assumption~4 it never changes $\sigma$.
 
 \paragraph{Knowledge level.} Given $\mu$, a knowledge base $\Pi$ and a goal $G$, it searches
-over nodes $(\mu, \Pi)$. Every annotated transition $(m, \alpha, m', o) \in \Phi$ whose
+over nodes $(\mu, \Pi)$. Every event $(m, \alpha, m', o) \in E$ whose
 operator is applicable under $\Pi$ yields the successor $(m', \delta(\Pi, o))$, at cost
-$d(\mu, m) + 1$. A node is a goal if $G \subseteq \Pi^+$. Only places where an
-action is possible \emph{with what is known} are considered: a place whose content is unknown
+$d(\mu, m) + 1$. A node is a goal if $G \subseteq \Pi^+$. Only events whose operator is applicable \emph{with what is known} are considered: a place whose content is unknown
 yields no successor.
 
 \begin{proposition}[Separation]\label{prop:sep}
-Under A1 and A2, for any knowledge base $\Pi$, a cost-optimal plan of the knowledge level, with
+Under Assumptions 3 and 4, for any knowledge base $\Pi$, a cost-optimal plan of the knowledge level, with
 each step expanded by the navigational level, is a cost-optimal plan of the single-level problem
 over $(\mu, \Pi)$ with primitive actions.
 \end{proposition}
 
 \begin{proof}
-A primitive plan splits into segments that go through no annotated transition, each followed by
-one annotated transition. By A2 a segment does not change $\Pi$, so it can be replaced by a shortest route to the
-same place of contact without affecting the rest of the plan; by A1 this route exists whatever
+A primitive plan splits into segments that go through no event transition, each followed by one
+event. By Assumption~4 a segment does not change $\Pi$, so it can be replaced by a shortest route to the
+start of the same event without affecting the rest of the plan; since $T$ does not depend on
+$\sigma$, this route exists whatever
 $\sigma$ is. The resulting plan is a knowledge-level plan of no greater cost. Conversely, every
 expanded knowledge-level plan is a primitive plan.
 \end{proof}
 
 The two levels also explain the gain in search effort. Let $K$ be the set of knowledge bases
-reached, $X$ the navigation space and $E$ the places of contact. A single-level search works on
+reached, $X$ the navigation space and $E$ the events. A single-level search works on
 up to $|K|\,|X|$ nodes, while the two levels need about $|K|\,|E|$ nodes plus the routes,
-$|E|\,|X|$. The separation pays off when places of contact are sparse in the navigation space.
+$|E|\,|X|$. The separation pays off when events are sparse in the navigation space.
 
 % \subsection{HKNP}  -- to be written: the agent loop (plan with what is known, explore by
 % counts when there is no plan, keep knowledge across goals), Algorithm 1, guarantees.

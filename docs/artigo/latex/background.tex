@@ -17,7 +17,7 @@ applicable in $s$ if $Pre \subseteq s$, and its application yields
 \delta(s, o) = (s - Eff^-) \cup Eff^+ .
 \]
 Since the initial state is known and the operators are deterministic, a plan is simply a sequence
-of operators that leads from $s_0$ to a state $s \supseteq G$.
+of operators that leads from $s_0$ to a state $s$ that satisfies the goal, $G \subseteq s$.
 
 \paragraph{Planning under partial observability.} When the agent does not know the initial state,
 the closed-world assumption no longer holds. In contingent planning, the initial state is
