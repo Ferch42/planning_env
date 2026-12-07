@@ -12,15 +12,17 @@ No edge from the knowledge base to the action: the network models the environmen
 Usage: python docs/artigo/paper_figs/build_dbn.py && node docs/artigo/paper_figs/render_dbn.js
 """
 import os
+import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CX = [250, 560, 870]                    # slice centres
 Y = dict(time=26, sig=100, w=178, gam=258, pi=332, mu=420, a=496)
+BUS = 300                               # line that carries R to every knowledge base
 BW, BH = 116, 46                        # box size
 o = []
 A = o.append
 
-A('<svg class="dbn" viewBox="150 4 930 530" xmlns="http://www.w3.org/2000/svg">')
+A('<svg class="dbn" viewBox="150 4 1390 530" xmlns="http://www.w3.org/2000/svg">')
 A('<defs>' + ''.join(
     f'<marker id="m-{n}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
     f'orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--{n})"/></marker>'
@@ -30,7 +32,7 @@ A('<defs>' + ''.join(
   'stroke-opacity="0.28" stroke-width="3"/></pattern></defs>')
 
 # bands
-A('<rect x="160" y="44" width="910" height="248" rx="14" fill="var(--hi-soft)" stroke="var(--hi)" stroke-width="1.2"/>')
+A('<rect x="160" y="44" width="910" height="272" rx="14" fill="var(--hi-soft)" stroke="var(--hi)" stroke-width="1.2"/>')
 A('<text x="178" y="66" class="band" fill="var(--hi)">SYMBOLIC LEVEL</text>')
 A('<rect x="160" y="372" width="910" height="156" rx="14" fill="var(--lo-soft)" stroke="var(--lo)" stroke-width="1.2"/>')
 A('<text x="1058" y="518" class="band" fill="var(--lo)" text-anchor="end">NAVIGATIONAL LEVEL</text>')
@@ -62,8 +64,8 @@ for k, x in enumerate(CX):
     arrow(f'M{WX[k]} {Y["mu"] - BH / 2} V{Y["w"] + 17}', "obs", dash=True, w=1.4)
     # update: w_t -> Gamma_t
     arrow(f'M{WX[k] + 30} {Y["w"] + 10} L{GX[k] - 34} {Y["gam"] - 20}', "obs", w=1.4)
-    # rule base -> Gamma_t
-    arrow(f'M{CX[1] + 120} {Y["pi"] - 20} L{GX[k]} {Y["gam"] + BH / 2 + 2}', "muted", w=1.4)
+    # rule base R -> Pi_t, through a bus under the knowledge-base row
+    arrow(f'M{GX[k]} {BUS} V{Y["gam"] + 22}', "muted", w=1.4)
     if k < 2:
         nx = CX[k + 1]
         contact = k == 1                                 # the second step is a contact
@@ -92,21 +94,42 @@ for k, x in enumerate(CX):
         col = "route" if k == 1 else "muted"
         A(f'<circle cx="{ax}" cy="{Y["a"]}" r="20" fill="var(--surface)" stroke="var(--{col})" stroke-width="{2.2 if k == 1 else 1.6}"/>')
         A(f'<text x="{ax}" y="{Y["a"] + 6}" class="node sm">{sub("a", k)}</text>')
-# the single rule base
-px = CX[1] + 120
-A(f'<circle cx="{px}" cy="{Y["pi"]}" r="20" fill="var(--soft)" stroke="var(--muted)" stroke-width="1.6"/>')
-A(f'<circle cx="{px}" cy="{Y["pi"]}" r="15.5" fill="none" stroke="var(--muted)" stroke-width="1"/>')
-A(f'<text x="{px}" y="{Y["pi"] + 6}" class="node sm">R</text>')
+# the single rule base, at the left of the knowledge-base row
+px, py = 212, Y["gam"]
+A(f'<path d="M{px} {py + 20} V{BUS} H{GX[-1]}" fill="none" stroke="var(--muted)" stroke-width="1.4"/>')
+A(f'<circle cx="{px}" cy="{py}" r="20" fill="var(--soft)" stroke="var(--muted)" stroke-width="1.6"/>')
+A(f'<circle cx="{px}" cy="{py}" r="15.5" fill="none" stroke="var(--muted)" stroke-width="1"/>')
+A(f'<text x="{px}" y="{py + 6}" class="node sm">R</text>')
+
+# explanation boxes, right column
+def rich(t):
+    return re.sub(r"_\{([^}]*)\}", r'<tspan class="sub" dy="4">\1</tspan><tspan dy="-4">​</tspan>', t)
+BOXES = [("obs", "ω · partial observation", ["w_{t} = ω(μ_{t}, σ_{t}): the facts of σ_{t}", "visible from μ_{t} (dashed purple)."]),
+         ("muted", "R · update rules", ["Π_{t+1} = δ_{R}(Π_{t}, w_{t+1}): one set of", "rules, the same at every step."]),
+         ("lo", "T · navigation", ["μ_{t+1} = T(μ_{t}, a_{t}) never depends", "on σ (A1)."]),
+         ("route", "T_{σ} · contact", ["Every action enters T_{σ}, but σ changes", "only at annotated transitions, like", "a_{t+1} in orange (A2)."])]
+bx, by, bw, gap = 1100, 44, 430, 14
+bh = (528 - 44 - 3 * gap) / 4
+for i, (col, title, lines) in enumerate(BOXES):
+    y0 = by + i * (bh + gap)
+    A(f'<rect x="{bx}" y="{y0}" width="{bw}" height="{bh}" rx="10" fill="var(--surface)" stroke="var(--{col})" stroke-width="1.6"/>')
+    A(f'<rect x="{bx}" y="{y0}" width="6" height="{bh}" rx="3" fill="var(--{col})"/>')
+    A(f'<text x="{bx + 20}" y="{y0 + 30}" class="bt" fill="var(--{col})">{rich(title)}</text>')
+    for j, line in enumerate(lines):
+        A(f'<text x="{bx + 20}" y="{y0 + 58 + j * 22}" class="bl">{rich(line)}</text>')
 A('</svg>')
 svg = "".join(o)
 
 css = '''
 :root{--surface:#fff;--fg:#152030;--muted:#5b6676;--hi:#2a5bd7;--hi-soft:#eef3fd;--lo:#0f8a8c;--lo-soft:#e8f5f4;
 --soft:#eef1f5;--obs:#7a55c9;--route:#d27a1f}
-@page{size:3.3in 2in;margin:0}
+@page{size:7in 2.7in;margin:0}
 html,body{margin:0;background:#fff}
-body{width:3.3in}
-.dbn{display:block;width:3.3in;height:auto}
+body{width:7in}
+.dbn{display:block;width:7in;height:auto}
+.dbn .bt{font-weight:700;font-size:19px}
+.dbn .bl{font-weight:500;font-size:16.5px;fill:var(--fg)}
+.dbn .sub{font-size:12px}
 .dbn text{font-family:Inter,Helvetica,Arial,sans-serif}
 .dbn .time{font:600 15px "JetBrains Mono",monospace;fill:var(--muted);text-anchor:middle}
 .dbn .band{font:700 15px "JetBrains Mono",monospace;letter-spacing:.1em}

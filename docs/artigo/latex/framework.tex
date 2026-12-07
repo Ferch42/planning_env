@@ -38,17 +38,15 @@ function filters what the agent can perceive of $\sigma$; in the example, the ro
 contents of the places within view and what it carries. Figure~\ref{fig:dbn} shows these
 dependencies.
 
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=0.95\columnwidth]{fig_two_level_dbn.pdf}
-\caption{The two factors as a dynamic Bayesian network. The navigational factor $\mu$ is
-observed and does not depend on the symbolic factor $\sigma$ (A1); $\sigma$ changes only at an
-annotated transition, here at $a_{t+1}$ (A2), and is seen through the observation $w$. The
-knowledge base $\Pi$ is updated from the observations by a single set of rules $R$, the
-same at every step. The actions are inputs: the network models the environment, not the agent's
-policy.}
+\includegraphics[width=\textwidth]{fig_two_level_dbn.pdf}
+\caption{The two factors as a dynamic Bayesian network. The symbolic factor $\sigma$ is hidden and
+seen only through the observations $w$; the agent's knowledge base $\Pi$ is updated from them by a
+single set of rules $R$. The navigational factor $\mu$ is observed and does not depend on $\sigma$.
+The actions are inputs: the network models the environment, not the agent's policy.}
 \label{fig:dbn}
-\end{figure}
+\end{figure*}
 
 \subsection{Knowledge Base and Update Rules}
 
