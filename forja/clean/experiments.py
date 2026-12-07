@@ -7,7 +7,7 @@ routes are stored apart as "nav". No planner uses a heuristic or pruning.
 
 A  Separation. Content of every point known; ONE planning call from the start, empty inventory.
    hknp vs flat, same cost required. Grid 13/19/25/31 with N = 6, and N = 4/8/16/32/64/100 on 31x31.
-B  Growing hidden part. One goal per instance, N = 2..8 points. hknp, flat and oracle run the
+B  Growing hidden part. One goal per instance, N = 2..6 points. hknp, flat and oracle run the
    agent loop; contingent computes one strong policy (only for the N in --contingent-ns) and
    executes it. The contingent planner is told that the goal is achievable.
 C  Sequence of 20 goals in the same world, 31x31 grid, N = 36 points (several sources of each
@@ -122,7 +122,7 @@ def job_B_agents(args):
 
 def jobs_B(seeds, args):
     cns = {int(x) for x in args.contingent_ns.split(",")} if args.contingent_ns else set(CONTINGENT_NS)
-    return [(N, s, g, N in cns) for N in range(2, 9) for s in range(seeds) for g in GOALS]
+    return [(N, s, g, N in cns) for N in range(2, 7) for s in range(seeds) for g in GOALS]
 
 
 # ---------------------------------------------------------------- C

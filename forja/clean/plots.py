@@ -88,7 +88,8 @@ def fig_B(rows):
     agents = load("B_agents") or rows
     G = defaultdict(list)
     for r in agents:
-        G[r["N"]].append(r)
+        if r["N"] <= 6:                        # same range for every method (contingent fits up to 6)
+            G[r["N"]].append(r)
     xs = sorted(G)
     fig, ax = plt.subplots(figsize=(3.4, 2.6))
     for m in ("hknp", "flat"):
