@@ -6,15 +6,18 @@
 
 \section{Background}
 
-\paragraph{Classical planning.} A classical planning problem is a tuple $P = (F, O, s_0, G)$,
-where $F$ is a set of fluents, $O$ a set of operators, $s_0$ the initial state and $G$ a set of
-literals, the goal \citep{automated_planning}. A state $s \subseteq F$ lists the fluents that
-hold, and every fluent not in $s$ is taken to be false. Under this closed-world assumption, a
-state is a complete description of the world, and the agent is assumed to know it. An operator
-$o = (Pre, Eff)$ has a precondition and an effect, both sets of literals; it is applicable in $s$
-if $s \models Pre$, and $\delta(s, o)$ makes the literals of $Eff$ true and leaves the other
-fluents unchanged. Since the initial state is known and the operators are deterministic, a plan
-is simply a sequence of operators that leads from $s_0$ to a state $s \models G$.
+\paragraph{Classical planning.} We use the set-theoretic representation of classical planning
+\citep{automated_planning}. A planning problem is a tuple $P = (F, O, s_0, G)$, where $F$ is a set
+of fluents, $O$ a set of operators, $s_0$ the initial state and $G \subseteq F$ the goal. A state
+$s \subseteq F$ lists the fluents that hold, and every fluent not in $s$ is taken to be false.
+Under this closed-world assumption, a state is a complete description of the world, and the agent
+is assumed to know it. An operator is a tuple $o = (Pre, Eff^+, Eff^-)$ of sets of fluents: it is
+applicable in $s$ if $Pre \subseteq s$, and its application yields
+\[
+\delta(s, o) = (s - Eff^-) \cup Eff^+ .
+\]
+Since the initial state is known and the operators are deterministic, a plan is simply a sequence
+of operators that leads from $s_0$ to a state $s \supseteq G$.
 
 \paragraph{Planning under partial observability.} When the agent does not know the initial state,
 the closed-world assumption no longer holds. In contingent planning, the initial state is
@@ -25,13 +28,26 @@ observes in each state, and its solution is a policy whose actions depend on the
 received \citep{bonet2011}. \citet{palacios2009} proposed translations that turn such problems
 into problems over the agent's knowledge, with a fluent $KL$, ``$L$ is known to be true'', for
 every literal $L$; a fluent $p$ with neither $Kp$ nor $K\neg p$ is unknown. The simplest one,
-$K_0$, keeps track only of what the agent knows, without modelling the uncertainty about the rest:
-an operator applies when its precondition is known, and its effects are added deterministically as
-K-literals. $K_0$ is sound, since plans over the K-literals are valid in every possible state, but
-it is not complete in general. \citet{bonet2011} show that, for \emph{simple} contingent problems,
-in which the hidden fluents do not change and do not appear in the conditions of conditional
-effects, K-literals together with the invariants of the domain represent the agent's beliefs
-exactly, and \citet{muise2014} use this representation to solve contingent problems as fully
-observable non-deterministic ones. We adopt the K-literal representation: the agent's
-\emph{knowledge base} $\Gamma$ is a set of K-literals that does not contain both $KL$ and
-$K\neg L$.
+$K_0$, keeps track only of what the agent knows, without modelling the uncertainty about the rest,
+and updates it deterministically. $K_0$ is sound, since plans over the K-literals are valid in
+every possible state, but it is not complete in general. \citet{bonet2011} show that, for
+\emph{simple} contingent problems, in which the hidden fluents do not change and do not appear in
+the conditions of conditional effects, K-literals together with the invariants of the domain
+represent the agent's beliefs exactly, and \citet{muise2014} use this representation to solve
+contingent problems as fully observable non-deterministic ones.
+
+\paragraph{Knowledge base.} We adopt the K-literal representation in set-theoretic form. A
+\emph{knowledge base} is a pair $\Gamma = (\Gamma^+, \Gamma^-)$ of disjoint sets of fluents:
+$\Gamma^+$ holds the fluents known to be true ($Kp$) and $\Gamma^-$ those known to be false
+($K\neg p$); the remaining fluents are unknown. We write $\Gamma_1 \subseteq \Gamma_2$ when
+$\Gamma_1^+ \subseteq \Gamma_2^+$ and $\Gamma_1^- \subseteq \Gamma_2^-$. An operator is applicable
+under $\Gamma$ if $Pre \subseteq \Gamma^+$, and it updates the knowledge base as $K_0$ does:
+\[
+\delta(\Gamma, o) = \big( (\Gamma^+ - Eff^-) \cup Eff^+,\; (\Gamma^- - Eff^+) \cup Eff^- \big).
+\]
+The positive part is updated as a classical state; in the negative part, the positive effects are
+removed and the negative effects added. A knowledge base is \emph{consistent} with a state $s$,
+written $\Gamma \sqsubseteq s$, if $\Gamma^+ \subseteq s$ and $\Gamma^- \cap s = \emptyset$. If
+$\Gamma \sqsubseteq s$ and $o$ is applicable under $\Gamma$, then $o$ is applicable in $s$ and
+$\delta(\Gamma, o) \sqsubseteq \delta(s, o)$; hence a plan found over the knowledge base is valid
+in the world.

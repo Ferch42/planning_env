@@ -1,27 +1,11 @@
 % ============================================================================
-% Section 4: Proposed Solution. Moved here from the framework section: the agent's
-% knowledge and its update, and the two planning levels. HKNP (algorithm) to be written.
+% Section 4: Proposed Solution. The two planning levels; HKNP (algorithm) to be written.
 % ============================================================================
 
 \section{Proposed Solution}
 
-The solution keeps a knowledge base about the symbolic factor, built from the observations, and
-plans in two levels that meet at the places of contact, following assumptions A1--A3.
-
-\subsection{Knowledge and Its Update}
-
-The agent keeps a knowledge base $\Gamma_t$ about $\sigma_t$, consistent with it: $\Gamma_t
-\sqsubseteq \sigma_t$, meaning that $\sigma_t \models L$ for every $KL \in \Gamma_t$. An operator
-is applicable under $\Gamma$ if $KL \in \Gamma$ for every $L \in Pre$, and $\delta(\Gamma, o)$
-adds $KL$ and removes $K\neg L$ for every $L \in Eff$; by the soundness of the K-literal
-representation, a plan applicable under $\Gamma \sqsubseteq \sigma$ is valid in $\sigma$. An \emph{update rule} $\rho = (C_{kb}, C_{obs}, C_{new})$ adds
-the K-literals $C_{new}$ to the knowledge base when $C_{kb} \subseteq \Gamma$ and the literals
-$C_{obs}$ are observed. Given a set of rules $\Pi$, $\delta_\Pi(\Gamma, w)$ applies every
-applicable rule. We assume that rules applicable together do not conflict, and that they preserve
-consistency: $\Gamma_t \sqsubseteq \sigma_t$ implies $\delta_\Pi(\Gamma_t, w_{t+1}) \sqsubseteq
-\sigma_{t+1}$. Rules copy what is observed into the knowledge base and derive new facts from
-domain constraints; in the example, a rule stating that a place stores exactly one kind of object
-lets the robot conclude that a place holds iron once it has ruled out everything else.
+The solution plans over the agent's knowledge base, in two levels that meet at the places of
+contact, following assumptions A1--A3.
 
 \subsection{Two Planning Levels}
 
@@ -35,7 +19,7 @@ changes $\sigma$.
 \paragraph{Knowledge level.} Given $\mu$, a knowledge base $\Gamma$ and a goal $G$, it searches
 over nodes $(\mu, \Gamma)$. Every annotated transition $(m, \alpha, m', o) \in \Phi$ whose
 operator is applicable under $\Gamma$ yields the successor $(m', \delta(\Gamma, o))$, at cost
-$d(\mu, m) + 1$. A node is a goal if $KL \in \Gamma$ for every $L \in G$. Only places where an
+$d(\mu, m) + 1$. A node is a goal if $G \subseteq \Gamma^+$. Only places where an
 action is possible \emph{with what is known} are considered: a place whose content is unknown
 yields no successor.
 
