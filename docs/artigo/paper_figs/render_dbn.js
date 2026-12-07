@@ -1,12 +1,12 @@
-// Renders dbn.html to a full-width vector PDF and a 600 dpi PNG.
+// Renders dbn.html to a single-column vector PDF and a 600 dpi PNG.
 const { chromium } = require('playwright');
 (async () => {
   const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 672, height: 280 }, deviceScaleFactor: 6.25 });
+  const p = await b.newPage({ viewport: { width: 317, height: 200 }, deviceScaleFactor: 6.25 });
   await p.goto('file://' + __dirname + '/dbn.html');
   await p.waitForTimeout(1200);
   const h = await p.evaluate(() => document.querySelector('svg').getBoundingClientRect().height);
-  await p.pdf({ path: __dirname + '/fig_two_level_dbn.pdf', width: '7in', height: (h / 96).toFixed(3) + 'in', printBackground: true });
+  await p.pdf({ path: __dirname + '/fig_two_level_dbn.pdf', width: '3.3in', height: (h / 96).toFixed(3) + 'in', printBackground: true });
   await (await p.$('svg')).screenshot({ path: __dirname + '/fig_two_level_dbn.png' });
   console.log('height in', (h / 96).toFixed(3));
   await b.close();
