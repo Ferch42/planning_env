@@ -1,0 +1,33 @@
+% ============================================================================
+% Running example: Forja. Goes right after the introduction.
+% ============================================================================
+
+\section{Running Example: Forja}
+
+Forja is a crafting world on a grid (Figure~\ref{fig:forja}a). An agent starts in a corner
+and must craft items at a workshop in the centre. The raw resources (wood, stone, iron and
+fiber) are found at fixed collection points spread over the map; each point holds one
+resource or nothing, and never runs out. Items are crafted from resources, and most of them
+can be made in several ways (Figure~\ref{fig:forja}c): a ladder, for instance, takes two
+planks, two ropes, or one of each. The agent carries at most four items, and receives goals
+one after the other in the same world.
+
+The agent always knows where it is and knows the map, but it does not know what each point
+holds until it comes within two cells of it. Moving does not depend on what the points hold,
+and the contents matter only when the agent collects at a point or crafts at the workshop.
+
+Forja thus has the two levels of this paper (Figure~\ref{fig:forja}b). The navigation level
+is the agent's cell, which it always observes. The symbolic level is what each point holds
+and what the agent carries, which it learns by looking. The two levels meet only at the
+collection points and the workshop.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_forja.pdf}
+\caption{Forja. (a) A $13 \times 13$ map with 12 collection points, when the agent finds its
+first plan, for a stone pickaxe: points not seen yet are marked ``?''; the dashed square is the
+field of view; the dashed line is the planned route. (b) The two levels: the agent sees only
+nearby points, contents never affect movement, and the agent acts on a point only when it is
+there. (c) The recipe book: each goal item and the recipes that make it.}
+\label{fig:forja}
+\end{figure*}
