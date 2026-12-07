@@ -9,10 +9,11 @@
 \paragraph{Classical planning.} We use the set-theoretic representation of classical planning
 \citep{automated_planning}. A planning problem is a tuple $P = (F, O, s_0, G)$, where $F$ is a set
 of fluents, $O$ a set of operators, $s_0$ the initial state and $G \subseteq F$ the goal. A state
-$s \subseteq F$ lists the fluents that hold, and every fluent not in $s$ is taken to be false.
+$s \subseteq F$, an element of $2^F$, lists the fluents that hold, and every fluent not in $s$ is taken to be false.
 Under this closed-world assumption, a state is a complete description of the world, and the agent
 is assumed to know it. An operator is a tuple $o = (Pre, Eff^+, Eff^-)$ of sets of fluents: it is
-applicable in $s$ if $Pre \subseteq s$, and its application yields
+applicable in $s$ if $Pre \subseteq s$, and the transition function $\delta : 2^F \times O \to 2^F$
+yields
 \[
 \delta(s, o) = (s - Eff^-) \cup Eff^+ .
 \]
@@ -39,9 +40,13 @@ contingent problems as fully observable non-deterministic ones.
 \paragraph{Knowledge base.} We adopt the K-literal representation in set-theoretic form. A
 \emph{knowledge base} is a pair $\Pi = (\Pi^+, \Pi^-)$ of disjoint sets of fluents:
 $\Pi^+$ holds the fluents known to be true ($Kp$) and $\Pi^-$ those known to be false
-($K\neg p$); the remaining fluents are unknown. We write $\Pi_1 \subseteq \Pi_2$ when
+($K\neg p$); the remaining fluents are unknown. We denote the set of knowledge bases over $F$ by
+\[
+\mathcal{K} = \{ (P, N) \mid P, N \subseteq F,\; P \cap N = \emptyset \}.
+\] We write $\Pi_1 \subseteq \Pi_2$ when
 $\Pi_1^+ \subseteq \Pi_2^+$ and $\Pi_1^- \subseteq \Pi_2^-$. An operator is applicable
-under $\Pi$ if $Pre \subseteq \Pi^+$, and it updates the knowledge base as $K_0$ does:
+under $\Pi$ if $Pre \subseteq \Pi^+$, and it updates the knowledge base as $K_0$ does, with
+$\delta : \mathcal{K} \times O \to \mathcal{K}$:
 \[
 \delta(\Pi, o) = \big( (\Pi^+ - Eff^-) \cup Eff^+,\; (\Pi^- - Eff^+) \cup Eff^- \big).
 \]

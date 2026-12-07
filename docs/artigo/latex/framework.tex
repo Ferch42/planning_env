@@ -19,7 +19,7 @@ environment. At the end of the section we state some simplifying assumptions to 
 
 We define the state of the environment as a pair of two factors,
 \[
-e = (\mu, \sigma), \qquad \mu \in S, \quad \sigma \subseteq F,
+e = (\mu, \sigma), \qquad \mu \in S, \quad \sigma \in 2^F,
 \]
 where $\mu$ is the \emph{navigational factor}, the situation of the agent as given by its
 sensors, from a set of sensor states $S$, and $\sigma$ is the \emph{symbolic factor}, which
@@ -30,7 +30,11 @@ fully determined, under the closed-world assumption, even though the agent does 
 
 The agent is part of the environment: its own situation is the navigational factor, and it
 changes the environment with a set of actions $A$. We define a deterministic transition function
-for each factor:
+for each factor,
+\[
+T : S \times A \to S, \qquad T_\sigma : 2^F \times S \times A \to 2^F,
+\]
+so that
 \[
 \mu_{t+1} = T(\mu_t, a_t), \qquad \sigma_{t+1} = T_\sigma(\sigma_t, \mu_t, a_t).
 \]
@@ -48,7 +52,7 @@ there.
 The agent perceives the navigational factor completely, but not the symbolic factor. To model
 what it perceives of the symbolic factor, we define an \emph{observation function}
 \[
-w = \Omega(\mu, \sigma) = (w^+, w^-),
+\Omega : S \times 2^F \to \mathcal{K}, \qquad w = \Omega(\mu, \sigma) = (w^+, w^-),
 \]
 where $w^+$ are the fluents observed to be true and $w^-$ those observed to be false. The
 observation depends on both factors: on $\sigma$, because it reports facts of the world, and on
@@ -64,9 +68,9 @@ of view store. What the other shelves store is not observed.
 \subsection{Knowledge Base}
 
 Since each observation shows only part of $\sigma$, we give the agent a knowledge base
-$\Pi_t = (\Pi_t^+, \Pi_t^-)$, as defined in the background, in which it accumulates what it
+$\Pi_t = (\Pi_t^+, \Pi_t^-) \in \mathcal{K}$, as defined in the background, in which it accumulates what it
 observes. The knowledge base is initialized with the first observation, and we define a
-\emph{knowledge update function} $\Delta$, which computes the new knowledge base from the
+\emph{knowledge update function} $\Delta : \mathcal{K} \times \mathcal{K} \to \mathcal{K}$, which computes the new knowledge base from the
 previous one and the new observation:
 \[
 \Pi_1 = w_1, \qquad \Pi_{t+1} = \Delta(\Pi_t, w_{t+1}).
@@ -114,12 +118,13 @@ navigational factor, which we call \emph{events}. An event is a tuple
 \[
 (m, \alpha, m', o), \qquad m, m' \in S, \; \alpha \in A, \; o \in O,
 \]
-stating that executing $\alpha$ at $m$, which leads to $m'$, triggers the operator $o$: if $o$ is
+stating that executing $\alpha$ at $m$, which leads to $m'$, triggers the operator $o$; the set of events is
+$E \subseteq S \times A \times S \times O$. If $o$ is
 applicable in $\sigma_t$, then
 \[
 \sigma_{t+1} = \delta(\sigma_t, o).
 \]
-We denote the set of events by $E$, and the agent knows it. Events that share a transition have
+The agent knows $E$. Events that share a transition have
 operators that are never applicable together.
 
 \paragraph{Assumption 2 (No change outside events).} If no operator is triggered at step $t$, then
@@ -131,13 +136,13 @@ Hence fluents that no operator affects never change, and only have to be discove
 \paragraph{Assumption 3 (Update rules).} The knowledge update function is specified by a set of
 \emph{update rules} $R$, known to the agent. An update rule is a tuple
 \[
-\rho = (\Pi_{kb}, \Pi_{obs}, \Pi_{new}),
+\rho = (\Pi_{kb}, \Pi_{obs}, \Pi_{new}) \in \mathcal{K} \times \mathcal{K} \times \mathcal{K},
 \]
 where $\Pi_{kb}$ is a condition on the knowledge base, $\Pi_{obs}$ a condition on the
 observation and $\Pi_{new}$ the effect. The rule is applicable to $\Pi$ and $w$ if
 $\Pi_{kb} \subseteq \Pi$ and $\Pi_{obs} \subseteq w$, and it updates $\Pi$ as an operator with
 $Eff^+ = \Pi_{new}^+$ and $Eff^- = \Pi_{new}^-$. The knowledge update function applies every
-applicable rule, $\Delta(\Pi, w) = \delta_R(\Pi, w)$. The rules are independent: if $R(\Pi, w)$
+applicable rule, $\Delta(\Pi, w) = \delta_R(\Pi, w)$, with $\delta_R : \mathcal{K} \times \mathcal{K} \to \mathcal{K}$. The rules are independent: if $R(\Pi, w)$
 is the set of rules applicable to $\Pi$ and $w$, then for every $\Pi$ and $w$
 \[
 \Big( \bigcup_{\rho \in R(\Pi, w)} \Pi_{new}^+ \Big) \cap
