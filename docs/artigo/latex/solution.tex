@@ -5,17 +5,17 @@
 \section{Proposed Solution}
 
 The solution plans over the agent's knowledge base, in two levels that meet at the events of
-Assumption~3.
+Assumption~1.
 
 \subsection{Two Planning Levels}
 
-The independence of $T$ from $\sigma$ and Assumptions 3 and 4 split planning into two levels that
+The independence of $T$ from $\sigma$ and Assumptions 1 and 2 split planning into two levels that
 meet only at events.
 
 \paragraph{Navigational level.} Given the current $\mu$ and the start $m$ of an event, it returns a
 shortest sequence of actions from $\mu$ to $m$ under $T$ that goes through no event transition,
 of length $d(\mu, m)$. Since $T$ does not depend on $\sigma$, it needs no knowledge of $\sigma$,
-and by Assumption~4 it never changes $\sigma$.
+and by Assumption~2 it never changes $\sigma$.
 
 \paragraph{Knowledge level.} Given $\mu$, a knowledge base $\Pi$ and a goal $G$, it searches
 over nodes $(\mu, \Pi)$. Every event $(m, \alpha, m', o) \in E$ whose
@@ -24,14 +24,14 @@ $d(\mu, m) + 1$. A node is a goal if $G \subseteq \Pi^+$. Only events whose oper
 yields no successor.
 
 \begin{proposition}[Separation]\label{prop:sep}
-Under Assumptions 3 and 4, for any knowledge base $\Pi$, a cost-optimal plan of the knowledge level, with
+Under Assumptions 1 and 2, for any knowledge base $\Pi$, a cost-optimal plan of the knowledge level, with
 each step expanded by the navigational level, is a cost-optimal plan of the single-level problem
 over $(\mu, \Pi)$ with primitive actions.
 \end{proposition}
 
 \begin{proof}
 A primitive plan splits into segments that go through no event transition, each followed by one
-event. By Assumption~4 a segment does not change $\Pi$, so it can be replaced by a shortest route to the
+event. By Assumption~2 a segment does not change $\Pi$, so it can be replaced by a shortest route to the
 start of the same event without affecting the rest of the plan; since $T$ does not depend on
 $\sigma$, this route exists whatever
 $\sigma$ is. The resulting plan is a knowledge-level plan of no greater cost. Conversely, every
