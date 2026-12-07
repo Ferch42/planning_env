@@ -1,104 +1,92 @@
 % ============================================================================
-% Section 3: Theoretical Framework.
+% Section 3: Theoretical Framework. Models the environment and the problem.
+% The agent's knowledge, the two planning levels and HKNP are in Section 4.
 % ============================================================================
 
 \section{Theoretical Framework}
 
-\subsection{Two-Level Environments}
+In this section we propose a framework for the decision process of an agent like the robot of
+the running example. The agent is placed in an environment and must act to achieve a sequence of
+goals. Following the two levels of the example, the state of the environment is divided into two
+factors. One factor comes from the agent's sensors, such as its position, and is fully
+observable. The other describes the objects of the world and their relations, can be modeled
+with a classical planning domain, and is only partially observable. We first define the
+environment, then the assumptions on how the two factors interact, and finally the interaction
+process and the problem the agent must solve.
 
-The state of the environment is a pair $e = (\mu, \sigma)$. The \emph{navigational level}
-$\mu \in S$ is the part tied to the agent's sensors and motion, such as its position; it is
-fully observable. The \emph{symbolic level} $\sigma \subseteq F$ is a state over a set of
-fluents describing objects and their relations; it is only partially observable. In the running
-example, $\mu$ is the robot's position and $\sigma$ says which object is stored at each place and
-what the robot carries.
+\subsection{Environment}
 
-The agent has a set of actions $A = A_{nav} \cup A_{int}$, split into navigation actions, which
-move the agent, and interaction actions, which act on objects. The dynamics are deterministic:
+Let $F$ be a set of fluents and $O$ a set of operators over $F$, as in a classical planning
+domain, and let $S$ be a set of sensor states.
+The state of the environment is a pair $e = (\mu, \sigma)$, where $\mu \in S$ is the
+\emph{navigational factor} and $\sigma \subseteq F$ is the \emph{symbolic factor}. Although the
+agent cannot see all of $\sigma$, the world itself is fully determined: $\sigma$ is a classical
+state, under the closed-world assumption. In the running example, $\mu$ is the robot's position,
+given by its GPS, and $\sigma$ says which object is stored at each place and what the robot
+carries.
+
+The agent is the only actor in the environment. It has a set of actions $A = A_{nav} \cup
+A_{int}$, split into navigation actions, which move the agent, and interaction actions, which
+act on objects, such as picking up or assembling. Both factors change deterministically:
 \[
 \mu_{t+1} = T(\mu_t, a_t), \qquad \sigma_{t+1} = T_\sigma(\sigma_t, \mu_t, a_t).
 \]
-After each step the agent observes $\mu_{t+1}$ and a set of literals $w_{t+1} =
-\omega(\mu_{t+1}, \sigma_{t+1})$ that hold in $\sigma_{t+1}$, such as the contents of the places
-within view. Figure~\ref{fig:dbn} shows the dependencies. The framework rests on three
-assumptions.
-
-\paragraph{A1 (Independence).} The navigational dynamics do not depend on the symbolic level:
-$T$ depends only on $\mu$ and $a$. The robot reaches a place in the same way whatever is stored
-there.
-
-\paragraph{A2 (Contact).} The symbolic level changes only through interaction actions, at a few
-\emph{places of contact}, and each change is described by an operator. Formally, there is a set
-$\Phi$ of annotated transitions $(m, \alpha, m', o)$, with $m, m' \in S$, $\alpha \in A_{int}$ and
-$o \in O$: when the agent executes $\alpha$ at $m$ and $o$ is applicable in $\sigma$, the
-symbolic level becomes $\delta(\sigma, o)$; otherwise it does not change. Navigation actions
-never change $\sigma$. In the example, the places of contact are the places where objects are
-stored, where the robot can pick them up, and the workbench, where it can assemble them.
-
-\paragraph{A3 (Static hidden facts).} Fluents that no operator affects never change. What is
-hidden, such as which object is stored at each place, is fixed from the start and only has to be
-discovered.
-
-\paragraph{Goals.} The agent receives a sequence of goals $G_1, G_2, \ldots$, each a set of
-literals over $F$, such as holding a pickaxe. Goal $i$ is achieved at the first step at which
-$\sigma \models G_i$, and the next goal starts from the state reached. With $c_i$ the number of
-steps spent on goal $i$, the agent should keep the average $\frac{1}{n}\sum_{i \le n} c_i$ low.
+After each step the agent perceives $\mu_{t+1}$ and receives an observation $w_{t+1} =
+\omega(\mu_{t+1}, \sigma_{t+1})$, a set of literals that hold in $\sigma_{t+1}$. The observation
+function filters what the agent can perceive of $\sigma$; in the example, the robot sees the
+contents of the places within view and what it carries. Figure~\ref{fig:dbn} shows these
+dependencies.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.95\columnwidth]{fig_two_level_dbn.pdf}
-\caption{The two levels as a dynamic Bayesian network. The navigational level $\mu$ is observed
-and does not depend on the symbolic level $\sigma$ (A1); $\sigma$ changes only at places of
-contact (A2) and is seen through $\omega$; the knowledge base $\Gamma$ is updated from the
-observations by the rules $\Pi$.}
+\caption{The two factors as a dynamic Bayesian network. The navigational factor $\mu$ is
+observed and does not depend on the symbolic factor $\sigma$ (A1); $\sigma$ changes only at
+places of contact (A2) and is seen through $\omega$.}
 \label{fig:dbn}
 \end{figure}
 
-\subsection{Knowledge and Its Update}
+\subsection{Assumptions}
 
-The agent keeps a knowledge base $\Gamma_t$ about $\sigma_t$, consistent with it: $\Gamma_t
-\sqsubseteq \sigma_t$, meaning that $\sigma_t \models L$ for every $KL \in \Gamma_t$. An operator
-is applicable under $\Gamma$ if $KL \in \Gamma$ for every $L \in Pre$, and $\delta(\Gamma, o)$
-adds $KL$ and removes $K\neg L$ for every $L \in Eff$; by the soundness of the K-literal
-representation, a plan applicable under $\Gamma \sqsubseteq \sigma$ is valid in $\sigma$. An \emph{update rule} $\rho = (C_{kb}, C_{obs}, C_{new})$ adds
-the K-literals $C_{new}$ to the knowledge base when $C_{kb} \subseteq \Gamma$ and the literals
-$C_{obs}$ are observed. Given a set of rules $\Pi$, $\delta_\Pi(\Gamma, w)$ applies every
-applicable rule. We assume that rules applicable together do not conflict, and that they preserve
-consistency: $\Gamma_t \sqsubseteq \sigma_t$ implies $\delta_\Pi(\Gamma_t, w_{t+1}) \sqsubseteq
-\sigma_{t+1}$. Rules copy what is observed into the knowledge base and derive new facts from
-domain constraints; in the example, a rule stating that a place stores exactly one kind of object
-lets the robot conclude that a place holds iron once it has ruled out everything else.
+We make three assumptions on how the factors interact. Each one comes from the running example,
+and each one is exploited by the solution of Section~4.
 
-\subsection{Two Planning Levels}
+\paragraph{A1 (Independence).} The navigational dynamics do not depend on the symbolic factor:
+$T$ depends only on $\mu$ and $a$, and there is no arc from $\sigma_t$ to $\mu_{t+1}$ in
+Figure~\ref{fig:dbn}. The robot crosses a room in the same way whether a shelf in it holds wood
+or iron. This assumption lets the agent plan its routes without knowing $\sigma$.
 
-Assumptions A1 and A2 split planning into two levels that meet only at places of contact.
+\paragraph{A2 (Contact).} The symbolic factor changes only through interaction actions, at a few
+\emph{places of contact}, and each change is described by an operator of the planning domain.
+Formally, there is a set $\Phi$ of \emph{annotated transitions} $(m, \alpha, m', o)$, with $m,
+m' \in S$, $\alpha \in A_{int}$ and $o \in O$: when the agent executes $\alpha$ at $m$ and $o$
+is applicable in $\sigma$, the symbolic factor becomes $\delta(\sigma, o)$; otherwise, and for
+every navigation action, it does not change. In the example, the places of contact are the
+places where objects are stored and the workbench. This assumption tells the agent where its
+knowledge matters: only at the places of contact.
 
-\paragraph{Navigational level.} Given the current $\mu$ and a place of contact $m$, it returns a
-shortest sequence of navigation actions from $\mu$ to $m$ under $T$, of length $d(\mu, m)$. By
-A1 it needs no knowledge of $\sigma$, and by A2 it never changes $\sigma$.
+\paragraph{A3 (Static hidden facts).} Fluents that no operator affects never change. What is
+hidden, such as which object is stored at each place, is fixed from the start and only has to be
+discovered. This assumption makes what the agent learns permanent, so knowledge gathered for one
+goal remains valid for the next ones.
 
-\paragraph{Knowledge level.} Given $\mu$, a knowledge base $\Gamma$ and a goal $G$, it searches
-over nodes $(\mu, \Gamma)$. Every annotated transition $(m, \alpha, m', o) \in \Phi$ whose
-operator is applicable under $\Gamma$ yields the successor $(m', \delta(\Gamma, o))$, at cost
-$d(\mu, m) + 1$. A node is a goal if $KL \in \Gamma$ for every $L \in G$. Only places where an
-action is possible \emph{with what is known} are considered: a place whose content is unknown
-yields no successor.
+\subsection{Interaction Process and Problem Formulation}
 
-\begin{proposition}[Separation]\label{prop:sep}
-Under A1 and A2, for any knowledge base $\Gamma$, a cost-optimal plan of the knowledge level, with
-each step expanded by the navigational level, is a cost-optimal plan of the single-level problem
-over $(\mu, \Gamma)$ with primitive actions.
-\end{proposition}
+The agent starts at some initial state $e_1 = (\mu_1, \sigma_1)$ and receives a goal $G_1$, a set
+of literals over $F$, such as holding a pickaxe. Even though it is in $e_1$, it cannot perceive
+$\sigma_1$ completely. At every step $t$ it perceives $\mu_t$, receives the observation $w_t$ and
+executes an action $a_t$, after which both factors change according to $T$ and $T_\sigma$.
 
-\begin{proof}
-A primitive plan splits into segments of navigation actions, each followed by one interaction
-action. By A2 a segment does not change $\Gamma$, so it can be replaced by a shortest route to the
-same place of contact without affecting the rest of the plan; by A1 this route exists whatever
-$\sigma$ is. The resulting plan is a knowledge-level plan of no greater cost. Conversely, every
-expanded knowledge-level plan is a primitive plan.
-\end{proof}
-
-The two levels also explain the gain in search effort. Let $K$ be the set of knowledge bases
-reached, $X$ the navigation space and $E$ the places of contact. A single-level search works on
-up to $|K|\,|X|$ nodes, while the two levels need about $|K|\,|E|$ nodes plus the routes,
-$|E|\,|X|$. The separation pays off when places of contact are sparse in the navigation space.
+When the agent reaches a state $e_t$ with $\sigma_t \models G_i$, it has achieved goal $i$. It
+then receives a new goal $G_{i+1}$, which it must achieve starting from the state it reached. We
+assume that the agent can tell when a goal is achieved, i.e.\ that the literals of a goal are
+observed when they hold. Let $c_i$ be the number of steps the agent takes to achieve goal $i$
+after achieving goal $i-1$. The objective of the agent is to minimize the average number of steps
+per goal in the long run:
+\[
+\min \lim_{n \to \infty} \frac{1}{n} \sum_{i=1}^{n} c_i .
+\]
+With this formulation, the agent is evaluated by its ability to solve many goals quickly over
+time, not by a single goal. An agent that spends steps learning about $\sigma$ early can recover
+that cost on later goals, since by A3 what it learns stays true. The solution we propose in the
+next section exploits this, together with A1 and A2.

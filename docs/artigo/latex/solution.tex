@@ -1,0 +1,61 @@
+% ============================================================================
+% Section 4: Proposed Solution. Moved here from the framework section: the agent's
+% knowledge and its update, and the two planning levels. HKNP (algorithm) to be written.
+% ============================================================================
+
+\section{Proposed Solution}
+
+The solution keeps a knowledge base about the symbolic factor, built from the observations, and
+plans in two levels that meet at the places of contact, following assumptions A1--A3.
+
+\subsection{Knowledge and Its Update}
+
+The agent keeps a knowledge base $\Gamma_t$ about $\sigma_t$, consistent with it: $\Gamma_t
+\sqsubseteq \sigma_t$, meaning that $\sigma_t \models L$ for every $KL \in \Gamma_t$. An operator
+is applicable under $\Gamma$ if $KL \in \Gamma$ for every $L \in Pre$, and $\delta(\Gamma, o)$
+adds $KL$ and removes $K\neg L$ for every $L \in Eff$; by the soundness of the K-literal
+representation, a plan applicable under $\Gamma \sqsubseteq \sigma$ is valid in $\sigma$. An \emph{update rule} $\rho = (C_{kb}, C_{obs}, C_{new})$ adds
+the K-literals $C_{new}$ to the knowledge base when $C_{kb} \subseteq \Gamma$ and the literals
+$C_{obs}$ are observed. Given a set of rules $\Pi$, $\delta_\Pi(\Gamma, w)$ applies every
+applicable rule. We assume that rules applicable together do not conflict, and that they preserve
+consistency: $\Gamma_t \sqsubseteq \sigma_t$ implies $\delta_\Pi(\Gamma_t, w_{t+1}) \sqsubseteq
+\sigma_{t+1}$. Rules copy what is observed into the knowledge base and derive new facts from
+domain constraints; in the example, a rule stating that a place stores exactly one kind of object
+lets the robot conclude that a place holds iron once it has ruled out everything else.
+
+\subsection{Two Planning Levels}
+
+Assumptions A1 and A2 split planning into two levels that meet only at places of contact.
+
+\paragraph{Navigational level.} Given the current $\mu$ and a place of contact $m$, it returns a
+shortest sequence of navigation actions from $\mu$ to $m$ under $T$, of length $d(\mu, m)$. By
+A1 it needs no knowledge of $\sigma$, and by A2 it never changes $\sigma$.
+
+\paragraph{Knowledge level.} Given $\mu$, a knowledge base $\Gamma$ and a goal $G$, it searches
+over nodes $(\mu, \Gamma)$. Every annotated transition $(m, \alpha, m', o) \in \Phi$ whose
+operator is applicable under $\Gamma$ yields the successor $(m', \delta(\Gamma, o))$, at cost
+$d(\mu, m) + 1$. A node is a goal if $KL \in \Gamma$ for every $L \in G$. Only places where an
+action is possible \emph{with what is known} are considered: a place whose content is unknown
+yields no successor.
+
+\begin{proposition}[Separation]\label{prop:sep}
+Under A1 and A2, for any knowledge base $\Gamma$, a cost-optimal plan of the knowledge level, with
+each step expanded by the navigational level, is a cost-optimal plan of the single-level problem
+over $(\mu, \Gamma)$ with primitive actions.
+\end{proposition}
+
+\begin{proof}
+A primitive plan splits into segments of navigation actions, each followed by one interaction
+action. By A2 a segment does not change $\Gamma$, so it can be replaced by a shortest route to the
+same place of contact without affecting the rest of the plan; by A1 this route exists whatever
+$\sigma$ is. The resulting plan is a knowledge-level plan of no greater cost. Conversely, every
+expanded knowledge-level plan is a primitive plan.
+\end{proof}
+
+The two levels also explain the gain in search effort. Let $K$ be the set of knowledge bases
+reached, $X$ the navigation space and $E$ the places of contact. A single-level search works on
+up to $|K|\,|X|$ nodes, while the two levels need about $|K|\,|E|$ nodes plus the routes,
+$|E|\,|X|$. The separation pays off when places of contact are sparse in the navigation space.
+
+% \subsection{HKNP}  -- to be written: the agent loop (plan with what is known, explore by
+% counts when there is no plan, keep knowledge across goals), Algorithm 1, guarantees.
