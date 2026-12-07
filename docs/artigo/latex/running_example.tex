@@ -9,14 +9,12 @@ Consider a robotic agent with basic sensing and manipulation capabilities: it ca
 up objects and assemble them into new ones. It has a GPS, so it always knows where it is, and
 its sensors give it a full view of the area around it, but not of the rest of the world.
 
-The world contains many kinds of objects, and they can be combined in numerous ways: an object
-can usually be built from several different combinations of others, which can in turn be built
-in several ways. The agent does not know a priori which objects are available in the world, or
-where they are, and therefore which of these combinations it will be able to use. It learns
-this only by moving around and looking. Open-ended environments such as Minecraft are a
-familiar instance of this setting \citep{johnson2016malmo}.
+The world contains many kinds of objects, which can be combined in numerous ways. The agent
+does not know a priori which objects are available, or where, and therefore which combinations
+it will be able to use. Open-ended environments such as Minecraft are a familiar instance of
+this setting \citep{johnson2016malmo}.
 
-Two properties of this problem are central to our approach. First, moving does not depend on
-the hidden facts: the agent reaches a place in the same way whatever is stored there. Second,
-the hidden facts matter only at a few places, where the agent picks up objects or assembles
-them. We use a simplified version of this example in the experiments.
+Even though the environment can be assumed to be deterministic, as in classical planning, the
+agent observes only a subset of its facts at any time. It therefore has to build, and keep
+refining, a knowledge base about the world. At the same time, its navigation dynamics are fully
+observable and do not depend on the hidden facts.
