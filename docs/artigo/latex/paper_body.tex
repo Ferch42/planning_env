@@ -111,9 +111,9 @@ $\delta : 2^{2F} \times O \to 2^{2F}$:
 \[
 \delta(\Pi, o) = \big( (\Pi^+ - Eff^-) \cup Eff^+,\; (\Pi^- - Eff^+) \cup Eff^- \big).
 \]
-To relate a partial state to a state of the world, we write $\hat{s} = (s, F - s)$ for the
-complete partial state that corresponds to a state $s$: everything true in $s$ is known to be true,
-and everything else known to be false. A partial state $\Pi$ is \emph{consistent} with $s$ if
+To relate a partial state to a state of the world, we use a hat to denote the complete partial
+state that corresponds to a state: for any state $s$, $\hat{s} = (s, F - s)$, in which everything
+true in $s$ is known to be true and everything else known to be false. A partial state $\Pi$ is \emph{consistent} with $s$ if
 $\Pi \subseteq \hat{s}$, i.e.\ if what it knows is true in $s$. Consistency is preserved by
 operators: if $\Pi \subseteq \hat{s}$ and $o$ is applicable in $\Pi$, then $o$ is applicable in $s$
 and $\delta(\Pi, o) \subseteq \widehat{\delta(s, o)}$.
@@ -256,10 +256,8 @@ those of $\Pi_{eff}^-$ known to be false,
 \]
 A rule is thus an operator triggered by an observation instead of an action.
 
-A single rule could in principle define $\Delta$ directly, with one rule for every pair of
-knowledge base and observation. This would be impractical: $\Delta$ takes two partial states as
-input, so it would require specifying its output for every one of the up to $3^{|F|} \times 3^{|F|}$
-pairs of inputs. We therefore make a simplification: we specify a set $R$ of simple rules, each
+To avoid specifying $\Delta$ extensively, for every knowledge base and observation, we instead
+specify a set $R$ of simple rules, each
 stating one inference, and the update applies all the rules applicable to the current knowledge
 base and observation. Let $R(\Pi, w)$ be these rules, and let
 \[

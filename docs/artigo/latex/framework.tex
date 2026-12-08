@@ -139,10 +139,8 @@ those of $\Pi_{eff}^-$ known to be false,
 \]
 A rule is thus an operator triggered by an observation instead of an action.
 
-A single rule could in principle define $\Delta$ directly, with one rule for every pair of
-knowledge base and observation. This would be impractical: $\Delta$ takes two partial states as
-input, so it would require specifying its output for every one of the up to $3^{|F|} \times 3^{|F|}$
-pairs of inputs. We therefore make a simplification: we specify a set $R$ of simple rules, each
+To avoid specifying $\Delta$ extensively, for every knowledge base and observation, we instead
+specify a set $R$ of simple rules, each
 stating one inference, and the update applies all the rules applicable to the current knowledge
 base and observation. Let $R(\Pi, w)$ be these rules, and let
 \[
