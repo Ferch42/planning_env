@@ -310,8 +310,7 @@ sources within its view provide.
 
 The contact points are at the resource sources: only when the robot is at a forest or a mine can it
 gather wood or iron, and only at the workbench can it assemble objects. Elsewhere it only moves, and
-the symbolic factor does not change. The robot knows where the sources are, but not what they
-provide.
+the symbolic factor does not change.
 
 Several kinds of update rules apply to the example:
 \begin{enumerate}
@@ -320,8 +319,10 @@ Several kinds of update rules apply to the example:
         what the source provides after it leaves its view;
   \item \emph{inventory rules}, which update what the robot carries when it gathers materials or
         assembles objects;
-  \item \emph{inference rules}, which infer facts that are not observed, such as that a source that
-        provides wood provides nothing else.
+  \item \emph{inference rules}, which infer facts that are not observed. For instance, if a mine
+        provides either iron or stone and the robot observes that it does not provide stone, a rule
+        concludes that it provides iron, by disjunctive syllogism; the disjunction is part of the
+        rule, since the knowledge base holds only literals.
 \end{enumerate}
 
 
