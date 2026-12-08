@@ -116,7 +116,7 @@ state that corresponds to a state: for any state $s$, $\hat{s} = (s, F - s)$, in
 true in $s$ is known to be true and everything else known to be false. A partial state $\Pi$ is \emph{consistent} with $s$ if
 $\Pi \subseteq \hat{s}$, i.e.\ if what it knows is true in $s$. Consistency is preserved by
 operators: if $\Pi \subseteq \hat{s}$ and $o$ is applicable in $\Pi$, then $o$ is applicable in $s$
-and $\delta(\Pi, o) \subseteq \widehat{\delta(s, o)}$.
+and, with $s' = \delta(s, o)$, $\delta(\Pi, o) \subseteq \hat{s}'$.
 Hence a plan found over a partial state is valid in every state consistent with it: planning with
 what is known is sound.
 
