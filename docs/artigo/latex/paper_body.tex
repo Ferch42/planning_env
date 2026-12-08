@@ -78,19 +78,32 @@ A \emph{planning problem} $P = (D, s_0, G)$ adds an initial state $s_0 \in 2^F$ 
 $G \subseteq F$; a plan is a sequence of operators that leads from $s_0$ to a state $s$ with
 $G \subseteq s$.
 
-\paragraph{Partial observability.} When the agent does not know the initial state, a fluent it has
-not observed may be true or false. In contingent planning, a problem $P = (D, I, G, M)$ has a formula
-$I$ over $F$, whose models are the possible initial states, and a sensor model $M$, which states
-the literals the agent observes in each state; its solution is a policy whose actions depend on
-the observations received \citep{bonet2011}. \citet{palacios2009} translate such problems into
-problems over the agent's knowledge, with a fluent $KL$, ``$L$ is known'', for every literal $L$;
-a fluent $p$ with neither $Kp$ nor $K\neg p$ is unknown. The simplest translation, $K_0$, tracks
-only what is known and updates it deterministically. It is sound, since a plan that achieves the goal
-over the K-literals achieves it in every possible state, but not complete: some problems have a
-solution that no plan over the K-literals finds. \citet{bonet2011} identify a class of
-\emph{simple} problems, in which, roughly, the hidden fluents do not change, where K-literals and
-the invariants of the domain represent the agent's beliefs exactly; our setting has static hidden
-facts of this kind.
+\paragraph{Contingent planning.} Contingent planning relaxes the assumption that the agent knows
+the state \citep{bonet2011}. The initial state is uncertain: instead of a single state $s_0$, a
+problem $P = (D, I, G, M)$ has a formula $I$ over $F$, a set of clauses whose models are the
+possible initial states. The set of states that the agent considers possible at a given moment is
+its \emph{belief state}; initially, it is the set of models of $I$. Actions may have
+\emph{conditional effects} $C \rightarrow L$, which make the literal $L$ true when the condition
+$C$ holds. Since the agent may not know whether $C$ holds, the same action can lead to different
+states, and from the agent's point of view its outcome is non-deterministic. To reduce its
+uncertainty, the agent senses: the sensor model $M$ states which literals the agent observes in
+each state, and each observation removes from the belief state the states that disagree with it.
+
+A solution is therefore not a sequence of actions but a policy, or a plan tree, whose actions
+depend on the observations received, and which reaches a state that satisfies $G$ in every
+possible execution. It is computed by searching the space of belief states as an AND/OR graph: at
+an OR node the planner chooses an action, and at an AND node it must handle every observation that
+the action may produce, so the size of the search grows with the number of possible worlds.
+
+\citet{palacios2009} avoid the explicit belief states by translating such problems into problems
+over the agent's knowledge, with a fluent $KL$, ``$L$ is known'', for every literal $L$; a fluent $p$
+with neither $Kp$ nor $K\neg p$ is unknown. The simplest translation, $K_0$, tracks only what is
+known and updates it deterministically. It is sound, since a plan that achieves the goal over the
+K-literals achieves it in every possible state, but not complete: some problems have a solution
+that no plan over the K-literals finds. \citet{bonet2011} identify a class of \emph{simple}
+problems, in which, roughly, the hidden fluents do not change, where K-literals and the invariants
+of the domain represent the agent's beliefs exactly; our setting has static hidden facts of this
+kind.
 
 \paragraph{Partial states.} We adapt the $K_0$ translation of \citet{palacios2009} to represent
 what an agent knows about a state. We define a \emph{partial state} as a pair
@@ -288,21 +301,28 @@ in the world.
 
 \subsection{Running Example}
 
-In the running example, the navigational factor is the position of the robot, and the symbolic
-factor describes the objects of the world: what each resource source provides and what the robot
-carries. The robot moves in the same way whatever the sources provide, and it observes only what
-lies around it.
+In the running example, the navigational factor $x$ is the position of the robot, given by its
+GPS, and the symbolic factor $\sigma$ states what each resource source provides and which objects
+the robot carries. The robot moves in the same way whatever the sources provide, so $T$ does not
+depend on $\sigma$, but picking up at a source adds wood to what the robot carries only if the
+source provides wood. The observation function returns what the robot carries and what the
+sources within its view provide.
 
-The contact points occur where the robot can act on objects: next to a resource source, where it
-picks up materials, and at the workbench, where it assembles them. Away from these places, the
-robot only moves and the symbolic world does not change. The robot knows where the sources are,
-but not what they provide, so it knows where it can act, but not what acting will achieve.
+The contact points are at the resource sources: only when the robot is at a forest or a mine can it
+gather wood or iron, and only at the workbench can it assemble objects. Elsewhere it only moves, and
+the symbolic factor does not change. The robot knows where the sources are, but not what they
+provide.
 
-The update rules describe how the robot keeps its knowledge base. Some rules record what it sees;
-others track the position of the robot as it moves, learn the layout of the terrain, or update
-what it carries when it picks up or assembles objects; others infer facts it has not seen, such as
-that a source that provides wood provides nothing else. Each rule states one simple inference, and
-together they keep what the robot knows true.
+Several kinds of update rules apply to the example:
+\begin{enumerate}
+  \item \emph{position rules}, which record in which region of the world the robot is as it moves;
+  \item \emph{object rules}, which record what the robot sees at a source, so that it remembers
+        what the source provides after it leaves its view;
+  \item \emph{inventory rules}, which update what the robot carries when it gathers materials or
+        assembles objects;
+  \item \emph{inference rules}, which infer facts that are not observed, such as that a source that
+        provides wood provides nothing else.
+\end{enumerate}
 
 
 \section{Proposed Solution}
