@@ -308,22 +308,41 @@ depend on $\sigma$, but picking up at a source adds wood to what the robot carri
 source provides wood. The observation function returns what the robot carries and what the
 sources within its view provide.
 
-The contact points are at the resource sources: only when the robot is at a forest or a mine can it
-gather wood or iron, and only at the workbench can it assemble objects. Elsewhere it only moves, and
-the symbolic factor does not change.
+The contact points of the example are the places where the robot acts on the world: the resource
+sources, where it gathers materials, and the workbench, where it assembles objects. Gathering at a
+forest, for instance, is a contact point that associates the action of gathering, at the position
+of the forest, with an operator that adds wood to what the robot carries. Everywhere else the robot
+only moves and the symbolic factor does not change, so it can plan how to reach the forest without
+knowing what any source provides.
 
-Several kinds of update rules apply to the example:
+The knowledge base of the robot starts with what it sees from where it starts, and is updated by a
+few simple rules, each stating one small inference. Consider a robot that sees a forest $f$, and
+let $p$ be the fluent ``$f$ provides wood''. The rule that records this fact has no condition on
+the knowledge base, requires $p$ to be observed true, and makes $p$ known to be true:
+\[
+\rho = \big( (\emptyset, \emptyset),\ (\{p\}, \emptyset),\ (\{p\}, \emptyset) \big).
+\]
+When the robot walks away, the forest leaves its view and $p$ is no longer observed, but no rule
+removes $p$ from the knowledge base: the robot remembers what the source provides. Each rule is
+this simple, and the update applies all the applicable ones at once. In the example we find rules
+of four kinds:
 \begin{enumerate}
   \item \emph{position rules}, which record in which region of the world the robot is as it moves;
-  \item \emph{object rules}, which record what the robot sees at a source, so that it remembers
-        what the source provides after it leaves its view;
+  \item \emph{object rules}, such as $\rho$ above, which record what the robot sees at the sources;
   \item \emph{inventory rules}, which update what the robot carries when it gathers materials or
-        assembles objects;
-  \item \emph{inference rules}, which infer facts that are not observed. For instance, if a mine
-        provides either iron or stone and the robot observes that it does not provide stone, a rule
-        concludes that it provides iron, by disjunctive syllogism; the disjunction is part of the
-        rule, since the knowledge base holds only literals.
+        assembles objects, from what it observes in its own hands;
+  \item \emph{inference rules}, which conclude facts that are not observed. Suppose that a mine $m$
+        provides either iron or stone, and let $q$ and $r$ be the fluents ``$m$ provides iron'' and
+        ``$m$ provides stone''. The rule
+        \[
+        \big( (\emptyset, \emptyset),\ (\emptyset, \{r\}),\ (\{q\}, \emptyset) \big)
+        \]
+        concludes that the mine provides iron when the robot observes that it does not provide
+        stone, by disjunctive syllogism. The disjunction is not in the knowledge base, which holds
+        only literals: it is built into the rule.
 \end{enumerate}
+Every rule concludes only what is true in the world, so what the robot knows is always true
+(Assumption~2), and a plan to gather iron at $m$ will find iron there.
 
 
 \section{Proposed Solution}
