@@ -10,7 +10,7 @@
 $F$ is a set of fluents, $O$ a set of operators and $\delta$ a transition function
 \citep{automated_planning}. A state $s \in 2^F$ is the set of fluents that hold; every other
 fluent is false. Under this closed-world assumption a state describes the world completely, and
-the agent is assumed to know it. An operator $o = (Pre, Eff^+, Eff^-)$ is a tuple of sets of
+the agent is assumed to perceive it completely. An operator $o = (Pre, Eff^+, Eff^-)$ is a tuple of sets of
 fluents; it is applicable in $s$ if $Pre \subseteq s$, and $\delta : 2^F \times O \to 2^F$ yields
 \[
 \delta(s, o) = (s - Eff^-) \cup Eff^+ .
@@ -19,8 +19,8 @@ A \emph{planning problem} $P = (D, s_0, G)$ adds an initial state $s_0 \in 2^F$ 
 $G \subseteq F$; a plan is a sequence of operators that leads from $s_0$ to a state $s$ with
 $G \subseteq s$.
 
-\paragraph{Contingent planning.} Contingent planning relaxes the assumption that the agent knows
-the state \citep{son2001}. The initial state is uncertain: instead of a single state $s_0$, a
+\paragraph{Contingent planning.} Contingent planning relaxes the assumption that the agent perceives
+the state completely \citep{son2001}. The initial state is uncertain: instead of a single state $s_0$, a
 problem $P = (D, I, G, M)$ has a formula $I$ over $F$, a set of clauses whose models are the
 possible initial states. The set of states that the agent considers possible at a given moment is
 its \emph{belief state}; initially, it is the set of models of $I$. Actions may have
