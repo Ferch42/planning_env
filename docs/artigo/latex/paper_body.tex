@@ -216,8 +216,7 @@ the symbolic factor; at any other transition, the symbolic factor stays the same
 
 Formally, a contact point is a tuple $(m, \alpha, m', o)$, with $m, m' \in X$, $\alpha \in A$ and
 $o \in O$, stating that executing $\alpha$ at $m$, which leads to $m' = T(m, \alpha)$, triggers the
-operator $o$. We assume a set of contact points $C$, known to the agent, and denote by $X_C$ the
-navigational states where they are located. Given the state of the environment
+operator $o$. We assume a set of contact points $C$, known to the agent. Given the state of the environment
 $(x_t, \sigma_t)$ and an action $a_t$, with $x_{t+1} = T(x_t, a_t)$, the next symbolic factor is
 \[
 \sigma_{t+1} =
@@ -242,23 +241,35 @@ not observed. Through these rules we define the knowledge update function $\Delt
 
 Formally, an update rule is a tuple
 \[
-\rho = (\Pi_{kb}, \Pi_{obs}, \Pi_{new}) \in 2^{2F} \times 2^{2F} \times 2^{2F},
+\rho = (\Pi_{kb}, \Pi_{obs}, \Pi_{eff}) \in 2^{2F} \times 2^{2F} \times 2^{2F},
 \]
-which reads: if the agent knows $\Pi_{kb}$ and observes $\Pi_{obs}$, then it learns $\Pi_{new}$. The
+which reads: if the agent knows $\Pi_{kb}$ and observes $\Pi_{obs}$, then it learns $\Pi_{eff}$. The
 rule is applicable to a knowledge base $\Pi$ and an observation $w$ if $\Pi_{kb} \subseteq \Pi$ and
-$\Pi_{obs} \subseteq w$, and it updates $\Pi$ as an operator whose positive and negative effects are
-$\Pi_{new}^+$ and $\Pi_{new}^-$. A rule is thus an operator triggered by an observation instead of
-an action.
+$\Pi_{obs} \subseteq w$. Its effect $\Pi_{eff} = (\Pi_{eff}^+, \Pi_{eff}^-)$ is applied as the
+effect of an operator on a partial state: the fluents of $\Pi_{eff}^+$ become known to be true and
+those of $\Pi_{eff}^-$ known to be false,
+\[
+\delta(\Pi, \rho) = \big( (\Pi^+ - \Pi_{eff}^-) \cup \Pi_{eff}^+,\;
+(\Pi^- - \Pi_{eff}^+) \cup \Pi_{eff}^- \big).
+\]
+A rule is thus an operator triggered by an observation instead of an action.
 
 Defining $\Delta$ with a single rule for every combination of knowledge base and observation would
 be impractical. We therefore make a simplification: we specify a set $R$ of simple rules, each
 stating one inference, and the update applies all the rules applicable to the current knowledge
-base and observation, $\Delta(\Pi, w) = \delta_R(\Pi, w)$. For the result not to depend on the order
-in which the rules are applied, we assume that the effects of the rules applicable together are
-independent: no fluent is made true by one of them and false by another.\footnote{Formally, let
-$R(\Pi, w)$ be the rules of $R$ applicable to $\Pi$ and $w$. We assume that, for every $\Pi$ and
-$w$, $\big(\bigcup_{\rho \in R(\Pi, w)} \Pi_{new}^+\big) \cap \big(\bigcup_{\rho \in R(\Pi, w)}
-\Pi_{new}^-\big) = \emptyset$.}
+base and observation. Let $R(\Pi, w)$ be these rules, and let
+\[
+E^+ = \bigcup_{\rho \in R(\Pi, w)} \Pi_{eff}^+, \qquad
+E^- = \bigcup_{\rho \in R(\Pi, w)} \Pi_{eff}^-
+\]
+be their combined effects. The update is
+\[
+\Delta(\Pi, w) = \delta_R(\Pi, w) = \big( (\Pi^+ - E^-) \cup E^+,\; (\Pi^- - E^+) \cup E^- \big).
+\]
+For this combination to be well defined, we assume that the effects of the rules applicable
+together are independent: no fluent is made true by one of them and false by another,
+$E^+ \cap E^- = \emptyset$. Then the result is the same as applying the rules one at a time, in any
+order.
 
 Finally, we assume that the rules are consistent with the environment: if the knowledge base is
 true before a step, it is still true after the update. For every $\sigma$, $x$, $a$ and $\Pi$, with
@@ -291,7 +302,7 @@ trigger. No operator changes what a source provides, so once the robot learns it
 
 The knowledge update is specified by two kinds of simple rules. The first records what the robot
 observes: for every fluent $p$, the rule with no condition on the knowledge base,
-$\Pi_{obs} = (\{p\}, \emptyset)$ and $\Pi_{new} = (\{p\}, \emptyset)$ makes $p$ known to be true when it is observed to be true, and a symmetric rule makes it known to be false
+$\Pi_{obs} = (\{p\}, \emptyset)$ and $\Pi_{eff} = (\{p\}, \emptyset)$ makes $p$ known to be true when it is observed to be true, and a symmetric rule makes it known to be false
 when it is observed to be false. With these rules the robot remembers what a source provides after
 the source leaves its view, and it revises what it carries: after assembling a plank from wood, it
 observes that it no longer carries the wood, and the rule removes that fact from $\Pi^+$ and adds it
@@ -299,7 +310,7 @@ to $\Pi^-$. The second kind infers what is not observed. Since a source provides
 material, the rule with no condition on the knowledge base and
 \[
 \Pi_{obs} = (\{\mathit{wood}(s)\}, \emptyset), \qquad
-\Pi_{new} = (\emptyset, \{\mathit{iron}(s), \mathit{stone}(s)\})
+\Pi_{eff} = (\emptyset, \{\mathit{iron}(s), \mathit{stone}(s)\})
 \]
 states that a source $s$ observed to provide wood provides neither iron nor stone. The rules never
 make a fluent true and false at the same time, and they keep the knowledge base true, since the
@@ -413,7 +424,7 @@ their operators and routes do not change $\sigma$.
 \subsection{Navigational Level}
 
 The navigational level (Algorithm~\ref{alg:route}) implements the steps of the knowledge level:
-given $x$ and the location $m \in X_C$ of a contact point, it returns a shortest sequence of actions from $x$ to $m$. It is a
+given $x$ and the location $m$ of a contact point, it returns a shortest sequence of actions from $x$ to $m$. It is a
 breadth-first search over the transitions stored in $H$, restricted to those that trigger
 no operator, so that following the route does not change $\sigma$ (Assumption~1). Since $T$ does not
 depend on $\sigma$, the route needs no knowledge of $\sigma$ and is valid whatever the agent does
@@ -465,9 +476,10 @@ cost. Conversely, every knowledge-level plan is a plan of the single-level searc
 \end{proof}
 
 The separation also reduces the search effort. Let $\mathcal{B} \subseteq 2^{2F}$ be the set of
-knowledge bases reached by the search. The single-level search works on up to
-$|\mathcal{B}|\,|X|$ nodes, while the two levels need about $|\mathcal{B}|\,|X_C|$ nodes, plus
-routes from each contact point, about $|X_C|\,|X|$. The separation pays off when there are few
+knowledge bases reached by the search. Let $k$ be the number of navigational
+states where contact points are located. The single-level search works on up to
+$|\mathcal{B}|\,|X|$ nodes, while the two levels need about $|\mathcal{B}|\,k$ nodes, plus
+routes from each of these states, about $k\,|X|$. The separation pays off when there are few
 contact points, compared both with $|X|$ and with the number of knowledge bases reached.
 
 
@@ -496,7 +508,7 @@ either a plank or a rope. A goal is to hold one unit of a goal item.
 In terms of the framework, the navigational factor is the cell of the agent, and the symbolic
 factor contains the content of every source and the inventory. The contact points are the cells of
 the resource sources, where the agent picks up resources, and of the workbench, where it crafts
-items, so $|X_C| = N + 1$; the
+items, so contact points are located at $k = N + 1$ cells; the
 agent knows where they are. Moves never trigger operators, and collecting and crafting do not move
 the agent, so shortest paths never need to trigger an operator and Proposition~\ref{prop:sep}
 applies. The
@@ -548,7 +560,7 @@ Flat expands every cell for every inventory, while HKNP expands only the contact
 sources grows on the $31 \times 31$ grid, the advantage shrinks: $5.1\times$ with 4 sources,
 $2.0\times$ with 16 and $1.4\times$ with 32. The two methods are even at about 64 sources, when
 contact points occupy about 7\% of the cells, and Flat is faster with 100 sources ($0.7\times$). As the
-effort analysis predicts, the routes from each contact point cost about $|X_C|\,|X|$, which
+effort analysis predicts, the routes from each contact point cost about $k\,|X|$, which
 outweighs the savings once contact points are no longer few.
 
 \subsection{Experiment B: Growing the Hidden Part}

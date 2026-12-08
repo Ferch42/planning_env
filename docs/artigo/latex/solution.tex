@@ -111,7 +111,7 @@ their operators and routes do not change $\sigma$.
 \subsection{Navigational Level}
 
 The navigational level (Algorithm~\ref{alg:route}) implements the steps of the knowledge level:
-given $x$ and the location $m \in X_C$ of a contact point, it returns a shortest sequence of actions from $x$ to $m$. It is a
+given $x$ and the location $m$ of a contact point, it returns a shortest sequence of actions from $x$ to $m$. It is a
 breadth-first search over the transitions stored in $H$, restricted to those that trigger
 no operator, so that following the route does not change $\sigma$ (Assumption~1). Since $T$ does not
 depend on $\sigma$, the route needs no knowledge of $\sigma$ and is valid whatever the agent does
@@ -163,7 +163,8 @@ cost. Conversely, every knowledge-level plan is a plan of the single-level searc
 \end{proof}
 
 The separation also reduces the search effort. Let $\mathcal{B} \subseteq 2^{2F}$ be the set of
-knowledge bases reached by the search. The single-level search works on up to
-$|\mathcal{B}|\,|X|$ nodes, while the two levels need about $|\mathcal{B}|\,|X_C|$ nodes, plus
-routes from each contact point, about $|X_C|\,|X|$. The separation pays off when there are few
+knowledge bases reached by the search. Let $k$ be the number of navigational
+states where contact points are located. The single-level search works on up to
+$|\mathcal{B}|\,|X|$ nodes, while the two levels need about $|\mathcal{B}|\,k$ nodes, plus
+routes from each of these states, about $k\,|X|$. The separation pays off when there are few
 contact points, compared both with $|X|$ and with the number of knowledge bases reached.
