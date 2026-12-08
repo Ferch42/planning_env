@@ -111,12 +111,12 @@ $\delta : 2^{2F} \times O \to 2^{2F}$:
 \[
 \delta(\Pi, o) = \big( (\Pi^+ - Eff^-) \cup Eff^+,\; (\Pi^- - Eff^+) \cup Eff^- \big).
 \]
-To relate a partial state to a state of the world, we use a hat to denote the complete partial
-state that corresponds to a state: for any state $s$, $\hat{s} = (s, F - s)$, in which everything
+To relate a partial state to a state of the world, we use a bar to denote the complete partial
+state that corresponds to a state: for any state $s$, $\bar{s} = (s, F - s)$, in which everything
 true in $s$ is known to be true and everything else known to be false. A partial state $\Pi$ is \emph{consistent} with $s$ if
-$\Pi \subseteq \hat{s}$, i.e.\ if what it knows is true in $s$. Consistency is preserved by
-operators: if $\Pi \subseteq \hat{s}$ and $o$ is applicable in $\Pi$, then $o$ is applicable in $s$
-and, with $s' = \delta(s, o)$, $\delta(\Pi, o) \subseteq \hat{s}'$.
+$\Pi \subseteq \bar{s}$, i.e.\ if what it knows is true in $s$. Consistency is preserved by
+operators: if $\Pi \subseteq \bar{s}$ and $o$ is applicable in $\Pi$, then $o$ is applicable in $s$
+and, with $s' = \delta(s, o)$, $\delta(\Pi, o) \subseteq \bar{s}'$.
 Hence a plan found over a partial state is valid in every state consistent with it: planning with
 what is known is sound.
 
@@ -162,7 +162,7 @@ with the fluents observed to be true and those observed to be false, so that obs
 knowledge share the same representation. $\Omega$ plays the role of the sensor model of contingent
 planning, but it depends on where the agent is: $\sigma$ determines what is true, and $x$ limits
 what the agent can perceive of it. We require observations to be incomplete but true,
-$w \subseteq \hat{\sigma}$.
+$w \subseteq \bar{\sigma}$.
 
 \subsection{Knowledge Base}
 
@@ -277,11 +277,11 @@ Finally, we assume that the rules are consistent with the environment: if the kn
 true before a step, it is still true after the update. For every $\sigma$, $x$, $a$ and $\Pi$, with
 $x' = T(x, a)$ and $\sigma' = T_\sigma(\sigma, x, a)$,
 \[
-\Pi \subseteq \hat{\sigma} \;\Rightarrow\; \delta_R\big(\Pi, \Omega(x', \sigma')\big) \subseteq \hat{\sigma}'.
+\Pi \subseteq \bar{\sigma} \;\Rightarrow\; \delta_R\big(\Pi, \Omega(x', \sigma')\big) \subseteq \bar{\sigma}'.
 \]
 Since the update reads only observations, this requires the agent to observe the effects of its
 own operators. As the knowledge base starts as a true observation, $\Pi_1 = w_1 \subseteq
-\hat{\sigma}_1$, by induction $\Pi_t \subseteq \hat{\sigma}_t$ at every step: what the agent knows is always
+\bar{\sigma}_1$, by induction $\Pi_t \subseteq \bar{\sigma}_t$ at every step: what the agent knows is always
 true, and, by the result recalled in the background, a plan found over its knowledge base is valid
 in the world.
 
@@ -397,7 +397,7 @@ This is where HKNP departs from contingent planning. A contact point whose opera
 fluent yields no successor: the agent does not plan to collect wood from a source unless it knows
 that the source provides wood. The search therefore never branches on the values of hidden facts,
 and since the result of every operator is computed on the knowledge base, a plan found by the
-knowledge level achieves $G$ in the environment: by Assumption~2, $\Pi \subseteq \hat{\sigma}$, so
+knowledge level achieves $G$ in the environment: by Assumption~2, $\Pi \subseteq \bar{\sigma}$, so
 every operator applicable in $\Pi$ is applicable in $\sigma$, and by Assumption~1 contact points trigger
 their operators and routes do not change $\sigma$.
 

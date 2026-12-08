@@ -45,7 +45,7 @@ with the fluents observed to be true and those observed to be false, so that obs
 knowledge share the same representation. $\Omega$ plays the role of the sensor model of contingent
 planning, but it depends on where the agent is: $\sigma$ determines what is true, and $x$ limits
 what the agent can perceive of it. We require observations to be incomplete but true,
-$w \subseteq \hat{\sigma}$.
+$w \subseteq \bar{\sigma}$.
 
 \subsection{Knowledge Base}
 
@@ -160,11 +160,11 @@ Finally, we assume that the rules are consistent with the environment: if the kn
 true before a step, it is still true after the update. For every $\sigma$, $x$, $a$ and $\Pi$, with
 $x' = T(x, a)$ and $\sigma' = T_\sigma(\sigma, x, a)$,
 \[
-\Pi \subseteq \hat{\sigma} \;\Rightarrow\; \delta_R\big(\Pi, \Omega(x', \sigma')\big) \subseteq \hat{\sigma}'.
+\Pi \subseteq \bar{\sigma} \;\Rightarrow\; \delta_R\big(\Pi, \Omega(x', \sigma')\big) \subseteq \bar{\sigma}'.
 \]
 Since the update reads only observations, this requires the agent to observe the effects of its
 own operators. As the knowledge base starts as a true observation, $\Pi_1 = w_1 \subseteq
-\hat{\sigma}_1$, by induction $\Pi_t \subseteq \hat{\sigma}_t$ at every step: what the agent knows is always
+\bar{\sigma}_1$, by induction $\Pi_t \subseteq \bar{\sigma}_t$ at every step: what the agent knows is always
 true, and, by the result recalled in the background, a plan found over its knowledge base is valid
 in the world.
 
