@@ -130,14 +130,11 @@ navigational space where the two factors meet.
 Formally, an \emph{event} is a tuple $(m, \alpha, m', o)$, with $m, m' \in X$, $\alpha \in A$ and
 $o \in O$, stating that executing $\alpha$ at the contact point $m$, which leads to $m'$, triggers
 the operator $o$. We denote the set of events by $E$, and assume that the symbolic factor changes
-only through them:
+only through them: if $(x_t, a_t, x_{t+1}, o) \in E$ and $o$ is applicable in $\sigma_t$, then
 \[
-\sigma_{t+1} =
-\begin{cases}
-\delta(\sigma_t, o) & \text{if } (x_t, a_t, x_{t+1}, o) \in E \text{ and } o \text{ is applicable in } \sigma_t,\\
-\sigma_t & \text{otherwise.}
-\end{cases}
+\sigma_{t+1} = \delta(\sigma_t, o),
 \]
+and otherwise $\sigma_{t+1} = \sigma_t$.
 Several events may share a transition. Picking up in front of shelf $p$ triggers the operator that
 collects wood from $p$ if $p$ stores wood, and the one that collects stone if it stores stone; since
 a shelf stores a single kind of object, only one of them is applicable. We require this in general:
