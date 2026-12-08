@@ -1,7 +1,7 @@
 % ============================================================================
 % Section 1: Introduction, with the Running Example as a subsection.
 % The running example introduces, in plain words, every term the paper uses later:
-% collection points, resources, workshop, crafting, field of view.
+% resource sources, workbench, assembling, field of view.
 % ============================================================================
 
 \section{Introduction}
@@ -38,17 +38,20 @@ the goal. Our contributions are:
 
 \subsection{Running Example}
 
-Consider a robot that gathers resources and crafts items from them. Resources, such as wood,
-stone or iron, are found at fixed places of the world, which we call \emph{collection points}:
-each point holds a single kind of resource, or nothing, and never runs out. At a workshop, the
-robot crafts new items from the resources it carries; for instance, a stone pickaxe is crafted
-from stone and a plank, and a plank from wood. The robot has a GPS, so it always knows where it
-is, and it sees what lies around it, but not the rest of the world: it does not know a priori
-what each collection point holds, and therefore which items it will be able to craft.
+Consider a robotic agent with basic sensing and manipulation capabilities: it can move, pick up
+objects and assemble them into new ones at a workbench. It has a GPS, so it always knows where it
+is, and its sensors give it a full view of the area around it, but not of the rest of the world.
 
-The world is deterministic, as in classical planning, but the robot observes only part of it at
-any time, so it must build and refine a knowledge base about it. Its movement, on the other hand,
-is fully observable and largely independent of what it does not know: the robot crosses the map
-in the same way whether a collection point holds wood or iron. What a point holds changes what
-the robot can craft, not how it can get there. Figure~\ref{fig:forja} shows the simulated version
-of this world that we use in our experiments.
+The world contains many kinds of objects, which can be combined in numerous ways. Raw materials
+come from \emph{resource sources}, such as a forest that provides wood or a mine that provides
+iron. The agent does not know a priori which objects are available, or where, and therefore which
+combinations it will be able to use. Open-ended environments such as Minecraft are a familiar
+instance of this setting \citep{johnson2016malmo}.
+
+Even though the environment can be assumed to be deterministic, as in classical planning, the
+agent observes only a subset of its facts at any time. It therefore has to build, and keep
+refining, a knowledge base about the world. At the same time, its navigation dynamics are fully
+observable and largely independent of the hidden facts. The robot crosses a valley in the same way
+whether a source in it provides wood or iron: what a source provides changes what the robot can
+build, not how it can get there. Figure~\ref{fig:forja} shows the simplified version of this
+world that we use in our experiments.

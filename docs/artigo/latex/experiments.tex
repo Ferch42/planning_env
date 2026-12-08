@@ -13,27 +13,28 @@ across goals makes later goals cheap.
 
 \subsection{Domain}
 
-Forja implements the running example on an $n \times n$ grid, with 4-connected moves and no
-obstacles. The agent starts at a corner, and the workshop is at the centre of the grid. The grid
-contains $N$ collection points at fixed cells; each point holds one of four resources (wood, stone, iron or fiber) or
+Forja is a simplified version of the running example, on an $n \times n$ grid, with 4-connected moves and no
+obstacles. The agent starts at a corner, and the workbench is at the centre of the grid. The grid
+contains $N$ resource sources at fixed cells; each source provides one of four resources (wood, stone, iron or fiber) or
 nothing, drawn uniformly and redrawn until the goal can be achieved; its content never changes,
-and a point never runs out. The agent can
-carry at most four items. Its actions are the four moves; \emph{collect}, which adds one unit of
-the resource of the point the agent stands on; and \emph{craft} and \emph{discard}, at the
-workshop. Three intermediate items are crafted from one resource each (plank from wood, rope from
+and a source never runs out. The agent can
+carry at most four items. Its actions are the four moves; \emph{collect}, which picks up one unit of
+the resource of the source the agent stands on; and \emph{craft} and \emph{discard}, at the
+workbench. Three intermediate items are crafted from one resource each (plank from wood, rope from
 fiber, ingot from iron), and five goal items from two intermediate items or resources, each with
 several recipes (Figure~\ref{fig:forja}c); for instance, a stone pickaxe is made from stone and
 either a plank or a rope. A goal is to hold one unit of a goal item.
 
 In terms of the framework, the navigational factor is the cell of the agent, and the symbolic
-factor contains the content of every point and the inventory. The contact points are the cells of
-the collection points, where the agent collects, and of the workshop, where it crafts, so $|C| = N + 1$; the
+factor contains the content of every source and the inventory. The contact points are the cells of
+the resource sources, where the agent picks up resources, and of the workbench, where it crafts
+items, so $|C| = N + 1$; the
 agent knows where they are. Moves never trigger events, and collecting and crafting do not move
 the agent, so shortest paths never need to trigger an event and Proposition~\ref{prop:sep}
 applies. The
-observation function returns the content of every point within Chebyshev distance 2 of the agent,
+observation function returns the content of every source within Chebyshev distance 2 of the agent,
 and the inventory. The update rules copy the observation into the knowledge base and state that a
-point holds a single resource. The contents of the points are the hidden facts: with $N$ points,
+source provides a single resource. The contents of the sources are the hidden facts: with $N$ sources,
 there are $5^N$ possible worlds.
 
 \paragraph{Methods.} We compare four planners, which share the same actions, the same state
@@ -48,7 +49,7 @@ encoding and the same knowledge base, and none of which uses a heuristic or prun
         It computes a strong policy, one that reaches the goal in every world consistent with
         what it knows, with minimum worst-case cost, by iterative deepening on that cost; the
         policy is then executed. The planner is told that the goal is achievable.
-  \item \textbf{Optimal}: the agent loop of HKNP starting with the content of every point known.
+  \item \textbf{Optimal}: the agent loop of HKNP starting with the content of every source known.
 \end{itemize}
 We measure the planning effort as the number of nodes expanded by the search; for HKNP it also
 includes the nodes expanded by the breadth-first searches of the navigational level. Every
@@ -58,17 +59,17 @@ limited to 6\,GB of memory and four hours per instance.
 
 \subsection{Experiment A: Separation of the Two Levels}
 
-To isolate the effect of the two levels, we give the agent the content of every point and
+To isolate the effect of the two levels, we give the agent the content of every source and
 measure one planning call from the start with an empty inventory. In this setting HKNP and Flat
 search the same problem, and in every instance they returned plans of the same cost, as
 Proposition~\ref{prop:sep} states. We vary the size of the grid, with $N = 6$, and the number of
-points on a $31 \times 31$ grid (Figure~\ref{fig:expA}).
+sources on a $31 \times 31$ grid (Figure~\ref{fig:expA}).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{Figures/figA.pdf}
 \caption{Experiment A: nodes expanded by one planning call with every content known (median and
-interquartile range). (a) Grid side, $N = 6$. (b) Number of collection points on a $31 \times 31$
+interquartile range). (a) Grid side, $N = 6$. (b) Number of resource sources on a $31 \times 31$
 grid. HKNP includes the expansions of the navigational level.}
 \label{fig:expA}
 \end{figure}
@@ -76,16 +77,16 @@ grid. HKNP includes the expansions of the navigational level.}
 As the grid grows from $13 \times 13$ to $31 \times 31$, HKNP expands between 1.0k and 4.0k nodes,
 and Flat between 2.9k and 17.5k, so the advantage of HKNP grows from $2.8\times$ to $4.4\times$:
 Flat expands every cell for every inventory, while HKNP expands only the contact points. As the number of
-points grows on the $31 \times 31$ grid, the advantage shrinks: $5.1\times$ with 4 points,
-$2.0\times$ with 16 and $1.4\times$ with 32. The two methods are even at about 64 points, when
-contact points occupy about 7\% of the cells, and Flat is faster with 100 points ($0.7\times$). As the
+sources grows on the $31 \times 31$ grid, the advantage shrinks: $5.1\times$ with 4 sources,
+$2.0\times$ with 16 and $1.4\times$ with 32. The two methods are even at about 64 sources, when
+contact points occupy about 7\% of the cells, and Flat is faster with 100 sources ($0.7\times$). As the
 effort analysis predicts, the routes from each contact point cost about $|C|\,|X|$, which
 outweighs the savings once contact points are no longer few.
 
 \subsection{Experiment B: Growing the Hidden Part}
 
-We now hide the content of the points and give the agent a single goal, on a $13 \times 13$ grid
-with $N = 2, \ldots, 6$ points. HKNP and Flat run the agent loop, planning with what is known and
+We now hide the content of the sources and give the agent a single goal, on a $13 \times 13$ grid
+with $N = 2, \ldots, 6$ sources. HKNP and Flat run the agent loop, planning with what is known and
 exploring when no plan exists; the contingent planner computes a policy for every world
 consistent with what it knows (Figure~\ref{fig:expB}).
 
@@ -93,13 +94,13 @@ consistent with what it knows (Figure~\ref{fig:expB}).
 \centering
 \includegraphics[width=0.85\columnwidth]{Figures/figB.pdf}
 \caption{Experiment B: total nodes expanded per instance (one goal, $13 \times 13$ grid) as the
-number of collection points grows (median and interquartile range, logarithmic scale).}
+number of resource sources grows (median and interquartile range, logarithmic scale).}
 \label{fig:expB}
 \end{figure}
 
 The effort of the contingent planner grows exponentially with the number of hidden facts: from
-10k nodes with two points to 223k, 649k, 3.5M and 22.7M with six points, and from 0.1 to 252
-seconds. With seven points it did not finish within the limits. The effort of HKNP and Flat does
+10k nodes with two sources to 223k, 649k, 3.5M and 22.7M with six sources, and from 0.1 to 252
+seconds. With seven sources it did not finish within the limits. The effort of HKNP and Flat does
 not grow with $N$: HKNP expands between 350 and 750 nodes per instance, summed over all its
 planning calls, and Flat between 7k and 16k. Both plan only with what they know, so their search
 space does not contain the unknown worlds. The price is paid in execution: the contingent policy
@@ -109,7 +110,7 @@ takes between 40 and 100.
 \subsection{Experiment C: Sequences of Goals}
 
 Finally, we give the agent a sequence of 20 goals in the same world, on a $31 \times 31$ grid with
-36 points, so that every resource is usually available at several points. The goals are drawn
+36 sources, so that every resource is usually available at several sources. The goals are drawn
 among the goal items that can be made in that world, and we use 10 worlds. We compare HKNP with
 HKNP without memory, which forgets its knowledge base at every new goal, and with Optimal
 (Figure~\ref{fig:expC}). Flat is not shown: in all 250 instances of Experiment B it took exactly
@@ -118,9 +119,9 @@ the same steps as HKNP, with more planning effort. The contingent planner does n
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{Figures/figC.pdf}
-\caption{Experiment C: a sequence of 20 goals in the same world ($31 \times 31$, 36 points).
-(a) Steps per goal relative to Optimal (logarithmic scale, base 2). (b) Fraction of collection
-points whose content the agent knows. Median and interquartile range over 10 worlds.}
+\caption{Experiment C: a sequence of 20 goals in the same world ($31 \times 31$, 36 sources).
+(a) Steps per goal relative to Optimal (logarithmic scale, base 2). (b) Fraction of resource
+sources whose content the agent knows. Median and interquartile range over 10 worlds.}
 \label{fig:expC}
 \end{figure}
 
@@ -129,7 +130,7 @@ the resources it needs. On the second goal the ratio drops to $1.16\times$, and 
 ones it stays between $1.03\times$ and $1.34\times$; over the whole sequence, HKNP takes
 $1.47\times$ the steps of Optimal. Without memory, the agent explores again at every goal, and it
 takes between $1.6\times$ and $6.7\times$ the steps of Optimal per goal (median over worlds), and
-$6.7\times$ over the whole sequence (median over worlds of the ratio of total steps). At the end of the sequence HKNP knows the content of about 35\% of the points, while
+$6.7\times$ over the whole sequence (median over worlds of the ratio of total steps). At the end of the sequence HKNP knows the content of about 35\% of the sources, while
 without memory the agent never knows more than about a fifth of them. HKNP remains suboptimal
-because it knows only part of the world: it uses the resources it knows, even when a closer point
+because it knows only part of the world: it uses the resources it knows, even when a closer source
 it has not seen would be better.

@@ -63,7 +63,7 @@ def fig_A(rows):
     """(a) nodes expanded vs grid side (N = 6); (b) vs N (31 x 31)."""
     fig, ax = plt.subplots(1, 2, figsize=(7, 2.6))
     for k, (sel, xkey, xl) in enumerate(((lambda r: r["N"] == 6, "size", "grid side"),
-                                          (lambda r: r["size"] == 31, "N", "collection points N (31 x 31)"))):
+                                          (lambda r: r["size"] == 31, "N", "resource sources N (31 x 31)"))):
         G = defaultdict(list)
         for r in rows:
             if sel(r):
@@ -101,7 +101,7 @@ def fig_B(rows):
     cx = sorted(C)
     if cx:
         curve(ax, cx, [C[N] for N in cx], "contingent")
-    tidy(ax, "collection points N", "nodes expanded per instance")
+    tidy(ax, "resource sources N", "nodes expanded per instance")
     ax.set_xticks(xs)
     ax.legend(fontsize=7, frameon=False, loc="center right", bbox_to_anchor=(1, .62))
     save(fig, "figB")
@@ -126,7 +126,7 @@ def fig_C(rows):
     ax[0].set_yticks([1, 2, 4, 8, 16])
     ax[0].set_yticklabels(["1", "2", "4", "8", "16"])
     ax[0].minorticks_off()
-    tidy(ax[1], "goal index", "fraction of points known", log=False)
+    tidy(ax[1], "goal index", "fraction of sources known", log=False)
     ax[0].set_ylim(0.9, 20)
     ax[1].set_ylim(0, 1.05)
     for a in ax:
