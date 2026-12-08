@@ -89,84 +89,48 @@ environment, not the agent's policy.}
 
 \subsection{Assumptions}
 
-The framework above is general: $T_\sigma$ may change $\sigma$ at any step, so the agent cannot
-predict which of its actions affect the world, and $\Delta$ may be any function, so nothing
-guarantees that what the agent knows is true. Our solution relies on two assumptions, one on each
-of these points. We first define the notions they use; at the end of the section we show that
-both hold in the running example.
+The framework above is general: $T_\sigma$ may change $\sigma$ at any step, and $\Delta$ may be any
+function. Our solution relies on two assumptions, one on each; at the end of the section we show
+that both hold in the running example.
 
-\paragraph{Contact points.} In many environments, the agent changes the objects of the world only
-when it acts on them, and it can only do so where they are; everywhere else it only moves, which
-changes its navigational state but not the objects. We capture this with contact points, the
-places where the two factors meet.
-
-\begin{definition}[Contact point]
-A \emph{contact point} is a tuple $(m, \alpha, m', o)$, with $m, m' \in X$, $\alpha \in A$ and
-$o \in O$, stating that executing $\alpha$ at $m$, which leads to $m' = T(m, \alpha)$, triggers the
-operator $o$. We denote by $C$ a set of contact points, and by
-$X_C = \{ m \mid (m, \alpha, m', o) \in C \}$ the navigational states where they are located. An
-action $a$ \emph{triggers} $o$ at $x$ if $(x, a, T(x, a), o) \in C$.
-\end{definition}
-
-\paragraph{Assumption 1 (Contact points).} There is a set of contact points $C$, known to the
-agent, such that the symbolic factor changes only through them: if $(x_t, a_t, x_{t+1}, o) \in C$
-and $o$ is applicable in $\sigma_t$, then
+\paragraph{Assumption 1 (Contact points).} The symbolic factor changes only at \emph{contact
+points}: tuples $(m, \alpha, m', o)$, with $m, m' \in X$, $\alpha \in A$ and $o \in O$, stating that
+executing $\alpha$ at $m$, which leads to $m' = T(m, \alpha)$, triggers the operator $o$. There is a
+set of contact points $C$, known to the agent, such that if $(x_t, a_t, x_{t+1}, o) \in C$ and $o$ is
+applicable in $\sigma_t$, then
 \[
 \sigma_{t+1} = \delta(\sigma_t, o),
 \]
-and otherwise $\sigma_{t+1} = \sigma_t$. Several contact points may share a transition, when the
-same action can trigger different operators depending on $\sigma$; we require that at most one of
-their operators is applicable in any state, so that the effect of every transition is determined
-by $\sigma$.
+and otherwise $\sigma_{t+1} = \sigma_t$. Contact points that share a transition never have
+operators applicable together. We denote by $X_C$ the navigational states where contact points are
+located. The agent thus knows where it can act, but not what acting will achieve. Between contact
+points $\sigma$ does not change, so the agent can plan how to move between them without knowing
+$\sigma$, and fluents that no operator affects never change, so once known they remain known.
 
-The agent knows $C$, but not $\sigma$: it knows where it can act, but not what acting will
-achieve. The assumption has two consequences that our solution exploits. Between contact points
-$\sigma$ does not change, so, since $T$ does not depend on $\sigma$, the agent can plan how to
-move between contact points without knowing $\sigma$. And fluents that no operator affects never
-change, so once known they remain known.
+\paragraph{Assumption 2 (Update rules).} There exists a set of update rules $R$, known to the
+agent, that take the knowledge base and the observation and update the knowledge base
+consistently. We define an \emph{update rule} as a tuple
+$\rho = (\Pi_{kb}, \Pi_{obs}, \Pi_{new}) \in 2^{2F} \times 2^{2F} \times 2^{2F}$, which reads: if the
+agent knows $\Pi_{kb}$ and observes $\Pi_{obs}$, it learns $\Pi_{new}$. It is applicable to $\Pi$
+and $w$ if $\Pi_{kb} \subseteq \Pi$ and $\Pi_{obs} \subseteq w$, and it updates $\Pi$ as an operator
+with $Eff^+ = \Pi_{new}^+$ and $Eff^- = \Pi_{new}^-$.
 
-\paragraph{Update rules.} The knowledge update function must combine what the agent knows with
-what it observes. We specify it with rules that work as operators triggered by observations
-instead of actions.
-
-\begin{definition}[Update rule]
-An \emph{update rule} is a tuple
-\[
-\rho = (\Pi_{kb}, \Pi_{obs}, \Pi_{new}) \in 2^{2F} \times 2^{2F} \times 2^{2F},
-\]
-which reads: if the agent knows $\Pi_{kb}$ and observes $\Pi_{obs}$, it learns $\Pi_{new}$. The rule
-is applicable to a knowledge base $\Pi$ and an observation $w$ if $\Pi_{kb} \subseteq \Pi$ and
-$\Pi_{obs} \subseteq w$, and its application updates $\Pi$ as an operator with
-$Eff^+ = \Pi_{new}^+$ and $Eff^- = \Pi_{new}^-$. Given a set of rules $R$, let $R(\Pi, w)$ be the
-rules of $R$ applicable to $\Pi$ and $w$. The set $R$ is \emph{independent} if, for every $\Pi$ and
-$w$, no fluent is added as true by a rule of $R(\Pi, w)$ and as false by another,
-\[
-\Big( \bigcup_{\rho \in R(\Pi, w)} \Pi_{new}^+ \Big) \cap
-\Big( \bigcup_{\rho \in R(\Pi, w)} \Pi_{new}^- \Big) = \emptyset ,
-\]
-and, for an independent set, $\delta_R(\Pi, w)$ denotes the result of applying all the rules of
-$R(\Pi, w)$ to $\Pi$, which does not depend on the order in which they are applied.
-\end{definition}
-
-Independence lets complex updates be written as combinations of simple rules, each of which
-states one inference.
-
-\paragraph{Assumption 2 (Consistent update rules).} It is possible to specify a priori an
-independent set of update rules $R$, known to the agent, that updates the knowledge base
-consistently: $\Delta = \delta_R$, and for every $\sigma$, $x$, $a$ and $\Pi$, with $x' = T(x, a)$
-and $\sigma' = T_\sigma(\sigma, x, a)$,
+Since we would have to specify a rule for every possible combination of knowledge base and
+observation, we consider instead that it is possible to specify simple rules, and that the update
+applies all the applicable ones, $\Delta = \delta_R$. We assume that, given an arbitrary knowledge
+base and observation, the effects of these simple rules are independent, so that the order in which
+they are applied does not matter.\footnote{Let $R(\Pi, w)$ be the rules of $R$ applicable to $\Pi$
+and $w$. The rules are independent if, for every $\Pi$ and $w$,
+$\big(\bigcup_{\rho \in R(\Pi, w)} \Pi_{new}^+\big) \cap \big(\bigcup_{\rho \in R(\Pi, w)}
+\Pi_{new}^-\big) = \emptyset$: no fluent is made true by one applicable rule and false by another.}
+The update is consistent if it preserves the truth of the knowledge base: for every $\sigma$, $x$,
+$a$ and $\Pi$, with $x' = T(x, a)$ and $\sigma' = T_\sigma(\sigma, x, a)$,
 \[
 \Pi \sqsubseteq \sigma \;\Rightarrow\; \delta_R\big(\Pi, \Omega(x', \sigma')\big) \sqsubseteq \sigma'.
 \]
-
-The assumption has three parts: the rules are given in advance, not learned; they are
-independent; and they never make the knowledge base false. Since the update reads only
-observations, the third part requires in particular that the agent observe the effects of its own
-operators: a fluent that an operator changes and that is never observed cannot be kept true.
-Since the knowledge base starts as a true observation, $\Pi_1 = w_1 \sqsubseteq \sigma_1$, by
-induction $\Pi_t \sqsubseteq \sigma_t$ at every step: what the agent knows is always true, and by
-the result recalled in the background, a plan found over its knowledge base is valid in the
-world.
+This requires the agent to observe the effects of its own operators. Since
+$\Pi_1 = w_1 \sqsubseteq \sigma_1$, by induction $\Pi_t \sqsubseteq \sigma_t$ at every step: what
+the agent knows is always true, and a plan found over its knowledge base is valid in the world.
 
 \subsection{Running Example}
 

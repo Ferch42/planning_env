@@ -38,6 +38,17 @@ the goal. Our contributions are:
 
 \subsection{Running Example}
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{Figures/fig_forja.pdf}
+\caption{Forja. (a) A $13 \times 13$ map with 12 resource sources, when the agent finds its
+first plan, for a stone pickaxe: sources not seen yet are marked ``?''; the dashed square is the
+field of view; the dashed line is the planned route. (b) The two levels: the agent sees only
+nearby sources, contents never affect movement, and the agent acts on a source only when it is
+there. (c) The recipe book: each goal item and the recipes that make it.}
+\label{fig:forja}
+\end{figure*}
+
 Consider a robotic agent with basic sensing and manipulation capabilities: it can move, pick up
 objects and assemble them into new ones at a workbench. It has a GPS, so it always knows where it
 is, and its sensors give it a full view of the area around it, but not of the rest of the world.
@@ -55,14 +66,3 @@ observable and largely independent of the hidden facts. The robot crosses a vall
 whether a source in it provides wood or iron: what a source provides changes what the robot can
 build, not how it can get there. Figure~\ref{fig:forja} shows the simplified version of this
 world that we use in our experiments.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{Figures/fig_forja.pdf}
-\caption{Forja. (a) A $13 \times 13$ map with 12 resource sources, when the agent finds its
-first plan, for a stone pickaxe: sources not seen yet are marked ``?''; the dashed square is the
-field of view; the dashed line is the planned route. (b) The two levels: the agent sees only
-nearby sources, contents never affect movement, and the agent acts on a source only when it is
-there. (c) The recipe book: each goal item and the recipes that make it.}
-\label{fig:forja}
-\end{figure*}
