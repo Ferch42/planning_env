@@ -107,18 +107,19 @@ $\Pi$ knows.
 
 Following $K_0$, we define how operators act on partial states. An operator is applicable in
 $\Pi$ if its precondition is known to hold, $Pre \subseteq \Pi^+$, and its application is given by
-$\delta : 2^{2F} \times O \to 2^{2F}$:
+$\delta_\Pi : 2^{2F} \times O \to 2^{2F}$:
 \[
-\delta(\Pi, o) = \big( (\Pi^+ - Eff^-) \cup Eff^+,\; (\Pi^- - Eff^+) \cup Eff^- \big).
+\delta_\Pi(\Pi, o) = \big( (\Pi^+ - Eff^-) \cup Eff^+,\; (\Pi^- - Eff^+) \cup Eff^- \big).
 \]
 To relate a partial state to a state of the world, we use a bar to denote the complete partial
 state that corresponds to a state: for any state $s$, $\bar{s} = (s, F - s)$, in which everything
 true in $s$ is known to be true and everything else known to be false. A partial state $\Pi$ is \emph{consistent} with $s$ if
 $\Pi \subseteq \bar{s}$, i.e.\ if what it knows is true in $s$. Consistency is preserved by
 operators: if $\Pi \subseteq \bar{s}$ and $o$ is applicable in $\Pi$, then $o$ is applicable in $s$
-and, with $s' = \delta(s, o)$, $\delta(\Pi, o) \subseteq \bar{s}'$.
+and, with $s' = \delta(s, o)$, $\delta_\Pi(\Pi, o) \subseteq \bar{s}'$.
 Hence a plan found over a partial state is valid in every state consistent with it: planning with
-what is known is sound.
+what is known is sound. This is the soundness of the $K_0$ translation \citep{palacios2009}, written
+for partial states.
 
 
 \section{Theoretical Framework}
@@ -251,7 +252,7 @@ $\Pi_{obs} \subseteq w$. Its effect $\Pi_{eff} = (\Pi_{eff}^+, \Pi_{eff}^-)$ is 
 effect of an operator on a partial state: the fluents of $\Pi_{eff}^+$ become known to be true and
 those of $\Pi_{eff}^-$ known to be false,
 \[
-\delta(\Pi, \rho) = \big( (\Pi^+ - \Pi_{eff}^-) \cup \Pi_{eff}^+,\;
+\delta_\Pi(\Pi, \rho) = \big( (\Pi^+ - \Pi_{eff}^-) \cup \Pi_{eff}^+,\;
 (\Pi^- - \Pi_{eff}^+) \cup \Pi_{eff}^- \big).
 \]
 A rule is thus an operator triggered by an observation instead of an action.
@@ -388,7 +389,7 @@ and a node is a goal if the goal is known to hold. A node is expanded by the
 contact points: every contact point $(m, \alpha, m', o) \in C$ whose operator is applicable in $\Pi$, and for
 which the navigational level finds a route to $m$, yields the successor
 \[
-(m', \delta(\Pi, o)) \quad \text{at cost} \quad d_E(x, m) + 1,
+(m', \delta_\Pi(\Pi, o)) \quad \text{at cost} \quad d_E(x, m) + 1,
 \]
 where $d_E(x, m)$ is the length of the route; the plan is the route followed by $\alpha$. The
 search is uniform-cost, without heuristic, and returns the cheapest plan with what is known.
@@ -413,9 +414,9 @@ their operators and routes do not change $\sigma$.
   \ENDIF
   \FORALL{$(m, \alpha, m', o) \in C$ with $o$ applicable in $\Pi'$}
     \STATE $\mathit{route} \leftarrow \textsc{Route}(y, m)$
-    \IF{$\mathit{route} \neq \textsc{Fail}$ \AND $g(y, \Pi') + |\mathit{route}| + 1 < g(m', \delta(\Pi', o))$}
-      \STATE $g(m', \delta(\Pi', o)) \leftarrow g(y, \Pi') + |\mathit{route}| + 1$
-      \STATE add $(m', \delta(\Pi', o))$ to $Q$
+    \IF{$\mathit{route} \neq \textsc{Fail}$ \AND $g(y, \Pi') + |\mathit{route}| + 1 < g(m', \delta_\Pi(\Pi', o))$}
+      \STATE $g(m', \delta_\Pi(\Pi', o)) \leftarrow g(y, \Pi') + |\mathit{route}| + 1$
+      \STATE add $(m', \delta_\Pi(\Pi', o))$ to $Q$
     \ENDIF
   \ENDFOR
 \ENDWHILE
@@ -460,7 +461,7 @@ Planning in two levels loses nothing with respect to a search over primitive act
 it with a \emph{single-level} search over the same nodes $(x, \Pi)$: an action $a$ that triggers no
 operator leads from $(x, \Pi)$ to $(T(x, a), \Pi)$, and an action that triggers an operator $o$,
 $(x, a, T(x, a), o) \in C$, is allowed only if $o$ is applicable in $\Pi$, and leads to
-$(T(x, a), \delta(\Pi, o))$. Like the knowledge level, it plans only with what is known. Let
+$(T(x, a), \delta_\Pi(\Pi, o))$. Like the knowledge level, it plans only with what is known. Let
 $d(x, m)$ be the length of a shortest path from $x$ to $m$ with any actions.
 
 \begin{proposition}[Separation]\label{prop:sep}

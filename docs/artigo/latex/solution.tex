@@ -73,7 +73,7 @@ and a node is a goal if the goal is known to hold. A node is expanded by the
 contact points: every contact point $(m, \alpha, m', o) \in C$ whose operator is applicable in $\Pi$, and for
 which the navigational level finds a route to $m$, yields the successor
 \[
-(m', \delta(\Pi, o)) \quad \text{at cost} \quad d_E(x, m) + 1,
+(m', \delta_\Pi(\Pi, o)) \quad \text{at cost} \quad d_E(x, m) + 1,
 \]
 where $d_E(x, m)$ is the length of the route; the plan is the route followed by $\alpha$. The
 search is uniform-cost, without heuristic, and returns the cheapest plan with what is known.
@@ -98,9 +98,9 @@ their operators and routes do not change $\sigma$.
   \ENDIF
   \FORALL{$(m, \alpha, m', o) \in C$ with $o$ applicable in $\Pi'$}
     \STATE $\mathit{route} \leftarrow \textsc{Route}(y, m)$
-    \IF{$\mathit{route} \neq \textsc{Fail}$ \AND $g(y, \Pi') + |\mathit{route}| + 1 < g(m', \delta(\Pi', o))$}
-      \STATE $g(m', \delta(\Pi', o)) \leftarrow g(y, \Pi') + |\mathit{route}| + 1$
-      \STATE add $(m', \delta(\Pi', o))$ to $Q$
+    \IF{$\mathit{route} \neq \textsc{Fail}$ \AND $g(y, \Pi') + |\mathit{route}| + 1 < g(m', \delta_\Pi(\Pi', o))$}
+      \STATE $g(m', \delta_\Pi(\Pi', o)) \leftarrow g(y, \Pi') + |\mathit{route}| + 1$
+      \STATE add $(m', \delta_\Pi(\Pi', o))$ to $Q$
     \ENDIF
   \ENDFOR
 \ENDWHILE
@@ -145,7 +145,7 @@ Planning in two levels loses nothing with respect to a search over primitive act
 it with a \emph{single-level} search over the same nodes $(x, \Pi)$: an action $a$ that triggers no
 operator leads from $(x, \Pi)$ to $(T(x, a), \Pi)$, and an action that triggers an operator $o$,
 $(x, a, T(x, a), o) \in C$, is allowed only if $o$ is applicable in $\Pi$, and leads to
-$(T(x, a), \delta(\Pi, o))$. Like the knowledge level, it plans only with what is known. Let
+$(T(x, a), \delta_\Pi(\Pi, o))$. Like the knowledge level, it plans only with what is known. Let
 $d(x, m)$ be the length of a shortest path from $x$ to $m$ with any actions.
 
 \begin{proposition}[Separation]\label{prop:sep}

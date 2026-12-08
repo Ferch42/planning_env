@@ -48,15 +48,16 @@ $\Pi$ knows.
 
 Following $K_0$, we define how operators act on partial states. An operator is applicable in
 $\Pi$ if its precondition is known to hold, $Pre \subseteq \Pi^+$, and its application is given by
-$\delta : 2^{2F} \times O \to 2^{2F}$:
+$\delta_\Pi : 2^{2F} \times O \to 2^{2F}$:
 \[
-\delta(\Pi, o) = \big( (\Pi^+ - Eff^-) \cup Eff^+,\; (\Pi^- - Eff^+) \cup Eff^- \big).
+\delta_\Pi(\Pi, o) = \big( (\Pi^+ - Eff^-) \cup Eff^+,\; (\Pi^- - Eff^+) \cup Eff^- \big).
 \]
 To relate a partial state to a state of the world, we use a bar to denote the complete partial
 state that corresponds to a state: for any state $s$, $\bar{s} = (s, F - s)$, in which everything
 true in $s$ is known to be true and everything else known to be false. A partial state $\Pi$ is \emph{consistent} with $s$ if
 $\Pi \subseteq \bar{s}$, i.e.\ if what it knows is true in $s$. Consistency is preserved by
 operators: if $\Pi \subseteq \bar{s}$ and $o$ is applicable in $\Pi$, then $o$ is applicable in $s$
-and, with $s' = \delta(s, o)$, $\delta(\Pi, o) \subseteq \bar{s}'$.
+and, with $s' = \delta(s, o)$, $\delta_\Pi(\Pi, o) \subseteq \bar{s}'$.
 Hence a plan found over a partial state is valid in every state consistent with it: planning with
-what is known is sound.
+what is known is sound. This is the soundness of the $K_0$ translation \citep{palacios2009}, written
+for partial states.
