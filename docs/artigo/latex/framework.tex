@@ -40,9 +40,9 @@ $T_\sigma$ depends on both factors: what an action does to the objects depends o
 is and on the objects themselves.
 
 \paragraph{Running example.} The navigational factor is the position of the robot, given by its
-GPS, and the symbolic factor says what each shelf stores and what the robot carries. The robot
-moves in the same way whatever the shelves store; but picking up adds wood to what it carries
-only if it is in front of a shelf that stores wood.
+GPS, and the symbolic factor says which resource each collection point holds and what the robot
+carries. The robot moves in the same way whatever the collection points hold; but collecting adds
+wood to what it carries only if it is at a collection point that holds wood.
 
 \subsection{Observations}
 
@@ -58,9 +58,9 @@ difference: it depends on both factors, on $\sigma$ because it reports facts of 
 $x$ because the situation of the agent limits what it can perceive. We require observations to be
 incomplete but true, $w \sqsubseteq \sigma$.
 
-\paragraph{Running example.} The robot sees what it carries and what the shelves within its field
-of view store. As it moves, other shelves come into view; what the remaining ones store is not
-observed.
+\paragraph{Running example.} The robot sees what it carries and what the collection points within
+its field of view hold. As it moves, other points come into view; what the remaining ones hold is
+not observed.
 
 \subsection{Knowledge Base}
 
@@ -78,9 +78,9 @@ have become false. Second, the agent can infer facts that it does not observe. W
 general here; Assumption~2 states how it is specified.
 
 \paragraph{Running example.} After using its stone, the robot must revise that it carries stone.
-It remembers what a shelf stores after the shelf leaves its field of view, and it infers what it
-does not see: a shelf where it sees wood stores neither stone nor iron, since a shelf stores a
-single kind of object.
+It remembers what a collection point holds after the point leaves its field of view, and it
+infers what it does not see: a point where it sees wood holds neither stone nor iron, since a
+point holds a single resource.
 
 \subsection{Interaction}
 
@@ -122,7 +122,7 @@ knowledge base true.
 
 \paragraph{Assumption 1 (Contact points).} In the running example, the robot changes the world
 only when it acts on an object, and it can only act on an object where the object is: in front of
-a shelf, to pick something up, or at the workbench, to assemble. Everywhere else it can only move,
+a collection point, to collect a resource, or at the workshop, to craft. Everywhere else it can only move,
 and moving changes its position but not the objects of the world. We call the positions where the
 agent can act on the symbolic factor \emph{contact points}: they are the only points of the
 navigational space where the two factors meet.
@@ -135,20 +135,21 @@ only through them: if $(x_t, a_t, x_{t+1}, o) \in E$ and $o$ is applicable in $\
 \sigma_{t+1} = \delta(\sigma_t, o),
 \]
 and otherwise $\sigma_{t+1} = \sigma_t$.
-Several events may share a transition. Picking up in front of shelf $p$ triggers the operator that
-collects wood from $p$ if $p$ stores wood, and the one that collects stone if it stores stone; since
-a shelf stores a single kind of object, only one of them is applicable. We require this in general:
+Several events may share a transition. Collecting at point $p$ triggers the operator that collects
+wood from $p$ if $p$ holds wood, and the one that collects stone if it holds stone; since a point
+holds a single resource, only one of them is applicable. We require this in general:
 the operators of events that share a transition are never applicable together, so the effect of
 every transition is determined by $\sigma$.
 
-The agent knows $E$, but not $\sigma$: the robot knows where the shelves are and what picking up
-can do, but not what each shelf stores, and therefore not which operator will be triggered. This
+The agent knows $E$, but not $\sigma$: the robot knows where the collection points are and what
+collecting can do, but not which resource each point holds, and therefore not which operator will
+be triggered. This
 is the core of the problem: the agent knows where it can act, but not what acting will achieve.
 
 The assumption has two consequences that the solution exploits. First, between contact points the
 symbolic factor does not change, and since $T$ does not depend on $\sigma$, the agent can plan how
 to move from one contact point to another without knowing $\sigma$. Second, fluents that no
-operator affects, such as what each shelf stores, never change: once the agent knows them, its
+operator affects, such as which resource each collection point holds, never change: once the agent knows them, its
 knowledge about them remains true for the rest of its interaction.
 
 \paragraph{Assumption 2 (Update rules).} To keep its knowledge base, the agent must know how to
@@ -165,8 +166,8 @@ thus an operator triggered by an observation instead of an action. The update ap
 applicable rule, $\Delta(\Pi, w) = \delta_R(\Pi, w)$; we assume that no fluent is made true by one
 of them and false by another, so that their order does not matter and complex updates can be
 written as combinations of simple rules. In the running example, one rule copies what the robot
-sees into the knowledge base, and another states that a shelf known to store wood stores nothing
-else.
+sees into the knowledge base, and another states that a collection point known to hold wood holds
+no other resource.
 
 Finally, the rules must preserve the truth of the knowledge base: if the knowledge base is
 consistent with the world before a step, it remains consistent after it. For every $\sigma$, $x$,

@@ -15,7 +15,7 @@ across goals makes later goals cheap, although HKNP remains suboptimal.
 
 Forja is an $n \times n$ grid, with 4-connected moves and no obstacles. The agent starts at a
 corner, and a workshop is at the centre of the grid. The grid contains $N$ \emph{collection
-points} at fixed cells; each point stores one of four resources (wood, stone, iron or fiber) or
+points} at fixed cells; each point holds one of four resources (wood, stone, iron or fiber) or
 nothing, drawn uniformly, and its content never changes; a point never runs out. The agent can
 carry at most four items. Its actions are the four moves; \emph{collect}, which adds one unit of
 the resource of the point the agent stands on; and \emph{craft} and \emph{discard}, at the
@@ -29,7 +29,7 @@ factor contains the content of every point and the inventory. The events are col
 point and crafting at the workshop, and the agent knows where the points and the workshop are. The
 observation function returns the content of every point within Chebyshev distance 2 of the agent,
 and the inventory. The update rules copy the observation into the knowledge base and state that a
-point stores a single resource. The contents of the points are the hidden facts: with $N$ points,
+point holds a single resource. The contents of the points are the hidden facts: with $N$ points,
 there are $5^N$ possible worlds.
 
 \paragraph{Methods.} We compare four planners, which share the same actions, the same state
