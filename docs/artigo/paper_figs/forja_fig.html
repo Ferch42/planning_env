@@ -150,9 +150,9 @@ const add=(draw,label)=>{ const s=document.createElement('span'); const c=docume
 const ic=k=>x=>ICON[k](x,39,41,66);
 ['wood','stone','iron','fiber','plank','rope','ingot','ladder','stone_pickaxe','iron_pickaxe','furnace','lantern'].forEach(k=>add(ic(k),NAMES[k]));
 const br=document.createElement('div'); br.className='sep'; L.appendChild(br);
-add(ic('empty'),'empty point');
+add(ic('empty'),'empty source');
 add(ic('fogpt'),'content not seen yet');
-add(x=>{ x.fillStyle=css('--route-soft'); rr(x,4,4,70,70,12); x.fill(); ICON.workshop(x,39,44,60); },'workshop');
+add(x=>{ x.fillStyle=css('--route-soft'); rr(x,4,4,70,70,12); x.fill(); ICON.workshop(x,39,44,60); },'workbench');
 add(ic('agent'),'agent');
 add(x=>{ x.fillStyle=css('--muted'); x.globalAlpha=.5; x.beginPath(); x.arc(39,39,9,0,7); x.fill(); },'cells walked so far');
 add(x=>{ x.strokeStyle=css('--muted'); x.lineWidth=5; rr(x,8,8,62,62,10); x.stroke(); x.fillStyle=css('--muted'); x.font='bold 44px Inter'; x.textAlign='center'; x.fillText('S',39,55); },'start');
