@@ -170,33 +170,18 @@ in the world.
 
 \subsection{Running Example}
 
-In the running example, the navigational factor $x$ is the position of the robot, given by its
-GPS, and the symbolic factor $\sigma$ states what each resource source provides and which objects
-the robot carries. The robot moves in the same way whatever the sources provide, so $T$ does not
-depend on $\sigma$, but picking up at a source adds wood to what the robot carries only if the
-source provides wood. The observation function returns what the robot carries and what the
-sources within its view provide.
+In the running example, the navigational factor is the position of the robot, and the symbolic
+factor describes the objects of the world: what each resource source provides and what the robot
+carries. The robot moves in the same way whatever the sources provide, and it observes only what
+lies around it.
 
-The contact points are located at the resource sources, where the robot picks up raw materials,
-and at the workbench, where it assembles objects. Picking up at a source is a transition shared by
-several contact points: it triggers the operator that picks up wood if the source provides wood,
-the one that picks up iron if it provides iron, and so on; since a source provides a single kind
-of material, only one of them is applicable. The robot knows where
-the sources are, but not what each one provides, and therefore not which operator picking up will
-trigger. No operator changes what a source provides, so once the robot learns it, it remains true.
+The contact points occur where the robot can act on objects: next to a resource source, where it
+picks up materials, and at the workbench, where it assembles them. Away from these places, the
+robot only moves and the symbolic world does not change. The robot knows where the sources are,
+but not what they provide, so it knows where it can act, but not what acting will achieve.
 
-The knowledge update is specified by two kinds of simple rules. The first records what the robot
-observes: for every fluent $p$, the rule with no condition on the knowledge base,
-$\Pi_{obs} = (\{p\}, \emptyset)$ and $\Pi_{eff} = (\{p\}, \emptyset)$ makes $p$ known to be true when it is observed to be true, and a symmetric rule makes it known to be false
-when it is observed to be false. With these rules the robot remembers what a source provides after
-the source leaves its view, and it revises what it carries: after assembling a plank from wood, it
-observes that it no longer carries the wood, and the rule removes that fact from $\Pi^+$ and adds it
-to $\Pi^-$. The second kind infers what is not observed. Since a source provides a single kind of
-material, the rule with no condition on the knowledge base and
-\[
-\Pi_{obs} = (\{\mathit{wood}(s)\}, \emptyset), \qquad
-\Pi_{eff} = (\emptyset, \{\mathit{iron}(s), \mathit{stone}(s)\})
-\]
-states that a source $s$ observed to provide wood provides neither iron nor stone. The rules never
-make a fluent true and false at the same time, and they keep the knowledge base true, since the
-robot observes what it carries and what the sources around it provide.
+The update rules describe how the robot keeps its knowledge base. Some rules record what it sees;
+others track the position of the robot as it moves, learn the layout of the terrain, or update
+what it carries when it picks up or assembles objects; others infer facts it has not seen, such as
+that a source that provides wood provides nothing else. Each rule states one simple inference, and
+together they keep what the robot knows true.
