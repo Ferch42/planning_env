@@ -95,28 +95,30 @@ possible execution. It is computed by searching the space of belief states as an
 an OR node the planner chooses an action, and at an AND node it must handle every observation that
 the action may produce, so the size of the search grows with the number of possible worlds.
 
-\citet{son2001} avoid the explicit belief states with the \emph{0-approximation}, which represents
-the agent's knowledge as a set of literals known to hold; a fluent $p$ such that neither $p$ nor
-$\neg p$ is known is unknown. The 0-approximation tracks only what is known and updates it
-deterministically. It is sound, since a plan that achieves the goal over what is known achieves it
-in every possible state, but not complete: some problems have a solution that no plan over the
-known literals finds. \citet{bonet2011} identify a class of \emph{simple} problems, in which,
-roughly, the hidden fluents do not change, where the known literals and the invariants of the
-domain represent the agent's beliefs exactly; our setting has static hidden facts of this kind.
+\citet{palacios2009} avoid the explicit belief states by translating such problems into problems
+over the agent's knowledge, with a fluent $KL$, ``$L$ is known'', for every literal $L$; a fluent $p$
+with neither $Kp$ nor $K\neg p$ is unknown. The simplest translation, $K_0$, tracks only what is
+known and updates it deterministically. It is sound, since a plan that achieves the goal over the
+K-literals achieves it in every possible state, but not complete: some problems have a solution
+that no plan over the K-literals finds. \citet{bonet2011} identify a class of \emph{simple}
+problems, in which, roughly, the hidden fluents do not change, where K-literals and the invariants
+of the domain represent the agent's beliefs exactly; our setting has static hidden facts of this
+kind.
 
-\paragraph{Partial states.} We adapt the 0-approximation of \citet{son2001} to represent
+\paragraph{Partial states.} We adapt the $K_0$ translation of \citet{palacios2009} to represent
 what an agent knows about a state. We define a \emph{partial state} as a pair
 \[
 \Pi = (\Pi^+, \Pi^-), \qquad \Pi^+, \Pi^- \subseteq F, \quad \Pi^+ \cap \Pi^- = \emptyset,
 \]
-where $\Pi^+$ holds the fluents known to be true, $\Pi^-$ those known to be false, and the remaining fluents are unknown. We denote by $2^{2F} \subseteq 2^F \times 2^F$
+where $\Pi^+$ holds the fluents known to be true ($Kp$), $\Pi^-$ those known to be false
+($K\neg p$), and the remaining fluents are unknown. We denote by $2^{2F} \subseteq 2^F \times 2^F$
 the set of partial states over $F$,\footnote{The notation $2^{2F}$ reads as ``pairs of subsets of
 $F$'': $2^F \times 2^F$ has $2^{2|F|}$ elements. Partial states are the pairs whose two components
 are disjoint, so $2^{2F}$ is a subset of $2^F \times 2^F$.} and we write $\Pi \subseteq \Pi'$ if
 $\Pi^+ \subseteq \Pi'^+$ and $\Pi^- \subseteq \Pi'^-$, i.e.\ if $\Pi'$ knows everything that
 $\Pi$ knows.
 
-Following the 0-approximation, we define how operators act on partial states. An operator is applicable in
+Following $K_0$, we define how operators act on partial states. An operator is applicable in
 $\Pi$ if its precondition is known to hold, $Pre \subseteq \Pi^+$, and its application is given by
 $\delta_\Pi : 2^{2F} \times O \to 2^{2F}$:
 \[
@@ -129,7 +131,7 @@ $\Pi \subseteq \bar{s}$, i.e.\ if what it knows is true in $s$. Consistency is p
 operators: if $\Pi \subseteq \bar{s}$ and $o$ is applicable in $\Pi$, then $o$ is applicable in $s$
 and, with $s' = \delta(s, o)$, $\delta_\Pi(\Pi, o) \subseteq \bar{s}'$.
 Hence a plan found over a partial state is valid in every state consistent with it: planning with
-what is known is sound. This is the soundness of the 0-approximation \citep{son2001}, written
+what is known is sound. This is the soundness of the $K_0$ translation \citep{palacios2009}, written
 for partial states.
 
 
