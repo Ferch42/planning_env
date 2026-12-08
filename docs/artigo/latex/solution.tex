@@ -9,17 +9,16 @@
 We propose the Hierarchical Knowledge and Navigation Planner (HKNP). The agent is given a goal
 $G \subseteq F$, which it achieves when it knows that the goal holds, $G \subseteq \Pi^+$; by
 Assumption~2, the goal then holds in the environment. HKNP plans only with what the agent knows,
-in two levels that meet at the events, and explores when what it knows is not enough to reach
+in two levels that meet at the contact points, and explores when what it knows is not enough to reach
 the goal.
 
 \subsection{Two Planning Levels}
 
 The navigational transition $T$ does not depend on $\sigma$, and by Assumption~1 the
 symbolic factor changes only at events. Planning can therefore be split into two levels that meet
-only at events.
+only at contact points.
 
-\paragraph{Navigational level.} Given the current navigational state $x$ and the start $m$ of an
-event, the navigational level returns a shortest sequence of actions from $x$ to $m$ under $T$
+\paragraph{Navigational level.} Given the current navigational state $x$ and a contact point $m$, the navigational level returns a shortest sequence of actions from $x$ to $m$ under $T$
 that goes through no event transition (Algorithm~\ref{alg:route}). We denote its length by
 $d(x, m)$. Since $T$ does not depend on $\sigma$, the route needs no knowledge of $\sigma$, and by
 Assumption~1 following it does not change $\sigma$. The search is a breadth-first search that
@@ -30,7 +29,7 @@ resume it instead of starting again.
 \caption{$\textsc{Route}(x, m)$: navigational level}
 \label{alg:route}
 \begin{algorithmic}[1]
-\REQUIRE navigational state $x$, start $m$ of an event
+\REQUIRE navigational state $x$, contact point $m$
 \ENSURE shortest action sequence from $x$ to $m$ with no event transition
 \STATE $\mathit{parent}(x) \leftarrow \bot$; $Q \leftarrow \langle x \rangle$
 \WHILE{$Q$ is not empty}
@@ -93,7 +92,7 @@ single-level problem over $(x, \Pi)$ with primitive actions.
 \begin{proof}
 A primitive plan splits into segments that go through no event transition, each followed by one
 event. By Assumption~1 a segment does not change $\Pi$, so it can be replaced by a shortest route
-to the start of the same event without affecting the rest of the plan; since $T$ does not depend
+to the same contact point without affecting the rest of the plan; since $T$ does not depend
 on $\sigma$, this route exists whatever $\sigma$ is. The resulting plan is a knowledge-level plan
 of no greater cost. Conversely, every expanded knowledge-level plan is a primitive plan.
 \end{proof}
