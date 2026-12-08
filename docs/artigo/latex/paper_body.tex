@@ -130,7 +130,7 @@ each factor, $T : X \times A \to X$ and $T_\sigma : 2^F \times X \times A \to 2^
 \[
 x_{t+1} = T(x_t, a_t), \qquad \sigma_{t+1} = T_\sigma(\sigma_t, x_t, a_t).
 \]
-We assume, as a simplification of the running example, that $T$ does not depend on $\sigma$: how
+We assume that $T$ does not depend on $\sigma$: how
 the agent moves does not depend on the objects of the world. $T_\sigma$, on the other hand, depends on
 both factors: what an action does to the objects depends on where the agent is.
 
@@ -210,9 +210,7 @@ if $(x_t, a_t, x_{t+1}, o) \in E$ and $o$ is applicable in $\sigma_t$, then
 \]
 and otherwise $\sigma_{t+1} = \sigma_t$. Several events may share a transition, when the same action
 can trigger different operators depending on $\sigma$; we require that at most one of them is
-applicable in any state.
-
-The agent knows $E$, but not $\sigma$: it knows where it can act, but not what acting will
+applicable in any state. The agent knows $E$, but not $\sigma$: it knows where it can act, but not what acting will
 achieve.
 
 The assumption has two consequences that our solution exploits. Between contact points $\sigma$
