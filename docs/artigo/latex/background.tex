@@ -44,8 +44,11 @@ contingent problems as fully observable non-deterministic ones.
 \Pi = (\Pi^+, \Pi^-), \qquad \Pi^+, \Pi^- \subseteq F, \quad \Pi^+ \cap \Pi^- = \emptyset,
 \]
 where $\Pi^+$ holds the fluents known to be true ($Kp$) and $\Pi^-$ those known to be false
-($K\neg p$); the remaining fluents are unknown. To simplify the notation, we denote the set of
-partial states over $F$ by $2^{2F}$, and write $\Pi_1 \subseteq \Pi_2$ when
+($K\neg p$); the remaining fluents are unknown. To simplify the notation, we denote by
+$2^{2F} \subseteq 2^F \times 2^F$ the set of partial states over $F$, i.e.\ the pairs of
+disjoint subsets of $F$,\footnote{The notation $2^{2F}$ reads as ``pairs of subsets of $F$'':
+$2^F \times 2^F$ has $2^{2|F|}$ elements. Partial states are the pairs whose two components are
+disjoint, so $2^{2F}$ is a subset of $2^F \times 2^F$.} and write $\Pi_1 \subseteq \Pi_2$ when
 $\Pi_1^+ \subseteq \Pi_2^+$ and $\Pi_1^- \subseteq \Pi_2^-$. A classical state $s$ corresponds to
 the complete partial state $(s, F - s)$. An operator is applicable in $\Pi$ if
 $Pre \subseteq \Pi^+$, and the transition function extends to partial states as in $K_0$,
