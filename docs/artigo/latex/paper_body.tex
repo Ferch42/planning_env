@@ -206,54 +206,82 @@ environment, not the agent's policy.}
 
 The framework above is general: $T_\sigma$ may change $\sigma$ at any step, so the agent cannot
 predict which of its actions affect the world, and $\Delta$ may be any function, so nothing
-guarantees that what the agent knows is true. Our solution relies on two assumptions; we show at the end of
-the section that both hold in the running example.
+guarantees that what the agent knows is true. Our solution relies on two assumptions, one on each
+of these points. We first define the notions they use; at the end of the section we show that
+both hold in the running example.
 
-\paragraph{Assumption 1 (Contact points).} In many environments, the agent changes the objects of
-the world only when it acts on them, and it can only do so where they are; everywhere else it
-only moves, which changes its navigational state but not $\sigma$. We call the navigational states where the agent can act on the symbolic factor
-\emph{contact points}: they are the only places where the two factors meet.
+\paragraph{Contact points.} In many environments, the agent changes the objects of the world only
+when it acts on them, and it can only do so where they are; everywhere else it only moves, which
+changes its navigational state but not the objects. We capture this with contact points, the
+places where the two factors meet.
 
-Formally, an \emph{event} $(m, \alpha, m', o)$, with $m, m' \in X$, $\alpha \in A$ and $o \in O$,
-states that executing $\alpha$ at the contact point $m$, which leads to $m'$, triggers the
-operator $o$. Let $E$ be the set of events, and $C \subseteq X$ the set of contact points, the
-states $m$ at which some event starts. We assume that $\sigma$ changes only through events:
-if $(x_t, a_t, x_{t+1}, o) \in E$ and $o$ is applicable in $\sigma_t$, then
+\begin{definition}[Contact point]
+A \emph{contact point} is a tuple $(m, \alpha, m', o)$, with $m, m' \in X$, $\alpha \in A$ and
+$o \in O$, stating that executing $\alpha$ at $m$, which leads to $m' = T(m, \alpha)$, triggers the
+operator $o$. We denote by $C$ a set of contact points, and by
+$X_C = \{ m \mid (m, \alpha, m', o) \in C \}$ the navigational states where they are located. An
+action $a$ \emph{triggers} $o$ at $x$ if $(x, a, T(x, a), o) \in C$.
+\end{definition}
+
+\paragraph{Assumption 1 (Contact points).} There is a set of contact points $C$, known to the
+agent, such that the symbolic factor changes only through them: if $(x_t, a_t, x_{t+1}, o) \in C$
+and $o$ is applicable in $\sigma_t$, then
 \[
 \sigma_{t+1} = \delta(\sigma_t, o),
 \]
-and otherwise $\sigma_{t+1} = \sigma_t$. Several events may share a transition, when the same action
-can trigger different operators depending on $\sigma$; we require that at most one of them is
-applicable in any state. The agent knows $E$, but not $\sigma$: it knows where it can act, but not what acting will
-achieve.
+and otherwise $\sigma_{t+1} = \sigma_t$. Several contact points may share a transition, when the
+same action can trigger different operators depending on $\sigma$; we require that at most one of
+their operators is applicable in any state, so that the effect of every transition is determined
+by $\sigma$.
 
-The assumption has two consequences that our solution exploits. Between contact points $\sigma$
-does not change, so, since $T$ does not depend on $\sigma$, the agent can plan how to move between
-contact points without knowing $\sigma$. And fluents that no operator affects never change, so once
-known they remain known.
+The agent knows $C$, but not $\sigma$: it knows where it can act, but not what acting will
+achieve. The assumption has two consequences that our solution exploits. Between contact points
+$\sigma$ does not change, so, since $T$ does not depend on $\sigma$, the agent can plan how to
+move between contact points without knowing $\sigma$. And fluents that no operator affects never
+change, so once known they remain known.
 
-\paragraph{Assumption 2 (Update rules).} The knowledge update function is given by a set of
-\emph{update rules} $R$, known to the agent. A rule
+\paragraph{Update rules.} The knowledge update function must combine what the agent knows with
+what it observes. We specify it with rules that work as operators triggered by observations
+instead of actions.
+
+\begin{definition}[Update rule]
+An \emph{update rule} is a tuple
 \[
-\rho = (\Pi_{kb}, \Pi_{obs}, \Pi_{new}) \in 2^{2F} \times 2^{2F} \times 2^{2F}
+\rho = (\Pi_{kb}, \Pi_{obs}, \Pi_{new}) \in 2^{2F} \times 2^{2F} \times 2^{2F},
 \]
-reads: if the agent knows $\Pi_{kb}$ and observes $\Pi_{obs}$, it learns $\Pi_{new}$. It is
-applicable to $\Pi$ and $w$ if $\Pi_{kb} \subseteq \Pi$ and $\Pi_{obs} \subseteq w$, and it updates
-$\Pi$ as an operator with $Eff^+ = \Pi_{new}^+$ and $Eff^- = \Pi_{new}^-$: it is an operator
-triggered by an observation instead of an action. The update $\Delta(\Pi, w) = \delta_R(\Pi, w)$
-applies every applicable rule; we assume that no fluent is made true by one of them and false by
-another, so that their order does not matter.
+which reads: if the agent knows $\Pi_{kb}$ and observes $\Pi_{obs}$, it learns $\Pi_{new}$. The rule
+is applicable to a knowledge base $\Pi$ and an observation $w$ if $\Pi_{kb} \subseteq \Pi$ and
+$\Pi_{obs} \subseteq w$, and its application updates $\Pi$ as an operator with
+$Eff^+ = \Pi_{new}^+$ and $Eff^- = \Pi_{new}^-$. Given a set of rules $R$, let $R(\Pi, w)$ be the
+rules of $R$ applicable to $\Pi$ and $w$. The set $R$ is \emph{independent} if, for every $\Pi$ and
+$w$, no fluent is added as true by a rule of $R(\Pi, w)$ and as false by another,
+\[
+\Big( \bigcup_{\rho \in R(\Pi, w)} \Pi_{new}^+ \Big) \cap
+\Big( \bigcup_{\rho \in R(\Pi, w)} \Pi_{new}^- \Big) = \emptyset ,
+\]
+and, for an independent set, $\delta_R(\Pi, w)$ denotes the result of applying all the rules of
+$R(\Pi, w)$ to $\Pi$, which does not depend on the order in which they are applied.
+\end{definition}
 
-The rules must also keep the knowledge base true: for every $\sigma$, $x$, $a$ and $\Pi$, with
-$x' = T(x, a)$ and $\sigma' = T_\sigma(\sigma, x, a)$,
+Independence lets complex updates be written as combinations of simple rules, each of which
+states one inference.
+
+\paragraph{Assumption 2 (Consistent update rules).} It is possible to specify a priori an
+independent set of update rules $R$, known to the agent, that updates the knowledge base
+consistently: $\Delta = \delta_R$, and for every $\sigma$, $x$, $a$ and $\Pi$, with $x' = T(x, a)$
+and $\sigma' = T_\sigma(\sigma, x, a)$,
 \[
 \Pi \sqsubseteq \sigma \;\Rightarrow\; \delta_R\big(\Pi, \Omega(x', \sigma')\big) \sqsubseteq \sigma'.
 \]
-Since the update reads only observations, this requires in particular that the agent observe the
-effects of its own events. Since
-$\Pi_1 = w_1 \sqsubseteq \sigma_1$, by induction $\Pi_t \sqsubseteq \sigma_t$ at every step:
-what the agent knows is always true, and by the result recalled in the background, a plan found
-over its knowledge base is valid in the world.
+
+The assumption has three parts: the rules are given in advance, not learned; they are
+independent; and they never make the knowledge base false. Since the update reads only
+observations, the third part requires in particular that the agent observe the effects of its own
+operators: a fluent that an operator changes and that is never observed cannot be kept true.
+Since the knowledge base starts as a true observation, $\Pi_1 = w_1 \sqsubseteq \sigma_1$, by
+induction $\Pi_t \sqsubseteq \sigma_t$ at every step: what the agent knows is always true, and by
+the result recalled in the background, a plan found over its knowledge base is valid in the
+world.
 
 \subsection{Running Example}
 
@@ -264,14 +292,15 @@ depend on $\sigma$, but picking up at a source adds wood to what the robot carri
 source provides wood. The observation function returns what the robot carries and what the
 sources within its view provide.
 
-The contact points are the resource sources, where the robot picks up raw materials, and the
-workbench, where it assembles objects. Picking up at a source triggers the operator that picks up
-wood if the source provides wood, the one that picks up iron if it provides iron, and so on; since
-a source provides a single kind of material, only one of them is applicable. The robot knows where
+The contact points are located at the resource sources, where the robot picks up raw materials,
+and at the workbench, where it assembles objects. Picking up at a source is a transition shared by
+several contact points: it triggers the operator that picks up wood if the source provides wood,
+the one that picks up iron if it provides iron, and so on; since a source provides a single kind
+of material, only one of them is applicable. The robot knows where
 the sources are, but not what each one provides, and therefore not which operator picking up will
 trigger. No operator changes what a source provides, so once the robot learns it, it remains true.
 
-The knowledge update uses two rule schemas, with one rule per fluent or per source. The first
+The knowledge update is specified by two rule schemas, with one rule per fluent or per source. The first
 copies what the robot sees into the knowledge base: the robot remembers what a source provides
 after it leaves its view, and it revises what it carries, so that after assembling a plank from
 wood it knows that it no longer carries the wood. The second infers what is not seen: a source
@@ -282,17 +311,17 @@ they keep the knowledge base true, since the robot always observes what it carri
 \section{Proposed Solution}
 
 We now propose the Hierarchical Knowledge and Navigation Planner (HKNP). To build a solution, we
-suppose that the agent is given a priori the operators $O$, the set of events $E$, and therefore
-the contact points, and the update rules $R$; it is not given $\sigma$. It receives a goal
+suppose that the agent is given a priori the operators $O$, the set of contact points $C$, and the
+update rules $R$; it is not given $\sigma$. It receives a goal
 $G \subseteq F$, such as holding a stone pickaxe, and achieves it when it knows that the goal
 holds, $G \subseteq \Pi^+$; by Assumption~2, the goal then holds in the environment. We assume,
 as in the running example, that the fluents of goals are observed when they hold, so that
 achieving the goal makes it known.
 
-The events are what links the two levels: they are the only transitions of the navigational
-factor that change the symbolic one. HKNP uses them to plan transparently across the levels. At the
-level of knowledge, it plans which events to trigger, as a sequence of operators over its knowledge
-base; at the level of navigation, it plans how to reach the contact point of each event. To build
+The contact points are what links the two levels: they are the only transitions of the
+navigational factor that change the symbolic one. HKNP uses them to plan transparently across the
+levels. At the level of knowledge, it plans which contact points to use, as a sequence of operators
+over its knowledge base; at the level of navigation, it plans how to reach each of them. To build
 the routes, the agent keeps a buffer $H \subseteq X \times A \times X$ of the navigational
 transitions it has experienced. In our experiments the map is given to the agent, so $H$ contains
 every transition of $T$ from the start.
@@ -301,12 +330,12 @@ every transition of $T$ from the start.
 
 The main loop of HKNP (Algorithm~\ref{alg:hknp}) is simple: the agent tries to plan with what it
 knows; if it finds a plan, it executes it, and otherwise it explores. The plan, computed by the
-knowledge level, is a sequence of primitive actions that triggers the planned events at
+knowledge level, is a sequence of primitive actions that triggers the planned operators at
 their contact points. While a plan is in progress, the agent executes its next action.
 When no plan exists, what the agent knows is not enough to reach the goal, and it executes the
-exploratory procedure: it takes, among the actions that trigger no event, the one it has
+exploratory procedure: it takes, among the actions that triggers no operator, the one it has
 executed the fewest times from its current navigational state, breaking ties at random. Since
-exploration triggers no event, it can reveal only facts that are observable without acting on the
+exploration triggers no operator, it can reveal only facts that are observable without acting on the
 world.
 
 After every action, the agent receives the observation, stores the transition in $H$ and updates
@@ -320,7 +349,7 @@ reused for the next.
 \caption{HKNP: main loop}
 \label{alg:hknp}
 \begin{algorithmic}[1]
-\REQUIRE goal $G$, events $E$, rules $R$, knowledge base $\Pi$, buffer $H$
+\REQUIRE goal $G$, contact points $C$, rules $R$, knowledge base $\Pi$, buffer $H$
 \STATE $\mathit{plan} \leftarrow \langle\rangle$; $\mathit{changed} \leftarrow \TRUE$
 \WHILE{$G \not\subseteq \Pi^+$}
   \STATE $x \leftarrow$ current navigational state
@@ -330,7 +359,7 @@ reused for the next.
   \IF{a plan is in progress}
     \STATE $a \leftarrow$ next action of $\mathit{plan}$
   \ELSE
-    \STATE $a \leftarrow$ least tried action at $x$ that triggers no event
+    \STATE $a \leftarrow$ least tried action at $x$ that triggers no operator
   \ENDIF
   \STATE execute $a$; perceive $x'$ and the observation $w$
   \STATE $H \leftarrow H \cup \{(x, a, x')\}$; $\Pi' \leftarrow \delta_R(\Pi, w)$
@@ -345,7 +374,7 @@ reused for the next.
 The knowledge level (Algorithm~\ref{alg:know}) searches for a plan over nodes $(x, \Pi)$, made of a
 navigational state and a knowledge base. It starts from the current state and knowledge base,
 and a node is a goal if the goal is known to hold. A node is expanded by the
-events: every event $(m, \alpha, m', o) \in E$ whose operator is applicable in $\Pi$, and for
+contact points: every contact point $(m, \alpha, m', o) \in C$ whose operator is applicable in $\Pi$, and for
 which the navigational level finds a route to $m$, yields the successor
 \[
 (m', \delta(\Pi, o)) \quad \text{at cost} \quad d_E(x, m) + 1,
@@ -353,12 +382,12 @@ which the navigational level finds a route to $m$, yields the successor
 where $d_E(x, m)$ is the length of the route; the plan is the route followed by $\alpha$. The
 search is uniform-cost, without heuristic, and returns the cheapest plan with what is known.
 
-This is where HKNP departs from contingent planning. An event whose operator depends on an unknown
+This is where HKNP departs from contingent planning. A contact point whose operator depends on an unknown
 fluent yields no successor: the agent does not plan to collect wood from a source unless it knows
 that the source provides wood. The search therefore never branches on the values of hidden facts,
 and since the result of every operator is computed on the knowledge base, a plan found by the
 knowledge level achieves $G$ in the environment: by Assumption~2, $\Pi \sqsubseteq \sigma$, so
-every operator applicable in $\Pi$ is applicable in $\sigma$, and by Assumption~1 events trigger
+every operator applicable in $\Pi$ is applicable in $\sigma$, and by Assumption~1 contact points trigger
 their operators and routes do not change $\sigma$.
 
 \begin{algorithm}[t]
@@ -371,7 +400,7 @@ their operators and routes do not change $\sigma$.
   \IF{$G \subseteq \Pi'^{+}$}
     \RETURN the routes and actions on the path to $(y, \Pi')$
   \ENDIF
-  \FORALL{$(m, \alpha, m', o) \in E$ with $o$ applicable in $\Pi'$}
+  \FORALL{$(m, \alpha, m', o) \in C$ with $o$ applicable in $\Pi'$}
     \STATE $\mathit{route} \leftarrow \textsc{Route}(y, m)$
     \IF{$\mathit{route} \neq \textsc{Fail}$ \AND $g(y, \Pi') + |\mathit{route}| + 1 < g(m', \delta(\Pi', o))$}
       \STATE $g(m', \delta(\Pi', o)) \leftarrow g(y, \Pi') + |\mathit{route}| + 1$
@@ -386,9 +415,9 @@ their operators and routes do not change $\sigma$.
 \subsection{Navigational Level}
 
 The navigational level (Algorithm~\ref{alg:route}) implements the steps of the knowledge level:
-given $x$ and a contact point $m$, it returns a shortest sequence of actions from $x$ to $m$. It is a
+given $x$ and the location $m \in X_C$ of a contact point, it returns a shortest sequence of actions from $x$ to $m$. It is a
 breadth-first search over the transitions stored in $H$, restricted to those that trigger
-no event, so that following the route does not change $\sigma$ (Assumption~1). Since $T$ does not
+no operator, so that following the route does not change $\sigma$ (Assumption~1). Since $T$ does not
 depend on $\sigma$, the route needs no knowledge of $\sigma$ and is valid whatever the agent does
 not know. The search stops as soon as it reaches $m$; in our implementation, the search
 tree from each $x$ is kept and resumed by later calls, so that routes to several contact points
@@ -404,7 +433,7 @@ share their expansions.
   \IF{$y = m$}
     \RETURN the actions on the path from $x$ to $m$
   \ENDIF
-  \FORALL{$(y, a, y') \in H$ such that $(y, a)$ triggers no event}
+  \FORALL{$(y, a, y') \in H$ such that $(y, a)$ triggers no operator}
     \IF{$y'$ has no parent}
       \STATE $\mathit{parent}(y') \leftarrow (y, a)$; $\textsc{Push}(Q, y')$
     \ENDIF
@@ -418,20 +447,20 @@ share their expansions.
 
 Planning in two levels loses nothing with respect to a search over primitive actions. We compare
 it with a \emph{single-level} search over the same nodes $(x, \Pi)$: an action $a$ that triggers no
-event leads from $(x, \Pi)$ to $(T(x, a), \Pi)$, and an action that triggers an event
-$(x, a, T(x, a), o) \in E$ is allowed only if $o$ is applicable in $\Pi$, and leads to
+operator leads from $(x, \Pi)$ to $(T(x, a), \Pi)$, and an action that triggers an operator $o$,
+$(x, a, T(x, a), o) \in C$, is allowed only if $o$ is applicable in $\Pi$, and leads to
 $(T(x, a), \delta(\Pi, o))$. Like the knowledge level, it plans only with what is known. Let
 $d(x, m)$ be the length of a shortest path from $x$ to $m$ with any actions.
 
 \begin{proposition}[Separation]\label{prop:sep}
 Under Assumption~1, if $H$ contains every transition of $T$ and $d_E = d$, i.e.\ shortest paths
-never need to trigger an event, then for any knowledge base $\Pi$ a cost-optimal plan of the
+never need to trigger an operator, then for any knowledge base $\Pi$ a cost-optimal plan of the
 knowledge level is a cost-optimal plan of the single-level search.
 \end{proposition}
 
 \begin{proof}
-A plan of the single-level search splits into segments in which no applicable event is
-triggered, each followed by one that is. A segment leaves $\Pi$ unchanged, so only its endpoint
+A plan of the single-level search splits into segments in which no operator is triggered,
+each followed by one in which an operator is triggered. A segment leaves $\Pi$ unchanged, so only its endpoint
 matters: since $d_E = d$, it can be replaced by a route of the navigational level to the same
 contact point, without increasing the cost. The result is a knowledge-level plan of no greater
 cost. Conversely, every knowledge-level plan is a plan of the single-level search.
@@ -439,8 +468,8 @@ cost. Conversely, every knowledge-level plan is a plan of the single-level searc
 
 The separation also reduces the search effort. Let $\mathcal{B} \subseteq 2^{2F}$ be the set of
 knowledge bases reached by the search. The single-level search works on up to
-$|\mathcal{B}|\,|X|$ nodes, while the two levels need about $|\mathcal{B}|\,|C|$ nodes, plus
-routes from each contact point, about $|C|\,|X|$. The separation pays off when there are few
+$|\mathcal{B}|\,|X|$ nodes, while the two levels need about $|\mathcal{B}|\,|X_C|$ nodes, plus
+routes from each contact point, about $|X_C|\,|X|$. The separation pays off when there are few
 contact points, compared both with $|X|$ and with the number of knowledge bases reached.
 
 
@@ -469,9 +498,9 @@ either a plank or a rope. A goal is to hold one unit of a goal item.
 In terms of the framework, the navigational factor is the cell of the agent, and the symbolic
 factor contains the content of every source and the inventory. The contact points are the cells of
 the resource sources, where the agent picks up resources, and of the workbench, where it crafts
-items, so $|C| = N + 1$; the
-agent knows where they are. Moves never trigger events, and collecting and crafting do not move
-the agent, so shortest paths never need to trigger an event and Proposition~\ref{prop:sep}
+items, so $|X_C| = N + 1$; the
+agent knows where they are. Moves never trigger operators, and collecting and crafting do not move
+the agent, so shortest paths never need to trigger an operator and Proposition~\ref{prop:sep}
 applies. The
 observation function returns the content of every source within Chebyshev distance 2 of the agent,
 and the inventory. The update rules copy the observation into the knowledge base and state that a
@@ -521,7 +550,7 @@ Flat expands every cell for every inventory, while HKNP expands only the contact
 sources grows on the $31 \times 31$ grid, the advantage shrinks: $5.1\times$ with 4 sources,
 $2.0\times$ with 16 and $1.4\times$ with 32. The two methods are even at about 64 sources, when
 contact points occupy about 7\% of the cells, and Flat is faster with 100 sources ($0.7\times$). As the
-effort analysis predicts, the routes from each contact point cost about $|C|\,|X|$, which
+effort analysis predicts, the routes from each contact point cost about $|X_C|\,|X|$, which
 outweighs the savings once contact points are no longer few.
 
 \subsection{Experiment B: Growing the Hidden Part}
@@ -630,11 +659,11 @@ one goal serve the next ones.
 so it can miss a better plan that depends on an unknown fact, and it explores without a model of
 where the missing information is likely to be, which makes its first goals expensive. Its
 exploration is a simple count-based procedure: we give no guarantee that it finds the facts a
-goal needs, and since it never triggers events, it cannot reveal facts that are observable only by
+goal needs, and since it never triggers operators, it cannot reveal facts that are observable only by
 acting. The assumptions
 are strong: the contact points are known, the hidden facts are static, the dynamics are
 deterministic, and the update rules are given and consistent with the environment, which requires the agent to
-observe the effects of its own events. We also do not compare with the K-replanner or other
+observe the effects of its own operators. We also do not compare with the K-replanner or other
 contingent planners, only with a blind contingent search over the same model. Finally, we
 evaluate a single domain, a grid in which the navigational level is a breadth-first search.
 

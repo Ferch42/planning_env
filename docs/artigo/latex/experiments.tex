@@ -28,9 +28,9 @@ either a plank or a rope. A goal is to hold one unit of a goal item.
 In terms of the framework, the navigational factor is the cell of the agent, and the symbolic
 factor contains the content of every source and the inventory. The contact points are the cells of
 the resource sources, where the agent picks up resources, and of the workbench, where it crafts
-items, so $|C| = N + 1$; the
-agent knows where they are. Moves never trigger events, and collecting and crafting do not move
-the agent, so shortest paths never need to trigger an event and Proposition~\ref{prop:sep}
+items, so $|X_C| = N + 1$; the
+agent knows where they are. Moves never trigger operators, and collecting and crafting do not move
+the agent, so shortest paths never need to trigger an operator and Proposition~\ref{prop:sep}
 applies. The
 observation function returns the content of every source within Chebyshev distance 2 of the agent,
 and the inventory. The update rules copy the observation into the knowledge base and state that a
@@ -80,7 +80,7 @@ Flat expands every cell for every inventory, while HKNP expands only the contact
 sources grows on the $31 \times 31$ grid, the advantage shrinks: $5.1\times$ with 4 sources,
 $2.0\times$ with 16 and $1.4\times$ with 32. The two methods are even at about 64 sources, when
 contact points occupy about 7\% of the cells, and Flat is faster with 100 sources ($0.7\times$). As the
-effort analysis predicts, the routes from each contact point cost about $|C|\,|X|$, which
+effort analysis predicts, the routes from each contact point cost about $|X_C|\,|X|$, which
 outweighs the savings once contact points are no longer few.
 
 \subsection{Experiment B: Growing the Hidden Part}

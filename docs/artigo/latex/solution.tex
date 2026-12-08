@@ -7,17 +7,17 @@
 \section{Proposed Solution}
 
 We now propose the Hierarchical Knowledge and Navigation Planner (HKNP). To build a solution, we
-suppose that the agent is given a priori the operators $O$, the set of events $E$, and therefore
-the contact points, and the update rules $R$; it is not given $\sigma$. It receives a goal
+suppose that the agent is given a priori the operators $O$, the set of contact points $C$, and the
+update rules $R$; it is not given $\sigma$. It receives a goal
 $G \subseteq F$, such as holding a stone pickaxe, and achieves it when it knows that the goal
 holds, $G \subseteq \Pi^+$; by Assumption~2, the goal then holds in the environment. We assume,
 as in the running example, that the fluents of goals are observed when they hold, so that
 achieving the goal makes it known.
 
-The events are what links the two levels: they are the only transitions of the navigational
-factor that change the symbolic one. HKNP uses them to plan transparently across the levels. At the
-level of knowledge, it plans which events to trigger, as a sequence of operators over its knowledge
-base; at the level of navigation, it plans how to reach the contact point of each event. To build
+The contact points are what links the two levels: they are the only transitions of the
+navigational factor that change the symbolic one. HKNP uses them to plan transparently across the
+levels. At the level of knowledge, it plans which contact points to use, as a sequence of operators
+over its knowledge base; at the level of navigation, it plans how to reach each of them. To build
 the routes, the agent keeps a buffer $H \subseteq X \times A \times X$ of the navigational
 transitions it has experienced. In our experiments the map is given to the agent, so $H$ contains
 every transition of $T$ from the start.
@@ -26,12 +26,12 @@ every transition of $T$ from the start.
 
 The main loop of HKNP (Algorithm~\ref{alg:hknp}) is simple: the agent tries to plan with what it
 knows; if it finds a plan, it executes it, and otherwise it explores. The plan, computed by the
-knowledge level, is a sequence of primitive actions that triggers the planned events at
+knowledge level, is a sequence of primitive actions that triggers the planned operators at
 their contact points. While a plan is in progress, the agent executes its next action.
 When no plan exists, what the agent knows is not enough to reach the goal, and it executes the
-exploratory procedure: it takes, among the actions that trigger no event, the one it has
+exploratory procedure: it takes, among the actions that triggers no operator, the one it has
 executed the fewest times from its current navigational state, breaking ties at random. Since
-exploration triggers no event, it can reveal only facts that are observable without acting on the
+exploration triggers no operator, it can reveal only facts that are observable without acting on the
 world.
 
 After every action, the agent receives the observation, stores the transition in $H$ and updates
@@ -45,7 +45,7 @@ reused for the next.
 \caption{HKNP: main loop}
 \label{alg:hknp}
 \begin{algorithmic}[1]
-\REQUIRE goal $G$, events $E$, rules $R$, knowledge base $\Pi$, buffer $H$
+\REQUIRE goal $G$, contact points $C$, rules $R$, knowledge base $\Pi$, buffer $H$
 \STATE $\mathit{plan} \leftarrow \langle\rangle$; $\mathit{changed} \leftarrow \TRUE$
 \WHILE{$G \not\subseteq \Pi^+$}
   \STATE $x \leftarrow$ current navigational state
@@ -55,7 +55,7 @@ reused for the next.
   \IF{a plan is in progress}
     \STATE $a \leftarrow$ next action of $\mathit{plan}$
   \ELSE
-    \STATE $a \leftarrow$ least tried action at $x$ that triggers no event
+    \STATE $a \leftarrow$ least tried action at $x$ that triggers no operator
   \ENDIF
   \STATE execute $a$; perceive $x'$ and the observation $w$
   \STATE $H \leftarrow H \cup \{(x, a, x')\}$; $\Pi' \leftarrow \delta_R(\Pi, w)$
@@ -70,7 +70,7 @@ reused for the next.
 The knowledge level (Algorithm~\ref{alg:know}) searches for a plan over nodes $(x, \Pi)$, made of a
 navigational state and a knowledge base. It starts from the current state and knowledge base,
 and a node is a goal if the goal is known to hold. A node is expanded by the
-events: every event $(m, \alpha, m', o) \in E$ whose operator is applicable in $\Pi$, and for
+contact points: every contact point $(m, \alpha, m', o) \in C$ whose operator is applicable in $\Pi$, and for
 which the navigational level finds a route to $m$, yields the successor
 \[
 (m', \delta(\Pi, o)) \quad \text{at cost} \quad d_E(x, m) + 1,
@@ -78,12 +78,12 @@ which the navigational level finds a route to $m$, yields the successor
 where $d_E(x, m)$ is the length of the route; the plan is the route followed by $\alpha$. The
 search is uniform-cost, without heuristic, and returns the cheapest plan with what is known.
 
-This is where HKNP departs from contingent planning. An event whose operator depends on an unknown
+This is where HKNP departs from contingent planning. A contact point whose operator depends on an unknown
 fluent yields no successor: the agent does not plan to collect wood from a source unless it knows
 that the source provides wood. The search therefore never branches on the values of hidden facts,
 and since the result of every operator is computed on the knowledge base, a plan found by the
 knowledge level achieves $G$ in the environment: by Assumption~2, $\Pi \sqsubseteq \sigma$, so
-every operator applicable in $\Pi$ is applicable in $\sigma$, and by Assumption~1 events trigger
+every operator applicable in $\Pi$ is applicable in $\sigma$, and by Assumption~1 contact points trigger
 their operators and routes do not change $\sigma$.
 
 \begin{algorithm}[t]
@@ -96,7 +96,7 @@ their operators and routes do not change $\sigma$.
   \IF{$G \subseteq \Pi'^{+}$}
     \RETURN the routes and actions on the path to $(y, \Pi')$
   \ENDIF
-  \FORALL{$(m, \alpha, m', o) \in E$ with $o$ applicable in $\Pi'$}
+  \FORALL{$(m, \alpha, m', o) \in C$ with $o$ applicable in $\Pi'$}
     \STATE $\mathit{route} \leftarrow \textsc{Route}(y, m)$
     \IF{$\mathit{route} \neq \textsc{Fail}$ \AND $g(y, \Pi') + |\mathit{route}| + 1 < g(m', \delta(\Pi', o))$}
       \STATE $g(m', \delta(\Pi', o)) \leftarrow g(y, \Pi') + |\mathit{route}| + 1$
@@ -111,9 +111,9 @@ their operators and routes do not change $\sigma$.
 \subsection{Navigational Level}
 
 The navigational level (Algorithm~\ref{alg:route}) implements the steps of the knowledge level:
-given $x$ and a contact point $m$, it returns a shortest sequence of actions from $x$ to $m$. It is a
+given $x$ and the location $m \in X_C$ of a contact point, it returns a shortest sequence of actions from $x$ to $m$. It is a
 breadth-first search over the transitions stored in $H$, restricted to those that trigger
-no event, so that following the route does not change $\sigma$ (Assumption~1). Since $T$ does not
+no operator, so that following the route does not change $\sigma$ (Assumption~1). Since $T$ does not
 depend on $\sigma$, the route needs no knowledge of $\sigma$ and is valid whatever the agent does
 not know. The search stops as soon as it reaches $m$; in our implementation, the search
 tree from each $x$ is kept and resumed by later calls, so that routes to several contact points
@@ -129,7 +129,7 @@ share their expansions.
   \IF{$y = m$}
     \RETURN the actions on the path from $x$ to $m$
   \ENDIF
-  \FORALL{$(y, a, y') \in H$ such that $(y, a)$ triggers no event}
+  \FORALL{$(y, a, y') \in H$ such that $(y, a)$ triggers no operator}
     \IF{$y'$ has no parent}
       \STATE $\mathit{parent}(y') \leftarrow (y, a)$; $\textsc{Push}(Q, y')$
     \ENDIF
@@ -143,20 +143,20 @@ share their expansions.
 
 Planning in two levels loses nothing with respect to a search over primitive actions. We compare
 it with a \emph{single-level} search over the same nodes $(x, \Pi)$: an action $a$ that triggers no
-event leads from $(x, \Pi)$ to $(T(x, a), \Pi)$, and an action that triggers an event
-$(x, a, T(x, a), o) \in E$ is allowed only if $o$ is applicable in $\Pi$, and leads to
+operator leads from $(x, \Pi)$ to $(T(x, a), \Pi)$, and an action that triggers an operator $o$,
+$(x, a, T(x, a), o) \in C$, is allowed only if $o$ is applicable in $\Pi$, and leads to
 $(T(x, a), \delta(\Pi, o))$. Like the knowledge level, it plans only with what is known. Let
 $d(x, m)$ be the length of a shortest path from $x$ to $m$ with any actions.
 
 \begin{proposition}[Separation]\label{prop:sep}
 Under Assumption~1, if $H$ contains every transition of $T$ and $d_E = d$, i.e.\ shortest paths
-never need to trigger an event, then for any knowledge base $\Pi$ a cost-optimal plan of the
+never need to trigger an operator, then for any knowledge base $\Pi$ a cost-optimal plan of the
 knowledge level is a cost-optimal plan of the single-level search.
 \end{proposition}
 
 \begin{proof}
-A plan of the single-level search splits into segments in which no applicable event is
-triggered, each followed by one that is. A segment leaves $\Pi$ unchanged, so only its endpoint
+A plan of the single-level search splits into segments in which no operator is triggered,
+each followed by one in which an operator is triggered. A segment leaves $\Pi$ unchanged, so only its endpoint
 matters: since $d_E = d$, it can be replaced by a route of the navigational level to the same
 contact point, without increasing the cost. The result is a knowledge-level plan of no greater
 cost. Conversely, every knowledge-level plan is a plan of the single-level search.
@@ -164,6 +164,6 @@ cost. Conversely, every knowledge-level plan is a plan of the single-level searc
 
 The separation also reduces the search effort. Let $\mathcal{B} \subseteq 2^{2F}$ be the set of
 knowledge bases reached by the search. The single-level search works on up to
-$|\mathcal{B}|\,|X|$ nodes, while the two levels need about $|\mathcal{B}|\,|C|$ nodes, plus
-routes from each contact point, about $|C|\,|X|$. The separation pays off when there are few
+$|\mathcal{B}|\,|X|$ nodes, while the two levels need about $|\mathcal{B}|\,|X_C|$ nodes, plus
+routes from each contact point, about $|X_C|\,|X|$. The separation pays off when there are few
 contact points, compared both with $|X|$ and with the number of knowledge bases reached.

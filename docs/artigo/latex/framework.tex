@@ -91,54 +91,82 @@ environment, not the agent's policy.}
 
 The framework above is general: $T_\sigma$ may change $\sigma$ at any step, so the agent cannot
 predict which of its actions affect the world, and $\Delta$ may be any function, so nothing
-guarantees that what the agent knows is true. Our solution relies on two assumptions; we show at the end of
-the section that both hold in the running example.
+guarantees that what the agent knows is true. Our solution relies on two assumptions, one on each
+of these points. We first define the notions they use; at the end of the section we show that
+both hold in the running example.
 
-\paragraph{Assumption 1 (Contact points).} In many environments, the agent changes the objects of
-the world only when it acts on them, and it can only do so where they are; everywhere else it
-only moves, which changes its navigational state but not $\sigma$. We call the navigational states where the agent can act on the symbolic factor
-\emph{contact points}: they are the only places where the two factors meet.
+\paragraph{Contact points.} In many environments, the agent changes the objects of the world only
+when it acts on them, and it can only do so where they are; everywhere else it only moves, which
+changes its navigational state but not the objects. We capture this with contact points, the
+places where the two factors meet.
 
-Formally, an \emph{event} $(m, \alpha, m', o)$, with $m, m' \in X$, $\alpha \in A$ and $o \in O$,
-states that executing $\alpha$ at the contact point $m$, which leads to $m'$, triggers the
-operator $o$. Let $E$ be the set of events, and $C \subseteq X$ the set of contact points, the
-states $m$ at which some event starts. We assume that $\sigma$ changes only through events:
-if $(x_t, a_t, x_{t+1}, o) \in E$ and $o$ is applicable in $\sigma_t$, then
+\begin{definition}[Contact point]
+A \emph{contact point} is a tuple $(m, \alpha, m', o)$, with $m, m' \in X$, $\alpha \in A$ and
+$o \in O$, stating that executing $\alpha$ at $m$, which leads to $m' = T(m, \alpha)$, triggers the
+operator $o$. We denote by $C$ a set of contact points, and by
+$X_C = \{ m \mid (m, \alpha, m', o) \in C \}$ the navigational states where they are located. An
+action $a$ \emph{triggers} $o$ at $x$ if $(x, a, T(x, a), o) \in C$.
+\end{definition}
+
+\paragraph{Assumption 1 (Contact points).} There is a set of contact points $C$, known to the
+agent, such that the symbolic factor changes only through them: if $(x_t, a_t, x_{t+1}, o) \in C$
+and $o$ is applicable in $\sigma_t$, then
 \[
 \sigma_{t+1} = \delta(\sigma_t, o),
 \]
-and otherwise $\sigma_{t+1} = \sigma_t$. Several events may share a transition, when the same action
-can trigger different operators depending on $\sigma$; we require that at most one of them is
-applicable in any state. The agent knows $E$, but not $\sigma$: it knows where it can act, but not what acting will
-achieve.
+and otherwise $\sigma_{t+1} = \sigma_t$. Several contact points may share a transition, when the
+same action can trigger different operators depending on $\sigma$; we require that at most one of
+their operators is applicable in any state, so that the effect of every transition is determined
+by $\sigma$.
 
-The assumption has two consequences that our solution exploits. Between contact points $\sigma$
-does not change, so, since $T$ does not depend on $\sigma$, the agent can plan how to move between
-contact points without knowing $\sigma$. And fluents that no operator affects never change, so once
-known they remain known.
+The agent knows $C$, but not $\sigma$: it knows where it can act, but not what acting will
+achieve. The assumption has two consequences that our solution exploits. Between contact points
+$\sigma$ does not change, so, since $T$ does not depend on $\sigma$, the agent can plan how to
+move between contact points without knowing $\sigma$. And fluents that no operator affects never
+change, so once known they remain known.
 
-\paragraph{Assumption 2 (Update rules).} The knowledge update function is given by a set of
-\emph{update rules} $R$, known to the agent. A rule
+\paragraph{Update rules.} The knowledge update function must combine what the agent knows with
+what it observes. We specify it with rules that work as operators triggered by observations
+instead of actions.
+
+\begin{definition}[Update rule]
+An \emph{update rule} is a tuple
 \[
-\rho = (\Pi_{kb}, \Pi_{obs}, \Pi_{new}) \in 2^{2F} \times 2^{2F} \times 2^{2F}
+\rho = (\Pi_{kb}, \Pi_{obs}, \Pi_{new}) \in 2^{2F} \times 2^{2F} \times 2^{2F},
 \]
-reads: if the agent knows $\Pi_{kb}$ and observes $\Pi_{obs}$, it learns $\Pi_{new}$. It is
-applicable to $\Pi$ and $w$ if $\Pi_{kb} \subseteq \Pi$ and $\Pi_{obs} \subseteq w$, and it updates
-$\Pi$ as an operator with $Eff^+ = \Pi_{new}^+$ and $Eff^- = \Pi_{new}^-$: it is an operator
-triggered by an observation instead of an action. The update $\Delta(\Pi, w) = \delta_R(\Pi, w)$
-applies every applicable rule; we assume that no fluent is made true by one of them and false by
-another, so that their order does not matter.
+which reads: if the agent knows $\Pi_{kb}$ and observes $\Pi_{obs}$, it learns $\Pi_{new}$. The rule
+is applicable to a knowledge base $\Pi$ and an observation $w$ if $\Pi_{kb} \subseteq \Pi$ and
+$\Pi_{obs} \subseteq w$, and its application updates $\Pi$ as an operator with
+$Eff^+ = \Pi_{new}^+$ and $Eff^- = \Pi_{new}^-$. Given a set of rules $R$, let $R(\Pi, w)$ be the
+rules of $R$ applicable to $\Pi$ and $w$. The set $R$ is \emph{independent} if, for every $\Pi$ and
+$w$, no fluent is added as true by a rule of $R(\Pi, w)$ and as false by another,
+\[
+\Big( \bigcup_{\rho \in R(\Pi, w)} \Pi_{new}^+ \Big) \cap
+\Big( \bigcup_{\rho \in R(\Pi, w)} \Pi_{new}^- \Big) = \emptyset ,
+\]
+and, for an independent set, $\delta_R(\Pi, w)$ denotes the result of applying all the rules of
+$R(\Pi, w)$ to $\Pi$, which does not depend on the order in which they are applied.
+\end{definition}
 
-The rules must also keep the knowledge base true: for every $\sigma$, $x$, $a$ and $\Pi$, with
-$x' = T(x, a)$ and $\sigma' = T_\sigma(\sigma, x, a)$,
+Independence lets complex updates be written as combinations of simple rules, each of which
+states one inference.
+
+\paragraph{Assumption 2 (Consistent update rules).} It is possible to specify a priori an
+independent set of update rules $R$, known to the agent, that updates the knowledge base
+consistently: $\Delta = \delta_R$, and for every $\sigma$, $x$, $a$ and $\Pi$, with $x' = T(x, a)$
+and $\sigma' = T_\sigma(\sigma, x, a)$,
 \[
 \Pi \sqsubseteq \sigma \;\Rightarrow\; \delta_R\big(\Pi, \Omega(x', \sigma')\big) \sqsubseteq \sigma'.
 \]
-Since the update reads only observations, this requires in particular that the agent observe the
-effects of its own events. Since
-$\Pi_1 = w_1 \sqsubseteq \sigma_1$, by induction $\Pi_t \sqsubseteq \sigma_t$ at every step:
-what the agent knows is always true, and by the result recalled in the background, a plan found
-over its knowledge base is valid in the world.
+
+The assumption has three parts: the rules are given in advance, not learned; they are
+independent; and they never make the knowledge base false. Since the update reads only
+observations, the third part requires in particular that the agent observe the effects of its own
+operators: a fluent that an operator changes and that is never observed cannot be kept true.
+Since the knowledge base starts as a true observation, $\Pi_1 = w_1 \sqsubseteq \sigma_1$, by
+induction $\Pi_t \sqsubseteq \sigma_t$ at every step: what the agent knows is always true, and by
+the result recalled in the background, a plan found over its knowledge base is valid in the
+world.
 
 \subsection{Running Example}
 
@@ -149,14 +177,15 @@ depend on $\sigma$, but picking up at a source adds wood to what the robot carri
 source provides wood. The observation function returns what the robot carries and what the
 sources within its view provide.
 
-The contact points are the resource sources, where the robot picks up raw materials, and the
-workbench, where it assembles objects. Picking up at a source triggers the operator that picks up
-wood if the source provides wood, the one that picks up iron if it provides iron, and so on; since
-a source provides a single kind of material, only one of them is applicable. The robot knows where
+The contact points are located at the resource sources, where the robot picks up raw materials,
+and at the workbench, where it assembles objects. Picking up at a source is a transition shared by
+several contact points: it triggers the operator that picks up wood if the source provides wood,
+the one that picks up iron if it provides iron, and so on; since a source provides a single kind
+of material, only one of them is applicable. The robot knows where
 the sources are, but not what each one provides, and therefore not which operator picking up will
 trigger. No operator changes what a source provides, so once the robot learns it, it remains true.
 
-The knowledge update uses two rule schemas, with one rule per fluent or per source. The first
+The knowledge update is specified by two rule schemas, with one rule per fluent or per source. The first
 copies what the robot sees into the knowledge base: the robot remembers what a source provides
 after it leaves its view, and it revises what it carries, so that after assembling a plank from
 wood it knows that it no longer carries the wood. The second infers what is not seen: a source
