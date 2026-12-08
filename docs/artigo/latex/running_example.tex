@@ -5,12 +5,13 @@
 
 \subsection{Running Example}
 
-Consider a robotic agent with basic sensing and manipulation capabilities: it can move, pick
-up objects and assemble them into new ones. It has a GPS, so it always knows where it is, and
+Consider a robotic agent with basic sensing and manipulation capabilities: it can move, collect
+resources at collection points spread over the world, and craft them into new items at a
+workshop. It has a GPS, so it always knows where it is, and
 its sensors give it a full view of the area around it, but not of the rest of the world.
 
-The world contains many kinds of objects, which can be combined in numerous ways. The agent
-does not know a priori which objects are available, or where, and therefore which combinations
+The world contains many kinds of resources, which can be combined in numerous ways. The agent
+does not know a priori which resources are available, or where, and therefore which combinations
 it will be able to use. Open-ended environments such as Minecraft are a familiar instance of
 this setting \citep{johnson2016malmo}.
 
@@ -18,5 +19,5 @@ Even though the environment can be assumed to be deterministic, as in classical 
 agent observes only a subset of its facts at any time. It therefore has to build, and keep
 refining, a knowledge base about the world. At the same time, its navigation dynamics are fully
 observable and largely independent of the hidden facts. The robot crosses a room in the same way
-whether a shelf in it holds wood or iron: what is stored at a place changes what the robot can
-build, not how it can get there.
+whether a collection point in it holds wood or iron: what a point holds changes what the robot
+can craft, not how it can get there.
