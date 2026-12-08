@@ -1,0 +1,41 @@
+% ============================================================================
+% Section 6: Related Works. New bib keys in references.bib (to be verified).
+% ============================================================================
+
+\section{Related Works}
+
+\paragraph{Contingent planning and replanning.} Contingent planners compute policies that branch
+on observations, either offline, as CLG \citep{albore2009} and PO-PRP \citep{muise2014}, or online
+by replanning over sampled or approximate beliefs, as SDR \citep{brafman2012} and the K-replanner
+\citep{bonet2011}. Knowledge-level planners such as PKS \citep{petrick2002} represent what the
+agent knows with sets of known facts, close to our partial states. HKNP shares the K-literal
+representation and the idea of planning with what is known, as the K-replanner does, but it does
+not reason about the possible values of unknown fluents: when no plan exists with what is known,
+it explores. In exchange, its search space does not grow with the number of hidden facts
+(Experiment B). Our framework also differs in that the hidden part of the state is reached
+through a navigation space, and the observations depend on where the agent is.
+
+\paragraph{Partially observable MDPs.} Mixed-observability MDPs \citep{ong2010} factor the state
+into a fully observable and a partially observable part, as our two factors, and hidden-parameter
+MDPs \citep{doshivelez2016} model families of environments that differ in a fixed hidden
+parameter, as our static hidden facts. These models are probabilistic and are solved over
+beliefs, whereas our framework is qualitative: the agent keeps a set of facts known to be true or
+false, updated by rules, and plans deterministically over it.
+
+\paragraph{Hierarchical planning and task and motion planning.} Separating a symbolic level from a
+geometric or navigational one is the basis of task and motion planning
+\citep{kaelbling2013,garrett2020}, and belief-space versions handle uncertainty about the
+symbolic state \citep{kaelbling2013}. Temporal abstraction in reinforcement learning, such as
+options \citep{sutton1999}, plays a similar role. Closest to our setting, \citet{rozek2024} guide
+hierarchical reinforcement learning with AI planning in partially observable environments,
+compiling the uncertainty into the planner. In our framework the two levels meet only at events,
+which are known to the agent, and the navigational level needs no knowledge of the symbolic
+factor, which yields the separation of Proposition~\ref{prop:sep}.
+
+\paragraph{Crafting and open-ended environments.} Minecraft and its derivatives
+\citep{johnson2016malmo,guss2019minerl} and simplified crafting worlds such as Crafter
+\citep{hafner2022crafter} and the Craft environment of \citet{andreas2017} are common benchmarks
+for agents that must gather resources and combine them under partial observability. They are
+mostly addressed with reinforcement learning from pixels or symbols. Forja keeps their structure,
+resources hidden in the world and recipe trees, in a deterministic form in which planners can be
+compared exactly.
