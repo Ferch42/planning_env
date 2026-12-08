@@ -111,7 +111,8 @@ In this section we propose a framework for an agent that acts in an environment 
 partially. It has four parts: the environment, whose state has a navigational and a symbolic
 factor; the observations, which define what the agent perceives of the symbolic factor; the
 knowledge base, in which the agent accumulates what it perceives; and the interaction between
-the agent and the environment. We end with the two assumptions on which our solution is built.
+the agent and the environment. We end with the two assumptions on which our solution is built, and with the running example
+expressed in the framework.
 
 \subsection{Environment}
 
@@ -133,10 +134,6 @@ We assume, as a simplification of the running example, that $T$ does not depend 
 the agent moves does not depend on the objects of the world. $T_\sigma$, on the other hand, depends on
 both factors: what an action does to the objects depends on where the agent is.
 
-\paragraph{Running example.} $x$ is the position of the robot, and $\sigma$ states what each
-collection point holds and what the robot carries. The robot moves in the same way whatever the
-points hold, but collecting adds wood to what it carries only at a point that holds wood.
-
 \subsection{Observations}
 
 The agent perceives the navigational factor completely, but the symbolic factor only
@@ -151,9 +148,6 @@ planning, but it depends on where the agent is: $\sigma$ determines what is true
 what the agent can perceive of it. We require observations to be incomplete but true,
 $w \sqsubseteq \sigma$.
 
-\paragraph{Running example.} The robot sees what it carries and what the collection points within
-its field of view hold; what the other points hold is not observed.
-
 \subsection{Knowledge Base}
 
 Since each observation shows only part of $\sigma$, the agent must accumulate what it observes. We
@@ -166,10 +160,6 @@ the current knowledge base with the new observation:
 \]
 The update is more than adding the observation to what is known: the symbolic factor changes, so
 some knowledge must be revised, and the agent can infer facts that it does not observe.
-
-\paragraph{Running example.} After crafting a plank, the robot no longer carries wood. It remembers
-what a collection point holds after the point leaves its field of view, and it infers what it
-does not see: a point where it sees wood holds no stone, since a point holds a single resource.
 
 \subsection{Interaction}
 
@@ -202,13 +192,12 @@ environment, not the agent's policy.}
 
 The framework above is general: $T_\sigma$ may change $\sigma$ at any step, so the agent cannot
 predict which of its actions affect the world, and $\Delta$ may be any function, so nothing
-guarantees that what the agent knows is true. Our solution relies on two assumptions, both
-satisfied by the running example.
+guarantees that what the agent knows is true. Our solution relies on two assumptions; we show at the end of
+the section that both hold in the running example.
 
-\paragraph{Assumption 1 (Contact points).} In the running example, the robot changes the world
-only when it acts on an object, and it can only do so where the object is: at a collection point, to collect, or at the
-workshop, to craft. Everywhere else it can only move, which changes its position but not
-$\sigma$. We call the navigational states where the agent can act on the symbolic factor
+\paragraph{Assumption 1 (Contact points).} In many environments, the agent changes the objects of
+the world only when it acts on them, and it can only do so where they are; everywhere else it
+only moves, which changes its navigational state but not $\sigma$. We call the navigational states where the agent can act on the symbolic factor
 \emph{contact points}: they are the only places where the two factors meet.
 
 Formally, an \emph{event} $(m, \alpha, m', o)$, with $m, m' \in X$, $\alpha \in A$ and $o \in O$,
@@ -219,19 +208,17 @@ if $(x_t, a_t, x_{t+1}, o) \in E$ and $o$ is applicable in $\sigma_t$, then
 \[
 \sigma_{t+1} = \delta(\sigma_t, o),
 \]
-and otherwise $\sigma_{t+1} = \sigma_t$. Several events may share a transition: collecting at a
-point triggers the operator that collects wood if the point holds wood, and the one that collects
-stone if it holds stone. We require, as in this case, that at most one of them is applicable in
-any state.
+and otherwise $\sigma_{t+1} = \sigma_t$. Several events may share a transition, when the same action
+can trigger different operators depending on $\sigma$; we require that at most one of them is
+applicable in any state.
 
 The agent knows $E$, but not $\sigma$: it knows where it can act, but not what acting will
-achieve. The robot knows where the collection points are, but not what each one holds, and
-therefore not which operator collecting will trigger.
+achieve.
 
 The assumption has two consequences that our solution exploits. Between contact points $\sigma$
 does not change, so, since $T$ does not depend on $\sigma$, the agent can plan how to move between
-contact points without knowing $\sigma$. And fluents that no operator affects, such as what each
-collection point holds, never change, so once known they remain known.
+contact points without knowing $\sigma$. And fluents that no operator affects never change, so once
+known they remain known.
 
 \paragraph{Assumption 2 (Update rules).} The knowledge update function is given by a set of
 \emph{update rules} $R$, known to the agent. A rule
@@ -243,9 +230,7 @@ applicable to $\Pi$ and $w$ if $\Pi_{kb} \subseteq \Pi$ and $\Pi_{obs} \subseteq
 $\Pi$ as an operator with $Eff^+ = \Pi_{new}^+$ and $Eff^- = \Pi_{new}^-$: it is an operator
 triggered by an observation instead of an action. The update $\Delta(\Pi, w) = \delta_R(\Pi, w)$
 applies every applicable rule; we assume that no fluent is made true by one of them and false by
-another, so that their order does not matter. The robot uses two rule schemas, with one rule per fluent or per point: one copies what it sees
-into the knowledge base, and the other states that a point observed to hold one resource holds no
-other.
+another, so that their order does not matter.
 
 The rules must also keep the knowledge base true: for every $\sigma$, $x$, $a$ and $\Pi$, with
 $x' = T(x, a)$ and $\sigma' = T_\sigma(\sigma, x, a)$,
@@ -253,10 +238,34 @@ $x' = T(x, a)$ and $\sigma' = T_\sigma(\sigma, x, a)$,
 \Pi \sqsubseteq \sigma \;\Rightarrow\; \delta_R\big(\Pi, \Omega(x', \sigma')\big) \sqsubseteq \sigma'.
 \]
 Since the update reads only observations, this requires in particular that the agent observe the
-effects of its own events, as the robot observes what it carries. Since
+effects of its own events. Since
 $\Pi_1 = w_1 \sqsubseteq \sigma_1$, by induction $\Pi_t \sqsubseteq \sigma_t$ at every step:
 what the agent knows is always true, and by the result recalled in the background, a plan found
 over its knowledge base is valid in the world.
+
+\subsection{Running Example}
+
+In the running example, the navigational factor $x$ is the position of the robot, given by its
+GPS, and the symbolic factor $\sigma$ states which resource each collection point holds and what
+the robot carries. The robot moves in the same way whatever the points hold, so $T$ does not
+depend on $\sigma$, but collecting adds wood to what it carries only at a point that holds wood.
+The observation function returns what the robot carries and what the points within its field of
+view hold.
+
+The contact points are the collection points, where the robot collects, and the workshop, where
+it crafts. Collecting at a point triggers the operator that collects wood if the point holds wood,
+the one that collects stone if it holds stone, and so on; since a point holds a single resource,
+only one of them is applicable. The robot knows where the collection points are, but not what each
+one holds, and therefore not which operator collecting will trigger. No operator changes what a
+point holds, so once the robot learns it, it remains true for the rest of the interaction.
+
+The knowledge update uses two rule schemas, with one rule per fluent or per point. The first
+copies what the robot sees into the knowledge base: the robot remembers what a point holds after
+the point leaves its field of view, and it revises what it carries, so that after crafting a plank
+it knows that it no longer carries wood. The second infers what is not seen: a point observed to
+hold one resource holds no other. The rules never contradict each other, and they keep the
+knowledge base true, since the robot always observes what it carries.
+
 
 
 \section{Proposed Solution}
