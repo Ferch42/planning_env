@@ -8,13 +8,13 @@
 
 We propose the Hierarchical Knowledge and Navigation Planner (HKNP). The agent is given a goal
 $G \subseteq F$, which it achieves when it knows that the goal holds, $G \subseteq \Pi^+$; by
-Assumption~4, the goal then holds in the environment. HKNP plans only with what the agent knows,
+Assumption~3, the goal then holds in the environment. HKNP plans only with what the agent knows,
 in two levels that meet at the events, and explores when what it knows is not enough to reach
 the goal.
 
 \subsection{Two Planning Levels}
 
-The navigational transition $T$ does not depend on $\sigma$, and by Assumptions~1 and~2 the
+The navigational transition $T$ does not depend on $\sigma$, and by Assumption~1 the
 symbolic factor changes only at events. Planning can therefore be split into two levels that meet
 only at events.
 
@@ -22,7 +22,7 @@ only at events.
 event, the navigational level returns a shortest sequence of actions from $x$ to $m$ under $T$
 that goes through no event transition (Algorithm~\ref{alg:route}). We denote its length by
 $d(x, m)$. Since $T$ does not depend on $\sigma$, the route needs no knowledge of $\sigma$, and by
-Assumption~2 following it does not change $\sigma$. The search is a breadth-first search that
+Assumption~1 following it does not change $\sigma$. The search is a breadth-first search that
 stops as soon as it reaches $m$; its frontier is kept, so that later calls from the same $x$
 resume it instead of starting again.
 
@@ -85,14 +85,14 @@ heuristic.
 \end{algorithm}
 
 \begin{proposition}[Separation]\label{prop:sep}
-Under Assumptions~1 and~2, for any knowledge base $\Pi$, a cost-optimal plan of the knowledge
+Under Assumption~1, for any knowledge base $\Pi$, a cost-optimal plan of the knowledge
 level, with each step expanded by the navigational level, is a cost-optimal plan of the
 single-level problem over $(x, \Pi)$ with primitive actions.
 \end{proposition}
 
 \begin{proof}
 A primitive plan splits into segments that go through no event transition, each followed by one
-event. By Assumption~2 a segment does not change $\Pi$, so it can be replaced by a shortest route
+event. By Assumption~1 a segment does not change $\Pi$, so it can be replaced by a shortest route
 to the start of the same event without affecting the rest of the plan; since $T$ does not depend
 on $\sigma$, this route exists whatever $\sigma$ is. The resulting plan is a knowledge-level plan
 of no greater cost. Conversely, every expanded knowledge-level plan is a primitive plan.
@@ -107,15 +107,15 @@ routes, about $|E|\,|X|$. The separation pays off when events are sparse in the 
 
 Algorithm~\ref{alg:hknp} shows the agent loop. The agent plans with what it knows. If the
 knowledge level finds a plan, the agent executes it; since $\Pi \sqsubseteq \sigma$
-(Assumption~4), every operator applicable in $\Pi$ is applicable in $\sigma$, events trigger
-their operators (Assumption~1) and routes do not change $\sigma$ (Assumption~2), so the plan
+(Assumption~3), every operator applicable in $\Pi$ is applicable in $\sigma$, events trigger
+their operators and routes do not change $\sigma$ (Assumption~1), so the plan
 achieves $G$ in the environment.
 
 If no plan exists, what the agent knows is not enough to reach the goal, and it explores to
 gather information: it executes the action least tried from its current navigational state,
 among the actions that trigger no event, breaking ties at random. After every step it updates
 its knowledge base, and it plans again only when the knowledge base has changed, since a search
-over the same knowledge base would fail again. By Assumption~2, what the agent learns about
+over the same knowledge base would fail again. By Assumption~1, what the agent learns about
 fluents that no operator affects remains true, so when the agent is given a new goal it keeps
 its knowledge base, and the knowledge gathered for one goal is reused for the next ones.
 

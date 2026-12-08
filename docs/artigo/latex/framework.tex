@@ -93,72 +93,53 @@ Figure~\ref{fig:dbn} shows this process as a dynamic Bayesian network.
 \caption{The interaction as a dynamic Bayesian network. Symbolic level: the symbolic factor
 $\sigma$ is hidden and is seen only through the observation $w_t = \Omega(x_t, \sigma_t)$
 (dashed). The knowledge base is updated as $\Pi_{t+1} = \Delta(\Pi_t, w_{t+1})$, here by a single
-set of rules $R$, the same at every step (Assumption~3). Navigational level:
+set of rules $R$, the same at every step (Assumption~2). Navigational level:
 $x_{t+1} = T(x_t, a_t)$ does not depend on $\sigma$. The symbolic transition $T_\sigma$ reads
 $\sigma_t$, $x_t$ and $a_t$, but $\sigma$ changes only at events, as at step $t+1$ in orange
-(Assumptions~1 and~2). The actions are inputs: the network models the environment, not the
+(Assumption~1). The actions are inputs: the network models the environment, not the
 agent's policy.}
 \label{fig:dbn}
 \end{figure}
 
 \subsection{Assumptions}
 
-The framework above is general. To build a solution, we make four simplifying assumptions. The first two
-state where and how the symbolic factor changes; the last two state how the knowledge base is
-updated.
+The framework above is general. To build a solution, we make three simplifying assumptions.
 
-\paragraph{Assumption 1 (Events).} The symbolic factor changes at specific transitions of the
-navigational factor, which we call \emph{events}. An event is a tuple $(m, \alpha, m', o)$, with $m, m' \in X$,
-$\alpha \in A$ and $o \in O$, stating that executing $\alpha$ at $m$, which leads to $m'$, triggers the operator $o$; the set of events is
-$E \subseteq X \times A \times X \times O$. If $o$ is
-applicable in $\sigma_t$, then
+\paragraph{Assumption 1 (Events).} The symbolic factor changes only at \emph{events}: tuples
+$(m, \alpha, m', o)$, with $m, m' \in X$, $\alpha \in A$ and $o \in O$, stating that executing
+$\alpha$ at $m$, which leads to $m'$, triggers $o$. The set of events $E$ is known to the agent,
+and events that share a transition have operators that are never applicable together. Then
 \[
-\sigma_{t+1} = \delta(\sigma_t, o).
+\sigma_{t+1} =
+\begin{cases}
+\delta(\sigma_t, o) & \text{if } (x_t, a_t, x_{t+1}, o) \in E \text{ and } o \text{ is applicable in } \sigma_t,\\
+\sigma_t & \text{otherwise.}
+\end{cases}
 \]
-The agent knows $E$. Events that share a transition have
-operators that are never applicable together.
+Fluents that no operator affects therefore never change, and only have to be discovered once.
 
-\paragraph{Assumption 2 (No change outside events).} If no operator is triggered at step $t$, then
-\[
-\sigma_{t+1} = \sigma_t .
-\]
-Hence fluents that no operator affects never change, and only have to be discovered once.
-
-\paragraph{Assumption 3 (Update rules).} The knowledge update function is specified by a set of
-\emph{update rules} $R$, known to the agent. An update rule is a tuple
-\[
-\rho = (\Pi_{kb}, \Pi_{obs}, \Pi_{new}) \in 2^{2F} \times 2^{2F} \times 2^{2F},
-\]
-where $\Pi_{kb}$ is a condition on the knowledge base, $\Pi_{obs}$ a condition on the
-observation and $\Pi_{new}$ the effect. The rule is applicable to $\Pi$ and $w$ if
-$\Pi_{kb} \subseteq \Pi$ and $\Pi_{obs} \subseteq w$, and it updates $\Pi$ as an operator with
-$Eff^+ = \Pi_{new}^+$ and $Eff^- = \Pi_{new}^-$. The knowledge update function applies every
-applicable rule, $\Delta(\Pi, w) = \delta_R(\Pi, w)$, with $\delta_R : 2^{2F} \times 2^{2F} \to 2^{2F}$. The rules are independent: if $R(\Pi, w)$
-is the set of rules applicable to $\Pi$ and $w$, then for every $\Pi$ and $w$
+\paragraph{Assumption 2 (Independent update rules).} The knowledge update function is given by a
+set of \emph{update rules} $R$, known to the agent. A rule
+$\rho = (\Pi_{kb}, \Pi_{obs}, \Pi_{new}) \in 2^{2F} \times 2^{2F} \times 2^{2F}$ is applicable to
+$\Pi$ and $w$ if $\Pi_{kb} \subseteq \Pi$ and $\Pi_{obs} \subseteq w$, and updates $\Pi$ as an
+operator with $Eff^+ = \Pi_{new}^+$ and $Eff^- = \Pi_{new}^-$; $\Delta(\Pi, w) = \delta_R(\Pi, w)$
+applies every applicable rule. The rules applicable together never contradict each other: if
+$R(\Pi, w)$ is the set of rules applicable to $\Pi$ and $w$,
 \[
 \Big( \bigcup_{\rho \in R(\Pi, w)} \Pi_{new}^+ \Big) \cap
 \Big( \bigcup_{\rho \in R(\Pi, w)} \Pi_{new}^- \Big) = \emptyset ,
 \]
-so that no fluent is added as true by one rule and as false by another, and $\delta_R$ does not
-depend on the order in which the rules are applied.
+so the order in which they are applied does not matter.
 
-\paragraph{Assumption 4 (Consistent rules).} The rules keep the knowledge base consistent with the
-environment: for every $\sigma$, $x$, $a$ and $\Pi$, with $x' = T(x, a)$ and
-$\sigma' = T_\sigma(\sigma, x, a)$,
+\paragraph{Assumption 3 (Consistent update rules).} For every $\sigma$, $x$, $a$ and $\Pi$, with
+$x' = T(x, a)$ and $\sigma' = T_\sigma(\sigma, x, a)$,
 \[
 \Pi \sqsubseteq \sigma \;\Rightarrow\; \delta_R\big(\Pi, \Omega(x', \sigma')\big) \sqsubseteq \sigma'.
 \]
 Since $\Pi_1 = w_1 \sqsubseteq \sigma_1$, by induction $\Pi_t \sqsubseteq \sigma_t$ at every
 step: what the agent knows is always true.
 
-\paragraph{Running example.} Picking up an object in front of a shelf, or assembling objects at
-the workbench, is an event, and it changes only what the robot carries; what each shelf stores
-never changes. The robot knows where the shelves are, and therefore the events, but not what
-they store, and therefore not which operators can be applied. Its knowledge update is given by
-two rules: one copies what it sees into the knowledge base, and the other states that a shelf
-known to store one kind of object stores no other. They never contradict each other, and both
-only state what is true.
-
-Assumptions 1 and 2 connect the two factors: the agent knows which transitions can change
-$\sigma$, and therefore where its knowledge matters. Assumptions 3 and 4 make the knowledge base
-a sound description of the world. The next section builds a solution on these assumptions.
+\paragraph{Running example.} Picking up an object at a shelf, or assembling objects at the
+workbench, is an event; what each shelf stores never changes. The robot knows where the shelves
+are, but not what they store. Its two rules, copying what it sees and stating that a shelf stores
+a single kind of object, never contradict each other and only state what is true.
