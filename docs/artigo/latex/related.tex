@@ -4,18 +4,56 @@
 
 \section{Related Works}
 
-\paragraph{Contingent planning and replanning.} Contingent planners compute policies that branch
-on observations, either offline, as CLG \citep{albore2009} and PO-PRP \citep{muise2014}, or online
-by replanning over sampled or approximate beliefs, as SDR \citep{brafman2012} and the K-replanner
-\citep{bonet2011}. Knowledge-level planners such as PKS \citep{petrick2002} represent what the
-agent knows with sets of known facts, close to our partial states. HKNP shares the K-literal
-representation with these planners, but not their treatment of unknown fluents. The K-replanner
-plans optimistically, assuming that unknown fluents can be observed to take convenient values,
-and replans when an observation contradicts the plan; HKNP plans only with what is known and,
-when that yields no plan, explores. Its search therefore never branches on the values of hidden
-facts (Experiment B), at the cost of exploration steps that an optimistic or contingent planner
-could avoid. Our framework also differs in that the hidden part of the state is reached
-through a navigation space, and the observations depend on where the agent is.
+\paragraph{Contingent planning.} Contingent planning extends classical planning to an uncertain
+initial state and partial observability: the solution is a policy, or a plan tree, that branches on
+observations and reaches the goal with certainty. \citet{cimatti2003} distinguish weak, strong and
+strong cyclic solutions; the contingent planner of our experiments computes strong policies. The
+problem is hard: deciding whether a plan exists under partial observability is EXPSPACE-complete
+for deterministic actions and 2-EXP-complete for non-deterministic ones \citep{rintanen2004}.
+Offline planners search the space of beliefs, the sets of states that the agent considers
+possible, as an AND/OR graph. MBP represents beliefs symbolically with binary decision diagrams
+\citep{bertoli2006}, Contingent-FF keeps them implicit, as the history of actions together with a
+propositional formula queried by a SAT solver \citep{hoffmann2005}, and POND guides the search with
+planning-graph heuristics over beliefs \citep{bryce2006}. Another line translates contingent
+problems into problems of other classes: CLG compiles them into fully observable non-deterministic
+problems over K-literals \citep{albore2009}, and PO-PRP solves them with a FOND planner
+\citep{muise2014}. Since the size of the policy grows with the number of possible worlds, offline
+planners are limited to few hidden facts, as our contingent baseline (Experiment B).
+
+Online replanners avoid computing a whole policy: they plan for one assumed outcome, execute,
+observe and replan when an observation contradicts the plan. SDR samples a few possible initial
+states and plans for them with a classical planner \citep{brafman2012}, and the K-replanner plans
+over K-literals, assuming optimistically that unknown fluents can be observed to take convenient
+values \citep{bonet2011}. Replanners scale much further than offline planners, at the cost of
+optimality and, in domains with dead ends, of completeness. HKNP is an online planner, but it is
+not optimistic: it plans only with what it knows and, when that yields no plan, explores. Its
+search never branches on, or assumes, the values of hidden facts, at the cost of exploration steps
+that an optimistic planner could avoid when its assumptions turn out right. Our framework also
+differs from these works in that the hidden part of the state is reached through a navigation
+space: what the agent observes depends on where it is, and the contact points tell it where
+knowledge matters.
+
+\paragraph{Knowledge-based planning.} Our partial states are not new as a representation. A pair of
+sets of fluents known to be true and known to be false is the \emph{a-state} of the
+0-approximation of \citet{son2001}, which is equivalent to the $K_0$ translation
+\citep{palacios2009}: planning over it is sound and polynomial per step, but incomplete. The same
+idea underlies planning with knowledge bases. PKS represents the agent's knowledge with databases
+of formulas at the knowledge level, of which the database of known facts corresponds to our partial
+states, and updates them with the effects of actions and sensing \citep{petrick2002,petrick2004}.
+\citet{etzioni1997} plan with a database of facts under local closed-world information, which states
+for which parts of the world the database is complete, and PSIPLAN plans under an open-world
+assumption with quantified formulas of what is known to be false \citep{babaian2000}. In the
+situation calculus, \citet{scherl2003} axiomatize knowledge and sensing actions, and dynamic
+epistemic logic models planning as the transformation of epistemic states \citep{bolander2011}.
+
+These works update knowledge through the agent's own actions: sensing actions return the value of
+a formula, and other actions change what is known through their effects. In our framework, instead,
+knowledge changes only through observations, which arrive at every step from the sensors, and the
+agent combines them with what it knows through update rules. Updating beliefs from observations is
+the problem of logical filtering \citep{amir2003} and of belief tracking \citep{bonet2014}, which
+compute the exact set of possible states, at a cost that grows with the width of the problem. Our
+update rules give up exactness in exchange for a simple, sound update, written as operators
+triggered by observations; their soundness is Assumption~2.
 
 \paragraph{Partially observable MDPs.} Mixed-observability MDPs \citep{ong2010} factor the state
 into a fully observable and a partially observable part, as our two factors, and hidden-parameter
