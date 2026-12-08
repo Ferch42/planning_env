@@ -9,10 +9,12 @@ on observations, either offline, as CLG \citep{albore2009} and PO-PRP \citep{mui
 by replanning over sampled or approximate beliefs, as SDR \citep{brafman2012} and the K-replanner
 \citep{bonet2011}. Knowledge-level planners such as PKS \citep{petrick2002} represent what the
 agent knows with sets of known facts, close to our partial states. HKNP shares the K-literal
-representation and the idea of planning with what is known, as the K-replanner does, but it does
-not reason about the possible values of unknown fluents: when no plan exists with what is known,
-it explores. In exchange, its search space does not grow with the number of hidden facts
-(Experiment B). Our framework also differs in that the hidden part of the state is reached
+representation with these planners, but not their treatment of unknown fluents. The K-replanner
+plans optimistically, assuming that unknown fluents can be observed to take convenient values,
+and replans when an observation contradicts the plan; HKNP plans only with what is known and,
+when that yields no plan, explores. Its search therefore never branches on the values of hidden
+facts (Experiment B), at the cost of exploration steps that an optimistic or contingent planner
+could avoid. Our framework also differs in that the hidden part of the state is reached
 through a navigation space, and the observations depend on where the agent is.
 
 \paragraph{Partially observable MDPs.} Mixed-observability MDPs \citep{ong2010} factor the state
@@ -24,8 +26,8 @@ false, updated by rules, and plans deterministically over it.
 
 \paragraph{Hierarchical planning and task and motion planning.} Separating a symbolic level from a
 geometric or navigational one is the basis of task and motion planning
-\citep{kaelbling2013,garrett2020}, and belief-space versions handle uncertainty about the
-symbolic state \citep{kaelbling2013}. Temporal abstraction in reinforcement learning, such as
+\citep{garrett2020}, and belief-space versions handle uncertainty about the symbolic state
+\citep{kaelbling2013}. Temporal abstraction in reinforcement learning, such as
 options \citep{sutton1999}, plays a similar role. Closest to our setting, \citet{rozek2024} guide
 hierarchical reinforcement learning with AI planning in partially observable environments,
 compiling the uncertainty into the planner. In our framework the two levels meet only at contact points,

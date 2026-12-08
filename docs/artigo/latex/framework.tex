@@ -29,8 +29,8 @@ each factor, $T : X \times A \to X$ and $T_\sigma : 2^F \times X \times A \to 2^
 \[
 x_{t+1} = T(x_t, a_t), \qquad \sigma_{t+1} = T_\sigma(\sigma_t, x_t, a_t).
 \]
-The two functions are not symmetric. We consider that $T$ does not depend on $\sigma$: how the
-agent moves does not depend on the objects of the world. $T_\sigma$, on the other hand, depends on
+We assume, as a simplification of the running example, that $T$ does not depend on $\sigma$: how
+the agent moves does not depend on the objects of the world. $T_\sigma$, on the other hand, depends on
 both factors: what an action does to the objects depends on where the agent is.
 
 \paragraph{Running example.} $x$ is the position of the robot, and $\sigma$ states what each
@@ -39,8 +39,8 @@ points hold, but collecting adds wood to what it carries only at a point that ho
 
 \subsection{Observations}
 
-We consider that the agent perceives the navigational factor completely, but the symbolic factor
-only partially. We model what it perceives of $\sigma$ with an \emph{observation function}
+The agent perceives the navigational factor completely, but the symbolic factor only
+partially. We model what it perceives of $\sigma$ with an \emph{observation function}
 $\Omega : X \times 2^F \to 2^{2F}$. We define an observation as a partial state,
 \[
 w = \Omega(x, \sigma) = (w^+, w^-),
@@ -58,7 +58,7 @@ its field of view hold; what the other points hold is not observed.
 
 Since each observation shows only part of $\sigma$, the agent must accumulate what it observes. We
 define its \emph{knowledge base} at step $t$ as a partial state $\Pi_t \in 2^{2F}$ with what it
-knows about $\sigma$. We consider that the knowledge base starts as the first observation, and we
+knows about $\sigma$. The knowledge base starts as the first observation, and we
 define a \emph{knowledge update function} $\Delta : 2^{2F} \times 2^{2F} \to 2^{2F}$, which combines
 the current knowledge base with the new observation:
 \[
@@ -113,7 +113,8 @@ $\sigma$. We call the navigational states where the agent can act on the symboli
 
 Formally, an \emph{event} $(m, \alpha, m', o)$, with $m, m' \in X$, $\alpha \in A$ and $o \in O$,
 states that executing $\alpha$ at the contact point $m$, which leads to $m'$, triggers the
-operator $o$. Let $E$ be the set of events. We assume that $\sigma$ changes only through events:
+operator $o$. Let $E$ be the set of events, and $C \subseteq X$ the set of contact points, the
+states $m$ at which some event starts. We assume that $\sigma$ changes only through events:
 if $(x_t, a_t, x_{t+1}, o) \in E$ and $o$ is applicable in $\sigma_t$, then
 \[
 \sigma_{t+1} = \delta(\sigma_t, o),
@@ -143,7 +144,7 @@ applicable to $\Pi$ and $w$ if $\Pi_{kb} \subseteq \Pi$ and $\Pi_{obs} \subseteq
 $\Pi$ as an operator with $Eff^+ = \Pi_{new}^+$ and $Eff^- = \Pi_{new}^-$: it is an operator
 triggered by an observation instead of an action. The update $\Delta(\Pi, w) = \delta_R(\Pi, w)$
 applies every applicable rule; we assume that no fluent is made true by one of them and false by
-another, so that their order does not matter. The robot uses two rules: one copies what it sees
+another, so that their order does not matter. The robot uses two rule schemas, with one rule per fluent or per point: one copies what it sees
 into the knowledge base, and the other states that a point known to hold one resource holds no
 other.
 
@@ -152,6 +153,8 @@ $x' = T(x, a)$ and $\sigma' = T_\sigma(\sigma, x, a)$,
 \[
 \Pi \sqsubseteq \sigma \;\Rightarrow\; \delta_R\big(\Pi, \Omega(x', \sigma')\big) \sqsubseteq \sigma'.
 \]
-Since $\Pi_1 = w_1 \sqsubseteq \sigma_1$, by induction $\Pi_t \sqsubseteq \sigma_t$ at every step:
+Since the update reads only observations, this requires in particular that the agent observe the
+effects of its own events, as the robot observes what it carries. Since
+$\Pi_1 = w_1 \sqsubseteq \sigma_1$, by induction $\Pi_t \sqsubseteq \sigma_t$ at every step:
 what the agent knows is always true, and by the result recalled in the background, a plan found
 over its knowledge base is valid in the world.

@@ -11,24 +11,24 @@ The two levels are coupled in a specific way. How the agent moves does not depen
 of the world, which it may not know; the objects matter only at the few places where the agent
 acts on them. Planning that ignores this structure is expensive. A single-level planner searches
 over every combination of position and knowledge, and a contingent planner, which prepares for
-every possible value of what it has not observed, grows exponentially with the number of hidden
-facts.
+every possible value of the facts it has not observed, the \emph{hidden facts}, needs an effort
+that grows exponentially with their number.
 
-In this paper we exploit this structure. We propose a framework in which the state of the
-environment has two factors: a navigational factor, fully observable, and a symbolic factor,
-described by a planning domain and only partially observable. The agent keeps a knowledge base
+We propose a framework that makes this structure explicit: the state of the environment has two
+factors, a navigational factor, fully observable, and a symbolic factor,
+described by a planning domain and only partially observable, which change together only at a
+few \emph{contact points}. The agent keeps a knowledge base
 with what it has observed, updated by rules. On top of the framework we propose the Hierarchical
 Knowledge and Navigation Planner (HKNP), which plans only with what the agent knows, in two
-levels that meet at the places where the agent acts on the world, and explores when what it knows
-is not enough to reach the goal. Our contributions are:
+levels that meet at the contact points, and explores when what it knows is not enough to reach
+the goal. Our contributions are:
 \begin{itemize}
   \item a framework with two factors, one fully and one partially observable, in which the
         agent's knowledge is a partial state updated by rules;
   \item HKNP, and a proof that splitting the search into two levels does not increase the cost
         of the plans it finds;
   \item an evaluation in a crafting world showing that HKNP avoids the exponential growth of
-        contingent planning, outperforms single-level planning when the places of interaction are
-        sparse, and reuses its knowledge across sequences of goals.
+        contingent planning, outperforms single-level planning when contact points are sparse, and reuses its knowledge across sequences of goals.
 \end{itemize}
 
 \subsection{Running Example}
@@ -65,16 +65,18 @@ $G \subseteq F$; a plan is a sequence of operators that leads from $s_0$ to a st
 $G \subseteq s$.
 
 \paragraph{Partial observability.} When the agent does not know the initial state, a fluent it has
-not observed may be true or false. In contingent planning, a problem $P = (D, I, G, M)$ describes
-the possible initial states by a formula $I$ over $F$ and states, with a sensor model $M$, which
-literals the agent observes in each state; its solution is a policy whose actions depend on the
-observations received \citep{bonet2011}. \citet{palacios2009} translate such problems into
+not observed may be true or false. In contingent planning, a problem $P = (D, I, G, M)$ has a formula
+$I$ over $F$, whose models are the possible initial states, and a sensor model $M$, which states
+the literals the agent observes in each state; its solution is a policy whose actions depend on
+the observations received \citep{bonet2011}. \citet{palacios2009} translate such problems into
 problems over the agent's knowledge, with a fluent $KL$, ``$L$ is known'', for every literal $L$;
 a fluent $p$ with neither $Kp$ nor $K\neg p$ is unknown. The simplest translation, $K_0$, tracks
-only what is known and updates it deterministically. It is sound, since a plan over the K-literals
-is valid in every possible state, but not complete in general. \citet{bonet2011} show that
-K-literals, together with the invariants of the domain, represent the agent's beliefs exactly
-when the hidden fluents do not change, which is the case we consider.
+only what is known and updates it deterministically. It is sound, since a plan that achieves the goal
+over the K-literals achieves it in every possible state, but not complete: some problems have a
+solution that no plan over the K-literals finds. \citet{bonet2011} identify a class of
+\emph{simple} problems, in which, roughly, the hidden fluents do not change, where K-literals and
+the invariants of the domain represent the agent's beliefs exactly; our setting has static hidden
+facts of this kind.
 
 \paragraph{Partial states.} We adapt the $K_0$ translation of \citet{palacios2009} to represent
 what an agent knows about a state. We define a \emph{partial state} as a pair
@@ -127,8 +129,8 @@ each factor, $T : X \times A \to X$ and $T_\sigma : 2^F \times X \times A \to 2^
 \[
 x_{t+1} = T(x_t, a_t), \qquad \sigma_{t+1} = T_\sigma(\sigma_t, x_t, a_t).
 \]
-The two functions are not symmetric. We consider that $T$ does not depend on $\sigma$: how the
-agent moves does not depend on the objects of the world. $T_\sigma$, on the other hand, depends on
+We assume, as a simplification of the running example, that $T$ does not depend on $\sigma$: how
+the agent moves does not depend on the objects of the world. $T_\sigma$, on the other hand, depends on
 both factors: what an action does to the objects depends on where the agent is.
 
 \paragraph{Running example.} $x$ is the position of the robot, and $\sigma$ states what each
@@ -137,8 +139,8 @@ points hold, but collecting adds wood to what it carries only at a point that ho
 
 \subsection{Observations}
 
-We consider that the agent perceives the navigational factor completely, but the symbolic factor
-only partially. We model what it perceives of $\sigma$ with an \emph{observation function}
+The agent perceives the navigational factor completely, but the symbolic factor only
+partially. We model what it perceives of $\sigma$ with an \emph{observation function}
 $\Omega : X \times 2^F \to 2^{2F}$. We define an observation as a partial state,
 \[
 w = \Omega(x, \sigma) = (w^+, w^-),
@@ -156,7 +158,7 @@ its field of view hold; what the other points hold is not observed.
 
 Since each observation shows only part of $\sigma$, the agent must accumulate what it observes. We
 define its \emph{knowledge base} at step $t$ as a partial state $\Pi_t \in 2^{2F}$ with what it
-knows about $\sigma$. We consider that the knowledge base starts as the first observation, and we
+knows about $\sigma$. The knowledge base starts as the first observation, and we
 define a \emph{knowledge update function} $\Delta : 2^{2F} \times 2^{2F} \to 2^{2F}$, which combines
 the current knowledge base with the new observation:
 \[
@@ -211,7 +213,8 @@ $\sigma$. We call the navigational states where the agent can act on the symboli
 
 Formally, an \emph{event} $(m, \alpha, m', o)$, with $m, m' \in X$, $\alpha \in A$ and $o \in O$,
 states that executing $\alpha$ at the contact point $m$, which leads to $m'$, triggers the
-operator $o$. Let $E$ be the set of events. We assume that $\sigma$ changes only through events:
+operator $o$. Let $E$ be the set of events, and $C \subseteq X$ the set of contact points, the
+states $m$ at which some event starts. We assume that $\sigma$ changes only through events:
 if $(x_t, a_t, x_{t+1}, o) \in E$ and $o$ is applicable in $\sigma_t$, then
 \[
 \sigma_{t+1} = \delta(\sigma_t, o),
@@ -241,7 +244,7 @@ applicable to $\Pi$ and $w$ if $\Pi_{kb} \subseteq \Pi$ and $\Pi_{obs} \subseteq
 $\Pi$ as an operator with $Eff^+ = \Pi_{new}^+$ and $Eff^- = \Pi_{new}^-$: it is an operator
 triggered by an observation instead of an action. The update $\Delta(\Pi, w) = \delta_R(\Pi, w)$
 applies every applicable rule; we assume that no fluent is made true by one of them and false by
-another, so that their order does not matter. The robot uses two rules: one copies what it sees
+another, so that their order does not matter. The robot uses two rule schemas, with one rule per fluent or per point: one copies what it sees
 into the knowledge base, and the other states that a point known to hold one resource holds no
 other.
 
@@ -250,7 +253,9 @@ $x' = T(x, a)$ and $\sigma' = T_\sigma(\sigma, x, a)$,
 \[
 \Pi \sqsubseteq \sigma \;\Rightarrow\; \delta_R\big(\Pi, \Omega(x', \sigma')\big) \sqsubseteq \sigma'.
 \]
-Since $\Pi_1 = w_1 \sqsubseteq \sigma_1$, by induction $\Pi_t \sqsubseteq \sigma_t$ at every step:
+Since the update reads only observations, this requires in particular that the agent observe the
+effects of its own events, as the robot observes what it carries. Since
+$\Pi_1 = w_1 \sqsubseteq \sigma_1$, by induction $\Pi_t \sqsubseteq \sigma_t$ at every step:
 what the agent knows is always true, and by the result recalled in the background, a plan found
 over its knowledge base is valid in the world.
 
@@ -267,13 +272,13 @@ what it knows is not enough.
 
 By Assumption~1, $\sigma$ changes only at events, and $T$ does not depend on $\sigma$. A plan can
 therefore be split into routes between contact points, which depend only on $X$, and events,
-which change $\sigma$. Each part is planned by its own level.
+which change $\sigma$.
 
 \paragraph{Navigational level.} Given $x$ and a contact point $m$, the navigational level returns a
 shortest sequence of actions from $x$ to $m$ that triggers no event (Algorithm~\ref{alg:route}); we
-denote its length by $d(x, m)$. It needs no knowledge of $\sigma$, and following it does not
-change $\sigma$. The search is breadth-first and stops when it reaches $m$; its frontier is kept,
-so later calls from the same $x$ resume it.
+denote its length by $d_E(x, m)$. It needs no knowledge of $\sigma$, and following it does not
+change $\sigma$. The search is breadth-first and stops when it reaches $m$; in our implementation,
+the search tree from each $x$ is kept and resumed by later calls.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Route}(x, m)$: navigational level}
@@ -301,12 +306,11 @@ so later calls from the same $x$ resume it.
 searches over nodes $(x, \Pi)$ (Algorithm~\ref{alg:know}). Every event $(m, \alpha, m', o) \in E$
 whose operator is applicable in $\Pi$ yields the successor
 \[
-(m', \delta(\Pi, o)) \quad \text{at cost} \quad d(x, m) + 1,
+(m', \delta(\Pi, o)) \quad \text{at cost} \quad d_E(x, m) + 1,
 \]
 and a node is a goal if $G \subseteq \Pi^+$. This is where HKNP departs from contingent planning:
 an event whose operator depends on an unknown fluent yields no successor, so the search never
-branches on what the agent does not know, and its size does not depend on the number of hidden
-facts. The search is uniform-cost, without heuristic.
+branches on the values of hidden facts. The search is uniform-cost, without heuristic.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Plan}(x, \Pi, G)$: knowledge level}
@@ -314,14 +318,14 @@ facts. The search is uniform-cost, without heuristic.
 \begin{algorithmic}[1]
 \REQUIRE navigational state $x$, knowledge base $\Pi$, goal $G$
 \ENSURE cheapest plan that achieves $G$ with what is known, or \textsc{Fail}
-\STATE $g(x, \Pi) \leftarrow 0$; $Q \leftarrow \{(x, \Pi)\}$
+\STATE $g(\cdot) \leftarrow \infty$; $g(x, \Pi) \leftarrow 0$; $Q \leftarrow \{(x, \Pi)\}$
 \WHILE{$Q$ is not empty}
   \STATE remove from $Q$ the node $(y, \Pi')$ with the lowest $g$
   \IF{$G \subseteq \Pi'^{+}$}
     \RETURN the actions on the path to $(y, \Pi')$
   \ENDIF
   \FORALL{$(m, \alpha, m', o) \in E$ with $o$ applicable in $\Pi'$}
-    \STATE $c \leftarrow g(y, \Pi') + |\textsc{Route}(y, m)| + 1$
+    \STATE $c \leftarrow g(y, \Pi') + d_E(y, m) + 1$ \COMMENT{via \textsc{Route}}
     \IF{$c < g(m', \delta(\Pi', o))$}
       \STATE $g(m', \delta(\Pi', o)) \leftarrow c$; add $(m', \delta(\Pi', o))$ to $Q$
     \ENDIF
@@ -331,39 +335,42 @@ facts. The search is uniform-cost, without heuristic.
 \end{algorithmic}
 \end{algorithm}
 
-The two levels lose nothing with respect to a search over primitive actions, provided that moving
-never requires triggering an event, as when the actions of events do not change $x$.
+We compare the two levels with a \emph{single-level} search over the same nodes $(x, \Pi)$ with
+primitive actions: an action $a$ leads from $(x, \Pi)$ to $(T(x, a), \delta(\Pi, o))$ if it
+triggers an event $(x, a, T(x, a), o) \in E$ with $o$ applicable in $\Pi$, and to $(T(x, a), \Pi)$
+otherwise. Let $d(x, m)$ be the length of a shortest path from $x$ to $m$ with any actions.
 
 \begin{proposition}[Separation]\label{prop:sep}
-Under Assumption~1, if every shortest path in $X$ can avoid the transitions of events, then for
+Under Assumption~1, if $d_E = d$, i.e.\ shortest paths never need to trigger an event, then for
 any knowledge base $\Pi$ a cost-optimal plan of the knowledge level, with each step expanded by
-the navigational level, is a cost-optimal plan of the search over $(x, \Pi)$ with primitive
-actions.
+the navigational level, is a cost-optimal plan of the single-level search.
 \end{proposition}
 
 \begin{proof}
-A primitive plan splits into segments that trigger no event, each followed by one event. A segment
-does not change $\Pi$ (Assumption~1), so it can be replaced by a shortest route to the same contact
-point, which exists whatever $\sigma$ is since $T$ does not depend on it, without increasing the
-cost. The result is a knowledge-level plan of no greater cost. Conversely, every expanded
-knowledge-level plan is a primitive plan.
+A plan of the single-level search splits into segments in which no applicable event is
+triggered, each followed by one that is. A segment leaves $\Pi$ unchanged, so only its endpoint
+matters: since $d_E = d$, it can be replaced by a route of the navigational level to the same
+contact point, without increasing the cost. The result is an expanded knowledge-level plan of no
+greater cost. Conversely, every expanded knowledge-level plan is a plan of the single-level
+search.
 \end{proof}
 
-The separation also reduces the search effort. Let $\mathcal{P} \subseteq 2^{2F}$ be the set of
-knowledge bases reached by the search. A search over primitive actions works on up to
-$|\mathcal{P}|\,|X|$ nodes, while the two levels need about $|\mathcal{P}|\,|E|$ nodes plus
-routes, about $|E|\,|X|$. The separation pays off when contact points are sparse in $X$.
+The separation also reduces the search effort. Let $\mathcal{B} \subseteq 2^{2F}$ be the set of
+knowledge bases reached by the search. The single-level search works on up to
+$|\mathcal{B}|\,|X|$ nodes, while the two levels need about $|\mathcal{B}|\,|C|$ nodes, plus
+routes from each contact point, about $|C|\,|X|$. The separation pays off when contact points are
+sparse in $X$, $|C| \ll |X|$.
 
 \subsection{HKNP}
 
 Algorithm~\ref{alg:hknp} shows the agent loop. The agent plans with what it knows and, if the
-knowledge level finds a plan, executes it. The plan achieves $G$ in the environment: since
-$\Pi \sqsubseteq \sigma$ (Assumption~2), every operator applicable in $\Pi$ is applicable in
-$\sigma$, and by Assumption~1 events trigger their operators and routes do not change $\sigma$.
+knowledge level finds a plan, executes it. By Assumptions~1 and~2 and the soundness of planning
+over partial states, the plan achieves $G$ in the environment.
 
 If no plan exists, what the agent knows is not enough, and it explores: it executes the action
 that triggers no event and has been tried the fewest times from its current state, breaking ties
-at random. It plans again only when its knowledge base changes, since the same knowledge base
+at random. Exploration only moves the agent, so it can reveal only facts that are observable
+from some navigational state. It plans again only when its knowledge base changes, since the same knowledge base
 would yield no plan again. When the agent is given a new goal, it keeps its knowledge base: by
 Assumption~1, what it learned about fluents that no operator affects remains true, so knowledge
 gathered for one goal is reused for the next.
@@ -376,10 +383,10 @@ gathered for one goal is reused for the next.
 \STATE $\mathit{plan} \leftarrow \langle\rangle$; $\mathit{changed} \leftarrow \TRUE$
 \WHILE{$G \not\subseteq \Pi^+$}
   \STATE $x \leftarrow$ current navigational state
-  \IF{$\mathit{plan}$ is empty \AND $\mathit{changed}$}
+  \IF{$\mathit{plan}$ is empty or \textsc{Fail} \AND $\mathit{changed}$}
     \STATE $\mathit{plan} \leftarrow \textsc{Plan}(x, \Pi, G)$; $\mathit{changed} \leftarrow \FALSE$
   \ENDIF
-  \IF{$\mathit{plan}$ is not empty}
+  \IF{$\mathit{plan}$ is a nonempty sequence}
     \STATE $a \leftarrow$ next action of $\mathit{plan}$
   \ELSE
     \STATE $a \leftarrow$ least tried action at $x$ that triggers no event
@@ -395,17 +402,18 @@ gathered for one goal is reused for the next.
 \section{Experimental Evaluation}
 
 We evaluate HKNP in a simulated crafting world, Forja (Figure~\ref{fig:forja}), with three
-experiments, each designed to test one claim: (A) separating the two levels reduces the search
+experiments: (A) separating the two levels reduces the search
 effort when contact points are sparse; (B) planning only with what is known avoids the exponential growth
 of contingent planning as the number of hidden facts increases; (C) keeping the knowledge base
-across goals makes later goals cheap, although HKNP remains suboptimal.
+across goals makes later goals cheap.
 
 \subsection{Domain}
 
 Forja implements the running example on an $n \times n$ grid, with 4-connected moves and no
 obstacles. The agent starts at a corner, and the workshop is at the centre of the grid. The grid
 contains $N$ collection points at fixed cells; each point holds one of four resources (wood, stone, iron or fiber) or
-nothing, drawn uniformly, and its content never changes; a point never runs out. The agent can
+nothing, drawn uniformly and redrawn until the goal can be achieved; its content never changes,
+and a point never runs out. The agent can
 carry at most four items. Its actions are the four moves; \emph{collect}, which adds one unit of
 the resource of the point the agent stands on; and \emph{craft} and \emph{discard}, at the
 workshop. Three intermediate items are crafted from one resource each (plank from wood, rope from
@@ -463,9 +471,9 @@ and Flat between 2.9k and 17.5k, so the advantage of HKNP grows from $2.8\times$
 Flat expands every cell for every inventory, while HKNP expands only the contact points. As the number of
 points grows on the $31 \times 31$ grid, the advantage shrinks: $5.1\times$ with 4 points,
 $2.0\times$ with 16 and $1.4\times$ with 32. The two methods are even at about 64 points, when
-contact points occupy about 7\% of the cells, and Flat is faster with 100 points ($0.7\times$). This is the
-trade-off of the separation: the knowledge level expands about $|\mathcal{P}|\,|E|$ nodes and the routes
-cost about $|E|\,|X|$, which only pays off when $|E|$ is small compared with $|X|$.
+contact points occupy about 7\% of the cells, and Flat is faster with 100 points ($0.7\times$). As the
+effort analysis predicts, the routes between contact points cost about $|C|\,|X|$, which only
+pays off when $|C| \ll |X|$.
 
 \subsection{Experiment B: Growing the Hidden Part}
 
@@ -487,8 +495,9 @@ The effort of the contingent planner grows exponentially with the number of hidd
 seconds. With seven points it did not finish within the limits. The effort of HKNP and Flat does
 not grow with $N$: HKNP expands between 350 and 750 nodes per instance, summed over all its
 planning calls, and Flat between 7k and 16k. Both plan only with what they know, so their search
-space does not contain the unknown worlds; the price is that they may need several calls and
-exploration steps, while the contingent policy is optimal in the worst case.
+space does not contain the unknown worlds. The price is paid in execution: the contingent policy
+takes between 20 and 30 steps (median), close to Optimal (about 20), while HKNP, which explores,
+takes between 40 and 100.
 
 \subsection{Experiment C: Sequences of Goals}
 
@@ -496,8 +505,8 @@ Finally, we give the agent a sequence of 20 goals in the same world, on a $31 \t
 36 points, so that every resource is usually available at several points. The goals are drawn
 among the goal items that can be made in that world, and we use 10 worlds. We compare HKNP with
 HKNP without memory, which forgets its knowledge base at every new goal, and with Optimal
-(Figure~\ref{fig:expC}). Flat is not shown, since it takes the same steps as HKNP, and the
-contingent planner does not fit at this size.
+(Figure~\ref{fig:expC}). Flat is not shown: in Experiment B it took exactly the same steps as
+HKNP, with more planning effort. The contingent planner does not fit at this size.
 
 \begin{figure}[t]
 \centering
@@ -512,8 +521,8 @@ On the first goal, HKNP takes $1.6\times$ the steps of Optimal, since it has to 
 the resources it needs. On the second goal the ratio drops to $1.16\times$, and on the following
 ones it stays between $1.03\times$ and $1.34\times$; over the whole sequence, HKNP takes
 $1.47\times$ the steps of Optimal. Without memory, the agent explores again at every goal, and it
-takes between $1.6\times$ and $6.7\times$ the steps of Optimal per goal, and $6.7\times$ over the
-sequence. At the end of the sequence HKNP knows the content of about 35\% of the points, while
+takes between $1.6\times$ and $6.7\times$ the steps of Optimal per goal (median over worlds), and
+$6.7\times$ over the whole sequence (median over worlds of the ratio of total steps). At the end of the sequence HKNP knows the content of about 35\% of the points, while
 without memory the agent never knows more than about a fifth of them. HKNP remains suboptimal
 because it knows only part of the world: it uses the resources it knows, even when a closer point
 it has not seen would be better.
@@ -526,10 +535,12 @@ on observations, either offline, as CLG \citep{albore2009} and PO-PRP \citep{mui
 by replanning over sampled or approximate beliefs, as SDR \citep{brafman2012} and the K-replanner
 \citep{bonet2011}. Knowledge-level planners such as PKS \citep{petrick2002} represent what the
 agent knows with sets of known facts, close to our partial states. HKNP shares the K-literal
-representation and the idea of planning with what is known, as the K-replanner does, but it does
-not reason about the possible values of unknown fluents: when no plan exists with what is known,
-it explores. In exchange, its search space does not grow with the number of hidden facts
-(Experiment B). Our framework also differs in that the hidden part of the state is reached
+representation with these planners, but not their treatment of unknown fluents. The K-replanner
+plans optimistically, assuming that unknown fluents can be observed to take convenient values,
+and replans when an observation contradicts the plan; HKNP plans only with what is known and,
+when that yields no plan, explores. Its search therefore never branches on the values of hidden
+facts (Experiment B), at the cost of exploration steps that an optimistic or contingent planner
+could avoid. Our framework also differs in that the hidden part of the state is reached
 through a navigation space, and the observations depend on where the agent is.
 
 \paragraph{Partially observable MDPs.} Mixed-observability MDPs \citep{ong2010} factor the state
@@ -541,8 +552,8 @@ false, updated by rules, and plans deterministically over it.
 
 \paragraph{Hierarchical planning and task and motion planning.} Separating a symbolic level from a
 geometric or navigational one is the basis of task and motion planning
-\citep{kaelbling2013,garrett2020}, and belief-space versions handle uncertainty about the
-symbolic state \citep{kaelbling2013}. Temporal abstraction in reinforcement learning, such as
+\citep{garrett2020}, and belief-space versions handle uncertainty about the symbolic state
+\citep{kaelbling2013}. Temporal abstraction in reinforcement learning, such as
 options \citep{sutton1999}, plays a similar role. Closest to our setting, \citet{rozek2024} guide
 hierarchical reinforcement learning with AI planning in partially observable environments,
 compiling the uncertainty into the planner. In our framework the two levels meet only at contact points,
@@ -562,20 +573,20 @@ compared exactly.
 
 HKNP rests on one observation: when the hidden part of the world changes only at known contact
 points, an agent can plan its movement without knowing it, and plan its actions on the world with
-only what it knows. The experiments show what this buys and what it costs. Splitting the search
-into two levels reduces the planning effort, but only when contact points are sparse in the
-navigation space; with many of them, the routes between them cost more than they save
-(Experiment A). Planning only with what is known keeps the effort independent of the number of
-hidden facts, while contingent planning grows exponentially with it (Experiment B). And since the
-hidden facts do not change, knowledge gathered for one goal remains valid for the next, so later
-goals are solved with few steps beyond the optimum (Experiment C).
+only what it knows. This makes planning cheap when contact points are sparse and independent of
+the number of hidden facts, and, since hidden facts do not change, it lets knowledge gathered for
+one goal serve the next ones.
 
 \paragraph{Limitations.} HKNP gives up optimality: it does not reason about what it does not know,
 so it can miss a better plan that depends on an unknown fact, and it explores without a model of
 where the missing information is likely to be, which makes its first goals expensive. Its
-exploration is a simple count-based procedure, for which we give no guarantee. The assumptions
+exploration is a simple count-based procedure: we give no guarantee that it finds the facts a
+goal needs, and since it never triggers events, it cannot reveal facts that are observable only by
+acting. The assumptions
 are strong: the contact points are known, the hidden facts are static, the dynamics are
-deterministic, and the update rules are given and consistent with the environment. Finally, we
+deterministic, and the update rules are given and consistent with the environment, which requires the agent to
+observe the effects of its own events. We also do not compare with the K-replanner or other
+contingent planners, only with a blind contingent search over the same model. Finally, we
 evaluate a single domain, a grid in which the navigational level is a breadth-first search.
 
 \paragraph{Future work.} The navigational level only has to reach a contact point, so it could be

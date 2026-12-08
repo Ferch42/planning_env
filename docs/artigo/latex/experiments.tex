@@ -6,17 +6,18 @@
 \section{Experimental Evaluation}
 
 We evaluate HKNP in a simulated crafting world, Forja (Figure~\ref{fig:forja}), with three
-experiments, each designed to test one claim: (A) separating the two levels reduces the search
+experiments: (A) separating the two levels reduces the search
 effort when contact points are sparse; (B) planning only with what is known avoids the exponential growth
 of contingent planning as the number of hidden facts increases; (C) keeping the knowledge base
-across goals makes later goals cheap, although HKNP remains suboptimal.
+across goals makes later goals cheap.
 
 \subsection{Domain}
 
 Forja implements the running example on an $n \times n$ grid, with 4-connected moves and no
 obstacles. The agent starts at a corner, and the workshop is at the centre of the grid. The grid
 contains $N$ collection points at fixed cells; each point holds one of four resources (wood, stone, iron or fiber) or
-nothing, drawn uniformly, and its content never changes; a point never runs out. The agent can
+nothing, drawn uniformly and redrawn until the goal can be achieved; its content never changes,
+and a point never runs out. The agent can
 carry at most four items. Its actions are the four moves; \emph{collect}, which adds one unit of
 the resource of the point the agent stands on; and \emph{craft} and \emph{discard}, at the
 workshop. Three intermediate items are crafted from one resource each (plank from wood, rope from
@@ -74,9 +75,9 @@ and Flat between 2.9k and 17.5k, so the advantage of HKNP grows from $2.8\times$
 Flat expands every cell for every inventory, while HKNP expands only the contact points. As the number of
 points grows on the $31 \times 31$ grid, the advantage shrinks: $5.1\times$ with 4 points,
 $2.0\times$ with 16 and $1.4\times$ with 32. The two methods are even at about 64 points, when
-contact points occupy about 7\% of the cells, and Flat is faster with 100 points ($0.7\times$). This is the
-trade-off of the separation: the knowledge level expands about $|\mathcal{P}|\,|E|$ nodes and the routes
-cost about $|E|\,|X|$, which only pays off when $|E|$ is small compared with $|X|$.
+contact points occupy about 7\% of the cells, and Flat is faster with 100 points ($0.7\times$). As the
+effort analysis predicts, the routes between contact points cost about $|C|\,|X|$, which only
+pays off when $|C| \ll |X|$.
 
 \subsection{Experiment B: Growing the Hidden Part}
 
@@ -98,8 +99,9 @@ The effort of the contingent planner grows exponentially with the number of hidd
 seconds. With seven points it did not finish within the limits. The effort of HKNP and Flat does
 not grow with $N$: HKNP expands between 350 and 750 nodes per instance, summed over all its
 planning calls, and Flat between 7k and 16k. Both plan only with what they know, so their search
-space does not contain the unknown worlds; the price is that they may need several calls and
-exploration steps, while the contingent policy is optimal in the worst case.
+space does not contain the unknown worlds. The price is paid in execution: the contingent policy
+takes between 20 and 30 steps (median), close to Optimal (about 20), while HKNP, which explores,
+takes between 40 and 100.
 
 \subsection{Experiment C: Sequences of Goals}
 
@@ -107,8 +109,8 @@ Finally, we give the agent a sequence of 20 goals in the same world, on a $31 \t
 36 points, so that every resource is usually available at several points. The goals are drawn
 among the goal items that can be made in that world, and we use 10 worlds. We compare HKNP with
 HKNP without memory, which forgets its knowledge base at every new goal, and with Optimal
-(Figure~\ref{fig:expC}). Flat is not shown, since it takes the same steps as HKNP, and the
-contingent planner does not fit at this size.
+(Figure~\ref{fig:expC}). Flat is not shown: in Experiment B it took exactly the same steps as
+HKNP, with more planning effort. The contingent planner does not fit at this size.
 
 \begin{figure}[t]
 \centering
@@ -123,8 +125,8 @@ On the first goal, HKNP takes $1.6\times$ the steps of Optimal, since it has to 
 the resources it needs. On the second goal the ratio drops to $1.16\times$, and on the following
 ones it stays between $1.03\times$ and $1.34\times$; over the whole sequence, HKNP takes
 $1.47\times$ the steps of Optimal. Without memory, the agent explores again at every goal, and it
-takes between $1.6\times$ and $6.7\times$ the steps of Optimal per goal, and $6.7\times$ over the
-sequence. At the end of the sequence HKNP knows the content of about 35\% of the points, while
+takes between $1.6\times$ and $6.7\times$ the steps of Optimal per goal (median over worlds), and
+$6.7\times$ over the whole sequence (median over worlds of the ratio of total steps). At the end of the sequence HKNP knows the content of about 35\% of the points, while
 without memory the agent never knows more than about a fifth of them. HKNP remains suboptimal
 because it knows only part of the world: it uses the resources it knows, even when a closer point
 it has not seen would be better.

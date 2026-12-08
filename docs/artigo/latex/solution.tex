@@ -15,13 +15,13 @@ what it knows is not enough.
 
 By Assumption~1, $\sigma$ changes only at events, and $T$ does not depend on $\sigma$. A plan can
 therefore be split into routes between contact points, which depend only on $X$, and events,
-which change $\sigma$. Each part is planned by its own level.
+which change $\sigma$.
 
 \paragraph{Navigational level.} Given $x$ and a contact point $m$, the navigational level returns a
 shortest sequence of actions from $x$ to $m$ that triggers no event (Algorithm~\ref{alg:route}); we
-denote its length by $d(x, m)$. It needs no knowledge of $\sigma$, and following it does not
-change $\sigma$. The search is breadth-first and stops when it reaches $m$; its frontier is kept,
-so later calls from the same $x$ resume it.
+denote its length by $d_E(x, m)$. It needs no knowledge of $\sigma$, and following it does not
+change $\sigma$. The search is breadth-first and stops when it reaches $m$; in our implementation,
+the search tree from each $x$ is kept and resumed by later calls.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Route}(x, m)$: navigational level}
@@ -49,12 +49,11 @@ so later calls from the same $x$ resume it.
 searches over nodes $(x, \Pi)$ (Algorithm~\ref{alg:know}). Every event $(m, \alpha, m', o) \in E$
 whose operator is applicable in $\Pi$ yields the successor
 \[
-(m', \delta(\Pi, o)) \quad \text{at cost} \quad d(x, m) + 1,
+(m', \delta(\Pi, o)) \quad \text{at cost} \quad d_E(x, m) + 1,
 \]
 and a node is a goal if $G \subseteq \Pi^+$. This is where HKNP departs from contingent planning:
 an event whose operator depends on an unknown fluent yields no successor, so the search never
-branches on what the agent does not know, and its size does not depend on the number of hidden
-facts. The search is uniform-cost, without heuristic.
+branches on the values of hidden facts. The search is uniform-cost, without heuristic.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Plan}(x, \Pi, G)$: knowledge level}
@@ -62,14 +61,14 @@ facts. The search is uniform-cost, without heuristic.
 \begin{algorithmic}[1]
 \REQUIRE navigational state $x$, knowledge base $\Pi$, goal $G$
 \ENSURE cheapest plan that achieves $G$ with what is known, or \textsc{Fail}
-\STATE $g(x, \Pi) \leftarrow 0$; $Q \leftarrow \{(x, \Pi)\}$
+\STATE $g(\cdot) \leftarrow \infty$; $g(x, \Pi) \leftarrow 0$; $Q \leftarrow \{(x, \Pi)\}$
 \WHILE{$Q$ is not empty}
   \STATE remove from $Q$ the node $(y, \Pi')$ with the lowest $g$
   \IF{$G \subseteq \Pi'^{+}$}
     \RETURN the actions on the path to $(y, \Pi')$
   \ENDIF
   \FORALL{$(m, \alpha, m', o) \in E$ with $o$ applicable in $\Pi'$}
-    \STATE $c \leftarrow g(y, \Pi') + |\textsc{Route}(y, m)| + 1$
+    \STATE $c \leftarrow g(y, \Pi') + d_E(y, m) + 1$ \COMMENT{via \textsc{Route}}
     \IF{$c < g(m', \delta(\Pi', o))$}
       \STATE $g(m', \delta(\Pi', o)) \leftarrow c$; add $(m', \delta(\Pi', o))$ to $Q$
     \ENDIF
@@ -79,39 +78,42 @@ facts. The search is uniform-cost, without heuristic.
 \end{algorithmic}
 \end{algorithm}
 
-The two levels lose nothing with respect to a search over primitive actions, provided that moving
-never requires triggering an event, as when the actions of events do not change $x$.
+We compare the two levels with a \emph{single-level} search over the same nodes $(x, \Pi)$ with
+primitive actions: an action $a$ leads from $(x, \Pi)$ to $(T(x, a), \delta(\Pi, o))$ if it
+triggers an event $(x, a, T(x, a), o) \in E$ with $o$ applicable in $\Pi$, and to $(T(x, a), \Pi)$
+otherwise. Let $d(x, m)$ be the length of a shortest path from $x$ to $m$ with any actions.
 
 \begin{proposition}[Separation]\label{prop:sep}
-Under Assumption~1, if every shortest path in $X$ can avoid the transitions of events, then for
+Under Assumption~1, if $d_E = d$, i.e.\ shortest paths never need to trigger an event, then for
 any knowledge base $\Pi$ a cost-optimal plan of the knowledge level, with each step expanded by
-the navigational level, is a cost-optimal plan of the search over $(x, \Pi)$ with primitive
-actions.
+the navigational level, is a cost-optimal plan of the single-level search.
 \end{proposition}
 
 \begin{proof}
-A primitive plan splits into segments that trigger no event, each followed by one event. A segment
-does not change $\Pi$ (Assumption~1), so it can be replaced by a shortest route to the same contact
-point, which exists whatever $\sigma$ is since $T$ does not depend on it, without increasing the
-cost. The result is a knowledge-level plan of no greater cost. Conversely, every expanded
-knowledge-level plan is a primitive plan.
+A plan of the single-level search splits into segments in which no applicable event is
+triggered, each followed by one that is. A segment leaves $\Pi$ unchanged, so only its endpoint
+matters: since $d_E = d$, it can be replaced by a route of the navigational level to the same
+contact point, without increasing the cost. The result is an expanded knowledge-level plan of no
+greater cost. Conversely, every expanded knowledge-level plan is a plan of the single-level
+search.
 \end{proof}
 
-The separation also reduces the search effort. Let $\mathcal{P} \subseteq 2^{2F}$ be the set of
-knowledge bases reached by the search. A search over primitive actions works on up to
-$|\mathcal{P}|\,|X|$ nodes, while the two levels need about $|\mathcal{P}|\,|E|$ nodes plus
-routes, about $|E|\,|X|$. The separation pays off when contact points are sparse in $X$.
+The separation also reduces the search effort. Let $\mathcal{B} \subseteq 2^{2F}$ be the set of
+knowledge bases reached by the search. The single-level search works on up to
+$|\mathcal{B}|\,|X|$ nodes, while the two levels need about $|\mathcal{B}|\,|C|$ nodes, plus
+routes from each contact point, about $|C|\,|X|$. The separation pays off when contact points are
+sparse in $X$, $|C| \ll |X|$.
 
 \subsection{HKNP}
 
 Algorithm~\ref{alg:hknp} shows the agent loop. The agent plans with what it knows and, if the
-knowledge level finds a plan, executes it. The plan achieves $G$ in the environment: since
-$\Pi \sqsubseteq \sigma$ (Assumption~2), every operator applicable in $\Pi$ is applicable in
-$\sigma$, and by Assumption~1 events trigger their operators and routes do not change $\sigma$.
+knowledge level finds a plan, executes it. By Assumptions~1 and~2 and the soundness of planning
+over partial states, the plan achieves $G$ in the environment.
 
 If no plan exists, what the agent knows is not enough, and it explores: it executes the action
 that triggers no event and has been tried the fewest times from its current state, breaking ties
-at random. It plans again only when its knowledge base changes, since the same knowledge base
+at random. Exploration only moves the agent, so it can reveal only facts that are observable
+from some navigational state. It plans again only when its knowledge base changes, since the same knowledge base
 would yield no plan again. When the agent is given a new goal, it keeps its knowledge base: by
 Assumption~1, what it learned about fluents that no operator affects remains true, so knowledge
 gathered for one goal is reused for the next.
@@ -124,10 +126,10 @@ gathered for one goal is reused for the next.
 \STATE $\mathit{plan} \leftarrow \langle\rangle$; $\mathit{changed} \leftarrow \TRUE$
 \WHILE{$G \not\subseteq \Pi^+$}
   \STATE $x \leftarrow$ current navigational state
-  \IF{$\mathit{plan}$ is empty \AND $\mathit{changed}$}
+  \IF{$\mathit{plan}$ is empty or \textsc{Fail} \AND $\mathit{changed}$}
     \STATE $\mathit{plan} \leftarrow \textsc{Plan}(x, \Pi, G)$; $\mathit{changed} \leftarrow \FALSE$
   \ENDIF
-  \IF{$\mathit{plan}$ is not empty}
+  \IF{$\mathit{plan}$ is a nonempty sequence}
     \STATE $a \leftarrow$ next action of $\mathit{plan}$
   \ELSE
     \STATE $a \leftarrow$ least tried action at $x$ that triggers no event

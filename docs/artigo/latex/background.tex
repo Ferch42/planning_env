@@ -20,16 +20,18 @@ $G \subseteq F$; a plan is a sequence of operators that leads from $s_0$ to a st
 $G \subseteq s$.
 
 \paragraph{Partial observability.} When the agent does not know the initial state, a fluent it has
-not observed may be true or false. In contingent planning, a problem $P = (D, I, G, M)$ describes
-the possible initial states by a formula $I$ over $F$ and states, with a sensor model $M$, which
-literals the agent observes in each state; its solution is a policy whose actions depend on the
-observations received \citep{bonet2011}. \citet{palacios2009} translate such problems into
+not observed may be true or false. In contingent planning, a problem $P = (D, I, G, M)$ has a formula
+$I$ over $F$, whose models are the possible initial states, and a sensor model $M$, which states
+the literals the agent observes in each state; its solution is a policy whose actions depend on
+the observations received \citep{bonet2011}. \citet{palacios2009} translate such problems into
 problems over the agent's knowledge, with a fluent $KL$, ``$L$ is known'', for every literal $L$;
 a fluent $p$ with neither $Kp$ nor $K\neg p$ is unknown. The simplest translation, $K_0$, tracks
-only what is known and updates it deterministically. It is sound, since a plan over the K-literals
-is valid in every possible state, but not complete in general. \citet{bonet2011} show that
-K-literals, together with the invariants of the domain, represent the agent's beliefs exactly
-when the hidden fluents do not change, which is the case we consider.
+only what is known and updates it deterministically. It is sound, since a plan that achieves the goal
+over the K-literals achieves it in every possible state, but not complete: some problems have a
+solution that no plan over the K-literals finds. \citet{bonet2011} identify a class of
+\emph{simple} problems, in which, roughly, the hidden fluents do not change, where K-literals and
+the invariants of the domain represent the agent's beliefs exactly; our setting has static hidden
+facts of this kind.
 
 \paragraph{Partial states.} We adapt the $K_0$ translation of \citet{palacios2009} to represent
 what an agent knows about a state. We define a \emph{partial state} as a pair

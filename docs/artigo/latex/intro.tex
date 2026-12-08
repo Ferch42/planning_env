@@ -16,24 +16,24 @@ The two levels are coupled in a specific way. How the agent moves does not depen
 of the world, which it may not know; the objects matter only at the few places where the agent
 acts on them. Planning that ignores this structure is expensive. A single-level planner searches
 over every combination of position and knowledge, and a contingent planner, which prepares for
-every possible value of what it has not observed, grows exponentially with the number of hidden
-facts.
+every possible value of the facts it has not observed, the \emph{hidden facts}, needs an effort
+that grows exponentially with their number.
 
-In this paper we exploit this structure. We propose a framework in which the state of the
-environment has two factors: a navigational factor, fully observable, and a symbolic factor,
-described by a planning domain and only partially observable. The agent keeps a knowledge base
+We propose a framework that makes this structure explicit: the state of the environment has two
+factors, a navigational factor, fully observable, and a symbolic factor,
+described by a planning domain and only partially observable, which change together only at a
+few \emph{contact points}. The agent keeps a knowledge base
 with what it has observed, updated by rules. On top of the framework we propose the Hierarchical
 Knowledge and Navigation Planner (HKNP), which plans only with what the agent knows, in two
-levels that meet at the places where the agent acts on the world, and explores when what it knows
-is not enough to reach the goal. Our contributions are:
+levels that meet at the contact points, and explores when what it knows is not enough to reach
+the goal. Our contributions are:
 \begin{itemize}
   \item a framework with two factors, one fully and one partially observable, in which the
         agent's knowledge is a partial state updated by rules;
   \item HKNP, and a proof that splitting the search into two levels does not increase the cost
         of the plans it finds;
   \item an evaluation in a crafting world showing that HKNP avoids the exponential growth of
-        contingent planning, outperforms single-level planning when the places of interaction are
-        sparse, and reuses its knowledge across sequences of goals.
+        contingent planning, outperforms single-level planning when contact points are sparse, and reuses its knowledge across sequences of goals.
 \end{itemize}
 
 \subsection{Running Example}
