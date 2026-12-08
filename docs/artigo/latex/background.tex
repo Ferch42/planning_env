@@ -30,26 +30,30 @@ only what is known and updates it deterministically. It is sound, since a plan o
 is valid in every possible state, but not complete in general. \citet{bonet2011} show that
 K-literals, together with the invariants of the domain, represent the agent's beliefs exactly
 when the hidden fluents do not change, which is the case we consider. We adopt this
-representation, written in set form.
+representation, in set form.
 
-\paragraph{Partial states.} A \emph{partial state} is a pair
+\paragraph{Partial states.} We adapt the $K_0$ translation of \citet{palacios2009} to represent
+what an agent knows about a state. We define a \emph{partial state} as a pair
 \[
 \Pi = (\Pi^+, \Pi^-), \qquad \Pi^+, \Pi^- \subseteq F, \quad \Pi^+ \cap \Pi^- = \emptyset,
 \]
 where $\Pi^+$ holds the fluents known to be true ($Kp$), $\Pi^-$ those known to be false
 ($K\neg p$), and the remaining fluents are unknown. We denote by $2^{2F} \subseteq 2^F \times 2^F$
-the set of partial states over $F$.\footnote{The notation $2^{2F}$ reads as ``pairs of subsets of
+the set of partial states over $F$,\footnote{The notation $2^{2F}$ reads as ``pairs of subsets of
 $F$'': $2^F \times 2^F$ has $2^{2|F|}$ elements. Partial states are the pairs whose two components
-are disjoint, so $2^{2F}$ is a subset of $2^F \times 2^F$.} We write $\Pi \subseteq \Pi'$ if
+are disjoint, so $2^{2F}$ is a subset of $2^F \times 2^F$.} and we write $\Pi \subseteq \Pi'$ if
 $\Pi^+ \subseteq \Pi'^+$ and $\Pi^- \subseteq \Pi'^-$, i.e.\ if $\Pi'$ knows everything that
-$\Pi$ knows. An operator is applicable in $\Pi$ if its precondition is known to hold,
-$Pre \subseteq \Pi^+$, and it updates $\Pi$ as in $K_0$, with
+$\Pi$ knows.
+
+Following $K_0$, we define how operators act on partial states. An operator is applicable in
+$\Pi$ if its precondition is known to hold, $Pre \subseteq \Pi^+$, and its application is given by
 $\delta : 2^{2F} \times O \to 2^{2F}$:
 \[
 \delta(\Pi, o) = \big( (\Pi^+ - Eff^-) \cup Eff^+,\; (\Pi^- - Eff^+) \cup Eff^- \big).
 \]
-A partial state is \emph{consistent} with a state $s$, written $\Pi \sqsubseteq s$, if what it
-knows is true in $s$: $\Pi^+ \subseteq s$ and $\Pi^- \cap s = \emptyset$. If $\Pi \sqsubseteq s$
-and $o$ is applicable in $\Pi$, then $o$ is applicable in $s$ and
-$\delta(\Pi, o) \sqsubseteq \delta(s, o)$. Hence a plan found over a partial state is valid in
-every state consistent with it: planning with what is known is sound.
+To relate a partial state to the world, we say that $\Pi$ is \emph{consistent} with a state $s$,
+written $\Pi \sqsubseteq s$, if what it knows is true in $s$: $\Pi^+ \subseteq s$ and
+$\Pi^- \cap s = \emptyset$. Consistency is preserved by operators: if $\Pi \sqsubseteq s$ and $o$ is
+applicable in $\Pi$, then $o$ is applicable in $s$ and $\delta(\Pi, o) \sqsubseteq \delta(s, o)$.
+Hence a plan found over a partial state is valid in every state consistent with it: planning with
+what is known is sound.

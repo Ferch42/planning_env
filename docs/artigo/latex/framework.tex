@@ -15,20 +15,23 @@ the agent and the environment. We end with the two assumptions on which our solu
 
 \subsection{Environment}
 
-The state of the environment is a pair $(x, \sigma)$ of two factors. The \emph{navigational
-factor} $x \in X$ is the situation of the agent as given by its sensors, such as its position on a
-map. The \emph{symbolic factor} $\sigma$ describes the objects of the world and their relations;
-we model it with a planning domain $D = (F, O, \delta)$, so that $\sigma \in 2^F$ is a classical
-state. The world is therefore completely determined; only the agent's view of it is partial.
+We consider a deterministic environment with a single agent, which is the only source of change.
+The state of the environment is composed of two factors. The first, the \emph{symbolic factor}
+$\sigma$, encodes the objects of the world and their relations at a high level of abstraction. We
+model it with a planning domain $D = (F, O, \delta)$: $\sigma \in 2^F$ is a classical state, so the
+world is completely determined, even though the agent does not see all of it. The second, the
+\emph{navigational factor} $x \in X$, encodes the situation of the agent at a low level of
+abstraction, as given by its sensors, such as its position on a map. We denote the state of the
+environment by the pair $(x, \sigma)$.
 
-The agent acts with a set of actions $A$, and the two factors change deterministically according
-to the transition functions $T : X \times A \to X$ and $T_\sigma : 2^F \times X \times A \to 2^F$:
+The agent acts with a set of actions $A$, and we define a deterministic transition function for
+each factor, $T : X \times A \to X$ and $T_\sigma : 2^F \times X \times A \to 2^F$:
 \[
 x_{t+1} = T(x_t, a_t), \qquad \sigma_{t+1} = T_\sigma(\sigma_t, x_t, a_t).
 \]
-The two functions are not symmetric. $T$ does not depend on $\sigma$: how the agent moves does not
-depend on the objects of the world. $T_\sigma$ depends on both factors: what an action does to the
-objects depends on where the agent is.
+The two functions are not symmetric. We consider that $T$ does not depend on $\sigma$: how the
+agent moves does not depend on the objects of the world. $T_\sigma$, on the other hand, depends on
+both factors: what an action does to the objects depends on where the agent is.
 
 \paragraph{Running example.} $x$ is the position of the robot, and $\sigma$ states what each
 collection point holds and what the robot carries. The robot moves in the same way whatever the
@@ -36,30 +39,32 @@ points hold, but collecting adds wood to what it carries only at a point that ho
 
 \subsection{Observations}
 
-The agent perceives $x$ completely, but not $\sigma$. What it perceives of $\sigma$ is defined by
-an \emph{observation function} $\Omega : X \times 2^F \to 2^{2F}$, which returns a partial state,
-the \emph{observation}
+We consider that the agent perceives the navigational factor completely, but the symbolic factor
+only partially. We model what it perceives of $\sigma$ with an \emph{observation function}
+$\Omega : X \times 2^F \to 2^{2F}$. We define an observation as a partial state,
 \[
 w = \Omega(x, \sigma) = (w^+, w^-),
 \]
-with the fluents observed to be true and those observed to be false. $\Omega$ plays the role of the
-sensor model of contingent planning, but it depends on where the agent is: $\sigma$ determines
-what is true, and $x$ limits what the agent can perceive of it. Observations are incomplete but
-true: $w \sqsubseteq \sigma$.
+with the fluents observed to be true and those observed to be false, so that observations and
+knowledge share the same representation. $\Omega$ plays the role of the sensor model of contingent
+planning, but it depends on where the agent is: $\sigma$ determines what is true, and $x$ limits
+what the agent can perceive of it. We require observations to be incomplete but true,
+$w \sqsubseteq \sigma$.
 
 \paragraph{Running example.} The robot sees what it carries and what the collection points within
 its field of view hold; what the other points hold is not observed.
 
 \subsection{Knowledge Base}
 
-Since each observation shows only part of $\sigma$, the agent keeps a \emph{knowledge base}
-$\Pi_t \in 2^{2F}$, a partial state with what it knows about $\sigma$ at step $t$. The knowledge
-base starts as the first observation and is updated after each step by a \emph{knowledge update
-function} $\Delta : 2^{2F} \times 2^{2F} \to 2^{2F}$:
+Since each observation shows only part of $\sigma$, the agent must accumulate what it observes. We
+define its \emph{knowledge base} at step $t$ as a partial state $\Pi_t \in 2^{2F}$ with what it
+knows about $\sigma$. We consider that the knowledge base starts as the first observation, and we
+define a \emph{knowledge update function} $\Delta : 2^{2F} \times 2^{2F} \to 2^{2F}$, which combines
+the current knowledge base with the new observation:
 \[
 \Pi_1 = w_1, \qquad \Pi_{t+1} = \Delta(\Pi_t, w_{t+1}).
 \]
-The update is more than adding the observation to what is known. The symbolic factor changes, so
+The update is more than adding the observation to what is known: the symbolic factor changes, so
 some knowledge must be revised, and the agent can infer facts that it does not observe.
 
 \paragraph{Running example.} After crafting a plank, the robot no longer carries wood. It remembers
@@ -68,7 +73,7 @@ does not see: a point where it sees wood holds no stone, since a point holds a s
 
 \subsection{Interaction}
 
-The agent starts at some state $(x_1, \sigma_1)$, perceives $x_1$ and $w_1 = \Omega(x_1,
+We now put the parts together. The agent starts at some state $(x_1, \sigma_1)$, perceives $x_1$ and $w_1 = \Omega(x_1,
 \sigma_1)$, and sets $\Pi_1 = w_1$. Then, at every step $t$:
 \begin{enumerate}
   \item the agent selects an action $a_t \in A$;
