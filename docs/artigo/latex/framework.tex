@@ -185,30 +185,14 @@ only moves and the symbolic factor does not change, so it can plan how to reach 
 knowing what any source provides.
 
 The knowledge base of the robot starts with what it sees from where it starts, and is updated by a
-few simple rules, each stating one small inference. Consider a robot that sees a forest $f$, and
-let $p$ be the fluent ``$f$ provides wood''. The rule that records this fact has no condition on
-the knowledge base, requires $p$ to be observed true, and makes $p$ known to be true:
-\[
-\rho = \big( (\emptyset, \emptyset),\ (\{p\}, \emptyset),\ (\{p\}, \emptyset) \big).
-\]
-When the robot walks away, the forest leaves its view and $p$ is no longer observed, but no rule
-removes $p$ from the knowledge base: the robot remembers what the source provides. Each rule is
-this simple, and the update applies all the applicable ones at once. In the example we find rules
-of four kinds:
-\begin{enumerate}
-  \item \emph{position rules}, which record in which region of the world the robot is as it moves;
-  \item \emph{object rules}, such as $\rho$ above, which record what the robot sees at the sources;
-  \item \emph{inventory rules}, which update what the robot carries when it gathers materials or
-        assembles objects, from what it observes in its own hands;
-  \item \emph{inference rules}, which conclude facts that are not observed. Suppose that a mine $m$
-        provides either iron or stone, and let $q$ and $r$ be the fluents ``$m$ provides iron'' and
-        ``$m$ provides stone''. The rule
-        \[
-        \big( (\emptyset, \emptyset),\ (\emptyset, \{r\}),\ (\{q\}, \emptyset) \big)
-        \]
-        concludes that the mine provides iron when the robot observes that it does not provide
-        stone, by disjunctive syllogism. The disjunction is not in the knowledge base, which holds
-        only literals: it is built into the rule.
-\end{enumerate}
-Every rule concludes only what is true in the world, so what the robot knows is always true
-(Assumption~2), and a plan to gather iron at $m$ will find iron there.
+few simple rules, each stating one small inference. In our example, two kinds of rules suffice.
+\emph{Observation rules} record what the robot observes: when it sees that a forest provides wood,
+a rule whose condition is this observation and whose effect is the same fact adds it to the
+knowledge base. When the robot walks away, the forest leaves its view, but no rule removes the
+fact, so the robot remembers what the source provides; in the same way, these rules keep the
+inventory up to date with what the robot observes in its own hands, after it gathers materials or
+assembles objects. \emph{Inference rules} conclude facts that are not observed: since each source
+provides a single resource, a rule whose condition on the knowledge base is that the forest
+provides wood has as effect that it provides nothing else. Each rule concludes only what is true
+in the world, so what the robot knows is always true (Assumption~2), and a plan to gather wood at
+the forest will find wood there.
