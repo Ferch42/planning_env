@@ -7,15 +7,15 @@
 
 We evaluate HKNP in a simulated crafting world, Forja (Figure~\ref{fig:forja}), with three
 experiments, each designed to test one claim: (A) separating the two levels reduces the search
-effort when events are sparse; (B) planning only with what is known avoids the exponential growth
+effort when contact points are sparse; (B) planning only with what is known avoids the exponential growth
 of contingent planning as the number of hidden facts increases; (C) keeping the knowledge base
 across goals makes later goals cheap, although HKNP remains suboptimal.
 
 \subsection{Domain}
 
-Forja is an $n \times n$ grid, with 4-connected moves and no obstacles. The agent starts at a
-corner, and a workshop is at the centre of the grid. The grid contains $N$ \emph{collection
-points} at fixed cells; each point holds one of four resources (wood, stone, iron or fiber) or
+Forja implements the running example on an $n \times n$ grid, with 4-connected moves and no
+obstacles. The agent starts at a corner, and the workshop is at the centre of the grid. The grid
+contains $N$ collection points at fixed cells; each point holds one of four resources (wood, stone, iron or fiber) or
 nothing, drawn uniformly, and its content never changes; a point never runs out. The agent can
 carry at most four items. Its actions are the four moves; \emph{collect}, which adds one unit of
 the resource of the point the agent stands on; and \emph{craft} and \emph{discard}, at the
@@ -25,8 +25,9 @@ several recipes (Figure~\ref{fig:forja}c); for instance, a stone pickaxe is made
 either a plank or a rope. A goal is to hold one unit of a goal item.
 
 In terms of the framework, the navigational factor is the cell of the agent, and the symbolic
-factor contains the content of every point and the inventory. The events are collecting at a
-point and crafting at the workshop, and the agent knows where the points and the workshop are. The
+factor contains the content of every point and the inventory. The contact points are the cells of
+the collection points, where the agent collects, and of the workshop, where it crafts; the agent
+knows where they are. The
 observation function returns the content of every point within Chebyshev distance 2 of the agent,
 and the inventory. The update rules copy the observation into the knowledge base and state that a
 point holds a single resource. The contents of the points are the hidden facts: with $N$ points,
@@ -39,7 +40,7 @@ encoding and the same knowledge base, and none of which uses a heuristic or prun
   \item \textbf{Flat}: the same agent loop, with a uniform-cost search over $(x, \Pi)$ with
         primitive actions, one action at a time, instead of the two levels. By
         Proposition~\ref{prop:sep}, it finds plans of the same cost as HKNP.
-  \item \textbf{Contingent}: an AND/OR search over $(x, \text{inventory}, \Pi)$, with the same
+  \item \textbf{Contingent}: an AND/OR search over $(x, \Pi)$, with the same
         primitive actions as Flat, that branches on every possible observation after each move.
         It computes a strong policy with minimum worst-case cost by iterative deepening, and the
         policy is then executed. The planner is told that the goal is achievable.
@@ -70,11 +71,11 @@ grid. HKNP includes the expansions of the navigational level.}
 
 As the grid grows from $13 \times 13$ to $31 \times 31$, HKNP expands between 1.0k and 4.0k nodes,
 and Flat between 2.9k and 17.5k, so the advantage of HKNP grows from $2.8\times$ to $4.4\times$:
-Flat expands every cell for every inventory, while HKNP expands only the events. As the number of
+Flat expands every cell for every inventory, while HKNP expands only the contact points. As the number of
 points grows on the $31 \times 31$ grid, the advantage shrinks: $5.1\times$ with 4 points,
 $2.0\times$ with 16 and $1.4\times$ with 32. The two methods are even at about 64 points, when
-events occupy about 7\% of the cells, and Flat is faster with 100 points ($0.7\times$). This is the
-trade-off of the separation: the knowledge level expands about $|K|\,|E|$ nodes and the routes
+contact points occupy about 7\% of the cells, and Flat is faster with 100 points ($0.7\times$). This is the
+trade-off of the separation: the knowledge level expands about $|\mathcal{P}|\,|E|$ nodes and the routes
 cost about $|E|\,|X|$, which only pays off when $|E|$ is small compared with $|X|$.
 
 \subsection{Experiment B: Growing the Hidden Part}

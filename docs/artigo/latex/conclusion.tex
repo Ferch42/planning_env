@@ -4,35 +4,26 @@
 
 \section{Discussion and Limitations}
 
-We proposed a framework for agents whose environment has two factors: a navigational factor,
-fully observable, and a symbolic factor, described by a planning domain and only partially
-observable through an observation function. The agent accumulates what it observes in a knowledge
-base, a partial state updated by rules. Under the assumptions that the symbolic factor changes
-only at known contact points and that the rules are independent and consistent, we proposed HKNP, which
-plans in two levels that meet at the contact points and only with what the agent knows, and explores when
-that is not enough.
-
-The experiments show the three sides of this design. The separation of the two levels reduces
-the planning effort, but only when contact points are sparse in the navigation space: with many of them,
-the routes between them cost more than they save (Experiment A). Planning only with what is known
-keeps the effort independent of the number of hidden facts, while contingent planning grows
-exponentially with it (Experiment B). Finally, since the hidden facts are static, the knowledge
-gathered for one goal remains valid, and later goals are solved with few steps beyond the
-optimum; without that memory, the agent pays the exploration cost again at every goal
-(Experiment C).
+HKNP rests on one observation: when the hidden part of the world changes only at known contact
+points, an agent can plan its movement without knowing it, and plan its actions on the world with
+only what it knows. The experiments show what this buys and what it costs. Splitting the search
+into two levels reduces the planning effort, but only when contact points are sparse in the
+navigation space; with many of them, the routes between them cost more than they save
+(Experiment A). Planning only with what is known keeps the effort independent of the number of
+hidden facts, while contingent planning grows exponentially with it (Experiment B). And since the
+hidden facts do not change, knowledge gathered for one goal remains valid for the next, so later
+goals are solved with few steps beyond the optimum (Experiment C).
 
 \paragraph{Limitations.} HKNP gives up optimality: it does not reason about what it does not know,
-so it can miss a better plan that depends on an unknown fact, and its first goals are expensive,
-since it explores without a model of where the missing information is likely to be. The
-exploration is a simple count-based procedure, and we do not prove that it always finds the
-information needed. Our assumptions are strong: the events are known to the agent, the hidden
-facts are static, the dynamics are deterministic, and the update rules are given and must be
-consistent with the environment. Finally, the evaluation uses a single domain, a grid in which
-the navigational level is a breadth-first search.
+so it can miss a better plan that depends on an unknown fact, and it explores without a model of
+where the missing information is likely to be, which makes its first goals expensive. Its
+exploration is a simple count-based procedure, for which we give no guarantee. The assumptions
+are strong: the contact points are known, the hidden facts are static, the dynamics are
+deterministic, and the update rules are given and consistent with the environment. Finally, we
+evaluate a single domain, a grid in which the navigational level is a breadth-first search.
 
-\paragraph{Future work.} The navigational level only needs to reach a contact point, so it
-could be replaced by learned policies, as in hierarchical reinforcement learning, for
-navigational spaces that cannot be searched exhaustively. Other directions are to learn the
-update rules or the events from interaction, to guide exploration with the knowledge base, for
-instance towards places that can reveal the facts needed by the goal, and to relax the
-assumption of static hidden facts.
+\paragraph{Future work.} The navigational level only has to reach a contact point, so it could be
+replaced by learned policies in navigational spaces that cannot be searched exhaustively, as in
+hierarchical reinforcement learning. Other directions are to learn the update rules and the
+contact points from interaction, to direct exploration towards places that can reveal the facts a
+goal needs, and to relax the assumption of static hidden facts.

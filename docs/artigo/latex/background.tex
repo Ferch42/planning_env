@@ -1,40 +1,36 @@
 % ============================================================================
-% Section 2: Background. Classical planning; planning under partial observability (contingent,
+% Section 2: Background. Classical planning; partial observability (contingent planning,
 % K-literals); partial states (K-literals in set form, notation 2^{2F}).
-% Citation keys: automated_planning, bonet2011, palacios2009, muise2014.
+% Citation keys: automated_planning, bonet2011, palacios2009.
 % ============================================================================
 
 \section{Background}
 
 \paragraph{Classical planning.} A \emph{planning domain} is a tuple $D = (F, O, \delta)$, where
 $F$ is a set of fluents, $O$ a set of operators and $\delta$ a transition function
-\citep{automated_planning}. A state $s \in 2^F$ is the set of fluents that hold; every fluent not
-in $s$ is false. Under this closed-world assumption a state is a complete description of the
-world, and the agent is assumed to know it. An operator is a tuple $o = (Pre, Eff^+, Eff^-)$ of
-sets of fluents; it is applicable in $s$ if $Pre \subseteq s$, and the transition function
-$\delta : 2^F \times O \to 2^F$ yields
+\citep{automated_planning}. A state $s \in 2^F$ is the set of fluents that hold; every other
+fluent is false. Under this closed-world assumption a state describes the world completely, and
+the agent is assumed to know it. An operator $o = (Pre, Eff^+, Eff^-)$ is a tuple of sets of
+fluents; it is applicable in $s$ if $Pre \subseteq s$, and $\delta : 2^F \times O \to 2^F$ yields
 \[
 \delta(s, o) = (s - Eff^-) \cup Eff^+ .
 \]
-A \emph{planning problem} is a tuple $P = (D, s_0, G)$, where $s_0 \in 2^F$ is the initial state
-and $G \subseteq F$ the goal. Since $s_0$ is known and the operators are deterministic, a plan is
-a sequence of operators that leads from $s_0$ to a state $s$ with $G \subseteq s$.
+A \emph{planning problem} $P = (D, s_0, G)$ adds an initial state $s_0 \in 2^F$ and a goal
+$G \subseteq F$; a plan is a sequence of operators that leads from $s_0$ to a state $s$ with
+$G \subseteq s$.
 
-\paragraph{Planning under partial observability.} When the agent does not know the initial state,
-the closed-world assumption no longer holds for the agent: a fluent that it has not seen may be
-true or false. In contingent planning, the possible initial states are described by a formula
-$I$ over $F$, and the agent receives observations as it acts. A contingent planning problem is a
-tuple $P = (D, I, G, M)$, where $M$ is a sensor model stating which literals the agent observes in
-each state, and its solution is a policy whose actions depend on the observations received
-\citep{bonet2011}. \citet{palacios2009} proposed translations of such problems into problems over
-the agent's knowledge, with a fluent $KL$, ``$L$ is known to be true'', for every literal $L$; a
-fluent $p$ with neither $Kp$ nor $K\neg p$ is unknown. The simplest translation, $K_0$, tracks
-only what the agent knows and updates it deterministically; it is sound, since a plan over the
-K-literals is valid in every possible state, but not complete in general. \citet{bonet2011} show
-that K-literals, together with the invariants of the domain, represent the agent's beliefs
-exactly in \emph{simple} problems, in which the hidden fluents do not change, and
-\citet{muise2014} use this representation to compute contingent plans as fully observable
-non-deterministic ones. We adopt the K-literal representation, which we write in set form below.
+\paragraph{Partial observability.} When the agent does not know the initial state, a fluent it has
+not observed may be true or false. In contingent planning, a problem $P = (D, I, G, M)$ describes
+the possible initial states by a formula $I$ over $F$ and states, with a sensor model $M$, which
+literals the agent observes in each state; its solution is a policy whose actions depend on the
+observations received \citep{bonet2011}. \citet{palacios2009} translate such problems into
+problems over the agent's knowledge, with a fluent $KL$, ``$L$ is known'', for every literal $L$;
+a fluent $p$ with neither $Kp$ nor $K\neg p$ is unknown. The simplest translation, $K_0$, tracks
+only what is known and updates it deterministically. It is sound, since a plan over the K-literals
+is valid in every possible state, but not complete in general. \citet{bonet2011} show that
+K-literals, together with the invariants of the domain, represent the agent's beliefs exactly
+when the hidden fluents do not change, which is the case we consider. We adopt this
+representation, written in set form.
 
 \paragraph{Partial states.} A \emph{partial state} is a pair
 \[
@@ -44,19 +40,16 @@ where $\Pi^+$ holds the fluents known to be true ($Kp$), $\Pi^-$ those known to 
 ($K\neg p$), and the remaining fluents are unknown. We denote by $2^{2F} \subseteq 2^F \times 2^F$
 the set of partial states over $F$.\footnote{The notation $2^{2F}$ reads as ``pairs of subsets of
 $F$'': $2^F \times 2^F$ has $2^{2|F|}$ elements. Partial states are the pairs whose two components
-are disjoint, so $2^{2F}$ is a subset of $2^F \times 2^F$.} A partial state $\Pi$ is contained in
-$\Pi'$, written $\Pi \subseteq \Pi'$, if $\Pi^+ \subseteq \Pi'^+$ and $\Pi^- \subseteq \Pi'^-$,
-i.e.\ if $\Pi'$ knows everything that $\Pi$ knows. A state $s$ corresponds to the complete partial
-state $(s, F - s)$.
-
-An operator is applicable in $\Pi$ if its precondition is known to hold, $Pre \subseteq \Pi^+$,
-and it updates $\Pi$ as in $K_0$, with $\delta : 2^{2F} \times O \to 2^{2F}$:
+are disjoint, so $2^{2F}$ is a subset of $2^F \times 2^F$.} We write $\Pi \subseteq \Pi'$ if
+$\Pi^+ \subseteq \Pi'^+$ and $\Pi^- \subseteq \Pi'^-$, i.e.\ if $\Pi'$ knows everything that
+$\Pi$ knows. An operator is applicable in $\Pi$ if its precondition is known to hold,
+$Pre \subseteq \Pi^+$, and it updates $\Pi$ as in $K_0$, with
+$\delta : 2^{2F} \times O \to 2^{2F}$:
 \[
 \delta(\Pi, o) = \big( (\Pi^+ - Eff^-) \cup Eff^+,\; (\Pi^- - Eff^+) \cup Eff^- \big).
 \]
-The positive part is updated as a classical state; in the negative part, the positive effects are
-removed and the negative effects added. A partial state is \emph{consistent} with a state $s$,
-written $\Pi \sqsubseteq s$, if what it knows is true in $s$: $\Pi^+ \subseteq s$ and
-$\Pi^- \cap s = \emptyset$. If $\Pi \sqsubseteq s$ and $o$ is applicable in $\Pi$, then $o$ is
-applicable in $s$ and $\delta(\Pi, o) \sqsubseteq \delta(s, o)$. Hence a plan found over a partial
-state is valid in every state consistent with it: planning with what is known is sound.
+A partial state is \emph{consistent} with a state $s$, written $\Pi \sqsubseteq s$, if what it
+knows is true in $s$: $\Pi^+ \subseteq s$ and $\Pi^- \cap s = \emptyset$. If $\Pi \sqsubseteq s$
+and $o$ is applicable in $\Pi$, then $o$ is applicable in $s$ and
+$\delta(\Pi, o) \sqsubseteq \delta(s, o)$. Hence a plan found over a partial state is valid in
+every state consistent with it: planning with what is known is sound.
