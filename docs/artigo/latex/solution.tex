@@ -8,7 +8,7 @@
 
 We propose the Hierarchical Knowledge and Navigation Planner (HKNP). The agent is given a goal
 $G \subseteq F$, which it achieves when it knows that the goal holds, $G \subseteq \Pi^+$; by
-Assumption~3, the goal then holds in the environment. HKNP plans only with what the agent knows,
+Assumption~2, the goal then holds in the environment. HKNP plans only with what the agent knows,
 in two levels that meet at the events, and explores when what it knows is not enough to reach
 the goal.
 
@@ -107,7 +107,7 @@ routes, about $|E|\,|X|$. The separation pays off when events are sparse in the 
 
 Algorithm~\ref{alg:hknp} shows the agent loop. The agent plans with what it knows. If the
 knowledge level finds a plan, the agent executes it; since $\Pi \sqsubseteq \sigma$
-(Assumption~3), every operator applicable in $\Pi$ is applicable in $\sigma$, events trigger
+(Assumption~2), every operator applicable in $\Pi$ is applicable in $\sigma$, events trigger
 their operators and routes do not change $\sigma$ (Assumption~1), so the plan
 achieves $G$ in the environment.
 

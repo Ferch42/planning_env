@@ -103,7 +103,7 @@ agent's policy.}
 
 \subsection{Assumptions}
 
-The framework above is general. To build a solution, we make three simplifying assumptions.
+The framework above is general. To build a solution, we make two simplifying assumptions.
 
 \paragraph{Assumption 1 (Events).} The symbolic factor changes only at \emph{events}: tuples
 $(m, \alpha, m', o)$, with $m, m' \in X$, $\alpha \in A$ and $o \in O$, stating that executing
@@ -118,21 +118,14 @@ and events that share a transition have operators that are never applicable toge
 \]
 Fluents that no operator affects therefore never change, and only have to be discovered once.
 
-\paragraph{Assumption 2 (Independent update rules).} The knowledge update function is given by a
-set of \emph{update rules} $R$, known to the agent. A rule
+\paragraph{Assumption 2 (Update rules).} The knowledge update function is given by a set of
+\emph{update rules} $R$, known to the agent. A rule
 $\rho = (\Pi_{kb}, \Pi_{obs}, \Pi_{new}) \in 2^{2F} \times 2^{2F} \times 2^{2F}$ is applicable to
 $\Pi$ and $w$ if $\Pi_{kb} \subseteq \Pi$ and $\Pi_{obs} \subseteq w$, and updates $\Pi$ as an
-operator with $Eff^+ = \Pi_{new}^+$ and $Eff^- = \Pi_{new}^-$; $\Delta(\Pi, w) = \delta_R(\Pi, w)$
-applies every applicable rule. The rules applicable together never contradict each other: if
-$R(\Pi, w)$ is the set of rules applicable to $\Pi$ and $w$,
-\[
-\Big( \bigcup_{\rho \in R(\Pi, w)} \Pi_{new}^+ \Big) \cap
-\Big( \bigcup_{\rho \in R(\Pi, w)} \Pi_{new}^- \Big) = \emptyset ,
-\]
-so the order in which they are applied does not matter.
-
-\paragraph{Assumption 3 (Consistent update rules).} For every $\sigma$, $x$, $a$ and $\Pi$, with
-$x' = T(x, a)$ and $\sigma' = T_\sigma(\sigma, x, a)$,
+operator with effects $\Pi_{new}$; $\Delta(\Pi, w) = \delta_R(\Pi, w)$ applies every applicable
+rule, and we assume that no fluent is made true by one of them and false by another, so their
+order does not matter. The rules keep the knowledge base consistent: for every $\sigma$, $x$, $a$
+and $\Pi$, with $x' = T(x, a)$ and $\sigma' = T_\sigma(\sigma, x, a)$,
 \[
 \Pi \sqsubseteq \sigma \;\Rightarrow\; \delta_R\big(\Pi, \Omega(x', \sigma')\big) \sqsubseteq \sigma'.
 \]
