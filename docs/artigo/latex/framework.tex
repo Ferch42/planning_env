@@ -10,35 +10,39 @@
 \section{Theoretical Framework}
 
 In this section we propose a framework for an agent that acts in an environment it perceives only
-partially. The framework has four parts: an environment whose state is divided into two factors,
-an observation function that defines what the agent perceives of it, a knowledge base in which
-the agent accumulates what it perceives, and the interaction between the agent and the
-environment. At the end of the section we state some simplifying assumptions to build a solution.
+partially. The running example suggests describing such an environment at two levels: the
+situation of the agent, which its sensors give it completely, and the objects of the world and
+their relations, which it can only partly see. The framework has four parts: the environment,
+whose state is divided into these two factors; the observations, which define what the agent
+perceives of the second factor; the knowledge base, in which the agent accumulates what it
+perceives; and the interaction between the agent and the environment. At the end of the section
+we state the simplifying assumptions on which our solution is built.
 
 \subsection{Environment}
 
-We define the state of the environment as a pair of two factors, $e = (x, \sigma)$, with
-$x \in X$ and $\sigma \in 2^F$, where $x$ is the \emph{navigational factor}, the situation of the agent as given by its
-sensors, from a set of sensor states $X$, and $\sigma$ is the \emph{symbolic factor}, which
-describes the objects of the world and their relations. We model the symbolic factor with a
-planning domain $D = (F, O, \delta)$: $\sigma$ is a classical state
-over the fluents $F$, and the operators $O$ describe how it can change. The symbolic factor is
-fully determined, under the closed-world assumption, even though the agent does not know it.
+We define the state of the environment as a pair $(x, \sigma)$ of two factors. The
+\emph{navigational factor} $x \in X$ is the situation of the agent as given by its sensors, such
+as its position; the set $X$ may be large, as the cells of a map. The \emph{symbolic factor}
+$\sigma$ describes the objects of the world and their relations, and we model it with a planning
+domain $D = (F, O, \delta)$: $\sigma \in 2^F$ is a classical state, and the operators $O$ describe
+how it can change. The world itself is therefore complete, under the closed-world assumption;
+what is partial is only the agent's view of it.
 
-The agent acts on the environment with a set of actions $A$. We define a deterministic transition
-function for each factor, $T : X \times A \to X$ and $T_\sigma : 2^F \times X \times A \to 2^F$,
-so that
+The agent acts on the environment with a set of actions $A$, and both factors change
+deterministically, according to the transition functions $T : X \times A \to X$ and
+$T_\sigma : 2^F \times X \times A \to 2^F$:
 \[
 x_{t+1} = T(x_t, a_t), \qquad \sigma_{t+1} = T_\sigma(\sigma_t, x_t, a_t).
 \]
-The navigational transition $T$ does not depend on $\sigma$, whereas the symbolic transition
-$T_\sigma$ depends on both factors.
+The two functions are not symmetric. The navigational transition $T$ does not depend on $\sigma$:
+how the agent moves does not depend on the objects of the world. The symbolic transition
+$T_\sigma$ depends on both factors: what an action does to the objects depends on where the agent
+is and on the objects themselves.
 
 \paragraph{Running example.} The navigational factor is the position of the robot, given by its
 GPS, and the symbolic factor says what each shelf stores and what the robot carries. The robot
-moves in the same way whatever the shelves store, so its movement does not depend on $\sigma$.
-What it carries, on the other hand, depends on where it picks objects up and on what is stored
-there.
+moves in the same way whatever the shelves store; but picking up adds wood to what it carries
+only if it is in front of a shelf that stores wood.
 
 \subsection{Observations}
 
@@ -48,36 +52,40 @@ $\Omega : X \times 2^F \to 2^{2F}$, which returns a partial state, the \emph{obs
 \[
 w = \Omega(x, \sigma) = (w^+, w^-),
 \]
-where $w^+$ are the fluents observed to be true and $w^-$ those observed to be false. The
-observation depends on both factors: on $\sigma$, because it reports facts of the world, and on
-$x$, because the situation of the agent limits what it can perceive. We require observations
-to be true, although incomplete:
-\[
-w \sqsubseteq \sigma .
-\]
+where $w^+$ holds the fluents observed to be true and $w^-$ those observed to be false. The
+observation function plays the role of the sensor model of contingent planning, with one
+difference: it depends on both factors, on $\sigma$ because it reports facts of the world, and on
+$x$ because the situation of the agent limits what it can perceive. We require observations to be
+incomplete but true, $w \sqsubseteq \sigma$.
 
 \paragraph{Running example.} The robot sees what it carries and what the shelves within its field
-of view store. What the other shelves store is not observed.
+of view store. As it moves, other shelves come into view; what the remaining ones store is not
+observed.
 
 \subsection{Knowledge Base}
 
 Since each observation shows only part of $\sigma$, we give the agent a \emph{knowledge base}
-$\Pi_t \in 2^{2F}$, a partial state in which it accumulates what it observes: $\Pi_t^+$ holds the
-fluents it knows to be true and $\Pi_t^-$ those it knows to be false. The knowledge base is initialized with the first observation, and we define a
-\emph{knowledge update function} $\Delta : 2^{2F} \times 2^{2F} \to 2^{2F}$, which computes the new knowledge base from the
-previous one and the new observation:
+$\Pi_t \in 2^{2F}$, a partial state with what it knows about $\sigma$ at step $t$. The knowledge
+base is initialized with the first observation, $\Pi_1 = w_1$, and after each step it is combined
+with the new observation by a \emph{knowledge update function}
+$\Delta : 2^{2F} \times 2^{2F} \to 2^{2F}$:
 \[
-\Pi_1 = w_1, \qquad \Pi_{t+1} = \Delta(\Pi_t, w_{t+1}).
+\Pi_{t+1} = \Delta(\Pi_t, w_{t+1}).
 \]
+The update is more than adding the new observation to what is known, for two reasons. First,
+the symbolic factor changes, so some knowledge must be revised: a fluent known to be true may
+have become false. Second, the agent can infer facts that it does not observe. We leave $\Delta$
+general here; Assumption~2 states how it is specified.
 
-\paragraph{Running example.} The robot remembers what a shelf stores after the shelf leaves its
-field of view, and it can infer what it does not see: since a shelf stores a single kind of
-object, a shelf where it sees wood stores neither stone nor iron.
+\paragraph{Running example.} After using its stone, the robot must revise that it carries stone.
+It remembers what a shelf stores after the shelf leaves its field of view, and it infers what it
+does not see: a shelf where it sees wood stores neither stone nor iron, since a shelf stores a
+single kind of object.
 
 \subsection{Interaction}
 
-The agent starts at some state $(x_1, \sigma_1)$, perceives $x_1$ and $w_1$, and sets
-$\Pi_1 = w_1$. Then, at every step $t$:
+The agent starts at some state $(x_1, \sigma_1)$, perceives $x_1$, receives
+$w_1 = \Omega(x_1, \sigma_1)$ and sets $\Pi_1 = w_1$. Then, at every step $t$:
 \begin{enumerate}
   \item the agent selects an action $a_t \in A$;
   \item the environment changes to $x_{t+1} = T(x_t, a_t)$ and
@@ -85,7 +93,9 @@ $\Pi_1 = w_1$. Then, at every step $t$:
   \item the agent perceives $x_{t+1}$, receives $w_{t+1} = \Omega(x_{t+1}, \sigma_{t+1})$
         and updates $\Pi_{t+1} = \Delta(\Pi_t, w_{t+1})$.
 \end{enumerate}
-Figure~\ref{fig:dbn} shows this process as a dynamic Bayesian network.
+Figure~\ref{fig:dbn} shows this process as a dynamic Bayesian network. The agent never sees
+$\sigma$: it decides with $x_t$ and $\Pi_t$ only. The framework does not fix what the agent should
+achieve; in Section~4 it is given a goal over the symbolic factor.
 
 \begin{figure}[t]
 \centering
@@ -95,8 +105,8 @@ $\sigma$ is hidden and is seen only through the observation $w_t = \Omega(x_t, \
 (dashed). The knowledge base is updated as $\Pi_{t+1} = \Delta(\Pi_t, w_{t+1})$, here by a single
 set of rules $R$, the same at every step (Assumption~2). Navigational level:
 $x_{t+1} = T(x_t, a_t)$ does not depend on $\sigma$. The symbolic transition $T_\sigma$ reads
-$\sigma_t$, $x_t$ and $a_t$, but $\sigma$ changes only at events, as at step $t+1$ in orange
-(Assumption~1). The actions are inputs: the network models the environment, not the
+$\sigma_t$, $x_t$ and $a_t$, but $\sigma$ changes only at contact points, as at step $t+1$ in
+orange (Assumption~1). The actions are inputs: the network models the environment, not the
 agent's policy.}
 \label{fig:dbn}
 \end{figure}
