@@ -10,14 +10,14 @@ space, and acting on the objects they find in it.
 The two levels are coupled in a specific way. How the agent moves does not depend on the objects
 of the world, which it may not know; the objects matter only at the few places where the agent
 acts on them. Planning that ignores this structure is expensive. A single-level planner searches
-over every combination of position and knowledge, and a contingent planner, which prepares for
-every possible value of the facts it has not observed, the \emph{hidden facts}, needs an effort
+over every combination of position and knowledge, and a contingent planner that prepares for
+every possible value of the facts it has not observed, the \emph{hidden facts}, may need an effort
 that grows exponentially with their number.
 
 We propose a framework that makes this structure explicit: the state of the environment has two
 factors, a navigational factor, fully observable, and a symbolic factor,
-described by a planning domain and only partially observable, which change together only at a
-few \emph{contact points}. The agent keeps a knowledge base
+described by a planning domain and only partially observable, which interact only at a few
+\emph{contact points}, the places where the agent acts on the world. The agent keeps a knowledge base
 with what it has observed, updated by rules. On top of the framework we propose the Hierarchical
 Knowledge and Navigation Planner (HKNP), which plans only with what the agent knows, in two
 levels that meet at the contact points, and explores when what it knows is not enough to reach
@@ -224,10 +224,9 @@ point triggers the operator that collects wood if the point holds wood, and the 
 stone if it holds stone. We require, as in this case, that at most one of them is applicable in
 any state.
 
-The agent knows $E$, but not $\sigma$. The robot knows where the collection points are and what
-collecting can do, but not what each point holds, and therefore not which operator will be
-triggered. This is the core of the problem: the agent knows where it can act, but not what acting
-will achieve.
+The agent knows $E$, but not $\sigma$: it knows where it can act, but not what acting will
+achieve. The robot knows where the collection points are, but not what each one holds, and
+therefore not which operator collecting will trigger.
 
 The assumption has two consequences that our solution exploits. Between contact points $\sigma$
 does not change, so, since $T$ does not depend on $\sigma$, the agent can plan how to move between
@@ -245,7 +244,7 @@ $\Pi$ as an operator with $Eff^+ = \Pi_{new}^+$ and $Eff^- = \Pi_{new}^-$: it is
 triggered by an observation instead of an action. The update $\Delta(\Pi, w) = \delta_R(\Pi, w)$
 applies every applicable rule; we assume that no fluent is made true by one of them and false by
 another, so that their order does not matter. The robot uses two rule schemas, with one rule per fluent or per point: one copies what it sees
-into the knowledge base, and the other states that a point known to hold one resource holds no
+into the knowledge base, and the other states that a point observed to hold one resource holds no
 other.
 
 The rules must also keep the knowledge base true: for every $\sigma$, $x$, $a$ and $\Pi$, with
@@ -262,11 +261,11 @@ over its knowledge base is valid in the world.
 
 \section{Proposed Solution}
 
-We propose the Hierarchical Knowledge and Navigation Planner (HKNP). The agent is given a goal
-$G \subseteq F$, such as holding a stone pickaxe, and achieves it when it knows that the goal
-holds, $G \subseteq \Pi^+$; by Assumption~2, the goal then holds in the environment. HKNP plans
-only with what the agent knows, in two levels that meet at the contact points, and explores when
-what it knows is not enough.
+HKNP is given a goal $G \subseteq F$, such as holding a stone pickaxe, and stops when the agent
+knows that the goal holds, $G \subseteq \Pi^+$; by Assumption~2, the goal then holds in the
+environment. We assume, as in the running example, that the fluents of goals are observed when
+they hold, so that achieving the goal in the environment makes it known. We first describe the two
+planning levels and then the agent loop that combines them with exploration.
 
 \subsection{Two Planning Levels}
 
@@ -336,9 +335,10 @@ branches on the values of hidden facts. The search is uniform-cost, without heur
 \end{algorithm}
 
 We compare the two levels with a \emph{single-level} search over the same nodes $(x, \Pi)$ with
-primitive actions: an action $a$ leads from $(x, \Pi)$ to $(T(x, a), \delta(\Pi, o))$ if it
-triggers an event $(x, a, T(x, a), o) \in E$ with $o$ applicable in $\Pi$, and to $(T(x, a), \Pi)$
-otherwise. Let $d(x, m)$ be the length of a shortest path from $x$ to $m$ with any actions.
+primitive actions: an action $a$ that triggers no event leads from $(x, \Pi)$ to $(T(x, a), \Pi)$,
+and an action that triggers an event $(x, a, T(x, a), o) \in E$ is allowed only if $o$ is
+applicable in $\Pi$, and leads to $(T(x, a), \delta(\Pi, o))$. As the knowledge level, it plans
+only with what is known. Let $d(x, m)$ be the length of a shortest path from $x$ to $m$ with any actions.
 
 \begin{proposition}[Separation]\label{prop:sep}
 Under Assumption~1, if $d_E = d$, i.e.\ shortest paths never need to trigger an event, then for
@@ -358,8 +358,8 @@ search.
 The separation also reduces the search effort. Let $\mathcal{B} \subseteq 2^{2F}$ be the set of
 knowledge bases reached by the search. The single-level search works on up to
 $|\mathcal{B}|\,|X|$ nodes, while the two levels need about $|\mathcal{B}|\,|C|$ nodes, plus
-routes from each contact point, about $|C|\,|X|$. The separation pays off when contact points are
-sparse in $X$, $|C| \ll |X|$.
+routes from each contact point, about $|C|\,|X|$. The separation pays off when there are few
+contact points, compared both with $|X|$ and with the number of knowledge bases reached.
 
 \subsection{HKNP}
 
@@ -369,8 +369,8 @@ over partial states, the plan achieves $G$ in the environment.
 
 If no plan exists, what the agent knows is not enough, and it explores: it executes the action
 that triggers no event and has been tried the fewest times from its current state, breaking ties
-at random. Exploration only moves the agent, so it can reveal only facts that are observable
-from some navigational state. It plans again only when its knowledge base changes, since the same knowledge base
+at random. Since exploration triggers no event, it can reveal only facts that
+are observable without acting on the world. It plans again only when its knowledge base changes, since the same knowledge base
 would yield no plan again. When the agent is given a new goal, it keeps its knowledge base: by
 Assumption~1, what it learned about fluents that no operator affects remains true, so knowledge
 gathered for one goal is reused for the next.
@@ -383,10 +383,10 @@ gathered for one goal is reused for the next.
 \STATE $\mathit{plan} \leftarrow \langle\rangle$; $\mathit{changed} \leftarrow \TRUE$
 \WHILE{$G \not\subseteq \Pi^+$}
   \STATE $x \leftarrow$ current navigational state
-  \IF{$\mathit{plan}$ is empty or \textsc{Fail} \AND $\mathit{changed}$}
+  \IF{no plan is in progress \AND $\mathit{changed}$}
     \STATE $\mathit{plan} \leftarrow \textsc{Plan}(x, \Pi, G)$; $\mathit{changed} \leftarrow \FALSE$
   \ENDIF
-  \IF{$\mathit{plan}$ is a nonempty sequence}
+  \IF{a plan is in progress}
     \STATE $a \leftarrow$ next action of $\mathit{plan}$
   \ELSE
     \STATE $a \leftarrow$ least tried action at $x$ that triggers no event
@@ -423,8 +423,10 @@ either a plank or a rope. A goal is to hold one unit of a goal item.
 
 In terms of the framework, the navigational factor is the cell of the agent, and the symbolic
 factor contains the content of every point and the inventory. The contact points are the cells of
-the collection points, where the agent collects, and of the workshop, where it crafts; the agent
-knows where they are. The
+the collection points, where the agent collects, and of the workshop, where it crafts, so $|C| = N + 1$; the
+agent knows where they are. Moves never trigger events, and collecting and crafting do not move
+the agent, so shortest paths never need to trigger an event and Proposition~\ref{prop:sep}
+applies. The
 observation function returns the content of every point within Chebyshev distance 2 of the agent,
 and the inventory. The update rules copy the observation into the knowledge base and state that a
 point holds a single resource. The contents of the points are the hidden facts: with $N$ points,
@@ -439,7 +441,8 @@ encoding and the same knowledge base, and none of which uses a heuristic or prun
         Proposition~\ref{prop:sep}, it finds plans of the same cost as HKNP.
   \item \textbf{Contingent}: an AND/OR search over $(x, \Pi)$, with the same
         primitive actions as Flat, that branches on every possible observation after each move.
-        It computes a strong policy with minimum worst-case cost by iterative deepening, and the
+        It computes a strong policy, one that reaches the goal in every world consistent with
+        what it knows, with minimum worst-case cost, by iterative deepening on that cost; the
         policy is then executed. The planner is told that the goal is achievable.
   \item \textbf{Optimal}: the agent loop of HKNP starting with the content of every point known.
 \end{itemize}
@@ -472,8 +475,8 @@ Flat expands every cell for every inventory, while HKNP expands only the contact
 points grows on the $31 \times 31$ grid, the advantage shrinks: $5.1\times$ with 4 points,
 $2.0\times$ with 16 and $1.4\times$ with 32. The two methods are even at about 64 points, when
 contact points occupy about 7\% of the cells, and Flat is faster with 100 points ($0.7\times$). As the
-effort analysis predicts, the routes between contact points cost about $|C|\,|X|$, which only
-pays off when $|C| \ll |X|$.
+effort analysis predicts, the routes from each contact point cost about $|C|\,|X|$, which
+outweighs the savings once contact points are no longer few.
 
 \subsection{Experiment B: Growing the Hidden Part}
 
@@ -505,8 +508,8 @@ Finally, we give the agent a sequence of 20 goals in the same world, on a $31 \t
 36 points, so that every resource is usually available at several points. The goals are drawn
 among the goal items that can be made in that world, and we use 10 worlds. We compare HKNP with
 HKNP without memory, which forgets its knowledge base at every new goal, and with Optimal
-(Figure~\ref{fig:expC}). Flat is not shown: in Experiment B it took exactly the same steps as
-HKNP, with more planning effort. The contingent planner does not fit at this size.
+(Figure~\ref{fig:expC}). Flat is not shown: in all 250 instances of Experiment B it took exactly
+the same steps as HKNP, with more planning effort. The contingent planner does not fit at this size.
 
 \begin{figure}[t]
 \centering

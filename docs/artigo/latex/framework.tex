@@ -124,10 +124,9 @@ point triggers the operator that collects wood if the point holds wood, and the 
 stone if it holds stone. We require, as in this case, that at most one of them is applicable in
 any state.
 
-The agent knows $E$, but not $\sigma$. The robot knows where the collection points are and what
-collecting can do, but not what each point holds, and therefore not which operator will be
-triggered. This is the core of the problem: the agent knows where it can act, but not what acting
-will achieve.
+The agent knows $E$, but not $\sigma$: it knows where it can act, but not what acting will
+achieve. The robot knows where the collection points are, but not what each one holds, and
+therefore not which operator collecting will trigger.
 
 The assumption has two consequences that our solution exploits. Between contact points $\sigma$
 does not change, so, since $T$ does not depend on $\sigma$, the agent can plan how to move between
@@ -145,7 +144,7 @@ $\Pi$ as an operator with $Eff^+ = \Pi_{new}^+$ and $Eff^- = \Pi_{new}^-$: it is
 triggered by an observation instead of an action. The update $\Delta(\Pi, w) = \delta_R(\Pi, w)$
 applies every applicable rule; we assume that no fluent is made true by one of them and false by
 another, so that their order does not matter. The robot uses two rule schemas, with one rule per fluent or per point: one copies what it sees
-into the knowledge base, and the other states that a point known to hold one resource holds no
+into the knowledge base, and the other states that a point observed to hold one resource holds no
 other.
 
 The rules must also keep the knowledge base true: for every $\sigma$, $x$, $a$ and $\Pi$, with

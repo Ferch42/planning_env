@@ -15,14 +15,14 @@ space, and acting on the objects they find in it.
 The two levels are coupled in a specific way. How the agent moves does not depend on the objects
 of the world, which it may not know; the objects matter only at the few places where the agent
 acts on them. Planning that ignores this structure is expensive. A single-level planner searches
-over every combination of position and knowledge, and a contingent planner, which prepares for
-every possible value of the facts it has not observed, the \emph{hidden facts}, needs an effort
+over every combination of position and knowledge, and a contingent planner that prepares for
+every possible value of the facts it has not observed, the \emph{hidden facts}, may need an effort
 that grows exponentially with their number.
 
 We propose a framework that makes this structure explicit: the state of the environment has two
 factors, a navigational factor, fully observable, and a symbolic factor,
-described by a planning domain and only partially observable, which change together only at a
-few \emph{contact points}. The agent keeps a knowledge base
+described by a planning domain and only partially observable, which interact only at a few
+\emph{contact points}, the places where the agent acts on the world. The agent keeps a knowledge base
 with what it has observed, updated by rules. On top of the framework we propose the Hierarchical
 Knowledge and Navigation Planner (HKNP), which plans only with what the agent knows, in two
 levels that meet at the contact points, and explores when what it knows is not enough to reach

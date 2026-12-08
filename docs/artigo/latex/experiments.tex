@@ -27,8 +27,10 @@ either a plank or a rope. A goal is to hold one unit of a goal item.
 
 In terms of the framework, the navigational factor is the cell of the agent, and the symbolic
 factor contains the content of every point and the inventory. The contact points are the cells of
-the collection points, where the agent collects, and of the workshop, where it crafts; the agent
-knows where they are. The
+the collection points, where the agent collects, and of the workshop, where it crafts, so $|C| = N + 1$; the
+agent knows where they are. Moves never trigger events, and collecting and crafting do not move
+the agent, so shortest paths never need to trigger an event and Proposition~\ref{prop:sep}
+applies. The
 observation function returns the content of every point within Chebyshev distance 2 of the agent,
 and the inventory. The update rules copy the observation into the knowledge base and state that a
 point holds a single resource. The contents of the points are the hidden facts: with $N$ points,
@@ -43,7 +45,8 @@ encoding and the same knowledge base, and none of which uses a heuristic or prun
         Proposition~\ref{prop:sep}, it finds plans of the same cost as HKNP.
   \item \textbf{Contingent}: an AND/OR search over $(x, \Pi)$, with the same
         primitive actions as Flat, that branches on every possible observation after each move.
-        It computes a strong policy with minimum worst-case cost by iterative deepening, and the
+        It computes a strong policy, one that reaches the goal in every world consistent with
+        what it knows, with minimum worst-case cost, by iterative deepening on that cost; the
         policy is then executed. The planner is told that the goal is achievable.
   \item \textbf{Optimal}: the agent loop of HKNP starting with the content of every point known.
 \end{itemize}
@@ -76,8 +79,8 @@ Flat expands every cell for every inventory, while HKNP expands only the contact
 points grows on the $31 \times 31$ grid, the advantage shrinks: $5.1\times$ with 4 points,
 $2.0\times$ with 16 and $1.4\times$ with 32. The two methods are even at about 64 points, when
 contact points occupy about 7\% of the cells, and Flat is faster with 100 points ($0.7\times$). As the
-effort analysis predicts, the routes between contact points cost about $|C|\,|X|$, which only
-pays off when $|C| \ll |X|$.
+effort analysis predicts, the routes from each contact point cost about $|C|\,|X|$, which
+outweighs the savings once contact points are no longer few.
 
 \subsection{Experiment B: Growing the Hidden Part}
 
@@ -109,8 +112,8 @@ Finally, we give the agent a sequence of 20 goals in the same world, on a $31 \t
 36 points, so that every resource is usually available at several points. The goals are drawn
 among the goal items that can be made in that world, and we use 10 worlds. We compare HKNP with
 HKNP without memory, which forgets its knowledge base at every new goal, and with Optimal
-(Figure~\ref{fig:expC}). Flat is not shown: in Experiment B it took exactly the same steps as
-HKNP, with more planning effort. The contingent planner does not fit at this size.
+(Figure~\ref{fig:expC}). Flat is not shown: in all 250 instances of Experiment B it took exactly
+the same steps as HKNP, with more planning effort. The contingent planner does not fit at this size.
 
 \begin{figure}[t]
 \centering

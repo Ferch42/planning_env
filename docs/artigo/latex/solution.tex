@@ -5,11 +5,11 @@
 
 \section{Proposed Solution}
 
-We propose the Hierarchical Knowledge and Navigation Planner (HKNP). The agent is given a goal
-$G \subseteq F$, such as holding a stone pickaxe, and achieves it when it knows that the goal
-holds, $G \subseteq \Pi^+$; by Assumption~2, the goal then holds in the environment. HKNP plans
-only with what the agent knows, in two levels that meet at the contact points, and explores when
-what it knows is not enough.
+HKNP is given a goal $G \subseteq F$, such as holding a stone pickaxe, and stops when the agent
+knows that the goal holds, $G \subseteq \Pi^+$; by Assumption~2, the goal then holds in the
+environment. We assume, as in the running example, that the fluents of goals are observed when
+they hold, so that achieving the goal in the environment makes it known. We first describe the two
+planning levels and then the agent loop that combines them with exploration.
 
 \subsection{Two Planning Levels}
 
@@ -79,9 +79,10 @@ branches on the values of hidden facts. The search is uniform-cost, without heur
 \end{algorithm}
 
 We compare the two levels with a \emph{single-level} search over the same nodes $(x, \Pi)$ with
-primitive actions: an action $a$ leads from $(x, \Pi)$ to $(T(x, a), \delta(\Pi, o))$ if it
-triggers an event $(x, a, T(x, a), o) \in E$ with $o$ applicable in $\Pi$, and to $(T(x, a), \Pi)$
-otherwise. Let $d(x, m)$ be the length of a shortest path from $x$ to $m$ with any actions.
+primitive actions: an action $a$ that triggers no event leads from $(x, \Pi)$ to $(T(x, a), \Pi)$,
+and an action that triggers an event $(x, a, T(x, a), o) \in E$ is allowed only if $o$ is
+applicable in $\Pi$, and leads to $(T(x, a), \delta(\Pi, o))$. As the knowledge level, it plans
+only with what is known. Let $d(x, m)$ be the length of a shortest path from $x$ to $m$ with any actions.
 
 \begin{proposition}[Separation]\label{prop:sep}
 Under Assumption~1, if $d_E = d$, i.e.\ shortest paths never need to trigger an event, then for
@@ -101,8 +102,8 @@ search.
 The separation also reduces the search effort. Let $\mathcal{B} \subseteq 2^{2F}$ be the set of
 knowledge bases reached by the search. The single-level search works on up to
 $|\mathcal{B}|\,|X|$ nodes, while the two levels need about $|\mathcal{B}|\,|C|$ nodes, plus
-routes from each contact point, about $|C|\,|X|$. The separation pays off when contact points are
-sparse in $X$, $|C| \ll |X|$.
+routes from each contact point, about $|C|\,|X|$. The separation pays off when there are few
+contact points, compared both with $|X|$ and with the number of knowledge bases reached.
 
 \subsection{HKNP}
 
@@ -112,8 +113,8 @@ over partial states, the plan achieves $G$ in the environment.
 
 If no plan exists, what the agent knows is not enough, and it explores: it executes the action
 that triggers no event and has been tried the fewest times from its current state, breaking ties
-at random. Exploration only moves the agent, so it can reveal only facts that are observable
-from some navigational state. It plans again only when its knowledge base changes, since the same knowledge base
+at random. Since exploration triggers no event, it can reveal only facts that
+are observable without acting on the world. It plans again only when its knowledge base changes, since the same knowledge base
 would yield no plan again. When the agent is given a new goal, it keeps its knowledge base: by
 Assumption~1, what it learned about fluents that no operator affects remains true, so knowledge
 gathered for one goal is reused for the next.
@@ -126,10 +127,10 @@ gathered for one goal is reused for the next.
 \STATE $\mathit{plan} \leftarrow \langle\rangle$; $\mathit{changed} \leftarrow \TRUE$
 \WHILE{$G \not\subseteq \Pi^+$}
   \STATE $x \leftarrow$ current navigational state
-  \IF{$\mathit{plan}$ is empty or \textsc{Fail} \AND $\mathit{changed}$}
+  \IF{no plan is in progress \AND $\mathit{changed}$}
     \STATE $\mathit{plan} \leftarrow \textsc{Plan}(x, \Pi, G)$; $\mathit{changed} \leftarrow \FALSE$
   \ENDIF
-  \IF{$\mathit{plan}$ is a nonempty sequence}
+  \IF{a plan is in progress}
     \STATE $a \leftarrow$ next action of $\mathit{plan}$
   \ELSE
     \STATE $a \leftarrow$ least tried action at $x$ that triggers no event
