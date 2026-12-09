@@ -99,13 +99,9 @@ w_{t+1} &= \Omega(x_{t+1}, \sigma_{t+1}), & \Pi_{t+1} &= \Delta(\Pi_t, w_{t+1}).
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{Figures/fig_two_level_dbn.pdf}
-\caption{The interaction as a dynamic Bayesian network. The symbolic factor $\sigma$ is hidden and
-is seen only through the observations $w_t = \Omega(x_t, \sigma_t)$ (dashed). The knowledge base
-is updated as $\Pi_{t+1} = \Delta(\Pi_t, w_{t+1})$, by the same set of rules $R$ at every step
-(Assumption~2). The navigational transition $T$ does not depend on $\sigma$. The symbolic
-transition $T_\sigma$ reads $\sigma_t$, $x_t$ and $a_t$, but $\sigma$ changes only at contact
-points, as at step $t+1$ in orange (Assumption~1). Actions are inputs: the network models the
-environment, not the agent's policy.}
+\caption{The interaction as a dynamic Bayesian network. The symbolic factor $\sigma$ is seen only
+through the observations $w_t$ (dashed), which update the knowledge base $\Pi_t$. The navigational
+transition $T$ does not depend on $\sigma$, and $\sigma$ changes only at contact points (orange).}
 \label{fig:dbn}
 \end{figure}
 %% ----------------------------------------
