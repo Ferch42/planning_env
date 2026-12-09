@@ -112,11 +112,17 @@ environment, not the agent's policy.}
 
 %% ??? NAO REVISADO
 
+%% ----------------------------------------
+
+%% === IGUAL (ja revisado pelo autor)
 \subsection{Assumptions}
 
 The framework above is general: the symbolic factor may change at any step, and the knowledge
 update function may be any function. To build a solution, we make two assumptions, one on each of
 these points.
+%% ----------------------------------------
+
+%% ??? NAO REVISADO
 
 \paragraph{Assumption 1 (Contact points).} We assume that the two levels interact only at a few
 sparse points of the navigational space, which we call \emph{contact points}. A contact point
@@ -165,23 +171,22 @@ those of $\Pi_{eff}^-$ known to be false,
 \]
 A rule is thus an operator triggered by an observation instead of an action.
 
-To avoid specifying $\Delta$ extensively, for every knowledge base and observation, we instead
-specify a set $R$ of simple rules, each
-stating one inference, and the update applies all the rules applicable to the current knowledge
-base and observation. Let $R(\Pi, w)$ be these rules, and let
-\[
-E^+ = \bigcup_{\rho \in R(\Pi, w)} \Pi_{eff}^+, \qquad
-E^- = \bigcup_{\rho \in R(\Pi, w)} \Pi_{eff}^-
-\]
-be their combined effects. The update is
-\[
-\Delta(\Pi, w) = \delta_R(\Pi, w) = \big( (\Pi^+ - E^-) \cup E^+,\; (\Pi^- - E^+) \cup E^- \big).
-\]
-For this combination to be well defined, we assume that the effects of the rules applicable
-together are independent: no fluent is made true by one of them and false by another,
-$E^+ \cap E^- = \emptyset$. Then the result is the same as applying the rules one at a time, in any
-order.
+%% ----------------------------------------
 
+%% >>> MODIFICADO (comentarios do autor)
+Specifying $\Delta$ extensively, for every knowledge base and observation, would be impractical.
+We instead specify a set $R$ of simple rules, each stating one inference, and update the knowledge
+base by applying at once all the rules applicable to it and to the observation. Their combined
+effect $E$ is the union of their effects, applied as the effect of a single rule:
+\[
+\Delta(\Pi, w) = \delta_R(\Pi, w) = \delta_\Pi(\Pi, E).
+\]
+For this to be well defined, we assume that the rules applicable together are independent: no
+fluent is made true by one of them and false by another, so that $E$ is a partial state. The
+result is then the same as applying the rules one at a time, in any order.
+%% ----------------------------------------
+
+%% ??? NAO REVISADO
 Finally, we assume that the rules are consistent with the environment: if the knowledge base is
 true before a step, it is still true after the update. For every $\sigma$, $x$, $a$ and $\Pi$, with
 $x' = T(x, a)$ and $\sigma' = T_\sigma(\sigma, x, a)$,
