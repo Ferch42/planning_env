@@ -209,6 +209,9 @@ what the robot carries and what the sources within its view provide, and the kno
 what it has seen, so that it remembers a forest after leaving it. The contact points are the
 resource sources and the workbench: gathering at a source or assembling at the workbench are the
 only actions that change the symbolic factor, so the robot can plan how to reach them without
-knowing what they provide. The update rules record what the robot observes and infer what it does
-not, for instance that a source known to provide wood provides nothing else.
+knowing what they provide. The update rules are simple: an observation rule records an observed
+fact, such as a forest providing wood, by having that fact both as its condition on the observation
+and as its effect; the same kind of rule keeps the inventory up to date after the robot gathers or
+assembles. An inference rule concludes what is not observed: its condition on the knowledge base
+is that a source provides wood, and its effect is that the source provides nothing else.
 %% ----------------------------------------
