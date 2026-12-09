@@ -251,8 +251,8 @@ to determine at most one change of the symbolic factor: if two operators of cont
 same transition were applicable in the same state, the next symbolic state would not be
 determined, and the environment would be non-deterministic. We therefore assume that the operators
 of contact points that share a transition are mutually exclusive: for any
-$(m, \alpha, m', o), (m, \alpha, m', o') \in C$ with $o \neq o'$, there is no $\sigma \in 2^F$ in
-which both $o$ and $o'$ are applicable. The same action at the same place may thus trigger
+$(m, \alpha, m', o), (m, \alpha, m', o') \in C$ with $o \neq o'$, there is no reachable symbolic
+state $\sigma$ in which both $o$ and $o'$ are applicable. The same action at the same place may thus trigger
 different operators, but which one is determined by $\sigma$.
 %% ----------------------------------------
 
