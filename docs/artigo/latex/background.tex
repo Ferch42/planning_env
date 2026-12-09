@@ -38,45 +38,30 @@ the operator is applied.
 %% >>> MODIFICADO (comentarios do autor)
 Since the actual classical state of the environment is not known, operators are applied to the
 belief state as a whole. An operator $o$ is applicable in a belief state $b$ if its precondition
-holds in every state of $b$, and its application yields
-\[
-\delta(b, o) = \{\delta(s, o) : s \in b\},
-\]
-where $\delta(s, o)$ applies the conditional effects whose condition holds in $s$; the same
+holds in every state of $b$, and its application yields the belief state
+$b' = \{\delta(s, o) : s \in b\}$, where $\delta(s, o)$ applies the conditional effects whose condition holds in $s$; the same
 operator may thus lead to many possible states. Furthermore, contingent planning adds \emph{sensing
 actions}, which reveal part of the state instead of changing it. Following \citet{to2011}, a
 sensing action is a pair $\omega = (Pre_\omega, L_\omega)$ of a precondition, as for an operator,
 and an observed literal. Applied in $b$, it splits the belief state into the states that agree
 with each possible observation, $b^+_\omega = \{s \in b : s \models L_\omega\}$ and
-$b^-_\omega = \{s \in b : s \not\models L_\omega\}$.
+$b^-_\omega = \{s \in b : s \not\models L_\omega\}$. A contingent planning problem
+$P = (F, O, O_s, I, G)$ keeps operators and sensing actions apart \citep{to2011}, and its solution is a conditional plan, a tree that branches
+on the observations and reaches the goal in every possible execution (a \emph{strong} plan) or in
+at least one (a \emph{weak} plan). Since the initial belief state may contain up to $2^n$ states
+for $n$ unknown fluents, representing belief states explicitly quickly becomes expensive.
+%% ----------------------------------------
 
-As in \citet{to2011}, we keep the two kinds of actions apart: a contingent planning problem is a
-tuple $P = (F, O, O_s, I, G)$, where $O$ is the set of operators, with conditional effects, and
-$O_s$ the set of sensing actions. Since the next action may depend on what is observed, a solution is not a
-sequence of operators but a conditional plan, which \citet{to2011} represent as a tree: a tree is
-either empty, an operator followed by a tree, $o \circ T$, or a sensing action followed by one tree
-for each observation, $\omega(T^+ \mid T^-)$. Executing a tree from the initial belief state yields
-a belief state at each leaf. The tree is a \emph{strong} solution if the goal holds in every state
-of every leaf, $G \subseteq s$, and a \emph{weak} solution if it holds in at least one possible
-execution. Since the initial belief state may contain up to $2^n$ states for $n$ unknown fluents,
-and the tree branches at every sensing action, representing and searching belief states explicitly
-quickly becomes expensive.
+%% >>> MODIFICADO (comentarios do autor)
+\paragraph{Partial states.} \citet{palacios2009} avoid representing belief states by translating
+the problem into one over what the agent knows: for every literal $L$ they introduce a fluent $KL$,
+``$L$ is known'', and a fluent $p$ with neither $Kp$ nor $K\neg p$ is unknown. The simplest
+translation, $K_0$, tracks only what is known and updates it deterministically. We adapt $K_0$ to
+represent what an agent knows about a state.
 %% ----------------------------------------
 
 %% ??? NAO REVISADO
-\citet{palacios2009} address this problem with a translation that models explicitly what is known
-and what is unknown. For every literal $L$ they introduce a fluent $KL$, ``$L$ is known''; a fluent
-$p$ with neither $Kp$ nor $K\neg p$ is unknown. The simplest translation, $K_0$, tracks only what
-is known and updates it deterministically, so the translated problem is a classical one. $K_0$ is
-sound: a plan that achieves the goal over the K-literals achieves it in every possible state. It is
-not complete, since it loses the plans that need to reason by cases over unknown facts, but it loses
-nothing when a plan can be built from what is known. \citet{bonet2011} identify a class of
-\emph{simple} problems, in which, roughly, the hidden fluents do not change, where K-literals and
-the invariants of the domain represent the agent's beliefs exactly; our setting has static hidden
-facts of this kind.
-
-\paragraph{Partial states.} We adapt the $K_0$ translation of \citet{palacios2009} to represent
-what an agent knows about a state. We define a \emph{partial state} as a pair
+We define a \emph{partial state} as a pair
 \[
 \Pi = (\Pi^+, \Pi^-), \qquad \Pi^+, \Pi^- \subseteq F, \quad \Pi^+ \cap \Pi^- = \emptyset,
 \]
