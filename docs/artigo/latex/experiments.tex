@@ -30,7 +30,7 @@ factor contains the content of every source and the inventory. The contact point
 the resource sources, where the agent picks up resources, and of the workbench, where it crafts
 items, so contact points are located at $k = N + 1$ cells; the
 agent knows where they are. Moves never trigger operators, and the map is given, so $H$ contains
-every transition of $T$ and Proposition~\ref{prop:sep} applies. The
+every transition of $T$. The
 observation function returns the content of every source within Chebyshev distance 2 of the agent,
 and the inventory. The update rules copy the observation into the knowledge base and state that a
 source provides a single resource. The contents of the sources are the hidden facts: with $N$ sources,
@@ -42,8 +42,7 @@ encoding and the same knowledge base, and none of which uses a heuristic or prun
   \item \textbf{HKNP}: Algorithms~\ref{alg:hknp}--\ref{alg:route}.
   \item \textbf{Flat}: the same agent loop, with a uniform-cost search over $(x, \Pi)$ with
         primitive actions, one action at a time, instead of the two levels. It finds the
-        shortest plan with what is known; by Proposition~\ref{prop:sep}, it finds a plan
-        exactly when HKNP does.
+        shortest plan with what is known.
   \item \textbf{Contingent}: an AND/OR search over $(x, \Pi)$, with the same
         primitive actions as Flat, that branches on every possible observation after each move.
         It computes a strong policy, one that reaches the goal in every world consistent with
@@ -62,8 +61,7 @@ limited to 6\,GB of memory and four hours per instance.
 
 To isolate the effect of the two levels, we give the agent the content of every source and
 measure one planning call from the start with an empty inventory. In this setting HKNP and Flat
-search the same problem, and both found a plan in every instance, as
-Proposition~\ref{prop:sep} states. HKNP's plan was as short as Flat's in 75\% of the 500
+search the same problem, and both found a plan in every instance. HKNP's plan was as short as Flat's in 75\% of the 500
 instances, and $1.12\times$ as long on average; at worst, it was $2.1\times$ as long, when it
 chose a source far from the workbench. We vary the size of the grid, with $N = 6$, and the number of
 sources on a $31 \times 31$ grid (Figure~\ref{fig:expA}).

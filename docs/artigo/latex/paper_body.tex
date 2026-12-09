@@ -25,8 +25,8 @@ the goal. Our contributions are:
 \begin{itemize}
   \item a framework with two factors, one fully and one partially observable, in which the
         agent's knowledge is a partial state updated by rules;
-  \item HKNP, and a proof that splitting the search into two levels loses no plan with respect
-        to a search over primitive actions;
+  \item HKNP, and a proof that the plans it finds, which use only what the agent knows, achieve
+        the goal in the environment;
   \item an evaluation in a crafting world showing that HKNP avoids the exponential growth of
         contingent planning, outperforms single-level planning when contact points are sparse, and reuses its knowledge across sequences of goals.
 \end{itemize}
@@ -416,9 +416,7 @@ This is where HKNP departs from contingent planning. A contact point whose opera
 fluent yields no successor: the agent does not plan to collect wood from a source unless it knows
 that the source provides wood. The search therefore never branches on the values of hidden facts,
 and since the result of every operator is computed on the knowledge base, a plan found by the
-knowledge level achieves $G$ in the environment: by Assumption~2, $\Pi \subseteq \bar{\sigma}$, so
-every operator applicable in $\Pi$ is applicable in $\sigma$, and by Assumption~1 contact points trigger
-their operators and routes do not change $\sigma$.
+knowledge level achieves $G$ in the environment (Proposition~\ref{prop:sound}).
 
 \begin{algorithm}[t]
 \caption{$\textsc{Plan}(x, \Pi, G)$: knowledge level}
@@ -473,25 +471,25 @@ share their expansions.
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Completeness of the Two Levels}
+\subsection{Soundness of HKNP}
 
-Splitting the search into two levels does not lose plans. We say that a sequence of actions
-reaches $G$ with what is known if every operator it triggers is applicable in the knowledge base
-at that point, updated by $\delta_\Pi$, and $G$ is known at the end.
+Given a knowledge base $\Pi$, a navigational state $x$ and the transitions $H$, a path in the
+navigational space, $x, a_1, x_1, a_2, x_2, \ldots$, can be summarized by the list of contact
+points it triggers along the way, $c_1, \ldots, c_n$, with operators $o_1, \ldots, o_n$. This is
+how the knowledge level sees a plan.
 
-\begin{proposition}[Completeness]\label{prop:sep}
-Given a knowledge base $\Pi$, a navigational state $x$ and a goal $G$, if there is a sequence of
-actions over the transitions of $H$ that reaches $G$ with what is known, then the knowledge level
-finds a plan.
+\begin{proposition}[Soundness]\label{prop:sound}
+If the operators $o_1, \ldots, o_n$, applied in turn to $\Pi$, are applicable and achieve $G$,
+then executing the path achieves $G$ in the environment.
 \end{proposition}
 
-\noindent\emph{Proof sketch.} By Assumption~1, only the contact points of the sequence change the
-knowledge base, so the moves between them can be replaced by the routes of the navigational level.
-The resulting sequence of contact points is a path to a goal in the graph searched by the knowledge
-level, and breadth-first search finds it. \hfill$\square$
+\noindent\emph{Proof sketch.} By Assumption~1, the symbolic factor changes along the path only at
+$c_1, \ldots, c_n$, by their operators. By Assumption~2, $\Pi \subseteq \bar{\sigma}$, so, by the
+soundness of $K_0$ recalled in the background, each $o_i$ applicable in the knowledge base is
+applicable in the environment, and the knowledge base stays consistent with $\sigma$ after it.
+The goal, known at the end, therefore holds in $\sigma$. \hfill$\square$
 
-The plan found may be longer than the sequence, since the knowledge level does not count the steps
-of the routes; in our experiments we measure how much longer.
+Every plan found by the knowledge level is such a path, so every plan of HKNP achieves its goal.
 
 The two levels also reduce the search effort. Let $\mathcal{B} \subseteq 2^{2F}$ be the set of
 knowledge bases reached by the search. Let $k$ be the number of navigational
@@ -528,7 +526,7 @@ factor contains the content of every source and the inventory. The contact point
 the resource sources, where the agent picks up resources, and of the workbench, where it crafts
 items, so contact points are located at $k = N + 1$ cells; the
 agent knows where they are. Moves never trigger operators, and the map is given, so $H$ contains
-every transition of $T$ and Proposition~\ref{prop:sep} applies. The
+every transition of $T$. The
 observation function returns the content of every source within Chebyshev distance 2 of the agent,
 and the inventory. The update rules copy the observation into the knowledge base and state that a
 source provides a single resource. The contents of the sources are the hidden facts: with $N$ sources,
@@ -540,8 +538,7 @@ encoding and the same knowledge base, and none of which uses a heuristic or prun
   \item \textbf{HKNP}: Algorithms~\ref{alg:hknp}--\ref{alg:route}.
   \item \textbf{Flat}: the same agent loop, with a uniform-cost search over $(x, \Pi)$ with
         primitive actions, one action at a time, instead of the two levels. It finds the
-        shortest plan with what is known; by Proposition~\ref{prop:sep}, it finds a plan
-        exactly when HKNP does.
+        shortest plan with what is known.
   \item \textbf{Contingent}: an AND/OR search over $(x, \Pi)$, with the same
         primitive actions as Flat, that branches on every possible observation after each move.
         It computes a strong policy, one that reaches the goal in every world consistent with
@@ -560,8 +557,7 @@ limited to 6\,GB of memory and four hours per instance.
 
 To isolate the effect of the two levels, we give the agent the content of every source and
 measure one planning call from the start with an empty inventory. In this setting HKNP and Flat
-search the same problem, and both found a plan in every instance, as
-Proposition~\ref{prop:sep} states. HKNP's plan was as short as Flat's in 75\% of the 500
+search the same problem, and both found a plan in every instance. HKNP's plan was as short as Flat's in 75\% of the 500
 instances, and $1.12\times$ as long on average; at worst, it was $2.1\times$ as long, when it
 chose a source far from the workbench. We vary the size of the grid, with $N = 6$, and the number of
 sources on a $31 \times 31$ grid (Figure~\ref{fig:expA}).
@@ -710,7 +706,7 @@ options \citep{sutton1999}, plays a similar role. Closest to our setting, \citet
 hierarchical reinforcement learning with AI planning in partially observable environments,
 compiling the uncertainty into the planner. In our framework the two levels meet only at contact points,
 which are known to the agent, and the navigational level needs no knowledge of the symbolic
-factor, which yields Proposition~\ref{prop:sep}.
+factor.
 
 \paragraph{Crafting and open-ended environments.} Minecraft and its derivatives
 \citep{johnson2016malmo,guss2019minerl} and simplified crafting worlds such as Crafter

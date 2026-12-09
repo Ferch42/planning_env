@@ -84,9 +84,7 @@ This is where HKNP departs from contingent planning. A contact point whose opera
 fluent yields no successor: the agent does not plan to collect wood from a source unless it knows
 that the source provides wood. The search therefore never branches on the values of hidden facts,
 and since the result of every operator is computed on the knowledge base, a plan found by the
-knowledge level achieves $G$ in the environment: by Assumption~2, $\Pi \subseteq \bar{\sigma}$, so
-every operator applicable in $\Pi$ is applicable in $\sigma$, and by Assumption~1 contact points trigger
-their operators and routes do not change $\sigma$.
+knowledge level achieves $G$ in the environment (Proposition~\ref{prop:sound}).
 
 \begin{algorithm}[t]
 \caption{$\textsc{Plan}(x, \Pi, G)$: knowledge level}
@@ -141,25 +139,25 @@ share their expansions.
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Completeness of the Two Levels}
+\subsection{Soundness of HKNP}
 
-Splitting the search into two levels does not lose plans. We say that a sequence of actions
-reaches $G$ with what is known if every operator it triggers is applicable in the knowledge base
-at that point, updated by $\delta_\Pi$, and $G$ is known at the end.
+Given a knowledge base $\Pi$, a navigational state $x$ and the transitions $H$, a path in the
+navigational space, $x, a_1, x_1, a_2, x_2, \ldots$, can be summarized by the list of contact
+points it triggers along the way, $c_1, \ldots, c_n$, with operators $o_1, \ldots, o_n$. This is
+how the knowledge level sees a plan.
 
-\begin{proposition}[Completeness]\label{prop:sep}
-Given a knowledge base $\Pi$, a navigational state $x$ and a goal $G$, if there is a sequence of
-actions over the transitions of $H$ that reaches $G$ with what is known, then the knowledge level
-finds a plan.
+\begin{proposition}[Soundness]\label{prop:sound}
+If the operators $o_1, \ldots, o_n$, applied in turn to $\Pi$, are applicable and achieve $G$,
+then executing the path achieves $G$ in the environment.
 \end{proposition}
 
-\noindent\emph{Proof sketch.} By Assumption~1, only the contact points of the sequence change the
-knowledge base, so the moves between them can be replaced by the routes of the navigational level.
-The resulting sequence of contact points is a path to a goal in the graph searched by the knowledge
-level, and breadth-first search finds it. \hfill$\square$
+\noindent\emph{Proof sketch.} By Assumption~1, the symbolic factor changes along the path only at
+$c_1, \ldots, c_n$, by their operators. By Assumption~2, $\Pi \subseteq \bar{\sigma}$, so, by the
+soundness of $K_0$ recalled in the background, each $o_i$ applicable in the knowledge base is
+applicable in the environment, and the knowledge base stays consistent with $\sigma$ after it.
+The goal, known at the end, therefore holds in $\sigma$. \hfill$\square$
 
-The plan found may be longer than the sequence, since the knowledge level does not count the steps
-of the routes; in our experiments we measure how much longer.
+Every plan found by the knowledge level is such a path, so every plan of HKNP achieves its goal.
 
 The two levels also reduce the search effort. Let $\mathcal{B} \subseteq 2^{2F}$ be the set of
 knowledge bases reached by the search. Let $k$ be the number of navigational
