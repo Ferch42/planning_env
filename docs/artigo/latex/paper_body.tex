@@ -78,32 +78,39 @@ A \emph{planning problem} $P = (D, s_0, G)$ adds an initial state $s_0 \in 2^F$ 
 $G \subseteq F$; a plan is a sequence of operators that leads from $s_0$ to a state $s$ with
 $G \subseteq s$.
 
-\paragraph{Contingent planning.} Contingent planning relaxes the assumption that the agent perceives
-the state completely \citep{son2001}. The initial state is uncertain: instead of a single state $s_0$, a
-problem $P = (D, I, G, M)$ has a formula $I$ over $F$, a set of clauses whose models are the
-possible initial states. The set of states that the agent considers possible at a given moment is
-its \emph{belief state}; initially, it is the set of models of $I$. Actions may have
-\emph{conditional effects} $C \rightarrow L$, which make the literal $L$ true when the condition
-$C$ holds. Since the agent may not know whether $C$ holds, the same action can lead to different
-states, and from the agent's point of view its outcome is non-deterministic. To reduce its
-uncertainty, the agent senses: the sensor model $M$ states which literals the agent observes in
-each state, and each observation removes from the belief state the states that disagree with it.
+\paragraph{Contingent planning.} Contingent planning relaxes the assumption that the agent
+perceives the state completely \citep{son2001}. Unlike classical planning, the agent is uncertain
+about the initial state of the world. This uncertainty is usually modelled by the set of states
+that the agent considers possible, its \emph{belief state}; initially, it contains every state that
+satisfies a formula $I$, a set of clauses over $F$ that replaces the single initial state $s_0$.
+
+Two further aspects set contingent planning apart from classical planning: conditional effects and
+sensing. An action may have \emph{conditional effects} $C \rightarrow L$, which make the literal
+$L$ true only when the condition $C$ holds. Since the agent may not know whether $C$ holds, it does
+not know which of the effects took place, and the same action applied to a belief state can lead to
+many possible states. The number of states in a belief state can therefore grow exponentially with
+the number of unknown fluents, which is why contingent planners avoid representing belief states
+explicitly \citep{hoffmann2005, bryce2006}. To reduce its uncertainty, the agent senses: a sensor
+model $M$ states which literals it observes in each state, and each observation splits the belief
+state, keeping only the states that agree with what was observed.
 
 A solution is therefore not a sequence of actions but a policy, or a plan tree, whose actions
-depend on the observations received, and which reaches a state that satisfies $G$ in every
-possible execution. It is computed by searching the space of belief states as an AND/OR graph: at
-an OR node the planner chooses an action, and at an AND node it must handle every observation that
-the action may produce, so the size of the search grows with the number of possible worlds.
+depend on the observations received, and which reaches the goal $G$ in every possible execution.
+It is computed by searching the space of belief states as an AND/OR graph: at an OR node the
+planner chooses an action, and at an AND node it must handle every observation that the action may
+produce. Since every hidden fact may split the search, its size grows with the number of possible
+worlds, and the problem is harder than classical planning \citep{rintanen2004}.
 
-\citet{palacios2009} avoid the explicit belief states by translating such problems into problems
-over the agent's knowledge, with a fluent $KL$, ``$L$ is known'', for every literal $L$; a fluent $p$
-with neither $Kp$ nor $K\neg p$ is unknown. The simplest translation, $K_0$, tracks only what is
-known and updates it deterministically. It is sound, since a plan that achieves the goal over the
-K-literals achieves it in every possible state, but not complete: some problems have a solution
-that no plan over the K-literals finds. \citet{bonet2011} identify a class of \emph{simple}
-problems, in which, roughly, the hidden fluents do not change, where K-literals and the invariants
-of the domain represent the agent's beliefs exactly; our setting has static hidden facts of this
-kind.
+\citet{palacios2009} address this problem with a translation that models explicitly what is known
+and what is unknown. For every literal $L$ they introduce a fluent $KL$, ``$L$ is known''; a fluent
+$p$ with neither $Kp$ nor $K\neg p$ is unknown. The simplest translation, $K_0$, tracks only what
+is known and updates it deterministically, so the translated problem is a classical one. $K_0$ is
+sound: a plan that achieves the goal over the K-literals achieves it in every possible state. It is
+not complete, since it loses the plans that need to reason by cases over unknown facts, but it loses
+nothing when a plan can be built from what is known. \citet{bonet2011} identify a class of
+\emph{simple} problems, in which, roughly, the hidden fluents do not change, where K-literals and
+the invariants of the domain represent the agent's beliefs exactly; our setting has static hidden
+facts of this kind.
 
 \paragraph{Partial states.} We adapt the $K_0$ translation of \citet{palacios2009} to represent
 what an agent knows about a state. We define a \emph{partial state} as a pair
