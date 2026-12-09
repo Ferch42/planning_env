@@ -234,7 +234,7 @@ these points; at the end of the section we show how both apply to the running ex
 \paragraph{Assumption 1 (Contact points).} We assume that the two levels interact only at a few
 sparse points of the navigational space, which we call \emph{contact points}. A contact point
 associates a transition of the navigational factor with an operator of the planning domain: when
-the agent executes that transition, the operator is triggered and, if it is applicable, it changes
+the agent executes that transition, it \emph{activates} the contact point: the operator is triggered and, if it is applicable, it changes
 the symbolic factor; at any other transition, the symbolic factor stays the same.
 
 Formally, a contact point is a tuple $(m, \alpha, m', o)$, with $m, m' \in X$, $\alpha \in A$ and
@@ -368,7 +368,7 @@ $H \subseteq X \times A \times X$ of the navigational transitions it has experie
 model of how it can move. At each step, if no plan is in progress, it asks the knowledge level for
 one. If a plan exists, HKNP executes its next action. If not, what it knows is not
 enough to reach the goal, and it executes the exploratory procedure: among the actions that
-trigger no operator, it takes the one it has executed the fewest times from its current
+activate no contact point, it takes the one it has executed the fewest times from its current
 navigational state, breaking ties at random. HKNP thus walks towards the parts of the world it
 has visited least, and observes what is there, without acting on it.
 
@@ -392,7 +392,7 @@ contains every transition of $T$ from the start, and exploration only gathers kn
   \IF{a plan is in progress}
     \STATE $a \leftarrow$ next action of $\mathit{plan}$
   \ELSE
-    \STATE $a \leftarrow$ least tried action at $x$ that triggers no operator
+    \STATE $a \leftarrow$ least tried action at $x$ that activates no contact point
   \ENDIF
   \STATE execute $a$; perceive $x'$ and the observation $w$
   \STATE $H \leftarrow H \cup \{(x, a, x')\}$; $\Pi' \leftarrow \delta_R(\Pi, w)$
@@ -447,7 +447,7 @@ HKNP can reach over $H$, so it finds a plan whenever one exists with what is kno
 The navigational level (Algorithm~\ref{alg:route}) refines each step of the knowledge level into
 primitive actions: given $x$ and the location $m$ of a contact point, it returns a shortest
 sequence of actions from $x$ to $m$. It is a breadth-first search over the transitions stored in
-$H$, restricted to those that trigger no operator, so that following the route does not change the
+$H$, restricted to those that activate no contact point, so that following the route does not change the
 symbolic factor. The route needs no knowledge of $\sigma$, so the search from each $x$ is kept and
 resumed by later calls, whatever the knowledge base, and routes to several contact points share
 their expansions.
@@ -462,7 +462,7 @@ their expansions.
   \IF{$y = m$}
     \RETURN the actions on the path from $x$ to $m$
   \ENDIF
-  \FORALL{$(y, a, y') \in H$ such that $(y, a)$ triggers no operator}
+  \FORALL{$(y, a, y') \in H$ that activates no contact point}
     \IF{$y'$ has no parent}
       \STATE $\mathit{parent}(y') \leftarrow (y, a)$; $\textsc{Push}(Q, y')$
     \ENDIF
@@ -482,13 +482,13 @@ and with the number of knowledge bases reached.
 \subsection{Soundness}
 
 A plan of HKNP is a path in the navigational space, $x, a_1, x_1, a_2, x_2, \ldots$, that the
-knowledge level summarizes by the list of contact points it triggers, $c_1, \ldots, c_n$, with
+knowledge level summarizes by the list of contact points it activates, $c_1, \ldots, c_n$, with
 operators $o_1, \ldots, o_n$. The plan is computed on the knowledge base, not on the world; the
 following proposition shows that it nonetheless achieves the goal in the world.
 
 \begin{proposition}[Soundness]\label{prop:sound}
 Given a knowledge base $\Pi$, a navigational state $x$ and a path from $x$ over the transitions of
-$H$, if the operators $o_1, \ldots, o_n$ of the contact points it triggers, applied in turn to
+$H$, if the operators $o_1, \ldots, o_n$ of the contact points it activates, applied in turn to
 $\Pi$, are applicable and achieve $G$, then executing the path achieves $G$ in the environment.
 \end{proposition}
 
@@ -528,7 +528,7 @@ In terms of the framework, the navigational factor is the cell of the agent, and
 factor contains the content of every source and the inventory. The contact points are the cells of
 the resource sources, where the agent picks up resources, and of the workbench, where it crafts
 items, so contact points are located at $k = N + 1$ cells; the
-agent knows where they are. Moves never trigger operators, and the map is given, so $H$ contains
+agent knows where they are. Moves never activate contact points, and the map is given, so $H$ contains
 every transition of $T$. The
 observation function returns the content of every source within Chebyshev distance 2 of the agent,
 and the inventory. The update rules copy the observation into the knowledge base and state that a
@@ -734,7 +734,7 @@ number of operators, not of steps, so even with what it knows its plans can be l
 necessary; and it explores without a model of
 where the missing information is likely to be, which makes its first goals expensive. Its
 exploration is a simple count-based procedure: we give no guarantee that it finds the facts a
-goal needs, and since it never triggers operators, it cannot reveal facts that are observable only by
+goal needs, and since it never activates contact points, it cannot reveal facts that are observable only by
 acting. The assumptions
 are strong: the contact points are known, the hidden facts are static, the dynamics are
 deterministic, and the update rules are given and consistent with the environment, which requires the agent to

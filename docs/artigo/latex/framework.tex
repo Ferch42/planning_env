@@ -96,7 +96,7 @@ these points; at the end of the section we show how both apply to the running ex
 \paragraph{Assumption 1 (Contact points).} We assume that the two levels interact only at a few
 sparse points of the navigational space, which we call \emph{contact points}. A contact point
 associates a transition of the navigational factor with an operator of the planning domain: when
-the agent executes that transition, the operator is triggered and, if it is applicable, it changes
+the agent executes that transition, it \emph{activates} the contact point: the operator is triggered and, if it is applicable, it changes
 the symbolic factor; at any other transition, the symbolic factor stays the same.
 
 Formally, a contact point is a tuple $(m, \alpha, m', o)$, with $m, m' \in X$, $\alpha \in A$ and

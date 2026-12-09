@@ -29,7 +29,7 @@ In terms of the framework, the navigational factor is the cell of the agent, and
 factor contains the content of every source and the inventory. The contact points are the cells of
 the resource sources, where the agent picks up resources, and of the workbench, where it crafts
 items, so contact points are located at $k = N + 1$ cells; the
-agent knows where they are. Moves never trigger operators, and the map is given, so $H$ contains
+agent knows where they are. Moves never activate contact points, and the map is given, so $H$ contains
 every transition of $T$. The
 observation function returns the content of every source within Chebyshev distance 2 of the agent,
 and the inventory. The update rules copy the observation into the knowledge base and state that a
