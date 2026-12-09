@@ -20,7 +20,7 @@ where the missing information is likely to be, which makes its first goals expen
 exploration is a simple count-based procedure: we give no guarantee that it finds the facts a
 goal needs, and since it never activates contact points, it cannot reveal facts that are observable only by
 acting. The assumptions
-are strong: the contact points are known, the hidden facts are static, the dynamics are
+are strong: the contact points are known a priori, the hidden facts are static, the dynamics are
 deterministic, and the update rules are given and consistent with the environment, which requires the agent to
 observe the effects of its own operators. We also do not compare with the K-replanner or other
 contingent planners, only with a blind contingent search over the same model. Finally, we
@@ -28,6 +28,8 @@ evaluate a single domain, a grid in which the navigational level is a breadth-fi
 
 \paragraph{Future work.} The navigational level only has to reach a contact point, so it could be
 replaced by learned policies in navigational spaces that cannot be searched exhaustively, as in
-hierarchical reinforcement learning. Other directions are to learn the update rules and the
-contact points from interaction, to direct exploration towards places that can reveal the facts a
+hierarchical reinforcement learning. The contact points could also be perceived instead of
+given, through an observation function over them; in preliminary experiments in Forja, this mainly
+increases the cost of the first goal, which must find the workbench. Other directions are to learn
+the update rules from interaction, to direct exploration towards places that can reveal the facts a
 goal needs, and to relax the assumption of static hidden facts.

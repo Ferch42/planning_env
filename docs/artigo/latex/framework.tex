@@ -143,11 +143,14 @@ $x_{t+1} = T(x_t, a_t)$,
 where $Pre_o$ is the precondition of $o$.
 %% ----------------------------------------
 
+%% >>> MODIFICADO (comentarios do autor)
+Two consequences of this assumption are exploited by our solution. First, the symbolic factor does
+not change between contact points, so the agent can plan how to move from one to another without
+knowing $\sigma$. Second, fluents that no operator affects never change: once observed, they remain
+true, so knowledge about them never becomes outdated.
+%% ----------------------------------------
+
 %% ??? NAO REVISADO
-The agent knows $C$ but not $\sigma$: it knows where it can act, but not what acting will achieve.
-Two consequences are exploited by our solution. Between contact points the symbolic factor does not
-change, so the agent can plan how to move between them without knowing $\sigma$. And fluents that
-no operator affects never change, so once known they remain known.
 
 \paragraph{Assumption 2 (Update rules).} We assume that there is a set of \emph{update rules},
 known to the agent, that describe how the knowledge base must be updated with new information:
@@ -159,13 +162,18 @@ Formally, an update rule is a tuple
 \rho = (\Pi_{kb}, \Pi_{obs}, \Pi_{eff}) \in 2^{2F} \times 2^{2F} \times 2^{2F},
 \]
 which reads: if the agent knows $\Pi_{kb}$ and observes $\Pi_{obs}$, then it learns $\Pi_{eff}$. The
+%% >>> MODIFICADO (comentarios do autor)
 rule is applicable to a knowledge base $\Pi$ and an observation $w$ if $\Pi_{kb} \subseteq \Pi$ and
 $\Pi_{obs} \subseteq w$. Its effect $\Pi_{eff} = (\Pi_{eff}^+, \Pi_{eff}^-)$ is applied as the
 effect of an operator on a partial state: the fluents of $\Pi_{eff}^+$ become known to be true and
 those of $\Pi_{eff}^-$ known to be false,
 \[
-\delta_\Pi(\Pi, \rho) = \big( (\Pi^+ - \Pi_{eff}^-) \cup \Pi_{eff}^+,\;
-(\Pi^- - \Pi_{eff}^+) \cup \Pi_{eff}^- \big).
+\delta_\rho(\Pi, w) =
+\begin{cases}
+\big( (\Pi^+ - \Pi_{eff}^-) \cup \Pi_{eff}^+,\; (\Pi^- - \Pi_{eff}^+) \cup \Pi_{eff}^- \big)
+  & \text{if } \rho \text{ is applicable},\\
+\Pi & \text{otherwise.}
+\end{cases}
 \]
 A rule is thus an operator triggered by an observation instead of an action.
 
@@ -173,15 +181,13 @@ A rule is thus an operator triggered by an observation instead of an action.
 
 %% >>> MODIFICADO (comentarios do autor)
 Specifying $\Delta$ extensively, for every knowledge base and observation, would be impractical.
-We instead specify a set $R$ of simple rules, each stating one inference, and update the knowledge
-base by applying at once all the rules applicable to it and to the observation. Their combined
-effect $E$ is the union of their effects, applied as the effect of a single rule:
+We instead specify an ordered set $R = (\rho_1, \ldots, \rho_k)$ of simple rules, each stating one
+inference, and update the knowledge base by applying them in sequence:
 \[
-\Delta(\Pi, w) = \delta_R(\Pi, w) = \delta_\Pi(\Pi, E).
+\Delta(\Pi, w) = \delta_R(\Pi, w) = \delta_{\rho_k}\big( \cdots \delta_{\rho_1}(\Pi, w) \cdots, w \big).
 \]
-For this to be well defined, we assume that the rules applicable together are independent: no
-fluent is made true by one of them and false by another, so that $E$ is a partial state. The
-result is then the same as applying the rules one at a time, in any order.
+Each rule sees the knowledge base updated by the previous ones, so a rule can build on what
+another has just recorded.
 %% ----------------------------------------
 
 %% ??? NAO REVISADO
