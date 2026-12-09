@@ -28,9 +28,10 @@ Operators may have \emph{conditional effects} $C \rightarrow L$, which make $L$ 
 holds; since the actual state is unknown, the same operator may lead to many possible states.
 \emph{Sensing actions} reveal the value of a literal and split the belief state into the states
 that agree with each observation \citep{to2011}. A solution is therefore a conditional plan, a tree
-that branches on the observations; it is \emph{strong} if it reaches the goal in every possible
-execution, and \emph{weak} if it reaches it in at least one. Since the belief state may contain up
-to $2^n$ states for $n$ unknown fluents, representing it explicitly quickly becomes expensive.
+that branches on the observations: during planning it covers every possible observation, but in
+the real world only one branch is executed. The plan is \emph{strong} if it reaches the goal in
+every possible execution, and \emph{weak} if it reaches it in at least one. Representing the belief
+state explicitly is costly, since its size is exponential in the number of unknown fluents.
 %% ----------------------------------------
 
 %% >>> MODIFICADO (comentarios do autor)
