@@ -11,7 +11,9 @@ the number of hidden facts, and, since hidden facts do not change, it lets knowl
 one goal serve the next ones.
 
 \paragraph{Limitations.} HKNP gives up optimality: it does not reason about what it does not know,
-so it can miss a better plan that depends on an unknown fact, and it explores without a model of
+so it can miss a better plan that depends on an unknown fact; its knowledge level minimizes the
+number of operators, not of steps, so even with what it knows its plans can be longer than
+necessary; and it explores without a model of
 where the missing information is likely to be, which makes its first goals expensive. Its
 exploration is a simple count-based procedure: we give no guarantee that it finds the facts a
 goal needs, and since it never triggers operators, it cannot reveal facts that are observable only by

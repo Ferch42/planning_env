@@ -5,7 +5,7 @@ import itertools
 import random
 
 from .agent import run
-from .planners import contingent, execute_policy, flat, hknp
+from .planners import contingent, execute_policy, flat, hknp, hknp_ucs
 from .world import (CONTENTS, GOALS, ITEMS, MOVES, RECIPES, Model, Params, Sim, achievable, count,
                     generate, goal_sequence, load, points, workshop, world_resources)
 
@@ -36,8 +36,8 @@ def test_collect_and_capacity():
 
 
 def test_full_knowledge_same_cost():
-    """Every content known: hknp, flat and contingent find the same (optimal) cost, and the
-    hknp plan really reaches the goal in the simulator."""
+    """Every content known: hknp_ucs, flat and contingent find the same (optimal) cost; hknp (BFS)
+    finds a plan iff they do, never shorter, and its plan really reaches the goal in the simulator."""
     for N in (2, 4):
         P = Params(size=13, n_points=N)
         for s in range(3):
@@ -46,8 +46,10 @@ def test_full_knowledge_same_cost():
                 M = Model(P, guarantee=True)
                 dom = M.update(M.full, dict(enumerate(content)))
                 a, b = hknp(M, M.start, 0, dom, g), flat(M, M.start, 0, dom, g)
+                u = hknp_ucs(M, M.start, 0, dom, g)
                 c = contingent(M, M.start, 0, dom, g)
-                assert a.cost == b.cost == c.cost, (N, s, g, a.cost, b.cost, c.cost)
+                assert u.cost == b.cost == c.cost, (N, s, g, u.cost, b.cost, c.cost)
+                assert a.actions is not None and a.cost >= b.cost
                 sim = Sim(P, content)
                 for act in a.actions:
                     sim.step(act)

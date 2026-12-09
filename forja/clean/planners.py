@@ -1,9 +1,12 @@
 """The three planners. They use the same Model, the same actions and the same compact state, no
-heuristic and no pruning (blind, cost-optimal search). They differ only in what a node is:
+heuristic and no pruning (blind search). They differ only in what a node is:
 
-  hknp        OR search (uniform cost) over (cell, inv). From a node it jumps straight to any
-              place of contact where an action is applicable with what is KNOWN; the jump costs
-              the route length (BFS, counted in nav) plus 1.
+  hknp        breadth-first search over (cell, inv), as in the qualification: from a node it jumps
+              straight to any place of contact where an action is applicable with what is KNOWN;
+              the route (BFS, counted in nav) is only concatenated to the plan, its length is not
+              passed up. The plan has the fewest operators, not the fewest steps.
+  hknp_ucs    the same two levels with uniform cost (a jump costs the route length plus 1): it
+              finds plans of minimum length. Used only for the Optimal agent (full knowledge).
   flat        OR search (uniform cost) over (cell, inv), one primitive action at a time: the four
               moves, and the actions of the cell when it is a place of contact.
   contingent  AND/OR search over (cell, inv, dom) for a strong policy with the best worst-case
@@ -19,6 +22,7 @@ from __future__ import annotations
 import heapq
 import itertools
 import time
+from collections import deque
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
@@ -65,16 +69,40 @@ def _plan(M: Model, cell, inv, goal, succ) -> Plan:
     return Plan(acts, cost, exp, M.nav_expanded - nav0, time.time() - t0)
 
 
+def _high_succ(M: Model, x, inv, dom):
+    out = []
+    for e, c in enumerate(M.place_cell):
+        acts = M.high_actions(e, inv, dom)
+        if acts:
+            route = M.route(x, c)
+            out += [(route + [a], (c, inv2)) for a, inv2 in acts]
+    return out
+
+
 def hknp(M: Model, cell: int, inv: int, dom: int, goal: str) -> Plan:
+    """Breadth-first search over (cell, inv) whose edges are contact points (Algorithms 2-3)."""
+    t0, nav0 = time.time(), M.nav_expanded
+    start = (cell, inv)
+    back, q, expanded = {start: None}, deque([start]), 0
+    while q:
+        s = q.popleft()
+        if count(s[1], goal) > 0:
+            acts = []
+            while back[s] is not None:
+                s, a = back[s]
+                acts = a + acts
+            return Plan(acts, len(acts), expanded, M.nav_expanded - nav0, time.time() - t0)
+        expanded += 1
+        for a, s2 in _high_succ(M, s[0], s[1], dom):
+            if s2 not in back:
+                back[s2] = (s, a)
+                q.append(s2)
+    return Plan(None, INF, expanded, M.nav_expanded - nav0, time.time() - t0)
+
+
+def hknp_ucs(M: Model, cell: int, inv: int, dom: int, goal: str) -> Plan:
     def succ(s):
-        x, inv = s
-        out = []
-        for e, c in enumerate(M.place_cell):
-            acts = M.high_actions(e, inv, dom)
-            if acts:
-                route = M.route(x, c)
-                out += [(len(route) + 1, route + [a], (c, inv2)) for a, inv2 in acts]
-        return out
+        return [(len(a), a, s2) for a, s2 in _high_succ(M, s[0], s[1], dom)]
     return _plan(M, cell, inv, goal, succ)
 
 

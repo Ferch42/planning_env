@@ -18,10 +18,10 @@ from collections import deque
 from dataclasses import dataclass
 from typing import List
 
-from .planners import flat, hknp
+from .planners import flat, hknp, hknp_ucs
 from .world import CONTENTS, MOVES, Model, Params, Sim, count
 
-PLANNERS = {"hknp": hknp, "flat": flat}
+PLANNERS = {"hknp": hknp, "flat": flat, "hknp_ucs": hknp_ucs}
 
 
 @dataclass

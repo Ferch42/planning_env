@@ -67,16 +67,18 @@ reused for the next.
 
 \subsection{Knowledge Level}
 
-The knowledge level (Algorithm~\ref{alg:know}) searches for a plan over nodes $(x, \Pi)$, made of a
-navigational state and a knowledge base. It starts from the current state and knowledge base,
-and a node is a goal if the goal is known to hold. A node is expanded by the
-contact points: every contact point $(m, \alpha, m', o) \in C$ whose operator is applicable in $\Pi$, and for
-which the navigational level finds a route to $m$, yields the successor
+The knowledge level (Algorithm~\ref{alg:know}) is a breadth-first search over nodes $(x, \Pi)$, made
+of a navigational state and a knowledge base. It starts from the current state and knowledge base,
+and a node is a goal if the goal is known to hold. A node is expanded by the contact points: every
+contact point $(m, \alpha, m', o) \in C$ whose operator is applicable in $\Pi$, and for which the
+navigational level finds a route to $m$, yields the successor
 \[
-(m', \delta_\Pi(\Pi, o)) \quad \text{at cost} \quad d_E(x, m) + 1,
+(m', \delta_\Pi(\Pi, o)),
 \]
-where $d_E(x, m)$ is the length of the route; the plan is the route followed by $\alpha$. The
-search is uniform-cost, without heuristic, and returns the cheapest plan with what is known.
+reached by the route followed by $\alpha$. The route is only appended to the plan: its length is
+not passed to the knowledge level, which counts one step per contact point. The search therefore
+returns a plan with the fewest operators that reaches the goal with what is known, which is not
+necessarily the plan with the fewest primitive actions.
 
 This is where HKNP departs from contingent planning. A contact point whose operator depends on an unknown
 fluent yields no successor: the agent does not plan to collect wood from a source unless it knows
@@ -90,17 +92,17 @@ their operators and routes do not change $\sigma$.
 \caption{$\textsc{Plan}(x, \Pi, G)$: knowledge level}
 \label{alg:know}
 \begin{algorithmic}[1]
-\STATE $g(\cdot) \leftarrow \infty$; $g(x, \Pi) \leftarrow 0$; $Q \leftarrow \{(x, \Pi)\}$
+\STATE $V \leftarrow \{(x, \Pi)\}$; $Q \leftarrow \langle (x, \Pi) \rangle$
 \WHILE{$Q$ is not empty}
-  \STATE remove from $Q$ the node $(y, \Pi')$ with the lowest $g$
+  \STATE $(y, \Pi') \leftarrow \textsc{Pop}(Q)$
   \IF{$G \subseteq \Pi'^{+}$}
     \RETURN the routes and actions on the path to $(y, \Pi')$
   \ENDIF
   \FORALL{$(m, \alpha, m', o) \in C$ with $o$ applicable in $\Pi'$}
-    \STATE $\mathit{route} \leftarrow \textsc{Route}(y, m)$
-    \IF{$\mathit{route} \neq \textsc{Fail}$ \AND $g(y, \Pi') + |\mathit{route}| + 1 < g(m', \delta_\Pi(\Pi', o))$}
-      \STATE $g(m', \delta_\Pi(\Pi', o)) \leftarrow g(y, \Pi') + |\mathit{route}| + 1$
-      \STATE add $(m', \delta_\Pi(\Pi', o))$ to $Q$
+    \STATE $\mathit{route} \leftarrow \textsc{Route}(y, m)$; $\xi \leftarrow (m', \delta_\Pi(\Pi', o))$
+    \IF{$\mathit{route} \neq \textsc{Fail}$ \AND $\xi \notin V$}
+      \STATE $V \leftarrow V \cup \{\xi\}$; $\mathit{parent}(\xi) \leftarrow ((y, \Pi'), \mathit{route} \cdot \alpha)$
+      \STATE $\textsc{Push}(Q, \xi)$
     \ENDIF
   \ENDFOR
 \ENDWHILE
@@ -141,26 +143,31 @@ share their expansions.
 
 \subsection{Separation of the Two Levels}
 
-Planning in two levels loses nothing with respect to a search over primitive actions. We compare
+Planning in two levels loses no plan with respect to a search over primitive actions. We compare
 it with a \emph{single-level} search over the same nodes $(x, \Pi)$: an action $a$ that triggers no
 operator leads from $(x, \Pi)$ to $(T(x, a), \Pi)$, and an action that triggers an operator $o$,
 $(x, a, T(x, a), o) \in C$, is allowed only if $o$ is applicable in $\Pi$, and leads to
-$(T(x, a), \delta_\Pi(\Pi, o))$. Like the knowledge level, it plans only with what is known. Let
-$d(x, m)$ be the length of a shortest path from $x$ to $m$ with any actions.
+$(T(x, a), \delta_\Pi(\Pi, o))$. Like the knowledge level, it plans only with what is known.
 
 \begin{proposition}[Separation]\label{prop:sep}
-Under Assumption~1, if $H$ contains every transition of $T$ and $d_E = d$, i.e.\ shortest paths
-never need to trigger an operator, then for any knowledge base $\Pi$ a cost-optimal plan of the
-knowledge level is a cost-optimal plan of the single-level search.
+Under Assumption~1, if $H$ contains every transition of $T$, then for any knowledge base $\Pi$ the
+knowledge level finds a plan if and only if the single-level search finds one, and the plan it
+finds has the fewest operators among the plans of the single-level search.
 \end{proposition}
 
 \begin{proof}
-A plan of the single-level search splits into segments in which no operator is triggered,
-each followed by one in which an operator is triggered. A segment leaves $\Pi$ unchanged, so only its endpoint
-matters: since $d_E = d$, it can be replaced by a route of the navigational level to the same
-contact point, without increasing the cost. The result is a knowledge-level plan of no greater
-cost. Conversely, every knowledge-level plan is a plan of the single-level search.
+A plan of the single-level search splits into segments in which no operator is triggered, each
+followed by one action that triggers an operator. A segment leaves $\Pi$ unchanged and uses only
+transitions that trigger no operator, which are in $H$, so the navigational level finds a route to
+the same contact point. Replacing every segment by its route yields a path of the knowledge level
+with the same operators. Conversely, every knowledge-level plan is a plan of the single-level
+search. Since the knowledge level is a breadth-first search over contact points, it returns a plan
+with the fewest operators.
 \end{proof}
+
+The knowledge level does not minimize the number of primitive actions: two plans with the same
+operators may use contact points that are far apart or close together. In our experiments we
+measure how much longer its plans are than the shortest ones.
 
 The separation also reduces the search effort. Let $\mathcal{B} \subseteq 2^{2F}$ be the set of
 knowledge bases reached by the search. Let $k$ be the number of navigational

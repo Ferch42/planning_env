@@ -6,7 +6,7 @@ until the goal is achievable. Planning effort = search nodes expanded; the BFS e
 routes are stored apart as "nav". No planner uses a heuristic or pruning.
 
 A  Separation. Content of every point known; ONE planning call from the start, empty inventory.
-   hknp vs flat, same cost required. Grid 13/19/25/31 with N = 6, and N = 4/8/16/32/64/100 on 31x31.
+   hknp vs flat; flat finds the shortest plan, hknp (BFS) the one with fewest operators. Grid 13/19/25/31 with N = 6, and N = 4/8/16/32/64/100 on 31x31.
 B  Growing hidden part. One goal per instance, N = 2..6 points. hknp, flat and oracle run the
    agent loop; contingent computes one strong policy (only for the N in --contingent-ns) and
    executes it. The contingent planner is told that the goal is achievable.
@@ -14,7 +14,7 @@ C  Sequence of 20 goals in the same world, 31x31 grid, N = 36 points (several so
    resource, so knowing more keeps paying off). The world is drawn until some goal item is
    achievable; the goals are drawn among the achievable ones (Random(1000 + seed)).
    hknp, hknp without memory (forgets what it learned at every goal: the effect of learning),
-   and the optimum (the same agent knowing every content from the start). Neither flat
+   and the optimum (the agent knowing every content from the start, planning with hknp_ucs). Neither flat
    (same steps as hknp, only more planning) nor contingent (optimal in the worst case, learns
    nothing across goals, and does not fit at this size) is run here.
 
@@ -91,7 +91,7 @@ def job_A(args):
         M = Model(P)
         r = fn(M, M.start, 0, dom, g)
         row[name] = dict(cost=r.cost, expanded=r.expanded, nav=r.nav, seconds=round(r.seconds, 3))
-    assert row["hknp"]["cost"] == row["flat"]["cost"], row
+    assert row["hknp"]["cost"] >= row["flat"]["cost"], row      # BFS: fewest operators, not steps
     return row
 
 
@@ -108,7 +108,7 @@ def job_B(args):
     content = generate(P, s, g)
     row = dict(N=N, seed=s, goal=g, content=content)
     for name, kw in (("hknp", dict(planner="hknp")), ("flat", dict(planner="flat")),
-                     ("oracle", dict(planner="hknp", oracle=True))):
+                     ("oracle", dict(planner="hknp_ucs", oracle=True))):
         row[name] = agent(P, content, [g], s, **kw)
     if with_contingent:
         row["contingent"] = contingent_sequence(P, content, [g])[0]
@@ -134,7 +134,7 @@ def job_C(args):
     goals = goal_sequence(content, 1000 + s, C_GOALS)
     row = dict(seed=s, content=content, goals=goals)
     for name, kw in (("hknp", dict(planner="hknp")), ("hknp-no-memory", dict(planner="hknp", memory=False)),
-                     ("optimal", dict(planner="hknp", oracle=True))):
+                     ("optimal", dict(planner="hknp_ucs", oracle=True))):
         row[name] = agent(P, content, goals, s, **kw)
     return row
 
