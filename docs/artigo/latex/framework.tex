@@ -165,8 +165,8 @@ which reads: if the agent knows $\Pi_{kb}$ and observes $\Pi_{obs}$, then it lea
 %% >>> MODIFICADO (comentarios do autor)
 rule is applicable to a knowledge base $\Pi$ and an observation $w$ if $\Pi_{kb} \subseteq \Pi$ and
 $\Pi_{obs} \subseteq w$. Its effect $\Pi_{eff} = (\Pi_{eff}^+, \Pi_{eff}^-)$ is applied as the
-effect of an operator on a partial state: the fluents of $\Pi_{eff}^+$ become known to be true and
-those of $\Pi_{eff}^-$ known to be false,
+effect of an operator on a partial state, by the function $\delta_\rho : 2^{2F} \to 2^{2F}$: the
+fluents of $\Pi_{eff}^+$ become known to be true and those of $\Pi_{eff}^-$ known to be false,
 \[
 \delta_\rho(\Pi) = \big( (\Pi^+ - \Pi_{eff}^-) \cup \Pi_{eff}^+,\; (\Pi^- - \Pi_{eff}^+) \cup \Pi_{eff}^- \big).
 \]
@@ -178,7 +178,8 @@ A rule is thus an operator triggered by an observation instead of an action.
 Specifying $\Delta$ extensively, for every knowledge base and observation, would be impractical.
 We instead specify a set $R$ of simple rules, each stating one inference. Let
 $R(\Pi, w) = \{\rho_1, \ldots, \rho_k\} \subseteq R$ be the rules applicable to the current knowledge
-base and observation; their effects are applied in sequence:
+base and observation. The knowledge update function
+$\Delta = \delta_R : 2^{2F} \times 2^{2F} \to 2^{2F}$ applies their effects in sequence:
 \[
 \Delta(\Pi, w) = \delta_R(\Pi, w) = \delta_{\rho_k}\big( \cdots \delta_{\rho_1}(\Pi) \cdots \big).
 \]
