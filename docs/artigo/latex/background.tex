@@ -45,17 +45,25 @@ actions}, which reveal part of the state instead of changing it. Following \cite
 sensing action is a pair $\omega = (Pre_\omega, L_\omega)$ of a precondition, as for an operator,
 and an observed literal. Applied in $b$, it splits the belief state into the states that agree
 with each possible observation, $b^+_\omega = \{s \in b : s \models L_\omega\}$ and
-$b^-_\omega = \{s \in b : s \not\models L_\omega\}$. A contingent planning problem
-$P = (F, O, O_s, I, G)$ keeps operators and sensing actions apart \citep{to2011}, and its solution is a conditional plan, a tree that branches
-on the observations and reaches the goal in every possible execution (a \emph{strong} plan) or in
-at least one (a \emph{weak} plan). Since the initial belief state may contain up to $2^n$ states
-for $n$ unknown fluents, representing belief states explicitly quickly becomes expensive.
+$b^-_\omega = \{s \in b : s \not\models L_\omega\}$.
+
+A contingent planning problem is thus a tuple $P = (F, O, O_s, I, G)$. Since the next action may
+depend on what is observed, its solution is a conditional plan: a tree $T$ that is either empty, an
+operator followed by a tree, $o \circ T'$, or a sensing action followed by one tree for each
+observation, $\omega(T^+ \mid T^-)$. Executing $T$ from $b_0$, each branch applies its operators
+and keeps, at each sensing action, the part of the belief state that agrees with the branch; let
+$\mathcal{L}(T)$ be the set of belief states at the leaves. $T$ is a \emph{strong} plan if the goal
+holds in every possible execution, $G \subseteq s$ for every $s \in b$ and every
+$b \in \mathcal{L}(T)$, and a \emph{weak} plan if it holds in at least one, $G \subseteq s$ for
+some $s \in b$ and some $b \in \mathcal{L}(T)$. Since $b_0$ may contain up to $2^n$ states for $n$
+unknown fluents, representing belief states explicitly quickly becomes expensive.
 %% ----------------------------------------
 
 %% >>> MODIFICADO (comentarios do autor)
-\paragraph{Partial states.} \citet{palacios2009} avoid representing belief states by translating
-the problem into one over what the agent knows: for every literal $L$ they introduce a fluent $KL$,
-``$L$ is known'', and a fluent $p$ with neither $Kp$ nor $K\neg p$ is unknown. The simplest
+\paragraph{Partial states.} \citet{palacios2009} avoid handling the uncertainty explicitly, by
+enumerating the states of the belief state. Instead, for every literal $L$ they introduce a fluent
+$KL$, which represents that $L$ is known, i.e.\ true in every state of the belief state; a fluent
+$p$ with neither $Kp$ nor $K\neg p$ is unknown. The simplest
 translation, $K_0$, tracks only what is known and updates it deterministically. We adapt $K_0$ to
 represent what an agent knows about a state.
 %% ----------------------------------------
