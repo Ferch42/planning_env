@@ -19,7 +19,7 @@ goal $G \in 2^F$; a plan is a sequence of operators $o_1, o_2, \ldots, o_n$ such
 applicable in $s_{i-1}$, with $s_i = \delta(s_{i-1}, o_i)$, and $G \subseteq s_n$.
 %% ----------------------------------------
 
-%% >>> MODIFICADO (comentarios do autor)
+%% === IGUAL (ja revisado pelo autor)
 \paragraph{Contingent planning.} Contingent planning extends the classical setting with
 uncertainty about the initial state, conditional effects and sensing \citep{son2001}. Instead of a
 single initial state, it specifies a logical formula $I$ over $F$ that describes what is known
@@ -37,15 +37,15 @@ Representing the belief
 state explicitly is costly, since its size is exponential in the number of unknown fluents.
 %% ----------------------------------------
 
-%% >>> MODIFICADO (comentarios do autor)
+%% === IGUAL (ja revisado pelo autor)
 \paragraph{Partial states.} Handling the uncertainty explicitly requires enumerating the states of
 the belief state. \citet{palacios2009} avoid this by modelling what is known instead: for every
 fluent $p \in F$ they introduce two fluents, $Kp$, which holds when $p$ is true in every state of
 the belief state, and $K\neg p$, which holds when $p$ is false in every state of it; a fluent with
 neither $Kp$ nor $K\neg p$ is unknown. Their simplest translation, $K_0$, maps a contingent problem
 into a classical problem over these K-literals, which tracks only what is known and updates it
-deterministically. To keep the notation of sets used in the rest of the paper, we write a set of
-K-literals as a \emph{partial state}, a pair
+deterministically. To keep the notation of sets used in the rest of the paper, we adapt the
+K-literals to define a \emph{partial state}, a pair
 \[
 \Pi = (\Pi^+, \Pi^-), \qquad \Pi^+, \Pi^- \subseteq F, \quad \Pi^+ \cap \Pi^- = \emptyset,
 \]
@@ -63,8 +63,7 @@ $\delta_\Pi : 2^{2F} \times O \to 2^{2F}$:
 \[
 \delta_\Pi(\Pi, o) = \big( (\Pi^+ - Eff^-) \cup Eff^+,\; (\Pi^- - Eff^+) \cup Eff^- \big).
 \]
-A partial state describes a set of states, which plays the role of the belief state. To relate the
-two, we use a bar to denote the complete partial state of a state: for any state $s$,
+To relate partial states and states, we use a bar to denote the complete partial state of a state: for any state $s$,
 $\bar{s} = (s, F - s)$, in which everything true in $s$ is known to be true and everything else
 known to be false. A partial state $\Pi$ is \emph{consistent} with $s$ if $\Pi \subseteq \bar{s}$,
 i.e.\ if what it knows is true in $s$. Consistency is preserved by operators: if
