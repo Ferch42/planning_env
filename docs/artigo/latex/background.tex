@@ -45,7 +45,7 @@ the belief state, and $K\neg p$, which holds when $p$ is false in every state of
 neither $Kp$ nor $K\neg p$ is unknown. Their simplest translation, $K_0$, maps a contingent problem
 into a classical problem over these K-literals, which tracks only what is known and updates it
 deterministically. To keep the notation of sets used in the rest of the paper, we adapt the
-K-literals to define a \emph{partial state}, a pair
+K-literals to define a \emph{partial state} as a pair
 \[
 \Pi = (\Pi^+, \Pi^-), \qquad \Pi^+, \Pi^- \subseteq F, \quad \Pi^+ \cap \Pi^- = \emptyset,
 \]
@@ -72,5 +72,5 @@ $\Pi \subseteq \bar{s}$ and $o$ is applicable in $\Pi$, then $o$ is applicable i
 $s' = \delta(s, o)$, $\delta_\Pi(\Pi, o) \subseteq \bar{s}'$. Hence, if a plan can be found with
 what is known, it also achieves the goal in the actual state of the world. This is the soundness of
 $K_0$, adapted to partial states. The converse does not hold: a goal may be achievable in the world
-even though no plan can be found with what is known.
+even though $K_0$ cannot find a plan for it.
 %% ----------------------------------------
