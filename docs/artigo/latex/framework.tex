@@ -122,10 +122,10 @@ these points.
 
 \paragraph{Assumption 1 (Contact points).} We assume that the two levels interact only at a few
 sparse points of the navigational space, which we call \emph{contact points}. A contact point
-associates a transition of the navigational factor with an operator of the planning domain: when
-the agent executes that transition, it \emph{activates} the contact point, which triggers the
-operator; if the operator is applicable, it changes the symbolic factor. At any other transition,
-the symbolic factor stays the same.
+associates a transition of the navigational factor with an operator of the planning domain.
+Executing that transition \emph{activates} the contact point: its operator is applied to the
+symbolic factor if it is applicable, and has no effect otherwise. Executing any other transition
+leaves the symbolic factor unchanged.
 
 %% >>> MODIFICADO (comentarios do autor)
 Formally, a contact point is a tuple $(m, \alpha, m', o)$, with $m, m' \in X$, $\alpha \in A$ and
@@ -140,12 +140,7 @@ $x_{t+1} = T(x_t, a_t)$,
 \sigma_t & \text{otherwise,}
 \end{cases}
 \]
-where $Pre_o$ is the precondition of $o$. Since $T_\sigma$ is a function, this definition is
-consistent only if it yields a single successor. A transition may belong to several contact points,
-as when the same action at a source collects different resources depending on what the source
-provides, but their operators must then be mutually exclusive, so that $\sigma_t$ selects at most
-one of them. Contact points therefore add no non-determinism: they only make explicit at which
-transitions, and through which operators, the symbolic factor changes.
+where $Pre_o$ is the precondition of $o$.
 %% ----------------------------------------
 
 %% ??? NAO REVISADO
