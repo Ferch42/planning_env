@@ -1,36 +1,11 @@
 
 \section{Introduction}
 
-Classical planning assumes that the agent perceives the state of the world completely, and describes this state
-at a single level of abstraction. Agents in open-ended environments, such as Minecraft
-\citep{johnson2016malmo}, violate both assumptions. Their sensors tell them precisely where they
-are but show only part of the world, and their tasks combine two levels: moving through a large
-space, and acting on the objects they find in it.
+%% >>> MODIFICADO (comentarios do autor)
+Bla bla bla. % Introducao: escrever no final.
+%% ----------------------------------------
 
-The two levels are coupled in a specific way. How the agent moves does not depend on the objects
-of the world, which it may not know; the objects matter only at the few places where the agent
-acts on them. Planning that ignores this structure is expensive. A single-level planner searches
-over every combination of position and knowledge, and a contingent planner that prepares for
-every possible value of the facts it has not observed, the \emph{hidden facts}, may need an effort
-that grows exponentially with their number.
-
-We propose a framework that makes this structure explicit: the state of the environment has two
-factors, a navigational factor, fully observable, and a symbolic factor,
-described by a planning domain and only partially observable, which interact only at a few
-\emph{contact points}, the places where the agent acts on the world. The agent keeps a knowledge base
-with what it has observed, updated by rules. On top of the framework we propose the Hierarchical
-Knowledge and Navigation Planner (HKNP), which plans only with what the agent knows, in two
-levels that meet at the contact points, and explores when what it knows is not enough to reach
-the goal. Our contributions are:
-\begin{itemize}
-  \item a framework with two factors, one fully and one partially observable, in which the
-        agent's knowledge is a partial state updated by rules;
-  \item HKNP, and a proof that the plans it finds, which use only what the agent knows, achieve
-        the goal in the environment;
-  \item an evaluation in a crafting world showing that HKNP avoids the exponential growth of
-        contingent planning, outperforms single-level planning when contact points are sparse, and reuses its knowledge across sequences of goals.
-\end{itemize}
-
+%% === IGUAL (ja revisado pelo autor)
 \subsection{Running Example}
 
 \begin{figure*}[t]
@@ -61,10 +36,12 @@ observable and largely independent of the hidden facts. The robot crosses a vall
 whether a source in it provides wood or iron: what a source provides changes what the robot can
 build, not how it can get there. Figure~\ref{fig:forja} shows the simplified version of this
 environment.
+%% ----------------------------------------
 
 
 \section{Background}
 
+%% === IGUAL (ja revisado pelo autor)
 \paragraph{Classical planning.} A \emph{planning domain} is a tuple $D = (F, O, \delta)$, where
 $F$ is a set of fluents, $O$ a set of operators and $\delta : 2^F \times O \to 2^F$ a transition
 function \citep{automated_planning}. A state $s \in 2^F$ is the set of fluents that hold true;
@@ -75,28 +52,27 @@ and the application of $o$ in $s$ yields a new state $s' = \delta(s, o) = (s - E
 A \emph{planning problem} $P = (D, s_0, G)$ adds to a domain an initial state $s_0 \in 2^F$ and a
 goal $G \in 2^F$; a plan is a sequence of operators $o_1, o_2, \ldots, o_n$ such that each $o_i$ is
 applicable in $s_{i-1}$, with $s_i = \delta(s_{i-1}, o_i)$, and $G \subseteq s_n$.
+%% ----------------------------------------
 
-\paragraph{Contingent planning.} Contingent planning adapts the classical setting by adding
-uncertainty to the initial state, conditional effects and sensing actions \citep{son2001}. Instead
-of specifying a single initial state, in contingent planning it is specified a logical clause $I$
-over the set of fluents $F$ which asserts the truth conditions of the initial situation. The set of
-classical states that satisfy $I$ is called \emph{belief state}. The classical operators are also
-extended to have \emph{conditional effects}: an effect $C \rightarrow L$ makes the literal $L$ true
-only if the condition $C$ holds in the state where the operator is applied. Since the agent may not know whether $C$ holds, it does
-not know which of the effects took place, and the same action applied to a belief state can lead to
-many possible states. The number of states in a belief state can therefore grow exponentially with
-the number of unknown fluents, which is why contingent planners avoid representing belief states
-explicitly \citep{hoffmann2005, bryce2006}. To reduce its uncertainty, the agent senses: a sensor
-model $M$ states which literals it observes in each state, and each observation splits the belief
-state, keeping only the states that agree with what was observed.
+%% >>> MODIFICADO (comentarios do autor)
+\paragraph{Contingent planning.} Contingent planning extends the classical setting with
+uncertainty about the initial state, conditional effects and sensing \citep{son2001}. Instead of a
+single initial state, it specifies a logical formula $I$ over the fluents $F$ that states what is
+true in the initial situation. The set of classical states that satisfy $I$ is called the
+\emph{belief state}. Operators are also extended with \emph{conditional effects}: an effect
+$C \rightarrow L$ makes the literal $L$ true only if the condition $C$ holds in the state where
+the operator is applied. Since the actual classical state of the environment is not known, an
+operator applied to a belief state may lead to many possible states. Lastly, a sensor model allows
+the agent to partially perceive the state of the environment. Like an operator, a sensing action
+has a precondition, but instead of changing the state it reveals the value of a literal $L$.
 
-A solution is therefore not a sequence of actions but a policy, or a plan tree, whose actions
-depend on the observations received, and which reaches the goal $G$ in every possible execution.
-It is computed by searching the space of belief states as an AND/OR graph: at an OR node the
-planner chooses an action, and at an AND node it must handle every observation that the action may
-produce. Since every hidden fact may split the search, its size grows with the number of possible
-worlds, and the problem is harder than classical planning \citep{rintanen2004}.
+The belief state can grow exponentially with the number of unknown fluents, and the next action
+may depend on what is observed. A solution is therefore not a sequence of operators but a policy,
+or plan tree, that branches on the observations. A \emph{strong} plan reaches the goal in every
+possible execution; a \emph{weak} plan reaches it in at least one.
+%% ----------------------------------------
 
+%% ??? NAO REVISADO
 \citet{palacios2009} address this problem with a translation that models explicitly what is known
 and what is unknown. For every literal $L$ they introduce a fluent $KL$, ``$L$ is known''; a fluent
 $p$ with neither $Kp$ nor $K\neg p$ is unknown. The simplest translation, $K_0$, tracks only what
@@ -139,6 +115,8 @@ for partial states.
 
 
 \section{Theoretical Framework}
+
+%% ??? NAO REVISADO
 
 In this section we propose a framework for an agent that acts in an environment it perceives only
 partially. It has four parts: the environment, whose state has a navigational and a symbolic
@@ -335,6 +313,8 @@ the forest will find wood there.
 
 \section{Proposed Solution}
 
+%% ??? NAO REVISADO
+
 We propose the Hierarchical Knowledge and Navigation Planner (HKNP), an agent that reaches goals in
 the framework of the previous section, knowing only part of the world. HKNP plans only with what it
 knows, and gathers more information when this is not enough. It is given the operators $O$, the
@@ -501,6 +481,8 @@ executes achieves its goal, even though it was computed with only part of the wo
 
 \section{Experimental Evaluation}
 
+%% ??? NAO REVISADO
+
 We evaluate HKNP in a simulated crafting world, Forja (Figure~\ref{fig:forja}), with three
 experiments: (A) separating the two levels reduces the search
 effort when contact points are sparse; (B) planning only with what is known avoids the exponential growth
@@ -640,6 +622,8 @@ sources, while without memory the agent never knows more than about a fifth of t
 
 \section{Related Works}
 
+%% ??? NAO REVISADO
+
 \paragraph{Contingent planning.} Contingent planning extends classical planning to an uncertain
 initial state and partial observability: the solution is a policy, or a plan tree, that branches on
 observations and reaches the goal with certainty. \citet{cimatti2003} distinguish weak, strong and
@@ -718,6 +702,8 @@ compared exactly.
 
 
 \section{Discussion and Limitations}
+
+%% ??? NAO REVISADO
 
 HKNP rests on one observation: when the hidden part of the world changes only at known contact
 points, an agent can plan its movement without knowing it, and plan its actions on the world with
