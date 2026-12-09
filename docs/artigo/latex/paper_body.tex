@@ -174,14 +174,16 @@ from the environment. We model the knowledge base at step $t$ as a partial state
 $\Pi_t \in 2^{2F}$. Although observations and the knowledge base are both partial states, they
 play different roles: $\sigma_t$ is the actual symbolic state of the environment, which the agent
 never sees; $w_t = \Omega(x_t, \sigma_t)$ is what the agent perceives of it at step $t$; and
-$\Pi_t$ is what the agent knows about it, accumulated from all the observations so far. The
-knowledge base starts as the first observation, and at every step a \emph{knowledge update
-function} $\Delta : 2^{2F} \times 2^{2F} \to 2^{2F}$ combines it with the new observation:
+$\Pi_t$ is what the agent knows about it, accumulated from all the observations so far.
+
+We assume that it is possible to specify how the knowledge base is updated, through a function
+that we term the \emph{knowledge update function}, $\Delta : 2^{2F} \times 2^{2F} \to 2^{2F}$. It
+takes in the current knowledge base and a new observation, and revises the knowledge base
+accordingly: it adds what is observed, changes what the actions of the agent have made false, and
+infers facts that are not observed. The knowledge base starts as the first observation:
 \[
 \Pi_1 = w_1, \qquad \Pi_{t+1} = \Delta(\Pi_t, w_{t+1}).
 \]
-The update is more than adding the observation to what is known: the symbolic factor changes, so
-some knowledge must be revised, and the agent can infer facts that it does not observe.
 %% ----------------------------------------
 
 %% ??? NAO REVISADO
