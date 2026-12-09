@@ -95,10 +95,10 @@ unknown fluents, representing belief states explicitly quickly becomes expensive
 %% ----------------------------------------
 
 %% >>> MODIFICADO (comentarios do autor)
-\paragraph{Partial states.} \citet{palacios2009} avoid handling the uncertainty explicitly, by
-enumerating the states of the belief state. Instead, for every literal $L$ they introduce a fluent
-$KL$, which represents that $L$ is known, i.e.\ true in every state of the belief state; a fluent
-$p$ with neither $Kp$ nor $K\neg p$ is unknown. The simplest
+\paragraph{Partial states.} Handling the uncertainty explicitly requires enumerating the states of
+the belief state. \citet{palacios2009} avoid this by translating the problem into one over what is
+known: for every literal $L$ they introduce a fluent $KL$, which holds when $L$ is true in every
+state of the belief state; a fluent $p$ with neither $Kp$ nor $K\neg p$ is unknown. The simplest
 translation, $K_0$, tracks only what is known and updates it deterministically. We adapt $K_0$ to
 represent what an agent knows about a state.
 %% ----------------------------------------
