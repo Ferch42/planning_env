@@ -83,12 +83,9 @@ first observation, and at every following step it is updated accordingly with th
 %% >>> MODIFICADO (comentarios do autor)
 \subsection{Interaction}
 
-The environment, the observations and the knowledge base describe, respectively, the world, what
-the agent perceives of it and what the agent knows about it. We now describe how they evolve
-together as the agent acts, which defines the decision process that a solution must address. The
-process starts at some state $(x_1, \sigma_1)$: the agent perceives $x_1$ and the first observation
-$w_1 = \Omega(x_1, \sigma_1)$, and initializes its knowledge base, $\Pi_1 = w_1$. Then, at every
-step $t$:
+We now describe how these parts interact as the agent acts. The process starts at some state
+$(x_1, \sigma_1)$, where the agent perceives $x_1$ and $w_1 = \Omega(x_1, \sigma_1)$ and
+initializes its knowledge base, $\Pi_1 = w_1$. Then, at every step $t$:
 \begin{enumerate}
   \item the agent selects an action $a_t \in A$;
   \item the environment changes to $x_{t+1} = T(x_t, a_t)$ and
@@ -96,10 +93,8 @@ step $t$:
   \item the agent perceives $x_{t+1}$ and $w_{t+1} = \Omega(x_{t+1}, \sigma_{t+1})$, and updates
         $\Pi_{t+1} = \Delta(\Pi_t, w_{t+1})$.
 \end{enumerate}
-Since the symbolic factor is only partially observable, the agent never sees $\sigma$ directly: it
-decides only with what it perceives and knows, $x_t$ and $\Pi_t$. What it can achieve therefore
-depends on what it knows, so a solution must both plan with its knowledge base and act to gather
-the knowledge it lacks. Figure~\ref{fig:dbn} shows this process as a dynamic Bayesian network.
+The agent never observes $\sigma$ directly, so it decides only with $x_t$ and $\Pi_t$.
+Figure~\ref{fig:dbn} shows this process as a dynamic Bayesian network.
 
 \begin{figure}[t]
 \centering
