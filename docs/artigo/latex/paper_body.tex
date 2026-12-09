@@ -181,17 +181,21 @@ that we term the \emph{knowledge update function}, $\Delta : 2^{2F} \times 2^{2F
 takes in the current knowledge base and a new observation, and revises the knowledge base
 accordingly: it may, for instance, add what is observed, revise what has changed, or infer facts
 that are not observed. At the beginning of the process, the knowledge base is initialized with the
-first observation, and at every following step it is updated with the new observations:
+first observation, and at every following step it is updated accordingly with the new observations:
 \[
 \Pi_1 = w_1, \qquad \Pi_{t+1} = \Delta(\Pi_t, w_{t+1}).
 \]
 %% ----------------------------------------
 
-%% ??? NAO REVISADO
+%% >>> MODIFICADO (comentarios do autor)
 \subsection{Interaction}
 
-We now put the parts together. The agent starts at some state $(x_1, \sigma_1)$, perceives $x_1$ and $w_1 = \Omega(x_1,
-\sigma_1)$, and sets $\Pi_1 = w_1$. Then, at every step $t$:
+The environment, the observations and the knowledge base describe, respectively, the world, what
+the agent perceives of it and what the agent knows about it. We now describe how they evolve
+together as the agent acts, which defines the decision process that a solution must address. The
+process starts at some state $(x_1, \sigma_1)$: the agent perceives $x_1$ and the first observation
+$w_1 = \Omega(x_1, \sigma_1)$, and initializes its knowledge base, $\Pi_1 = w_1$. Then, at every
+step $t$:
 \begin{enumerate}
   \item the agent selects an action $a_t \in A$;
   \item the environment changes to $x_{t+1} = T(x_t, a_t)$ and
@@ -199,8 +203,10 @@ We now put the parts together. The agent starts at some state $(x_1, \sigma_1)$,
   \item the agent perceives $x_{t+1}$ and $w_{t+1} = \Omega(x_{t+1}, \sigma_{t+1})$, and updates
         $\Pi_{t+1} = \Delta(\Pi_t, w_{t+1})$.
 \end{enumerate}
-The agent never sees $\sigma$: it decides with $x_t$ and $\Pi_t$ only. Figure~\ref{fig:dbn} shows
-this process as a dynamic Bayesian network.
+Since the symbolic factor is only partially observable, the agent never sees $\sigma$ directly: it
+decides only with what it perceives and knows, $x_t$ and $\Pi_t$. What it can achieve therefore
+depends on what it knows, so a solution must both plan with its knowledge base and act to gather
+the knowledge it lacks. Figure~\ref{fig:dbn} shows this process as a dynamic Bayesian network.
 
 \begin{figure}[t]
 \centering
@@ -214,6 +220,9 @@ points, as at step $t+1$ in orange (Assumption~1). Actions are inputs: the netwo
 environment, not the agent's policy.}
 \label{fig:dbn}
 \end{figure}
+%% ----------------------------------------
+
+%% ??? NAO REVISADO
 
 \subsection{Assumptions}
 
