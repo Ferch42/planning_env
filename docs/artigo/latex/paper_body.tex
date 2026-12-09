@@ -189,9 +189,13 @@ first observation, and at every following step it is updated accordingly with th
 %% >>> MODIFICADO (comentarios do autor)
 \subsection{Interaction}
 
-We now formalize the process of interaction between the agent and the environment. As it acts, the
-agent always perceives the navigational factor, which is fully observable, but only part of the
-symbolic factor at a time. It therefore relies on its knowledge base, which it
+We now formalize the process of interaction between the agent and the environment, which sets our
+framework apart from the models of the background. In classical planning there are no
+observations, since the state is fully known; in contingent planning observations are active,
+obtained by sensing actions that the plan must include. In our framework observations are passive:
+after every action, the agent receives one through the partial observation function $\Omega$,
+without having to plan for it. As it acts, the agent always perceives the navigational factor, but
+only part of the symbolic factor at a time. It therefore relies on its knowledge base, which it
 initializes with what it first perceives and refines after every action, as new parts of the world
 come into view and its own actions change the objects around it. Formally, the
 process starts at some state $(x_1, \sigma_1)$: the agent perceives $x_1$ and the observation
