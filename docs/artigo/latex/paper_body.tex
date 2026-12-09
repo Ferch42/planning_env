@@ -235,7 +235,7 @@ symbolic factor if it is applicable, and has no effect otherwise. Executing any 
 leaves the symbolic factor unchanged.
 
 %% >>> MODIFICADO (comentarios do autor)
-Formally, a contact point is a tuple $(m, \alpha, m', o)$, with $m, m' \in X$, $\alpha \in A$ and
+Formally, a contact point is a tuple $c = (m, \alpha, m', o)$, with $m, m' \in X$, $\alpha \in A$ and
 $o \in O$, stating that executing $\alpha$ at $m$, which leads to $m' = T(m, \alpha)$, triggers the
 operator $o$. We assume a set $C$ of contact points, known to the agent, which defines the symbolic
 transition: given the state of the environment $(x_t, \sigma_t)$ and an action $a_t$, with
@@ -273,15 +273,11 @@ which reads: if the agent knows $\Pi_{kb}$ and observes $\Pi_{obs}$, then it lea
 rule is applicable to a knowledge base $\Pi$ and an observation $w$ if $\Pi_{kb} \subseteq \Pi$ and
 $\Pi_{obs} \subseteq w$. Its effect $\Pi_{eff} = (\Pi_{eff}^+, \Pi_{eff}^-)$ is applied as the
 effect of an operator on a partial state: the fluents of $\Pi_{eff}^+$ become known to be true and
-those of $\Pi_{eff}^-$ known to be false,
+those of $\Pi_{eff}^-$ known to be false. If $\rho$ is applicable, its application yields
 \[
-\delta_\rho(\Pi, w) =
-\begin{cases}
-\big( (\Pi^+ - \Pi_{eff}^-) \cup \Pi_{eff}^+,\; (\Pi^- - \Pi_{eff}^+) \cup \Pi_{eff}^- \big)
-  & \text{if } \rho \text{ is applicable},\\
-\Pi & \text{otherwise.}
-\end{cases}
+\delta_\rho(\Pi, w) = \big( (\Pi^+ - \Pi_{eff}^-) \cup \Pi_{eff}^+,\; (\Pi^- - \Pi_{eff}^+) \cup \Pi_{eff}^- \big),
 \]
+and otherwise $\delta_\rho(\Pi, w) = \Pi$.
 A rule is thus an operator triggered by an observation instead of an action.
 
 %% ----------------------------------------
