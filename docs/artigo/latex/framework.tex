@@ -86,9 +86,8 @@ We now formalize the interaction between the agent and the environment. Unlike c
 where there are no observations, and contingent planning, where observations come from sensing
 actions, in our framework observations are passive: after every action, the agent receives one
 through $\Omega$ and updates its knowledge base with it. Formally, the
-process starts at an initial state $(x_1, \sigma_1)$, in which the agent perceives $x_1$ and the
-observation $w_1 = \Omega(x_1, \sigma_1)$, and initializes its knowledge base with it,
-$\Pi_1 = w_1$. At every step $t$, the agent selects an action $a_t \in A$ based on $x_t$ and
+process starts at an initial state $(x_1, \sigma_1)$, in which the agent perceives $x_1$ and
+$w_1 = \Omega(x_1, \sigma_1)$, so that $\Pi_1 = w_1$. At every step $t$, the agent selects an action $a_t \in A$ based on $x_t$ and
 $\Pi_t$, since it never observes $\sigma_t$ directly. The environment then changes, and the agent
 perceives the new state and updates its knowledge base:
 \begin{align*}
