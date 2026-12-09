@@ -25,8 +25,8 @@ $\sigma$, encodes the objects of the world and their relations at a high level o
 model it with a planning domain $D = (F, O, \delta)$: $\sigma \in 2^F$ is a classical state, so the
 world is completely determined, even though the agent does not see all of it. The second, the
 \emph{navigational factor} $x \in X$, encodes the situation of the agent at a low level of
-abstraction, as given by its sensors, such as its position on a map. We denote the state of the
-environment by the pair $(x, \sigma)$.
+abstraction, where $X$ is a discrete and finite set of sensory inputs, such as the positions of the
+agent on a map. We denote the state of the environment by the pair $(x, \sigma)$.
 
 The agent acts with a set of actions $A$, and we define a deterministic transition function for
 each factor, $T : X \times A \to X$ and $T_\sigma : 2^F \times X \times A \to 2^F$:
