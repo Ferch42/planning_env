@@ -164,19 +164,19 @@ w = \Omega(x, \sigma) = (w^+, w^-),
 \]
 with the fluents observed to be true and those observed to be false. Representing observations as
 partial states lets the agent combine them directly with what it already knows. We also require
-observations to be incomplete but true, $w \subseteq \bar{\sigma}$: the sensors may miss facts, but
-never report false ones.
+observations to be incomplete but true, $w \subseteq \bar{\sigma}$.
 
 \subsection{Knowledge Base}
 
-A single observation is not enough to plan: it shows only what the agent perceives from where it
-is, and what it perceived before must not be lost when it moves on. The agent therefore keeps a
-\emph{knowledge base}, a partial state $\Pi_t \in 2^{2F}$ with what it knows about $\sigma$ at step
-$t$. The knowledge base is what the agent plans with: as long as what it knows is true, a plan
-found over it achieves the goal in the world, by the soundness of $K_0$. The knowledge base starts
-as the first observation, and is updated at every step by a \emph{knowledge update function}
-$\Delta : 2^{2F} \times 2^{2F} \to 2^{2F}$, which combines the current knowledge base with the new
-observation:
+Relying only on the current observation is not enough to plan, since it shows only part of
+$\sigma$, so we let the agent construct a \emph{knowledge base} from the observations it receives
+from the environment. We model the knowledge base at step $t$ as a partial state
+$\Pi_t \in 2^{2F}$. Although observations and the knowledge base are both partial states, they
+play different roles: $\sigma_t$ is the actual symbolic state of the environment, which the agent
+never sees; $w_t = \Omega(x_t, \sigma_t)$ is what the agent perceives of it at step $t$; and
+$\Pi_t$ is what the agent knows about it, accumulated from all the observations so far. The
+knowledge base starts as the first observation, and at every step a \emph{knowledge update
+function} $\Delta : 2^{2F} \times 2^{2F} \to 2^{2F}$ combines it with the new observation:
 \[
 \Pi_1 = w_1, \qquad \Pi_{t+1} = \Delta(\Pi_t, w_{t+1}).
 \]
