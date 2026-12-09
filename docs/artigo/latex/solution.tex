@@ -141,49 +141,42 @@ share their expansions.
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Separation of the Two Levels}
+\subsection{Completeness of the Two Levels}
 
-Splitting the search into two levels raises a natural question: can HKNP miss a plan that a search
-over primitive actions would find with the same model? We show that it cannot. We compare HKNP
-with a \emph{single-level} search over the same nodes $(x, \Pi)$ and the same model, in which each
-step is one primitive action: a transition $(x, a, x') \in H$ that triggers no operator leads from
-$(x, \Pi)$ to $(x', \Pi)$, and a contact point $(x, a, x', o) \in C$ whose operator is applicable
-in $\Pi$ leads to $(x', \delta_\Pi(\Pi, o))$. Like HKNP, it plans only with what is known.
+Splitting the search into two levels raises a natural question: can HKNP miss a plan that the
+agent could execute with what it knows? We show that it cannot, as long as the plan uses the
+transitions in $H$.
 
-\begin{proposition}[Separation]\label{prop:sep}
-Under Assumption~1, given a goal $G$, a navigational state $x$ and a knowledge base $\Pi$, if the
-single-level search over the transitions of $H$ finds a plan from $(x, \Pi)$ that achieves $G$,
-then the knowledge level finds one too.
+\begin{proposition}[Completeness]\label{prop:sep}
+Let $H$ be a set of transitions, $x$ a navigational state, $\Pi$ a knowledge base and $G$ a goal.
+Suppose that there are contact points $c_i = (m_i, \alpha_i, m'_i, o_i) \in C$,
+$i = 1, \ldots, n$, such that, with $m'_0 = x$, $\Pi_0 = \Pi$ and
+$\Pi_i = \delta_\Pi(\Pi_{i-1}, o_i)$:
+(i) for every $i$, $H$ has a path from $m'_{i-1}$ to $m_i$ that triggers no operator;
+(ii) every $o_i$ is applicable in $\Pi_{i-1}$; and
+(iii) $G \subseteq \Pi_n^+$.
+Then the knowledge level finds a plan from $(x, \Pi)$.
 \end{proposition}
 
 \begin{proof}
-By Assumption~1, the knowledge base changes only at contact points. A plan of the single-level
-search from $(x, \Pi)$ can therefore be represented by the sequence of contact points it uses,
-$c_1, \ldots, c_n$, with operators $o_1, \ldots, o_n$, such that each $o_i$ is applicable in
-\[
-\Pi_0 = \Pi, \qquad \Pi_i = \delta_\Pi(\Pi_{i-1}, o_i),
-\]
-and the goal is known at the end, $G \subseteq \Pi_n^+$. Between two consecutive contact points
-the plan only moves over transitions of $H$ that trigger no operator, and these moves leave the
-knowledge base unchanged; which path it takes does not matter. The navigational level searches
-the same transitions, so it finds a route from $x$ to $c_1$ and from each $c_i$ to $c_{i+1}$. The
-knowledge level can thus follow the same sequence of contact points, and reach the same
-knowledge base $\Pi_n$, which achieves $G$. As in the soundness of $K_0$, a sequence of operators
-applicable from what is known reaches the goal; Assumption~1 guarantees that the moves between
-them change nothing.
+By (i), $\textsc{Route}(m'_{i-1}, m_i)$ does not fail, since it is a breadth-first search over
+the transitions of $H$ that trigger no operator. With (ii), $(m'_i, \Pi_i)$ is a successor of
+$(m'_{i-1}, \Pi_{i-1})$ in Algorithm~\ref{alg:know}. The search graph therefore has a path from
+$(x, \Pi)$ to $(m'_n, \Pi_n)$, which is a goal node by (iii). The graph is finite and the search
+is breadth-first, so it returns a plan, not necessarily this one.
 \end{proof}
 
-The converse also holds, since a plan of the knowledge level, written in primitive actions, is a
-plan of the single-level search: with the same buffer, both searches find a plan in exactly the
-same cases. In our experiments the map is given, so $H$ contains every transition of $T$.
-In other words, moving does not change what the agent knows: what matters is where it applies each
-operator, not how it gets there. The two levels therefore lose no plan, but they may lose plan
-length, since the knowledge level does not count the steps of the routes; in our experiments we
+The plan returned achieves $G$ in the environment, as shown in the previous section. The
+proposition also relates HKNP to a single-level search over primitive actions that plans with the
+same $H$ and the same knowledge base. By Assumption~1, the knowledge base changes only at contact
+points, so any plan of such a search is a sequence of contact points that satisfies (i)--(iii):
+HKNP finds a plan whenever the single-level search does, and the converse is immediate.
+The two levels therefore lose no plan, but they may lose plan length, since the knowledge level does not count the steps of the routes; in our experiments we
 measure how much longer its plans are than the shortest ones.
 
-The separation also reduces the search effort. Let $\mathcal{B} \subseteq 2^{2F}$ be the set of
+The two levels also reduce the search effort. Let $\mathcal{B} \subseteq 2^{2F}$ be the set of
 knowledge bases reached by the search. Let $k$ be the number of navigational
 states where contact points are located. The single-level search works on up to
 $|\mathcal{B}|\,|X|$ nodes, while the two levels need about $|\mathcal{B}|\,k$ nodes, plus
-routes from each of these states, about $k\,|X|$. The separation pays off when there are few
+routes from each of these states, about $k\,|X|$. The two levels pay off when there are few
 contact points, compared both with $|X|$ and with the number of knowledge bases reached.
