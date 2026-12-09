@@ -143,27 +143,30 @@ share their expansions.
 
 \subsection{Completeness of the Two Levels}
 
-Splitting the search into two levels raises a natural question: can HKNP miss a plan that the
-agent could execute with what it knows? We show that it cannot, as long as the plan uses the
-transitions in $H$.
+Splitting the search could lose plans, since the knowledge level ignores the moves between contact
+points. We show that it loses none with respect to the search that HKNP would run without the
+split. We call \emph{flat search} the search over nodes $(x, \Pi)$ whose edges are primitive
+actions: a transition $(y, a, y') \in H$ that triggers no operator leads from $(y, \Pi)$ to
+$(y', \Pi)$, and a contact point $(y, a, y', o) \in C$ with $o$ applicable in $\Pi$ leads to
+$(y', \delta_\Pi(\Pi, o))$. By Assumption~1, this is how the knowledge base evolves along a plan.
 
 \begin{proposition}[Completeness]\label{prop:sep}
-Given $H$, a navigational state $x$, a knowledge base $\Pi$ and a goal $G$, if there is a sequence
-of contact points, connected by paths in $H$ that trigger no other operator, whose operators are
-applicable in turn from $\Pi$ and lead to a knowledge base that achieves $G$, then the knowledge
-level finds a plan.
+With the same $H$ and $C$, if the flat search reaches from $(x, \Pi)$ a node $(y, \Pi')$ with
+$G \subseteq \Pi'^+$, then the knowledge level finds a plan from $(x, \Pi)$.
 \end{proposition}
 
-\noindent\emph{Proof sketch.} The knowledge level enumerates exactly these sequences: from a node
-$(x, \Pi)$, it tries every contact point of $C$, which is known, whose operator is applicable in
-$\Pi$ and which the navigational level reaches over $H$. Being a breadth-first search over a finite
-graph, it finds such a sequence whenever one exists. \hfill$\square$
+\noindent\emph{Proof sketch.} Cut the flat plan at the contact points it uses,
+$c_1, \ldots, c_n$. Between two of them, the plan only follows transitions of $H$ that trigger no
+operator: the knowledge base does not change, and \textsc{Route} finds a route to the next contact
+point. The moves after $c_n$ do not change the knowledge base either, and can be dropped. What
+remains, $c_1, \ldots, c_n$ applied in turn from $\Pi$, is a path to a goal node in the search
+graph of the knowledge level, which is finite, so breadth-first search finds a plan, possibly a
+different one. \hfill$\square$
 
-By Assumption~1, a plan over primitive actions changes the knowledge base only at the contact
-points it uses, so it is one of these sequences. HKNP thus finds a plan whenever a single-level
-search over the same $H$ does, and, as shown above, the plan achieves $G$ in the environment.
-The two levels therefore lose no plan, but they may lose plan length, since the knowledge level does not count the steps of the routes; in our experiments we
-measure how much longer its plans are than the shortest ones.
+The converse is immediate, so the two levels lose no plan, only plan length, since the knowledge
+level does not count the steps of the routes; in our experiments we measure how much longer its
+plans are than the shortest ones. The result is relative to $H$ and to what the agent knows:
+finding plans that depend on facts it has not observed is the role of exploration.
 
 The two levels also reduce the search effort. Let $\mathcal{B} \subseteq 2^{2F}$ be the set of
 knowledge bases reached by the search. Let $k$ be the number of navigational
