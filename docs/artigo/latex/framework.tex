@@ -26,10 +26,10 @@ set $X$ of sensory inputs of the agent. We define the state of the
 environment as a pair $(x, \sigma)$ of two factors: the \emph{navigational factor} $x \in X$,
 which describes the situation of the agent at a low level of abstraction, and the \emph{symbolic
 factor} $\sigma \in 2^F$, a classical state of $D$. Since $\sigma$ is a classical state, the world
-is completely determined, even though the agent does not perceive all of it.
+is completely determined, even though we assume the agent can only perceive it partially.
 %% ----------------------------------------
 
-%% ??? NAO REVISADO
+%% === IGUAL (ja revisado pelo autor)
 
 The agent acts with a set of actions $A$, and we define a deterministic transition function for
 each factor, $T : X \times A \to X$ and $T_\sigma : 2^F \times X \times A \to 2^F$:
@@ -40,33 +40,44 @@ We assume that $T$ does not depend on $\sigma$: how
 the agent moves does not depend on the objects of the world. $T_\sigma$, on the other hand, depends on
 both factors: what an action does to the objects depends on where the agent is.
 
+%% ----------------------------------------
+
+%% >>> MODIFICADO (comentarios do autor)
 \subsection{Observations}
 
-The agent perceives the navigational factor completely, but the symbolic factor only
-partially. We model what it perceives of $\sigma$ with an \emph{observation function}
-$\Omega : X \times 2^F \to 2^{2F}$. We define an observation as a partial state,
+In the real world, the sensors of an agent tell it precisely where it is, but show only part of the
+objects around it. We model this by assuming that the agent perceives the navigational factor
+completely, but the symbolic factor only partially. What it perceives of $\sigma$ is given by an
+\emph{observation function} $\Omega : X \times 2^F \to 2^{2F}$, which plays the role of the sensor
+model of contingent planning. Unlike a sensor model, $\Omega$ depends on the navigational factor:
+$\sigma$ determines what is true, and $x$ limits what the agent can perceive of it. We define an
+observation as a partial state,
 \[
 w = \Omega(x, \sigma) = (w^+, w^-),
 \]
-with the fluents observed to be true and those observed to be false, so that observations and
-knowledge share the same representation. $\Omega$ plays the role of the sensor model of contingent
-planning, but it depends on where the agent is: $\sigma$ determines what is true, and $x$ limits
-what the agent can perceive of it. We require observations to be incomplete but true,
-$w \subseteq \bar{\sigma}$.
+with the fluents observed to be true and those observed to be false. Representing observations as
+partial states lets the agent combine them directly with what it already knows. We also require
+observations to be incomplete but true, $w \subseteq \bar{\sigma}$: the sensors may miss facts, but
+never report false ones.
 
 \subsection{Knowledge Base}
 
-Since each observation shows only part of $\sigma$, the agent must accumulate what it observes. We
-define its \emph{knowledge base} at step $t$ as a partial state $\Pi_t \in 2^{2F}$ with what it
-knows about $\sigma$. The knowledge base starts as the first observation, and we
-define a \emph{knowledge update function} $\Delta : 2^{2F} \times 2^{2F} \to 2^{2F}$, which combines
-the current knowledge base with the new observation:
+A single observation is not enough to plan: it shows only what the agent perceives from where it
+is, and what it perceived before must not be lost when it moves on. The agent therefore keeps a
+\emph{knowledge base}, a partial state $\Pi_t \in 2^{2F}$ with what it knows about $\sigma$ at step
+$t$. The knowledge base is what the agent plans with: as long as what it knows is true, a plan
+found over it achieves the goal in the world, by the soundness of $K_0$. The knowledge base starts
+as the first observation, and is updated at every step by a \emph{knowledge update function}
+$\Delta : 2^{2F} \times 2^{2F} \to 2^{2F}$, which combines the current knowledge base with the new
+observation:
 \[
 \Pi_1 = w_1, \qquad \Pi_{t+1} = \Delta(\Pi_t, w_{t+1}).
 \]
 The update is more than adding the observation to what is known: the symbolic factor changes, so
 some knowledge must be revised, and the agent can infer facts that it does not observe.
+%% ----------------------------------------
 
+%% ??? NAO REVISADO
 \subsection{Interaction}
 
 We now put the parts together. The agent starts at some state $(x_1, \sigma_1)$, perceives $x_1$ and $w_1 = \Omega(x_1,
