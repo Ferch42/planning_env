@@ -112,7 +112,7 @@ even though $K_0$ may not find a plan for it.
 
 \section{Theoretical Framework}
 
-%% >>> MODIFICADO (comentarios do autor)
+%% === IGUAL (ja revisado pelo autor)
 We propose a framework to model decision problems that resemble the real world, in which objects
 and their relations are described at a high level of abstraction, while the agent perceives where
 it is and how it moves at a low, navigational level. We present it in four parts: the
@@ -122,10 +122,10 @@ what it perceives; and the interaction between the agent and the environment. At
 section we state some simplifying assumptions to build a solution.
 %% ----------------------------------------
 
-%% ??? NAO REVISADO
+%% === IGUAL (ja revisado pelo autor)
 \subsection{Environment}
 
-%% >>> MODIFICADO (comentarios do autor)
+%% === IGUAL (ja revisado pelo autor)
 To model the environment, we consider a planning domain $D = (F, O, \delta)$, which describes the
 objects of the world and their relations at a high level of abstraction, and a discrete and finite
 set $X$ of sensory inputs of the agent. We define the state of the
@@ -149,7 +149,7 @@ both factors: what an action does to the objects depends on where the agent is.
 
 %% ----------------------------------------
 
-%% >>> MODIFICADO (comentarios do autor)
+%% === IGUAL (ja revisado pelo autor)
 \subsection{Observations}
 
 In the real world, an agent perceives fully what its sensors capture, but these sensors cover only
@@ -185,7 +185,7 @@ first observation, and at every following step it is updated accordingly with th
 \]
 %% ----------------------------------------
 
-%% >>> MODIFICADO (comentarios do autor)
+%% === IGUAL (ja revisado pelo autor)
 \subsection{Interaction}
 
 We now formalize the interaction between the agent and the environment. Unlike classical planning,
@@ -220,7 +220,7 @@ update function may be any function. To build a solution, we make two assumption
 these points.
 %% ----------------------------------------
 
-%% ??? NAO REVISADO
+%% === IGUAL (ja revisado pelo autor)
 
 \paragraph{Assumption 1 (Contact points).} We assume that the two levels interact only at a few
 sparse points of the navigational space, which we call \emph{contact points}. A contact point
@@ -229,7 +229,7 @@ Executing that transition \emph{activates} the contact point: its operator is ap
 symbolic factor if it is applicable, and has no effect otherwise. Executing any other transition
 leaves the symbolic factor unchanged.
 
-%% >>> MODIFICADO (comentarios do autor)
+%% === IGUAL (ja revisado pelo autor)
 Formally, a contact point is a tuple $c = (m, \alpha, m', o)$, with $m, m' \in X$, $\alpha \in A$ and
 $o \in O$, stating that executing $\alpha$ at $m$, which leads to $m' = T(m, \alpha)$, triggers the
 operator $o$. We assume a set $C$ of contact points, known to the agent, which defines the symbolic
@@ -245,14 +245,14 @@ $x_{t+1} = T(x_t, a_t)$,
 where $Pre_o$ is the precondition of $o$.
 %% ----------------------------------------
 
-%% >>> MODIFICADO (comentarios do autor)
+%% === IGUAL (ja revisado pelo autor)
 Two consequences of this assumption are exploited by our solution. First, the symbolic factor does
 not change between contact points, so the agent can plan how to move from one to another without
 knowing $\sigma$. Second, fluents that no operator affects never change: once observed, they remain
 true, so knowledge about them never becomes outdated.
 %% ----------------------------------------
 
-%% ??? NAO REVISADO
+%% === IGUAL (ja revisado pelo autor)
 
 \paragraph{Assumption 2 (Update rules).} We assume that there is a set of \emph{update rules},
 known to the agent, that describe how the knowledge base must be updated with new information:
@@ -264,7 +264,7 @@ Formally, an update rule is a tuple
 \rho = (\Pi_{kb}, \Pi_{obs}, \Pi_{eff}) \in 2^{2F} \times 2^{2F} \times 2^{2F},
 \]
 which reads: if the agent knows $\Pi_{kb}$ and observes $\Pi_{obs}$, then it learns $\Pi_{eff}$. The
-%% >>> MODIFICADO (comentarios do autor)
+%% === IGUAL (ja revisado pelo autor)
 rule is applicable to a knowledge base $\Pi$ and an observation $w$ if $\Pi_{kb} \subseteq \Pi$ and
 $\Pi_{obs} \subseteq w$. Its effect $\Pi_{eff} = (\Pi_{eff}^+, \Pi_{eff}^-)$ is applied as the
 effect of an operator on a partial state, by the function $\delta_\rho : 2^{2F} \to 2^{2F}$: the
@@ -276,7 +276,7 @@ A rule is thus an operator triggered by an observation instead of an action.
 
 %% ----------------------------------------
 
-%% >>> MODIFICADO (comentarios do autor)
+%% === IGUAL (ja revisado pelo autor)
 Specifying $\Delta$ extensively, for every knowledge base and observation, would be impractical.
 We instead specify a set $R$ of simple rules, each stating one inference. Let
 $R(\Pi, w) = \{\rho_1, \ldots, \rho_k\} \subseteq R$ be the rules applicable to the current knowledge
@@ -294,7 +294,7 @@ i.e.\ no fluent is made true by one rule and false by another. Since $R(\Pi, w)$
 $\Pi$ and $w$, the result does not depend on the order in which the effects are applied.
 %% ----------------------------------------
 
-%% ??? NAO REVISADO
+%% === IGUAL (ja revisado pelo autor)
 Finally, we assume that the rules are consistent with the environment: if the knowledge base is
 true before a step, it is still true after the update. For every $\sigma$, $x$, $a$ and $\Pi$, with
 $x' = T(x, a)$ and $\sigma' = T_\sigma(\sigma, x, a)$,
@@ -306,7 +306,7 @@ As the knowledge base starts as a true observation, $\Pi_1 = w_1 \subseteq
 is always true. Hence, if the agent can find a plan to the goal with what it knows, executing that
 plan achieves the real goal in the world.
 
-%% >>> MODIFICADO (running example resumido)
+%% === IGUAL (ja revisado pelo autor)
 \paragraph{Running example.} In the running example, the navigational factor gathers the readings
 of the sensors of the robot about its own situation, such as its position, its orientation or the
 distances to nearby obstacles, and the symbolic factor describes the objects of the world, their
