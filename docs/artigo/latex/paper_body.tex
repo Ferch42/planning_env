@@ -290,7 +290,8 @@ inference, and update the knowledge base by applying them in sequence:
 \Delta(\Pi, w) = \delta_R(\Pi, w) = \delta_{\rho_k}\big( \cdots \delta_{\rho_1}(\Pi, w) \cdots, w \big).
 \]
 Each rule sees the knowledge base updated by the previous ones, so a rule can build on what
-another has just recorded.
+another has just recorded. We assume that the effects of the rules are independent: no fluent is
+made true by one rule and false by another, so that no rule undoes what another has concluded.
 %% ----------------------------------------
 
 %% ??? NAO REVISADO
