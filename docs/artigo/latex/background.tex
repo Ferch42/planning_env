@@ -39,16 +39,18 @@ state explicitly is costly, since its size is exponential in the number of unkno
 
 %% >>> MODIFICADO (comentarios do autor)
 \paragraph{Partial states.} Handling the uncertainty explicitly requires enumerating the states of
-the belief state. \citet{palacios2009} avoid this by translating the problem into one over what is
-known: for every literal $L$ they introduce a fluent $KL$, which holds when $L$ is true in every
-state of the belief state; a fluent $p$ with neither $Kp$ nor $K\neg p$ is unknown. The simplest
-translation, $K_0$, tracks only what is known and updates it deterministically. We adapt $K_0$ and
-represent what an agent knows as a \emph{partial state}, a pair
+the belief state. \citet{palacios2009} avoid this by modelling what is known instead: for every
+fluent $p \in F$ they introduce two fluents, $Kp$, which holds when $p$ is true in every state of
+the belief state, and $K\neg p$, which holds when $p$ is false in every state of it; a fluent with
+neither $Kp$ nor $K\neg p$ is unknown. Their simplest translation, $K_0$, maps a contingent problem
+into a classical problem over these K-literals, which tracks only what is known and updates it
+deterministically. To keep the notation of sets used in the rest of the paper, we write a set of
+K-literals as a \emph{partial state}, a pair
 \[
 \Pi = (\Pi^+, \Pi^-), \qquad \Pi^+, \Pi^- \subseteq F, \quad \Pi^+ \cap \Pi^- = \emptyset,
 \]
-where $\Pi^+$ holds the fluents known to be true, those with $Kp$, $\Pi^-$ those known to be false,
-those with $K\neg p$, and the remaining fluents are unknown. We denote by
+where $\Pi^+ = \{p : Kp\}$ holds the fluents known to be true and $\Pi^- = \{p : K\neg p\}$ those
+known to be false; the remaining fluents are unknown. We denote by
 $2^{2F} \subseteq 2^F \times 2^F$ the set of partial states over $F$,\footnote{The notation
 $2^{2F}$ reads as ``pairs of subsets of $F$'': $2^F \times 2^F$ has $2^{2|F|}$ elements. Partial
 states are the pairs whose two components are disjoint, so $2^{2F}$ is a subset of
@@ -69,5 +71,4 @@ i.e.\ if what it knows is true in $s$. Consistency is preserved by operators: if
 $\Pi \subseteq \bar{s}$ and $o$ is applicable in $\Pi$, then $o$ is applicable in $s$ and, with
 $s' = \delta(s, o)$, $\delta_\Pi(\Pi, o) \subseteq \bar{s}'$. Hence a plan found over a partial
 state achieves the goal in every state consistent with it: planning with what is known is sound.
-This is the soundness of the $K_0$ translation \citep{palacios2009}, written for partial states.
 %% ----------------------------------------
