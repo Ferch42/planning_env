@@ -157,12 +157,20 @@ then the knowledge level finds one too.
 \end{proposition}
 
 \begin{proof}
-By Assumption~1, the symbolic factor, and therefore the knowledge base, changes only at contact
-points. A plan of the single-level search is thus determined, as far as the knowledge base is
-concerned, by the sequence of contact points it uses: the path between two consecutive contact
-points does not matter, as long as it triggers no other one. The navigational level finds such a
-path over $H$ whenever one exists, so the knowledge level can use the same sequence of contact
-points and reach the same final knowledge base, which achieves $G$.
+By Assumption~1, the knowledge base changes only at contact points. A plan of the single-level
+search from $(x, \Pi)$ can therefore be represented by the sequence of contact points it uses,
+$c_1, \ldots, c_n$, with operators $o_1, \ldots, o_n$, such that each $o_i$ is applicable in
+\[
+\Pi_0 = \Pi, \qquad \Pi_i = \delta_\Pi(\Pi_{i-1}, o_i),
+\]
+and the goal is known at the end, $G \subseteq \Pi_n^+$. Between two consecutive contact points
+the plan only moves over transitions of $H$ that trigger no operator, and these moves leave the
+knowledge base unchanged; which path it takes does not matter. The navigational level searches
+the same transitions, so it finds a route from $x$ to $c_1$ and from each $c_i$ to $c_{i+1}$. The
+knowledge level can thus follow the same sequence of contact points, and reach the same
+knowledge base $\Pi_n$, which achieves $G$. As in the soundness of $K_0$, a sequence of operators
+applicable from what is known reaches the goal; Assumption~1 guarantees that the moves between
+them change nothing.
 \end{proof}
 
 The converse also holds, since a plan of the knowledge level, written in primitive actions, is a
