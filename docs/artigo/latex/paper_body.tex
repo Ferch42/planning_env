@@ -334,17 +334,20 @@ sufficient to build a plan. Therefore, a solution must do two things: plan with 
 knowledge when planning fails. We propose the Hierarchical Knowledge and Navigation Planner
 (HKNP), an algorithm that does both. HKNP is given the operators $O$, the contact points $C$ and the
 update rules $R$. It receives a goal $G \subseteq F$ and pursues it until the goal is known to
-hold, $G \subseteq \Pi^+$.
-
-HKNP works at three levels of abstraction. At the top, the \emph{main loop} chooses between
-planning and exploration: it executes a plan when what HKNP knows is enough to reach the goal, and
-explores otherwise. In the middle, the \emph{knowledge level} plans in the space of knowledge
-bases, as a sequence of contact points whose operators lead from the current knowledge base to one
-in which the goal is known. At the bottom, the \emph{navigational level} refines each operator of
-this plan into the primitive actions that implement it in the environment: the route to its
-contact point, followed by the action that activates it. The knowledge level can thus reason about
-operators while abstracting away how the agent moves, and the navigational level can reach a
-contact point without reasoning about the objects of the world.
+hold, $G \subseteq \Pi^+$. HKNP works at three levels of abstraction:
+\begin{enumerate}
+  \item the \emph{main loop} chooses between planning and exploration: it executes a plan when what
+        HKNP knows is enough to reach the goal, and explores otherwise;
+  \item the \emph{knowledge level} plans in the space of knowledge bases, as a sequence of contact
+        points whose operators lead from the current knowledge base to one in which the goal is
+        known;
+  \item the \emph{navigational level} refines each operator of this plan into the primitive
+        actions that implement it in the environment: the route to its contact point, followed by
+        the action that activates it.
+\end{enumerate}
+The knowledge level can thus reason about operators while abstracting away how the agent moves,
+and the navigational level can reach a contact point without reasoning about the objects of the
+world.
 
 This organization reflects the structure of the problem, and it is the source of the main
 advantages of HKNP. Because the knowledge level only considers operators that are applicable with
