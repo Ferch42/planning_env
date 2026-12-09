@@ -60,33 +60,29 @@ refining, a knowledge base about the world. At the same time, its navigation dyn
 observable and largely independent of the hidden facts. The robot crosses a valley in the same way
 whether a source in it provides wood or iron: what a source provides changes what the robot can
 build, not how it can get there. Figure~\ref{fig:forja} shows the simplified version of this
-world that we use in our experiments.
+environment.
 
 
 \section{Background}
 
 \paragraph{Classical planning.} A \emph{planning domain} is a tuple $D = (F, O, \delta)$, where
-$F$ is a set of fluents, $O$ a set of operators and $\delta$ a transition function
-\citep{automated_planning}. A state $s \in 2^F$ is the set of fluents that hold; every fluent
-not in $s$ is false. Under this closed-world assumption a state describes the world completely, and
-the agent is assumed to perceive it completely. An operator $o = (Pre, Eff^+, Eff^-)$ is a tuple of sets of
-fluents; it is applicable in $s$ if $Pre \subseteq s$, and $\delta : 2^F \times O \to 2^F$ yields
-\[
-\delta(s, o) = (s - Eff^-) \cup Eff^+ .
-\]
-A \emph{planning problem} $P = (D, s_0, G)$ adds an initial state $s_0 \in 2^F$ and a goal
-$G \subseteq F$; a plan is a sequence of operators that leads from $s_0$ to a state $s$ with
-$G \subseteq s$.
+$F$ is a set of fluents, $O$ a set of operators and $\delta : 2^F \times O \to 2^F$ a transition
+function \citep{automated_planning}. A state $s \in 2^F$ is the set of fluents that hold true;
+every fluent not in $s$ is false. Under the closed-world assumption the state describes the world
+completely, and the agent is assumed to perceive it perfectly. An operator $o = (Pre, Eff^+, Eff^-)$
+is a tuple of sets of fluents; we say that an operator is applicable in $s$ if $Pre \subseteq s$,
+and the application of $o$ in $s$ yields a new state $s' = \delta(s, o) = (s - Eff^-) \cup Eff^+$.
+A \emph{planning problem} $P = (D, s_0, G)$ adds to a domain an initial state $s_0 \in 2^F$ and a
+goal $G \in 2^F$; a plan is a sequence of operators $o_1, o_2, \ldots, o_n$ such that each $o_i$ is
+applicable in $s_{i-1}$, with $s_i = \delta(s_{i-1}, o_i)$, and $G \subseteq s_n$.
 
-\paragraph{Contingent planning.} Contingent planning relaxes the assumption that the agent
-perceives the state completely \citep{son2001}. Unlike classical planning, the agent is uncertain
-about the initial state of the world. This uncertainty is usually modelled by the set of states
-that the agent considers possible, its \emph{belief state}; initially, it contains every state that
-satisfies a formula $I$, a set of clauses over $F$ that replaces the single initial state $s_0$.
-
-Two further aspects set contingent planning apart from classical planning: conditional effects and
-sensing. An action may have \emph{conditional effects} $C \rightarrow L$, which make the literal
-$L$ true only when the condition $C$ holds. Since the agent may not know whether $C$ holds, it does
+\paragraph{Contingent planning.} Contingent planning adapts the classical setting by adding
+uncertainty to the initial state, conditional effects and sensing actions \citep{son2001}. Instead
+of specifying a single initial state, in contingent planning it is specified a logical clause $I$
+over the set of fluents $F$ which asserts the truth conditions of the initial situation. The set of
+classical states that satisfy $I$ is called \emph{belief state}. The classical operators are also
+extended to have \emph{conditional effects}: an effect $C \rightarrow L$ makes the literal $L$ true
+only if the condition $C$ holds in the state where the operator is applied. Since the agent may not know whether $C$ holds, it does
 not know which of the effects took place, and the same action applied to a belief state can lead to
 many possible states. The number of states in a belief state can therefore grow exponentially with
 the number of unknown fluents, which is why contingent planners avoid representing belief states
