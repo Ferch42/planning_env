@@ -316,12 +316,12 @@ the knowledge base keeps what the robot has perceived, so that it remembers a fo
 leaving it. The contact points are the places where the robot acts on objects, such as the
 resource sources, where it gathers raw materials, and the workbench, where it assembles them;
 everywhere else it only moves, and the objects stay the same, so it can plan how to reach a
-contact point without knowing what is there. The update rules record what the robot perceives,
-such as a forest that provides wood; revise what has changed, for instance replacing the fact that
-the robot holds no wood by the fact that it holds some, once it perceives the wood it has just
-gathered; and infer facts that it has not perceived from general knowledge about the world, for
-instance that a mine known to provide either iron or stone provides iron, once the robot perceives
-that it provides no stone.
+contact point without knowing what is there. The update rules play three roles. They record what
+the robot perceives: on seeing that a forest provides wood, the robot adds this fact to its
+knowledge base. They revise what has changed: after gathering wood, the robot perceives it in its
+hands and replaces the fact that it holds no wood. And they infer what the robot does not
+perceive, from general knowledge about the world: if mines provide either iron or stone, a robot
+that perceives that a mine provides no stone infers that it provides iron.
 %% ----------------------------------------
 
 
