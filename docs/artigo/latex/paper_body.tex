@@ -338,44 +338,43 @@ the forest will find wood there.
 
 \section{Proposed Solution}
 
-We propose the Hierarchical Knowledge and Navigation Planner (HKNP), an algorithm for an agent
-that must reach a goal in the framework of the previous section, knowing only part of the world.
-HKNP plans only with what the agent knows, and gathers more information when this is not enough.
-The agent is given the operators $O$, the contact points $C$ and the update rules $R$, but not
-$\sigma$; it receives a goal $G \subseteq F$, such as holding a stone pickaxe, and stops when the
+We propose the Hierarchical Knowledge and Navigation Planner (HKNP), an agent that reaches goals in
+the framework of the previous section, knowing only part of the world. HKNP plans only with what it
+knows, and gathers more information when this is not enough. It is given the operators $O$, the
+contact points $C$ and the update rules $R$, but not $\sigma$; it receives a goal $G \subseteq F$, such as holding a stone pickaxe, and stops when the
 goal is known to hold, $G \subseteq \Pi^+$.
 
 HKNP works at three levels of abstraction. The \emph{main loop} only decides whether to execute a
-plan or to explore: when what the agent knows is enough to reach the goal, it executes a plan;
+plan or to explore: when what HKNP knows is enough to reach the goal, it executes a plan;
 otherwise, it explores to gather more information. The \emph{knowledge level} receives a model of
-the world, made of the contact points and of the navigational transitions the agent has
+the world, made of the contact points and of the navigational transitions HKNP has
 experienced, and searches for a plan in the space of knowledge bases, as a sequence of contact
 points. The \emph{navigational level} refines each step of this plan into primitive actions that
-lead the agent to the next contact point.
+lead to the next contact point.
 
 This organization follows the structure of the problem. Since the knowledge level plans only with
 what is known, it never branches on the values of hidden facts, and its effort does not grow with
 the number of possible worlds, as the effort of a contingent planner does. Since navigation does
 not depend on the symbolic factor, the routes between contact points are computed once, whatever
-the agent knows, and the knowledge level never searches over individual moves. And since hidden
-facts do not change, what the agent learns while pursuing one goal remains true for the next ones.
-The price is that the plans may be longer than necessary, and that the agent must explore when its
+HKNP knows, and the knowledge level never searches over individual moves. And since hidden
+facts do not change, what HKNP learns while pursuing one goal remains true for the next ones.
+The price is that the plans may be longer than necessary, and that HKNP must explore when its
 knowledge is insufficient.
 
 \subsection{Main Loop}
 
 The main loop (Algorithm~\ref{alg:hknp}) keeps the knowledge base $\Pi$ and a buffer
-$H \subseteq X \times A \times X$ of the navigational transitions the agent has experienced, its
+$H \subseteq X \times A \times X$ of the navigational transitions it has experienced, its
 model of how it can move. At each step, if no plan is in progress, it asks the knowledge level for
-one. If a plan exists, the agent executes its next action. If not, what the agent knows is not
+one. If a plan exists, HKNP executes its next action. If not, what it knows is not
 enough to reach the goal, and it executes the exploratory procedure: among the actions that
 trigger no operator, it takes the one it has executed the fewest times from its current
-navigational state, breaking ties at random. The agent thus walks towards the parts of the world it
+navigational state, breaking ties at random. HKNP thus walks towards the parts of the world it
 has visited least, and observes what is there, without acting on it.
 
-After every action, the agent stores the transition in $H$ and updates its knowledge base with the
+After every action, HKNP stores the transition in $H$ and updates its knowledge base with the
 rules, $\Pi \leftarrow \delta_R(\Pi, w)$. It plans again only when $\Pi$ or $H$ has changed, since
-planning with the same knowledge would fail again. When the agent receives a new goal, it keeps
+planning with the same knowledge would fail again. When HKNP receives a new goal, it keeps
 $\Pi$ and $H$, so that what it learned is reused. In our experiments the map is given, so $H$
 contains every transition of $T$ from the start, and exploration only gathers knowledge.
 
@@ -415,11 +414,11 @@ and which the navigational level can reach from $x$, leads to the node
 A node is a goal if $G \subseteq \Pi^+$. The search does not count the steps of the routes: it
 returns a plan with the fewest operators, and the routes are only appended to it.
 
-Since only operators applicable in $\Pi$ are considered, the agent does not plan to collect wood
+Since only operators applicable in $\Pi$ are considered, HKNP does not plan to collect wood
 from a source unless it knows that the source provides wood. A source whose content is unknown is
 simply not used, instead of being expanded into one branch per possible content as in contingent
-planning. Since the contact points are known, the search considers every sequence of them that the
-agent can reach over $H$, so it finds a plan whenever one exists with what is known.
+planning. Since the contact points are known, the search considers every sequence of them that
+HKNP can reach over $H$, so it finds a plan whenever one exists with what is known.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Plan}(x, \Pi, G)$: knowledge level}
