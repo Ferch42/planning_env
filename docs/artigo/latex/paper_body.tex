@@ -132,9 +132,9 @@ objects of the world and their relations at a high level of abstraction, and a d
 set $X$ of sensory inputs of the agent. We define the state of the
 environment as a pair $(x, \sigma)$ of two factors: the \emph{navigational factor} $x \in X$,
 which describes the situation of the agent at a low level of abstraction, and the \emph{symbolic
-factor} $\sigma \in 2^F$, a classical state of $D$. We assume that the agent perceives the
-navigational factor completely. Since $\sigma$ is a classical state, the world is completely
-determined, even though we assume the agent can only perceive it partially.
+factor} $\sigma \in 2^F$, a classical state of $D$. We assume that the navigational factor is
+fully observable. Since $\sigma$ is a classical state, the world is completely determined, even
+though we assume that it is only partially observable.
 %% ----------------------------------------
 
 %% === IGUAL (ja revisado pelo autor)
@@ -154,8 +154,7 @@ both factors: what an action does to the objects depends on where the agent is.
 \subsection{Observations}
 
 In the real world, the sensors of an agent tell it precisely where it is, but show only part of the
-objects around it. We model this by assuming that the agent perceives the navigational factor
-completely, but the symbolic factor only partially. What it perceives of $\sigma$ is given by an
+objects around it. What the agent perceives of $\sigma$ is given by an
 \emph{observation function} $\Omega : X \times 2^F \to 2^{2F}$, which plays the role of the sensor
 model of contingent planning. Unlike a sensor model, $\Omega$ depends on the navigational factor:
 $\sigma$ determines what is true, and $x$ limits what the agent can perceive of it. We define an
