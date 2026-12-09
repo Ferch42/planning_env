@@ -148,29 +148,20 @@ agent could execute with what it knows? We show that it cannot, as long as the p
 transitions in $H$.
 
 \begin{proposition}[Completeness]\label{prop:sep}
-Let $H$ be a set of transitions, $x$ a navigational state, $\Pi$ a knowledge base and $G$ a goal.
-Suppose that there are contact points $c_i = (m_i, \alpha_i, m'_i, o_i) \in C$,
-$i = 1, \ldots, n$, such that, with $m'_0 = x$, $\Pi_0 = \Pi$ and
-$\Pi_i = \delta_\Pi(\Pi_{i-1}, o_i)$:
-(i) for every $i$, $H$ has a path from $m'_{i-1}$ to $m_i$ that triggers no operator;
-(ii) every $o_i$ is applicable in $\Pi_{i-1}$; and
-(iii) $G \subseteq \Pi_n^+$.
-Then the knowledge level finds a plan from $(x, \Pi)$.
+Given $H$, a navigational state $x$, a knowledge base $\Pi$ and a goal $G$, if there is a sequence
+of contact points, connected by paths in $H$ that trigger no other operator, whose operators are
+applicable in turn from $\Pi$ and lead to a knowledge base that achieves $G$, then the knowledge
+level finds a plan.
 \end{proposition}
 
-\begin{proof}
-By (i), $\textsc{Route}(m'_{i-1}, m_i)$ does not fail, since it is a breadth-first search over
-the transitions of $H$ that trigger no operator. With (ii), $(m'_i, \Pi_i)$ is a successor of
-$(m'_{i-1}, \Pi_{i-1})$ in Algorithm~\ref{alg:know}. The search graph therefore has a path from
-$(x, \Pi)$ to $(m'_n, \Pi_n)$, which is a goal node by (iii). The graph is finite and the search
-is breadth-first, so it returns a plan, not necessarily this one.
-\end{proof}
+\noindent\emph{Proof sketch.} The knowledge level enumerates exactly these sequences: from a node
+$(x, \Pi)$, it tries every contact point of $C$, which is known, whose operator is applicable in
+$\Pi$ and which the navigational level reaches over $H$. Being a breadth-first search over a finite
+graph, it finds such a sequence whenever one exists. \hfill$\square$
 
-The plan returned achieves $G$ in the environment, as shown in the previous section. The
-proposition also relates HKNP to a single-level search over primitive actions that plans with the
-same $H$ and the same knowledge base. By Assumption~1, the knowledge base changes only at contact
-points, so any plan of such a search is a sequence of contact points that satisfies (i)--(iii):
-HKNP finds a plan whenever the single-level search does, and the converse is immediate.
+By Assumption~1, a plan over primitive actions changes the knowledge base only at the contact
+points it uses, so it is one of these sequences. HKNP thus finds a plan whenever a single-level
+search over the same $H$ does, and, as shown above, the plan achieves $G$ in the environment.
 The two levels therefore lose no plan, but they may lose plan length, since the knowledge level does not count the steps of the routes; in our experiments we
 measure how much longer its plans are than the shortest ones.
 
