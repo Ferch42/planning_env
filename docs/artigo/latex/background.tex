@@ -19,22 +19,31 @@ goal $G \in 2^F$; a plan is a sequence of operators $o_1, o_2, \ldots, o_n$ such
 applicable in $s_{i-1}$, with $s_i = \delta(s_{i-1}, o_i)$, and $G \subseteq s_n$.
 %% ----------------------------------------
 
-%% >>> MODIFICADO (comentarios do autor)
+%% === IGUAL (ja revisado pelo autor)
 \paragraph{Contingent planning.} Contingent planning extends the classical setting with
 uncertainty about the initial state, conditional effects and sensing \citep{son2001}. Instead of a
 single initial state, it specifies a logical formula $I$ over the fluents $F$ that states what is
 true in the initial situation. The set of classical states that satisfy $I$ is called the
 \emph{belief state}. Operators are also extended with \emph{conditional effects}: an effect
 $C \rightarrow L$ makes the literal $L$ true only if the condition $C$ holds in the state where
-the operator is applied. Since the actual classical state of the environment is not known, an
-operator applied to a belief state may lead to many possible states. Lastly, a sensor model allows
-the agent to partially perceive the state of the environment. Like an operator, a sensing action
-has a precondition, but instead of changing the state it reveals the value of a literal $L$.
+the operator is applied.
+%% ----------------------------------------
 
-The belief state can grow exponentially with the number of unknown fluents, and the next action
-may depend on what is observed. A solution is therefore not a sequence of operators but a policy,
-or plan tree, that branches on the observations. A \emph{strong} plan reaches the goal in every
-possible execution; a \emph{weak} plan reaches it in at least one.
+%% >>> MODIFICADO (comentarios do autor)
+Since the actual classical state of the environment is not known, an operator applied to a
+belief state may lead to many possible states. Lastly, \emph{sensing actions} $obs(L)$ uncover the
+truth value of a literal $L$; like operators, they may have preconditions, but they have no other
+effects \citep{albore2009}. A sensing action splits the belief state in two: the states in which
+$L$ is true and those in which it is false.
+
+A solution is therefore not a sequence of operators but a contingent plan, a policy tree in which a
+node has two children when its action is a sensing action, one for each value observed
+\citep{albore2009,to2011}. The tree solves the problem when every branch is executable and ends in
+a belief state that satisfies the goal; such a plan is called \emph{strong}, as opposed to a
+\emph{weak} plan, which reaches the goal only in some executions \citep{cimatti2003}. Representing
+belief states explicitly is costly, since the number of possible initial states is exponential in
+the number of uncertain fluents \citep{albore2009}, and contingent planning is among the hardest
+problems in planning \citep{to2011}.
 %% ----------------------------------------
 
 %% ??? NAO REVISADO
