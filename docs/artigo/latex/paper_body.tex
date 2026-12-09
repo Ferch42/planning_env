@@ -248,11 +248,11 @@ $(x_t, \sigma_t)$ and an action $a_t$, with $x_{t+1} = T(x_t, a_t)$, the next sy
 %% >>> MODIFICADO (comentarios do autor)
 where $Pre_o$ is the precondition of $o$. For $\sigma_{t+1}$ to be well defined, a navigational
 transition must trigger at most one applicable operator; otherwise, the environment would be
-non-deterministic. Let $C(m, \alpha, m') = \{o : (m, \alpha, m', o) \in C\}$ be the operators
+non-deterministic. Let $O_{m, \alpha, m'} = \{o : (m, \alpha, m', o) \in C\}$ be the operators
 triggered by a transition. We assume that, in every symbolic state $\sigma$ that the environment
 can reach,
 \[
-\big|\{o \in C(m, \alpha, m') : Pre_o \subseteq \sigma\}\big| \le 1.
+\big|\{o \in O_{m, \alpha, m'} : Pre_o \subseteq \sigma\}\big| \le 1.
 \]
 The same transition may thus trigger different operators, but $\sigma$ determines which one.
 %% ----------------------------------------
