@@ -303,12 +303,8 @@ $x' = T(x, a)$ and $\sigma' = T_\sigma(\sigma, x, a)$,
 \]
 As the knowledge base starts as a true observation, $\Pi_1 = w_1 \subseteq
 \bar{\sigma}_1$, by induction $\Pi_t \subseteq \bar{\sigma}_t$ at every step: what the agent knows
-is always true. By the soundness of $K_0$ adapted to partial states, if the agent can find a plan
-to the goal with what it knows, executing that plan achieves the real goal in the world. The
-converse does not hold: given the state of the environment $(x_t, \sigma_t)$, there may be a plan
-that reaches the goal, while no plan can be found from $x_t$ and $\Pi_t$, because it depends on
-facts of $\sigma_t$ that the agent has not yet observed. In that case, the agent must gather more
-knowledge.
+is always true. Hence, if the agent can find a plan to the goal with what it knows, executing that
+plan achieves the real goal in the world.
 
 %% >>> MODIFICADO (running example resumido)
 \paragraph{Running example.} In the running example, the navigational factor is what the sensors of
