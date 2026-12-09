@@ -86,15 +86,15 @@ We now formalize the interaction between the agent and the environment. Unlike c
 where there are no observations, and contingent planning, where observations come from sensing
 actions, in our framework observations are passive: after every action, the agent receives one
 through $\Omega$ and updates its knowledge base with it. Formally, the
-process starts at an initial state $(x_1, \sigma_1)$, in which the agent perceives $x_1$ and
-$w_1 = \Omega(x_1, \sigma_1)$, so that $\Pi_1 = w_1$. At every step $t$, the agent selects an action $a_t \in A$ based on $x_t$ and
+process, shown as a dynamic Bayesian network in Figure~\ref{fig:dbn}, starts at an initial state
+$(x_1, \sigma_1)$, in which the agent perceives $x_1$ and $w_1 = \Omega(x_1, \sigma_1)$, and
+initializes its knowledge base, $\Pi_1 = w_1$. At every step $t$, the agent selects an action $a_t \in A$ based on $x_t$ and
 $\Pi_t$, since it never observes $\sigma_t$ directly. The environment then changes, and the agent
 perceives the new state and updates its knowledge base:
 \begin{align*}
 x_{t+1} &= T(x_t, a_t), & \sigma_{t+1} &= T_\sigma(\sigma_t, x_t, a_t),\\
 w_{t+1} &= \Omega(x_{t+1}, \sigma_{t+1}), & \Pi_{t+1} &= \Delta(\Pi_t, w_{t+1}).
 \end{align*}
-Figure~\ref{fig:dbn} shows this process as a dynamic Bayesian network.
 
 \begin{figure}[t]
 \centering
@@ -138,9 +138,17 @@ $(x_t, \sigma_t)$ and an action $a_t$, with $x_{t+1} = T(x_t, a_t)$, the next sy
 \sigma_t & \text{otherwise,}
 \end{cases}
 \]
-where $Pre_o$ is the precondition of $o$. The same transition may belong to several contact
-points, when the same action can trigger different operators depending on $\sigma$; we require that
-at most one of their operators is applicable in any state, so that the next state is well defined.
+%% >>> MODIFICADO (comentarios do autor)
+where $Pre_o$ is the precondition of $o$. This definition requires each navigational transition
+to determine at most one change of the symbolic factor: if two operators of contact points with the
+same transition were applicable in the same state, the next symbolic state would not be
+determined, and the environment would be non-deterministic. We therefore assume that the operators
+of contact points that share a transition are mutually exclusive: for any
+$(m, \alpha, m', o), (m, \alpha, m', o') \in C$ with $o \neq o'$, there is no $\sigma \in 2^F$ in
+which both $o$ and $o'$ are applicable. The same action at the same place may thus trigger
+different operators, but which one is determined by $\sigma$.
+%% ----------------------------------------
+
 
 The agent knows $C$ but not $\sigma$: it knows where it can act, but not what acting will achieve.
 Two consequences are exploited by our solution. Between contact points the symbolic factor does not
