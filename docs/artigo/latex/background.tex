@@ -8,8 +8,8 @@
 
 \paragraph{Classical planning.} A \emph{planning domain} is a tuple $D = (F, O, \delta)$, where
 $F$ is a set of fluents, $O$ a set of operators and $\delta$ a transition function
-\citep{automated_planning}. A state $s \in 2^F$ is the set of fluents that hold; every other
-fluent is false. Under this closed-world assumption a state describes the world completely, and
+\citep{automated_planning}. A state $s \in 2^F$ is the set of fluents that hold; every fluent
+not in $s$ is false. Under this closed-world assumption a state describes the world completely, and
 the agent is assumed to perceive it completely. An operator $o = (Pre, Eff^+, Eff^-)$ is a tuple of sets of
 fluents; it is applicable in $s$ if $Pre \subseteq s$, and $\delta : 2^F \times O \to 2^F$ yields
 \[
