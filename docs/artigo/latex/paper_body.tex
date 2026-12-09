@@ -489,25 +489,12 @@ then the knowledge level finds one too.
 \end{proposition}
 
 \begin{proof}
-Let $\pi$ be a plan of the single-level search from $(x, \Pi)$ that achieves $G$, and let
-$c_i = (m_i, \alpha_i, m'_i, o_i)$, $i = 1, \ldots, n$, be the contact points it uses, in order.
-They split $\pi$ into segments: $\pi = s_1\, c_1\, s_2\, c_2 \cdots s_n\, c_n\, s_{n+1}$, where
-each $s_i$ is a sequence of transitions of $H$ that trigger no operator. Let $\Pi_0 = \Pi$,
-$\Pi_i = \delta_\Pi(\Pi_{i-1}, o_i)$ and $m'_0 = x$. We show that the knowledge level has a path
-from $(x, \Pi)$ to a goal node.
-\begin{enumerate}
-  \item A segment does not change the knowledge base, so $\pi$ reaches $m_i$ with knowledge base
-        $\Pi_{i-1}$, and $o_i$ is applicable in $\Pi_{i-1}$.
-  \item The segment $s_i$ is a path from $m'_{i-1}$ to $m_i$ over transitions of $H$ that trigger
-        no operator. The navigational level searches exactly these transitions, so
-        $\textsc{Route}(m'_{i-1}, m_i)$ does not fail.
-  \item By 1 and 2, the knowledge level has an edge from $(m'_{i-1}, \Pi_{i-1})$ to
-        $(m'_i, \Pi_i)$ for every $i$, hence a path from $(x, \Pi)$ to $(m'_n, \Pi_n)$.
-  \item The last segment $s_{n+1}$ does not change the knowledge base either, so $\Pi_n$ is the
-        final knowledge base of $\pi$, and $G \subseteq \Pi_n^+$: $(m'_n, \Pi_n)$ is a goal node.
-\end{enumerate}
-The knowledge level is a breadth-first search over a finite graph, so, since a path to a goal
-node exists, it finds a plan, though not necessarily the same as $\pi$.
+By Assumption~1, the symbolic factor, and therefore the knowledge base, changes only at contact
+points. A plan of the single-level search is thus determined, as far as the knowledge base is
+concerned, by the sequence of contact points it uses: the path between two consecutive contact
+points does not matter, as long as it triggers no other one. The navigational level finds such a
+path over $H$ whenever one exists, so the knowledge level can use the same sequence of contact
+points and reach the same final knowledge base, which achieves $G$.
 \end{proof}
 
 The converse also holds, since a plan of the knowledge level, written in primitive actions, is a
