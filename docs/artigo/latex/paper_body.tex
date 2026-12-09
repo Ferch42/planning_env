@@ -153,8 +153,8 @@ both factors: what an action does to the objects depends on where the agent is.
 %% >>> MODIFICADO (comentarios do autor)
 \subsection{Observations}
 
-In the real world, the sensors of an agent tell it precisely where it is, but show only part of the
-objects around it. What the agent perceives of $\sigma$ is given by an
+In the real world, an agent perceives fully what its sensors capture, but these sensors cover only
+part of the objects in the world. What the agent perceives of $\sigma$ is given by an
 \emph{observation function} $\Omega : X \times 2^F \to 2^{2F}$, which plays the role of the sensor
 model of contingent planning. Unlike a sensor model, $\Omega$ depends on the navigational factor:
 $\sigma$ determines what is true, and $x$ limits what the agent can perceive of it. We define an
@@ -168,9 +168,8 @@ observations to be incomplete but true, $w \subseteq \bar{\sigma}$.
 
 \subsection{Knowledge Base}
 
-Relying only on the current observation is not enough to plan, since it shows only part of
-$\sigma$, so we let the agent construct a \emph{knowledge base} from the observations it receives
-from the environment. We model the knowledge base at step $t$ as a partial state
+Besides the partial observations, we consider that the agent is able to create and maintain a
+\emph{knowledge base} with the information that it perceives and accumulates from the environment. We model the knowledge base at step $t$ as a partial state
 $\Pi_t \in 2^{2F}$. Although observations and the knowledge base are both partial states, they
 play different roles: $\sigma_t$ is the actual symbolic state of the environment, which the agent
 never sees; $w_t = \Omega(x_t, \sigma_t)$ is what the agent perceives of it at step $t$; and
@@ -191,8 +190,8 @@ first observation, and at every following step it is updated accordingly with th
 \subsection{Interaction}
 
 We now formalize the process of interaction between the agent and the environment. As it acts, the
-agent always knows where it is, since the navigational factor is fully observable, but it perceives
-only part of the symbolic factor at a time. It therefore relies on its knowledge base, which it
+agent always perceives the navigational factor, which is fully observable, but only part of the
+symbolic factor at a time. It therefore relies on its knowledge base, which it
 initializes with what it first perceives and refines after every action, as new parts of the world
 come into view and its own actions change the objects around it. Formally, the
 process starts at some state $(x_1, \sigma_1)$: the agent perceives $x_1$ and the observation
