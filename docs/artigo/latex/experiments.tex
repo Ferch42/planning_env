@@ -27,16 +27,20 @@ fiber, ingot from iron), and five goal items from two intermediate items or reso
 several recipes (Figure~\ref{fig:forja}c); for instance, a stone pickaxe is made from stone and
 either a plank or a rope. A goal is to hold one unit of a goal item.
 
+%% >>> MODIFICADO (running example do framework incorporado aqui)
 In terms of the framework, the navigational factor is the cell of the agent, and the symbolic
-factor contains the content of every source and the inventory. The contact points are the cells of
-the resource sources, where the agent picks up resources, and of the workbench, where it crafts
-items, so contact points are located at $k = N + 1$ cells; the
-agent knows where they are. Moves never activate contact points, and the map is given, so $H$ contains
-every transition of $T$. The
-observation function returns the content of every source within Chebyshev distance 2 of the agent,
-and the inventory. The update rules copy the observation into the knowledge base and state that a
-source provides a single resource. The contents of the sources are the hidden facts: with $N$ sources,
+factor contains the content of every source and the inventory. The agent moves in the same way
+whatever the sources provide, so $T$ does not depend on $\sigma$. The contact points are the cells
+of the resource sources, where the agent picks up resources, and of the workbench, where it crafts
+items, so contact points are located at $k = N + 1$ cells; the agent knows where they are, but not
+what the sources provide. Moves never activate contact points, and the map is given, so $H$
+contains every transition of $T$. The observation function returns the content of every source
+within Chebyshev distance 2 of the agent, and the inventory. Two kinds of update rules suffice:
+observation rules add what the agent observes to the knowledge base, where it remains after the
+source leaves the field of view, and an inference rule states that a source known to provide one
+resource provides no other. The contents of the sources are the hidden facts: with $N$ sources,
 there are $5^N$ possible worlds.
+%% ----------------------------------------
 
 \paragraph{Methods.} We compare four planners, which share the same actions, the same state
 encoding and the same knowledge base, and none of which uses a heuristic or pruning:
