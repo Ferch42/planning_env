@@ -86,21 +86,16 @@ We now formalize the interaction between the agent and the environment. Unlike c
 where there are no observations, and contingent planning, where observations come from sensing
 actions, in our framework observations are passive: after every action, the agent receives one
 through $\Omega$ and updates its knowledge base with it. Formally, the
-process starts at some state $(x_1, \sigma_1)$: the agent perceives $x_1$ and the observation
-$w_1 = \Omega(x_1, \sigma_1)$, which initializes its knowledge base, $\Pi_1 = w_1$. Then, at every
-step $t$:
-\begin{enumerate}
-  \item the agent selects an action $a_t \in A$, based on $x_t$ and $\Pi_t$;
-  \item the environment changes to $x_{t+1} = T(x_t, a_t)$ and
-        $\sigma_{t+1} = T_\sigma(\sigma_t, x_t, a_t)$;
-  \item the agent perceives $x_{t+1}$ and $w_{t+1} = \Omega(x_{t+1}, \sigma_{t+1})$, and updates
-        $\Pi_{t+1} = \Delta(\Pi_t, w_{t+1})$.
-\end{enumerate}
-Each step links the environment to what the agent knows: the action changes the two factors through
-$T$ and $T_\sigma$, and the resulting observation changes the knowledge base through $\Delta$.
-Since $\sigma$ is never observed directly, the agent decides only with $x_t$ and $\Pi_t$, and what
-it can plan for is limited by what it has observed so far. Figure~\ref{fig:dbn} shows this process
-as a dynamic Bayesian network.
+process starts at an initial state $(x_1, \sigma_1)$, in which the agent perceives $x_1$ and the
+observation $w_1 = \Omega(x_1, \sigma_1)$, and initializes its knowledge base with it,
+$\Pi_1 = w_1$. At every step $t$, the agent selects an action $a_t \in A$ based on $x_t$ and
+$\Pi_t$, since it never observes $\sigma_t$ directly. The environment then changes, and the agent
+perceives the new state and updates its knowledge base:
+\begin{align*}
+x_{t+1} &= T(x_t, a_t), & \sigma_{t+1} &= T_\sigma(\sigma_t, x_t, a_t),\\
+w_{t+1} &= \Omega(x_{t+1}, \sigma_{t+1}), & \Pi_{t+1} &= \Delta(\Pi_t, w_{t+1}).
+\end{align*}
+Figure~\ref{fig:dbn} shows this process as a dynamic Bayesian network.
 
 \begin{figure}[t]
 \centering
