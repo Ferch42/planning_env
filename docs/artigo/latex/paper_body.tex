@@ -327,46 +327,49 @@ that perceives that a mine provides no stone infers that it provides iron.
 
 \section{Proposed Solution}
 
-%% ??? NAO REVISADO
+%% >>> MODIFICADO (revisao da solucao)
+In the framework, the agent decides only with what it perceives and knows, and a plan found with
+what it knows achieves the goal in the world. What it knows, however, may not be enough to find
+such a plan. A solution must therefore do two things: plan with its knowledge base, and gather
+knowledge when planning fails. We propose the Hierarchical Knowledge and Navigation Planner
+(HKNP), an agent that does both. HKNP is given the operators $O$, the contact points $C$ and the
+update rules $R$, but not $\sigma$. It receives a goal $G \subseteq F$, such as holding a stone
+pickaxe, and stops when the goal is known to hold, $G \subseteq \Pi^+$; since what it knows is
+true, the goal then holds in the world.
 
-We propose the Hierarchical Knowledge and Navigation Planner (HKNP), an agent that reaches goals in
-the framework of the previous section, knowing only part of the world. HKNP plans only with what it
-knows, and gathers more information when this is not enough. It is given the operators $O$, the
-contact points $C$ and the update rules $R$, but not $\sigma$; it receives a goal $G \subseteq F$, such as holding a stone pickaxe, and stops when the
-goal is known to hold, $G \subseteq \Pi^+$.
+HKNP works at three levels of abstraction, each justified by the structure of the framework. The
+\emph{main loop} decides whether to execute a plan or to explore. The \emph{knowledge level}
+plans over the knowledge base: since the symbolic factor changes only at contact points
+(Assumption~1), a plan matters to the knowledge base only through the sequence of contact points
+it activates, so the knowledge level plans directly over such sequences. The \emph{navigational
+level} refines each step of this plan into primitive actions that reach the next contact point:
+since $T$ does not depend on $\sigma$, these routes can be computed without knowing $\sigma$.
 
-HKNP works at three levels of abstraction. The \emph{main loop} only decides whether to execute a
-plan or to explore: when what HKNP knows is enough to reach the goal, it executes a plan;
-otherwise, it explores to gather more information. The \emph{knowledge level} receives a model of
-the world, made of the contact points and of the navigational transitions HKNP has
-experienced, and searches for a plan in the space of knowledge bases, as a sequence of contact
-points. The \emph{navigational level} refines each step of this plan into primitive actions that
-lead to the next contact point.
-
-This organization follows the structure of the problem. Since the knowledge level plans only with
-what is known, it never branches on the values of hidden facts, and its effort does not grow with
-the number of possible worlds, as the effort of a contingent planner does. Since navigation does
-not depend on the symbolic factor, the routes between contact points are computed once, whatever
-HKNP knows, and the knowledge level never searches over individual moves. And since hidden
-facts do not change, what HKNP learns while pursuing one goal remains true for the next ones.
-The price is that the plans may be longer than necessary, and that HKNP must explore when its
-knowledge is insufficient.
+This organization brings three benefits. Since the knowledge level plans only with what is known,
+it never branches on the values of hidden facts, and its effort does not grow with the number of
+possible worlds, as the effort of a contingent planner does. Since routes do not depend on what
+HKNP knows, they are computed once and reused, and the knowledge level never searches over
+individual moves. And since fluents that no operator affects never change, what HKNP learns while
+pursuing one goal remains true for the next ones. The price is that the plans may be longer than
+necessary, and that HKNP must explore when its knowledge is insufficient.
 
 \subsection{Main Loop}
 
 The main loop (Algorithm~\ref{alg:hknp}) keeps the knowledge base $\Pi$ and a buffer
-$H \subseteq X \times A \times X$ of the navigational transitions it has experienced, its
+$H \subseteq X \times A \times X$ of the navigational transitions it has experienced, which is its
 model of how it can move. At each step, if no plan is in progress, it asks the knowledge level for
-one. If a plan exists, HKNP executes its next action. If not, what it knows is not
-enough to reach the goal, and it executes the exploratory procedure: among the actions that
-activate no contact point, it takes the one it has executed the fewest times from its current
-navigational state, breaking ties at random. HKNP thus walks towards the parts of the world it
-has visited least, and observes what is there, without acting on it.
+one. If a plan exists, HKNP executes its next action. If not, what it knows is not enough to reach
+the goal, and HKNP explores: among the actions that activate no contact point, it takes the one it
+has executed the fewest times from its current navigational state, breaking ties at random.
+Exploration only moves, for two reasons. Moving never changes the symbolic factor, so exploring
+cannot undo what HKNP has achieved or change the world in ways it has not planned; and, since
+observations are passive, moving is enough to perceive new parts of the world. Preferring the
+least tried actions leads HKNP towards the parts of the world it has visited least.
 
 After every action, HKNP stores the transition in $H$ and updates its knowledge base with the
-rules, $\Pi \leftarrow \delta_R(\Pi, w)$. It plans again only when $\Pi$ or $H$ has changed, since
-planning with the same knowledge would fail again. When HKNP receives a new goal, it keeps
-$\Pi$ and $H$, so that what it learned is reused. In our experiments the map is given, so $H$
+rules, $\Pi \leftarrow \delta_R(\Pi, w)$. It plans again only when $\Pi$ or $H$ has changed,
+since planning with the same knowledge would fail again. When it receives a new goal, it keeps
+$\Pi$ and $H$, so that what it has learned is reused. In our experiments the map is given, so $H$
 contains every transition of $T$ from the start, and exploration only gathers knowledge.
 
 \begin{algorithm}[t]
@@ -405,11 +408,12 @@ and which the navigational level can reach from $x$, leads to the node
 A node is a goal if $G \subseteq \Pi^+$. The search does not count the steps of the routes: it
 returns a plan with the fewest operators, and the routes are only appended to it.
 
-Since only operators applicable in $\Pi$ are considered, HKNP does not plan to collect wood
-from a source unless it knows that the source provides wood. A source whose content is unknown is
-simply not used, instead of being expanded into one branch per possible content as in contingent
-planning. Since the contact points are known, the search considers every sequence of them that
-HKNP can reach over $H$, so it finds a plan whenever one exists with what is known.
+Requiring the operator to be applicable in $\Pi$ is what makes HKNP plan only with what it knows:
+it does not plan to collect wood from a source unless it knows that the source provides wood. A
+source whose content is unknown is simply not used, instead of being expanded into one branch per
+possible content, as in contingent planning. Since the contact points are known, the search
+considers every sequence of them that HKNP can reach over $H$, so it finds a plan whenever one
+exists with what is known.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Plan}(x, \Pi, G)$: knowledge level}
@@ -438,10 +442,10 @@ HKNP can reach over $H$, so it finds a plan whenever one exists with what is kno
 The navigational level (Algorithm~\ref{alg:route}) refines each step of the knowledge level into
 primitive actions: given $x$ and the location $m$ of a contact point, it returns a shortest
 sequence of actions from $x$ to $m$. It is a breadth-first search over the transitions stored in
-$H$, restricted to those that activate no contact point, so that following the route does not change the
-symbolic factor. The route needs no knowledge of $\sigma$, so the search from each $x$ is kept and
-resumed by later calls, whatever the knowledge base, and routes to several contact points share
-their expansions.
+$H$, restricted to those that activate no contact point, so that, by Assumption~1, following the
+route does not change the symbolic factor and the knowledge level can treat it as a single step.
+Since the route does not depend on $\sigma$ or on $\Pi$, the search from each $x$ is kept and
+resumed by later calls, and routes to several contact points share their expansions.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Route}(x, m)$: navigational level}
@@ -463,19 +467,20 @@ their expansions.
 \end{algorithmic}
 \end{algorithm}
 
-The two levels also reduce the search effort. Let $\mathcal{B} \subseteq 2^{2F}$ be the set of
-knowledge bases reached by the search, and $k$ the number of navigational states where contact
-points are located. A search over primitive actions works on up to $|\mathcal{B}|\,|X|$ nodes,
-while the two levels need about $|\mathcal{B}|\,k$ nodes, plus routes from each of these states,
-about $k\,|X|$. The two levels pay off when there are few contact points, compared both with $|X|$
-and with the number of knowledge bases reached.
+The separation into two levels also reduces the search effort. Let
+$\mathcal{B} \subseteq 2^{2F}$ be the set of knowledge bases reached by the search, and $k$ the
+number of navigational states where contact points are located. A search over primitive actions
+works on up to $|\mathcal{B}|\,|X|$ nodes, while the two levels need about $|\mathcal{B}|\,k$
+nodes, plus routes from each of these states, about $k\,|X|$. The separation pays off when there
+are few contact points, compared both with $|X|$ and with the number of knowledge bases reached.
 
 \subsection{Soundness}
 
-A plan of HKNP is a path in the navigational space, $x, a_1, x_1, a_2, x_2, \ldots$, that the
-knowledge level summarizes by the list of contact points it activates, $c_1, \ldots, c_n$, with
-operators $o_1, \ldots, o_n$. The plan is computed on the knowledge base, not on the world; the
-following proposition shows that it nonetheless achieves the goal in the world.
+The framework guarantees that a plan found with what the agent knows achieves the goal. HKNP,
+however, does not plan over primitive actions: it plans over contact points and appends routes
+between them. We show that this abstraction preserves soundness. A plan of HKNP is a path in the
+navigational space, $x, a_1, x_1, a_2, x_2, \ldots$, which the knowledge level summarizes by the
+contact points it activates, $c_1, \ldots, c_n$, with operators $o_1, \ldots, o_n$.
 
 \begin{proposition}[Soundness]\label{prop:sound}
 Given a knowledge base $\Pi$, a navigational state $x$ and a path from $x$ over the transitions of
@@ -484,13 +489,14 @@ $\Pi$, are applicable and achieve $G$, then executing the path achieves $G$ in t
 \end{proposition}
 
 \noindent\emph{Proof sketch.} By Assumption~1, the symbolic factor changes along the path only at
-$c_1, \ldots, c_n$, by their operators. By Assumption~2, $\Pi \subseteq \bar{\sigma}$, so, by the
-soundness of $K_0$ recalled in the background, each $o_i$ applicable in the knowledge base is
-applicable in the environment, and the knowledge base remains consistent with $\sigma$ after it.
-The goal, known at the end, therefore holds in $\sigma$. \hfill$\square$
+$c_1, \ldots, c_n$, by their operators. By Assumption~2, $\Pi \subseteq \bar{\sigma}$, so each
+$o_i$ applicable in the knowledge base is applicable in the environment, and the knowledge base
+remains consistent with $\sigma$ after it, as shown in the background. The goal, known at the end,
+therefore holds in $\sigma$. \hfill$\square$
 
 Every plan returned by the knowledge level satisfies the proposition, so every plan that HKNP
 executes achieves its goal, even though it was computed with only part of the world.
+%% ----------------------------------------
 
 
 \section{Experimental Evaluation}
