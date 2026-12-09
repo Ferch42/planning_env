@@ -99,38 +99,35 @@ unknown fluents, representing belief states explicitly quickly becomes expensive
 the belief state. \citet{palacios2009} avoid this by translating the problem into one over what is
 known: for every literal $L$ they introduce a fluent $KL$, which holds when $L$ is true in every
 state of the belief state; a fluent $p$ with neither $Kp$ nor $K\neg p$ is unknown. The simplest
-translation, $K_0$, tracks only what is known and updates it deterministically. We adapt $K_0$ to
-represent what an agent knows about a state.
-%% ----------------------------------------
-
-%% ??? NAO REVISADO
-We define a \emph{partial state} as a pair
+translation, $K_0$, tracks only what is known and updates it deterministically. We adapt $K_0$ and
+represent what an agent knows as a \emph{partial state}, a pair
 \[
 \Pi = (\Pi^+, \Pi^-), \qquad \Pi^+, \Pi^- \subseteq F, \quad \Pi^+ \cap \Pi^- = \emptyset,
 \]
-where $\Pi^+$ holds the fluents known to be true ($Kp$), $\Pi^-$ those known to be false
-($K\neg p$), and the remaining fluents are unknown. We denote by $2^{2F} \subseteq 2^F \times 2^F$
-the set of partial states over $F$,\footnote{The notation $2^{2F}$ reads as ``pairs of subsets of
-$F$'': $2^F \times 2^F$ has $2^{2|F|}$ elements. Partial states are the pairs whose two components
-are disjoint, so $2^{2F}$ is a subset of $2^F \times 2^F$.} and we write $\Pi \subseteq \Pi'$ if
-$\Pi^+ \subseteq \Pi'^+$ and $\Pi^- \subseteq \Pi'^-$, i.e.\ if $\Pi'$ knows everything that
-$\Pi$ knows.
+where $\Pi^+$ holds the fluents known to be true, those with $Kp$, $\Pi^-$ those known to be false,
+those with $K\neg p$, and the remaining fluents are unknown. We denote by
+$2^{2F} \subseteq 2^F \times 2^F$ the set of partial states over $F$,\footnote{The notation
+$2^{2F}$ reads as ``pairs of subsets of $F$'': $2^F \times 2^F$ has $2^{2|F|}$ elements. Partial
+states are the pairs whose two components are disjoint, so $2^{2F}$ is a subset of
+$2^F \times 2^F$.} and we write $\Pi \subseteq \Pi'$ if $\Pi^+ \subseteq \Pi'^+$ and
+$\Pi^- \subseteq \Pi'^-$, i.e.\ if $\Pi'$ knows everything that $\Pi$ knows.
 
-Following $K_0$, we define how operators act on partial states. An operator is applicable in
+As in $K_0$, operators act on partial states as they act on states. An operator is applicable in
 $\Pi$ if its precondition is known to hold, $Pre \subseteq \Pi^+$, and its application is given by
 $\delta_\Pi : 2^{2F} \times O \to 2^{2F}$:
 \[
 \delta_\Pi(\Pi, o) = \big( (\Pi^+ - Eff^-) \cup Eff^+,\; (\Pi^- - Eff^+) \cup Eff^- \big).
 \]
-To relate a partial state to a state of the world, we use a bar to denote the complete partial
-state that corresponds to a state: for any state $s$, $\bar{s} = (s, F - s)$, in which everything
-true in $s$ is known to be true and everything else known to be false. A partial state $\Pi$ is \emph{consistent} with $s$ if
-$\Pi \subseteq \bar{s}$, i.e.\ if what it knows is true in $s$. Consistency is preserved by
-operators: if $\Pi \subseteq \bar{s}$ and $o$ is applicable in $\Pi$, then $o$ is applicable in $s$
-and, with $s' = \delta(s, o)$, $\delta_\Pi(\Pi, o) \subseteq \bar{s}'$.
-Hence a plan found over a partial state is valid in every state consistent with it: planning with
-what is known is sound. This is the soundness of the $K_0$ translation \citep{palacios2009}, written
-for partial states.
+A partial state describes a set of states, which plays the role of the belief state. To relate the
+two, we use a bar to denote the complete partial state of a state: for any state $s$,
+$\bar{s} = (s, F - s)$, in which everything true in $s$ is known to be true and everything else
+known to be false. A partial state $\Pi$ is \emph{consistent} with $s$ if $\Pi \subseteq \bar{s}$,
+i.e.\ if what it knows is true in $s$. Consistency is preserved by operators: if
+$\Pi \subseteq \bar{s}$ and $o$ is applicable in $\Pi$, then $o$ is applicable in $s$ and, with
+$s' = \delta(s, o)$, $\delta_\Pi(\Pi, o) \subseteq \bar{s}'$. Hence a plan found over a partial
+state achieves the goal in every state consistent with it: planning with what is known is sound.
+This is the soundness of the $K_0$ translation \citep{palacios2009}, written for partial states.
+%% ----------------------------------------
 
 
 \section{Theoretical Framework}
