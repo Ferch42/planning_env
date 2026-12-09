@@ -23,8 +23,14 @@ applicable in $s_{i-1}$, with $s_i = \delta(s_{i-1}, o_i)$, and $G \subseteq s_n
 \paragraph{Contingent planning.} Contingent planning extends the classical setting with
 uncertainty about the initial state, conditional effects and sensing \citep{son2001}. Instead of a
 single initial state, it specifies a logical formula $I$ over the fluents $F$ that states what is
-true in the initial situation. The set of classical states that satisfy $I$ is called the
-\emph{belief state}. Operators are also extended with \emph{conditional effects}: an effect
+true in the initial situation.
+%% ----------------------------------------
+%% >>> MODIFICADO (comentarios do autor)
+The \emph{belief state} is the set of classical states that the agent considers possible; initially,
+it is the set of states that satisfy $I$, $b_0 = \{s \in 2^F : s \models I\}$.
+%% ----------------------------------------
+%% === IGUAL (ja revisado pelo autor)
+Operators are also extended with \emph{conditional effects}: an effect
 $C \rightarrow L$ makes the literal $L$ true only if the condition $C$ holds in the state where
 the operator is applied.
 %% ----------------------------------------
@@ -37,18 +43,16 @@ holds in every state of $b$, and its application yields
 \delta(b, o) = \{\delta(s, o) : s \in b\},
 \]
 where $\delta(s, o)$ applies the conditional effects whose condition holds in $s$; the same
-operator may thus lead to many possible states. Lastly, contingent planning adds \emph{sensing
+operator may thus lead to many possible states. Furthermore, contingent planning adds \emph{sensing
 actions}, which reveal part of the state instead of changing it. Following \citet{to2011}, a
 sensing action is a pair $\omega = (Pre_\omega, L_\omega)$ of a precondition, as for an operator,
 and an observed literal. Applied in $b$, it splits the belief state into the states that agree
-with each possible observation,
-\[
-b^+_\omega = \{s \in b : s \models L_\omega\}, \qquad
-b^-_\omega = \{s \in b : s \not\models L_\omega\}.
-\]
+with each possible observation, $b^+_\omega = \{s \in b : s \models L_\omega\}$ and
+$b^-_\omega = \{s \in b : s \not\models L_\omega\}$.
 
-A contingent planning problem is then a tuple $P = (D, O_s, I, G)$, where $O_s$ is the set of
-sensing actions. Since the next action may depend on what is observed, a solution is not a
+As in \citet{to2011}, we keep the two kinds of actions apart: a contingent planning problem is a
+tuple $P = (F, O, O_s, I, G)$, where $O$ is the set of operators, with conditional effects, and
+$O_s$ the set of sensing actions. Since the next action may depend on what is observed, a solution is not a
 sequence of operators but a conditional plan, which \citet{to2011} represent as a tree: a tree is
 either empty, an operator followed by a tree, $o \circ T$, or a sensing action followed by one tree
 for each observation, $\omega(T^+ \mid T^-)$. Executing a tree from the initial belief state yields
