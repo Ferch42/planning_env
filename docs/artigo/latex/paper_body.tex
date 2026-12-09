@@ -57,8 +57,9 @@ applicable in $s_{i-1}$, with $s_i = \delta(s_{i-1}, o_i)$, and $G \subseteq s_n
 %% >>> MODIFICADO (comentarios do autor)
 \paragraph{Contingent planning.} Contingent planning extends the classical setting with
 uncertainty about the initial state, conditional effects and sensing \citep{son2001}. Instead of a
-single initial state, it specifies a logical formula $I$ over $F$, and the agent considers possible
-every state that satisfies it, its \emph{belief state} $b_0 = \{s \in 2^F : s \models I\}$.
+single initial state, it specifies a logical formula $I$ over $F$ that describes what is known
+about the initial situation. The states that satisfy $I$ are those the agent considers possible,
+and together they form its initial \emph{belief state}, $b_0 = \{s \in 2^F : s \models I\}$.
 Operators may have \emph{conditional effects} $C \rightarrow L$, which make $L$ true only if $C$
 holds; since the actual state is unknown, the same operator may lead to many possible states.
 \emph{Sensing actions} reveal the value of a literal and split the belief state into the states
