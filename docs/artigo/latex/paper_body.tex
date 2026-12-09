@@ -246,14 +246,15 @@ $(x_t, \sigma_t)$ and an action $a_t$, with $x_{t+1} = T(x_t, a_t)$, the next sy
 \end{cases}
 \]
 %% >>> MODIFICADO (comentarios do autor)
-where $Pre_o$ is the precondition of $o$. This definition requires each navigational transition
-to determine at most one change of the symbolic factor: if two operators of contact points with the
-same transition were applicable in the same state, the next symbolic state would not be
-determined, and the environment would be non-deterministic. We therefore assume that the operators
-of contact points that share a transition are mutually exclusive: for any
-$(m, \alpha, m', o), (m, \alpha, m', o') \in C$ with $o \neq o'$, there is no reachable symbolic
-state $\sigma$ in which both $o$ and $o'$ are applicable. The same action at the same place may thus trigger
-different operators, but which one is determined by $\sigma$.
+where $Pre_o$ is the precondition of $o$. For $\sigma_{t+1}$ to be well defined, a navigational
+transition must trigger at most one applicable operator; otherwise, the environment would be
+non-deterministic. Let $C(m, \alpha, m') = \{o : (m, \alpha, m', o) \in C\}$ be the operators
+triggered by a transition. We assume that, in every symbolic state $\sigma$ that the environment
+can reach,
+\[
+\big|\{o \in C(m, \alpha, m') : Pre_o \subseteq \sigma\}\big| \le 1.
+\]
+The same transition may thus trigger different operators, but $\sigma$ determines which one.
 %% ----------------------------------------
 
 
