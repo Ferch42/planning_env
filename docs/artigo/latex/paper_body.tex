@@ -65,20 +65,33 @@ the operator is applied.
 %% ----------------------------------------
 
 %% >>> MODIFICADO (comentarios do autor)
-Since the actual classical state of the environment is not known, an operator applied to a
-belief state may lead to many possible states. Lastly, \emph{sensing actions} $obs(L)$ uncover the
-truth value of a literal $L$; like operators, they may have preconditions, but they have no other
-effects \citep{albore2009}. A sensing action splits the belief state in two: the states in which
-$L$ is true and those in which it is false.
+Since the actual classical state of the environment is not known, operators are applied to the
+belief state as a whole. An operator $o$ is applicable in a belief state $b$ if its precondition
+holds in every state of $b$, and its application yields
+\[
+\delta(b, o) = \{\delta(s, o) : s \in b\},
+\]
+where $\delta(s, o)$ applies the conditional effects whose condition holds in $s$; the same
+operator may thus lead to many possible states. Lastly, contingent planning adds \emph{sensing
+actions}, which reveal part of the state instead of changing it. Following \citet{to2011}, a
+sensing action is a pair $\omega = (Pre_\omega, L_\omega)$ of a precondition, as for an operator,
+and an observed literal. Applied in $b$, it splits the belief state into the states that agree
+with each possible observation,
+\[
+b^+_\omega = \{s \in b : s \models L_\omega\}, \qquad
+b^-_\omega = \{s \in b : s \not\models L_\omega\}.
+\]
 
-A solution is therefore not a sequence of operators but a contingent plan, a policy tree in which a
-node has two children when its action is a sensing action, one for each value observed
-\citep{albore2009,to2011}. The tree solves the problem when every branch is executable and ends in
-a belief state that satisfies the goal; such a plan is called \emph{strong}, as opposed to a
-\emph{weak} plan, which reaches the goal only in some executions \citep{cimatti2003}. Representing
-belief states explicitly is costly, since the number of possible initial states is exponential in
-the number of uncertain fluents \citep{albore2009}, and contingent planning is among the hardest
-problems in planning \citep{to2011}.
+A contingent planning problem is then a tuple $P = (D, O_s, I, G)$, where $O_s$ is the set of
+sensing actions. Since the next action may depend on what is observed, a solution is not a
+sequence of operators but a conditional plan, which \citet{to2011} represent as a tree: a tree is
+either empty, an operator followed by a tree, $o \circ T$, or a sensing action followed by one tree
+for each observation, $\omega(T^+ \mid T^-)$. Executing a tree from the initial belief state yields
+a belief state at each leaf. The tree is a \emph{strong} solution if the goal holds in every state
+of every leaf, $G \subseteq s$, and a \emph{weak} solution if it holds in at least one possible
+execution. Since the initial belief state may contain up to $2^n$ states for $n$ unknown fluents,
+and the tree branches at every sensing action, representing and searching belief states explicitly
+quickly becomes expensive.
 %% ----------------------------------------
 
 %% ??? NAO REVISADO
