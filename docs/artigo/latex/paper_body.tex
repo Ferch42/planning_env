@@ -104,9 +104,10 @@ $\bar{s} = (s, F - s)$, in which everything true in $s$ is known to be true and 
 known to be false. A partial state $\Pi$ is \emph{consistent} with $s$ if $\Pi \subseteq \bar{s}$,
 i.e.\ if what it knows is true in $s$. Consistency is preserved by operators: if
 $\Pi \subseteq \bar{s}$ and $o$ is applicable in $\Pi$, then $o$ is applicable in $s$ and, with
-$s' = \delta(s, o)$, $\delta_\Pi(\Pi, o) \subseteq \bar{s}'$. Hence a plan found over a partial
-state achieves the goal in every state consistent with it: planning with what is known is sound.
-This is the soundness of $K_0$, adapted to partial states.
+$s' = \delta(s, o)$, $\delta_\Pi(\Pi, o) \subseteq \bar{s}'$. Hence, if a plan can be found with
+what is known, it also achieves the goal in the actual state of the world. This is the soundness of
+$K_0$, adapted to partial states. The converse does not hold: a goal may be achievable in the world
+even though no plan can be found with what is known.
 %% ----------------------------------------
 
 
