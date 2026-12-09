@@ -246,9 +246,27 @@ class Model:
                      for xy in self.cell_xy]
         self.visible = [[p for p, q in enumerate(self.pts) if cheb(q, xy) <= P.radius] for xy in self.cell_xy]
         self.full = sum(FULL_POINT << (NC * p) for p in range(self.n))
+        self.ws_cell = self.cid(workshop(P))
+        self.known_places = None                      # None: every place of contact is known a priori
         self.nav_expanded = 0                         # BFS expansions for routes (planning effort)
         self._bfs: Dict[int, dict] = {}
         self._consistent: Dict[Tuple[int, str], bool] = {}
+
+    # ---- discovery of places of contact by perception (optional)
+    def place_ok(self, e: int) -> bool:
+        return self.known_places is None or e in self.known_places
+
+    def see(self, cell: int) -> bool:
+        """Perceive the places of contact within the field of view of `cell`: the points and the
+        workshop within Chebyshev distance `radius`. Returns True if a new place was discovered."""
+        if self.known_places is None:
+            return False
+        new = set(self.visible[cell])
+        if cheb(self.cell_xy[cell], self.cell_xy[self.ws_cell]) <= self.P.radius:
+            new.add(self.WS)
+        added = new - self.known_places
+        self.known_places |= added
+        return bool(added)
 
     # ---- navigation (the map is known)
     def route(self, a: int, b: int) -> List[str]:

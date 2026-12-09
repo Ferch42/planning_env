@@ -72,6 +72,8 @@ def _plan(M: Model, cell, inv, goal, succ) -> Plan:
 def _high_succ(M: Model, x, inv, dom):
     out = []
     for e, c in enumerate(M.place_cell):
+        if not M.place_ok(e):
+            continue
         acts = M.high_actions(e, inv, dom)
         if acts:
             route = M.route(x, c)
@@ -110,7 +112,9 @@ def flat(M: Model, cell: int, inv: int, dom: int, goal: str) -> Plan:
     def succ(s):
         x, inv = s
         out = [(1, [m], (x2, inv)) for m, x2 in M.next[x]]
-        out += [(1, [a], (x, inv2)) for a, inv2 in M.high_actions(M.place_at.get(x), inv, dom)]
+        e = M.place_at.get(x)
+        e = e if e is not None and M.place_ok(e) else None
+        out += [(1, [a], (x, inv2)) for a, inv2 in M.high_actions(e, inv, dom)]
         return out
     return _plan(M, cell, inv, goal, succ)
 

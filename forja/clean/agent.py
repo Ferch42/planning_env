@@ -37,7 +37,7 @@ class GoalRecord:
 
 
 def run(P: Params, content, goals: List[str], planner="hknp", memory=True, oracle=False,
-        seed=0, max_steps=50_000):
+        seed=0, max_steps=50_000, discover=False):
     sim, M, rng = Sim(P, content), Model(P), random.Random(seed)
     plan_fn = PLANNERS[planner]
     tried = {}
@@ -47,6 +47,12 @@ def run(P: Params, content, goals: List[str], planner="hknp", memory=True, oracl
             return M.update(M.full, dict(enumerate(content)))
         return M.initial(sim.observe())
 
+    def fresh_places():
+        if discover and not oracle:
+            M.known_places = set()
+            M.see(M.cid(sim.x))
+
+    fresh_places()
     dom = fresh_knowledge()
     records, total = [], 0
     for g in goals:
@@ -74,6 +80,7 @@ def run(P: Params, content, goals: List[str], planner="hknp", memory=True, oracl
                 tried[(x, a)] = tried.get((x, a), 0) + 1
             dom2 = M.update(dom, sim.step(a))
             changed |= dom2 != dom
+            changed |= M.see(M.cid(sim.x))
             dom = dom2
             rec.steps += 1
             total += 1
@@ -82,4 +89,5 @@ def run(P: Params, content, goals: List[str], planner="hknp", memory=True, oracl
         sim.deliver(g)
         if not memory:
             dom, tried = fresh_knowledge(), {}
+            fresh_places()
     return records, True
