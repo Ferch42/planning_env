@@ -643,83 +643,44 @@ sources, while without memory the agent never knows more than about a fifth of t
 
 \section{Related Works}
 
-%% ??? NAO REVISADO
+%% >>> MODIFICADO (corte para reduzir paginas)
+\paragraph{Contingent planning.} Offline contingent planners search the space of belief states:
+MBP represents them with binary decision diagrams \citep{bertoli2006}, Contingent-FF keeps them
+implicit \citep{hoffmann2005}, POND guides the search with planning-graph heuristics
+\citep{bryce2006}, and CLG and PO-PRP translate the problem into a fully observable
+non-deterministic one \citep{albore2009,muise2014}. Since the policy grows with the number of
+possible worlds, they are limited to few hidden facts \citep{rintanen2004}, as our contingent
+baseline. Online replanners scale further by planning for one assumed outcome and replanning when
+an observation contradicts it: SDR samples possible initial states \citep{brafman2012}, and the
+K-replanner assumes that unknown fluents can be observed to take convenient values
+\citep{bonet2011}. HKNP is also online, but not optimistic: it plans only with what it knows and
+explores when this is not enough.
 
-\paragraph{Contingent planning.} Contingent planning extends classical planning to an uncertain
-initial state and partial observability: the solution is a policy, or a plan tree, that branches on
-observations and reaches the goal with certainty. \citet{cimatti2003} distinguish weak, strong and
-strong cyclic solutions; the contingent planner of our experiments computes strong policies. The
-problem is hard: deciding whether a plan exists under partial observability is EXPSPACE-complete
-for deterministic actions and 2-EXP-complete for non-deterministic ones \citep{rintanen2004}.
-Offline planners search the space of beliefs, the sets of states that the agent considers
-possible, as an AND/OR graph. MBP represents beliefs symbolically with binary decision diagrams
-\citep{bertoli2006}, Contingent-FF keeps them implicit, as the history of actions together with a
-propositional formula queried by a SAT solver \citep{hoffmann2005}, and POND guides the search with
-planning-graph heuristics over beliefs \citep{bryce2006}. Another line translates contingent
-problems into problems of other classes: CLG compiles them into fully observable non-deterministic
-problems over K-literals \citep{albore2009}, and PO-PRP solves them with a FOND planner
-\citep{muise2014}. Since the size of the policy grows with the number of possible worlds, offline
-planners are limited to few hidden facts, as our contingent baseline (Experiment B).
+\paragraph{Knowledge-based planning.} Pairs of sets of fluents known to be true and false appear in
+the 0-approximation of \citet{son2001}, equivalent to $K_0$, and in PKS, which plans with databases
+of known facts updated by actions and sensing \citep{petrick2002,petrick2004}; related ideas
+include local closed-world information \citep{etzioni1997}, PSIPLAN \citep{babaian2000}, the
+situation calculus \citep{scherl2003} and dynamic epistemic logic \citep{bolander2011}. In these
+works knowledge changes through the agent's actions; in ours it changes through passive
+observations, combined with what is known by update rules. Logical filtering \citep{amir2003} and
+belief tracking \citep{bonet2014} update beliefs from observations exactly, at a higher cost; our
+rules give up exactness for a simple, sound update.
 
-Online replanners avoid computing a whole policy: they plan for one assumed outcome, execute,
-observe and replan when an observation contradicts the plan. SDR samples a few possible initial
-states and plans for them with a classical planner \citep{brafman2012}, and the K-replanner plans
-over K-literals, assuming optimistically that unknown fluents can be observed to take convenient
-values \citep{bonet2011}. Replanners scale much further than offline planners, at the cost of
-optimality and, in domains with dead ends, of completeness. HKNP is an online planner, but it is
-not optimistic: it plans only with what it knows and, when that yields no plan, explores. Its
-search never branches on, or assumes, the values of hidden facts, at the cost of exploration steps
-that an optimistic planner could avoid when its assumptions turn out right. Our framework also
-differs from these works in that the hidden part of the state is reached through a navigation
-space: what the agent observes depends on where it is, and the contact points tell it where
-knowledge matters.
+\paragraph{POMDPs and hierarchical planning.} Mixed-observability MDPs \citep{ong2010} also factor
+the state into a fully and a partially observable part, and hidden-parameter MDPs
+\citep{doshivelez2016} model fixed hidden parameters, but both are probabilistic and solved over
+beliefs. Separating a symbolic level from a navigational or geometric one is the basis of task and
+motion planning \citep{garrett2020}, also in belief space \citep{kaelbling2013}, and of options in
+reinforcement learning \citep{sutton1999}; \citet{rozek2024} guide hierarchical reinforcement
+learning with planning under partial observability. In our framework the two levels meet only at
+contact points.
 
-\paragraph{Knowledge-based planning.} Our partial states are not new as a representation. A pair of
-sets of fluents known to be true and known to be false is the \emph{a-state} of the
-0-approximation of \citet{son2001}, which is equivalent to the $K_0$ translation
-\citep{palacios2009}: planning over it is sound and polynomial per step, but incomplete. The same
-idea underlies planning with knowledge bases. PKS represents the agent's knowledge with databases
-of formulas at the knowledge level, of which the database of known facts corresponds to our partial
-states, and updates them with the effects of actions and sensing \citep{petrick2002,petrick2004}.
-\citet{etzioni1997} plan with a database of facts under local closed-world information, which states
-for which parts of the world the database is complete, and PSIPLAN plans under an open-world
-assumption with quantified formulas of what is known to be false \citep{babaian2000}. In the
-situation calculus, \citet{scherl2003} axiomatize knowledge and sensing actions, and dynamic
-epistemic logic models planning as the transformation of epistemic states \citep{bolander2011}.
-
-These works update knowledge through the agent's own actions: sensing actions return the value of
-a formula, and other actions change what is known through their effects. In our framework, instead,
-knowledge changes only through observations, which arrive at every step from the sensors, and the
-agent combines them with what it knows through update rules. Updating beliefs from observations is
-the problem of logical filtering \citep{amir2003} and of belief tracking \citep{bonet2014}, which
-compute the exact set of possible states, at a cost that grows with the width of the problem. Our
-update rules give up exactness in exchange for a simple, sound update, written as operators
-triggered by observations; their soundness is Assumption~2.
-
-\paragraph{Partially observable MDPs.} Mixed-observability MDPs \citep{ong2010} factor the state
-into a fully observable and a partially observable part, as our two factors, and hidden-parameter
-MDPs \citep{doshivelez2016} model families of environments that differ in a fixed hidden
-parameter, as our static hidden facts. These models are probabilistic and are solved over
-beliefs, whereas our framework is qualitative: the agent keeps a set of facts known to be true or
-false, updated by rules, and plans deterministically over it.
-
-\paragraph{Hierarchical planning and task and motion planning.} Separating a symbolic level from a
-geometric or navigational one is the basis of task and motion planning
-\citep{garrett2020}, and belief-space versions handle uncertainty about the symbolic state
-\citep{kaelbling2013}. Temporal abstraction in reinforcement learning, such as
-options \citep{sutton1999}, plays a similar role. Closest to our setting, \citet{rozek2024} guide
-hierarchical reinforcement learning with AI planning in partially observable environments,
-compiling the uncertainty into the planner. In our framework the two levels meet only at contact points,
-which are known to the agent, and the navigational level needs no knowledge of the symbolic
-factor.
-
-\paragraph{Crafting and open-ended environments.} Minecraft and its derivatives
-\citep{johnson2016malmo,guss2019minerl} and simplified crafting worlds such as Crafter
-\citep{hafner2022crafter} and the Craft environment of \citet{andreas2017} are common benchmarks
-for agents that must gather resources and combine them under partial observability. They are
-mostly addressed with reinforcement learning from pixels or symbols. Forja keeps their structure,
-resources hidden in the world and recipe trees, in a deterministic form in which planners can be
-compared exactly.
+\paragraph{Crafting environments.} Minecraft \citep{johnson2016malmo,guss2019minerl}, Crafter
+\citep{hafner2022crafter} and the Craft environment \citep{andreas2017} are common benchmarks for
+gathering and combining resources under partial observability, mostly addressed with
+reinforcement learning. Forja keeps their structure in a deterministic form in which planners can
+be compared exactly.
+%% ----------------------------------------
 
 
 \section{Discussion and Limitations}
