@@ -144,28 +144,30 @@ share their expansions.
 \subsection{Separation of the Two Levels}
 
 Splitting the search into two levels raises a natural question: can HKNP miss a plan that a search
-over primitive actions would find? We show that it cannot. We compare HKNP with a
-\emph{single-level} search over the same nodes $(x, \Pi)$, in which each step is one primitive
-action: an action that triggers no operator leads from $(x, \Pi)$ to $(T(x, a), \Pi)$, and an
-action that triggers an operator $o$ is allowed only if $o$ is applicable in $\Pi$, and leads to
-$(T(x, a), \delta_\Pi(\Pi, o))$. Like HKNP, it plans only with what is known.
+over primitive actions would find with the same model? We show that it cannot. We compare HKNP
+with a \emph{single-level} search over the same nodes $(x, \Pi)$ and the same model, in which each
+step is one primitive action: a transition $(x, a, x') \in H$ that triggers no operator leads from
+$(x, \Pi)$ to $(x', \Pi)$, and a contact point $(x, a, x', o) \in C$ whose operator is applicable
+in $\Pi$ leads to $(x', \delta_\Pi(\Pi, o))$. Like HKNP, it plans only with what is known.
 
 \begin{proposition}[Separation]\label{prop:sep}
-Under Assumption~1, if $H$ contains every transition of $T$, then for any knowledge base $\Pi$ the
-knowledge level finds a plan if and only if the single-level search finds one.
+Under Assumption~1, given a goal $G$, a navigational state $x$ and a knowledge base $\Pi$, if the
+single-level search over the transitions of $H$ finds a plan from $(x, \Pi)$ that achieves $G$,
+then the knowledge level finds one too.
 \end{proposition}
 
 \begin{proof}
-Consider a plan of the single-level search. The actions that trigger operators split it into
-segments of actions that trigger none. A segment does not change the knowledge base
-(Assumption~1), so only the contact point where it ends matters. Since $H$ contains every
-transition of $T$, the navigational level finds a route to that contact point. Replacing every
-segment by such a route gives a plan of the knowledge level with the same operators, in the same
-order, and the same final knowledge base. Hence, if the single-level search finds a plan, so does
-the knowledge level. Conversely, a plan of the knowledge level, written in primitive actions, is a
-plan of the single-level search.
+Consider a plan of the single-level search. The contact points it uses split it into segments of
+transitions of $H$ that trigger no operator. A segment does not change the knowledge base
+(Assumption~1), so only the contact point where it ends matters. The navigational level searches
+the same transitions, so it finds a route to that contact point. Replacing every segment by such a
+route gives a plan of the knowledge level with the same contact points, in the same order, and the
+same final knowledge base, which achieves $G$.
 \end{proof}
 
+The converse also holds, since a plan of the knowledge level, written in primitive actions, is a
+plan of the single-level search: with the same buffer, both searches find a plan in exactly the
+same cases. In our experiments the map is given, so $H$ contains every transition of $T$.
 In other words, moving does not change what the agent knows: what matters is where it applies each
 operator, not how it gets there. The two levels therefore lose no plan, but they may lose plan
 length, since the knowledge level does not count the steps of the routes; in our experiments we
