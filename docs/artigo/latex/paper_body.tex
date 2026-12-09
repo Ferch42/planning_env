@@ -333,9 +333,8 @@ what it knows achieves the goal in the world. What it knows, however, may not be
 such a plan. A solution must therefore do two things: plan with its knowledge base, and gather
 knowledge when planning fails. We propose the Hierarchical Knowledge and Navigation Planner
 (HKNP), an agent that does both. HKNP is given the operators $O$, the contact points $C$ and the
-update rules $R$, but not $\sigma$. It receives a goal $G \subseteq F$, such as holding a stone
-pickaxe, and stops when the goal is known to hold, $G \subseteq \Pi^+$; since what it knows is
-true, the goal then holds in the world.
+update rules $R$. It receives a goal $G \subseteq F$ and pursues it until the goal is known to
+hold, $G \subseteq \Pi^+$; since what it knows is true, the goal then holds in the world.
 
 HKNP works at three levels of abstraction, each justified by the structure of the framework. The
 \emph{main loop} decides whether to execute a plan or to explore. The \emph{knowledge level}
