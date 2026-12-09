@@ -26,7 +26,8 @@ single initial state, it specifies a logical formula $I$ over $F$ that describes
 about the initial situation. The states that satisfy $I$ are those the agent considers possible,
 and together they form its initial \emph{belief state}, $b_0 = \{s \in 2^F : s \models I\}$.
 Operators may have \emph{conditional effects} $C \rightarrow L$, which make $L$ true only if $C$
-holds; since the actual state is unknown, the same operator may lead to many possible states.
+holds; since the actual classical state is unknown, the same operator may lead to many possible
+classical states.
 \emph{Sensing actions} reveal the value of a hidden fluent $l \in F$ and split the belief state $b$ into
 $b^+ = \{s \in b : s \models l\}$ and $b^- = \{s \in b : s \models \neg l\}$, one for each
 observation. A solution is therefore a conditional plan, a tree
