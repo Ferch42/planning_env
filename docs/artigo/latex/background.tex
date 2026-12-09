@@ -27,9 +27,9 @@ about the initial situation. The states that satisfy $I$ are those the agent con
 and together they form its initial \emph{belief state}, $b_0 = \{s \in 2^F : s \models I\}$.
 Operators may have \emph{conditional effects} $C \rightarrow L$, which make $L$ true only if $C$
 holds; since the actual state is unknown, the same operator may lead to many possible states.
-\emph{Sensing actions} reveal the value of a hidden fluent $l$ and split the belief state $b$ into
+\emph{Sensing actions} reveal the value of a hidden fluent $l \in F$ and split the belief state $b$ into
 $b^+ = \{s \in b : s \models l\}$ and $b^- = \{s \in b : s \models \neg l\}$, one for each
-observation \citep{to2011}. A solution is therefore a conditional plan, a tree
+observation. A solution is therefore a conditional plan, a tree
 that branches on the observations: during planning it covers every possible observation, but in
 the real world only one branch is executed. The plan is \emph{strong} if it reaches the goal in
 every possible execution, and \emph{weak} if it reaches it in at least one \citep{cimatti2003}.
