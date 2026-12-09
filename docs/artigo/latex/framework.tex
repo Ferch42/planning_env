@@ -176,15 +176,19 @@ A rule is thus an operator triggered by an observation instead of an action.
 
 %% >>> MODIFICADO (comentarios do autor)
 Specifying $\Delta$ extensively, for every knowledge base and observation, would be impractical.
-We instead specify a set $R$ of simple rules, each stating one inference. The rules applicable to
-the current knowledge base and observation, $\rho_1, \ldots, \rho_k \in R$, are determined from
-$\Pi$ and $w$, and their effects are then applied in sequence:
+We instead specify a set $R$ of simple rules, each stating one inference. Let
+$R(\Pi, w) = \{\rho_1, \ldots, \rho_k\} \subseteq R$ be the rules applicable to the current knowledge
+base and observation; their effects are applied in sequence:
 \[
 \Delta(\Pi, w) = \delta_R(\Pi, w) = \delta_{\rho_k}\big( \cdots \delta_{\rho_1}(\Pi) \cdots \big).
 \]
-We assume that the effects of the rules are independent: no fluent is made true by one rule and
-false by another. Since applicability depends only on $\Pi$ and $w$, and the effects do not
-conflict, the result does not depend on the order in which the rules are applied.
+Writing $\Pi_{eff}^+(\rho)$ and $\Pi_{eff}^-(\rho)$ for the two components of the effect of $\rho$,
+we assume that the effects of the rules applicable together are independent,
+\[
+\Pi_{eff}^+(\rho) \cap \Pi_{eff}^-(\rho') = \emptyset \quad \text{for all } \rho, \rho' \in R(\Pi, w),
+\]
+i.e.\ no fluent is made true by one rule and false by another. Since $R(\Pi, w)$ depends only on
+$\Pi$ and $w$, the result does not depend on the order in which the effects are applied.
 %% ----------------------------------------
 
 %% ??? NAO REVISADO
