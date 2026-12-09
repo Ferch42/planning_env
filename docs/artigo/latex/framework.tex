@@ -127,10 +127,12 @@ the agent executes that transition, it \emph{activates} the contact point, which
 operator; if the operator is applicable, it changes the symbolic factor. At any other transition,
 the symbolic factor stays the same.
 
+%% >>> MODIFICADO (comentarios do autor)
 Formally, a contact point is a tuple $(m, \alpha, m', o)$, with $m, m' \in X$, $\alpha \in A$ and
 $o \in O$, stating that executing $\alpha$ at $m$, which leads to $m' = T(m, \alpha)$, triggers the
-operator $o$. We assume a set of contact points $C$, known to the agent. Given the state of the environment
-$(x_t, \sigma_t)$ and an action $a_t$, with $x_{t+1} = T(x_t, a_t)$, the next symbolic factor is
+operator $o$. We assume a set $C$ of contact points, known to the agent, which defines the symbolic
+transition: given the state of the environment $(x_t, \sigma_t)$ and an action $a_t$, with
+$x_{t+1} = T(x_t, a_t)$,
 \[
 \sigma_{t+1} =
 \begin{cases}
@@ -138,19 +140,15 @@ $(x_t, \sigma_t)$ and an action $a_t$, with $x_{t+1} = T(x_t, a_t)$, the next sy
 \sigma_t & \text{otherwise,}
 \end{cases}
 \]
-%% >>> MODIFICADO (comentarios do autor)
-where $Pre_o$ is the precondition of $o$. For $\sigma_{t+1}$ to be well defined, a navigational
-transition must trigger at most one applicable operator; otherwise, the environment would be
-non-deterministic. Let $O_{m, \alpha, m'} = \{o : (m, \alpha, m', o) \in C\}$ be the operators
-triggered by a transition. We assume that, in every symbolic state $\sigma$ that the environment
-can reach,
-\[
-\big|\{o \in O_{m, \alpha, m'} : Pre_o \subseteq \sigma\}\big| \le 1.
-\]
-The same transition may thus trigger different operators, but $\sigma$ determines which one.
+where $Pre_o$ is the precondition of $o$. Since $T_\sigma$ is a function, this definition is
+consistent only if it yields a single successor. A transition may belong to several contact points,
+as when the same action at a source collects different resources depending on what the source
+provides, but their operators must then be mutually exclusive, so that $\sigma_t$ selects at most
+one of them. Contact points therefore add no non-determinism: they only make explicit at which
+transitions, and through which operators, the symbolic factor changes.
 %% ----------------------------------------
 
-
+%% ??? NAO REVISADO
 The agent knows $C$ but not $\sigma$: it knows where it can act, but not what acting will achieve.
 Two consequences are exploited by our solution. Between contact points the symbolic factor does not
 change, so the agent can plan how to move between them without knowing $\sigma$. And fluents that
