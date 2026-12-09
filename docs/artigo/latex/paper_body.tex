@@ -329,9 +329,8 @@ that perceives that a mine provides no stone infers that it provides iron.
 \section{Proposed Solution}
 
 %% >>> MODIFICADO (revisao da solucao)
-In the framework, the agent decides only with what it perceives and knows, and a plan found with
-what it knows achieves the goal in the world. What it knows, however, may not be enough to find
-such a plan. A solution must therefore do two things: plan with its knowledge base, and gather
+Since the agent has to act based on what it perceives and knows, what it knows may not be
+sufficient to build a plan. Therefore, a solution must do two things: plan with its knowledge base, and gather
 knowledge when planning fails. We propose the Hierarchical Knowledge and Navigation Planner
 (HKNP), an algorithm that does both. HKNP is given the operators $O$, the contact points $C$ and the
 update rules $R$. It receives a goal $G \subseteq F$ and pursues it until the goal is known to
