@@ -19,14 +19,18 @@ section we state some simplifying assumptions to build a solution.
 %% ??? NAO REVISADO
 \subsection{Environment}
 
-We consider a deterministic environment with a single agent, which is the only source of change.
-The state of the environment is composed of two factors. The first, the \emph{symbolic factor}
-$\sigma$, encodes the objects of the world and their relations at a high level of abstraction. We
-model it with a planning domain $D = (F, O, \delta)$: $\sigma \in 2^F$ is a classical state, so the
-world is completely determined, even though the agent does not see all of it. The second, the
-\emph{navigational factor} $x \in X$, encodes the situation of the agent at a low level of
-abstraction, where $X$ is a discrete and finite set of sensory inputs, such as the positions of the
-agent on a map. We denote the state of the environment by the pair $(x, \sigma)$.
+%% >>> MODIFICADO (comentarios do autor)
+The state of the environment is composed of two factors. To describe the first, the
+\emph{symbolic factor}, we consider a planning domain $D = (F, O, \delta)$: the symbolic factor is
+a classical state $\sigma \in 2^F$, which encodes the objects of the world and their relations at a
+high level of abstraction. Since $\sigma$ is a classical state, the world is completely determined,
+even though the agent does not perceive all of it. The second, the \emph{navigational factor},
+encodes the situation of the agent at a low level of abstraction, as given by its sensors: it is
+an element $x$ of a discrete and finite set $X$ of sensory inputs, such as the positions of the
+agent on a map. The state of the environment is the pair $(x, \sigma)$.
+%% ----------------------------------------
+
+%% ??? NAO REVISADO
 
 The agent acts with a set of actions $A$, and we define a deterministic transition function for
 each factor, $T : X \times A \to X$ and $T_\sigma : 2^F \times X \times A \to 2^F$:
