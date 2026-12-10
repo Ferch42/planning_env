@@ -44,9 +44,7 @@ navigational level for HKNP, and the execution cost as the number of steps taken
 held. We report medians with interquartile ranges. The contingent planner is limited to 6\,GB of
 memory and four hours per instance.
 
-\subsection{Experiment A: Separation of the Two Levels}
-
-This experiment tests whether separating the two levels reduces the planning effort, by comparing
+\paragraph{Experiment A: Separation of the Two Levels.} This experiment tests whether separating the two levels reduces the planning effort, by comparing
 HKNP with Flat on the same problem. We give both the same model, with the content of every source
 and the whole map, and measure the effort of a single planning call from the initial state (Figure~\ref{fig:expA}). HKNP
 is given the whole map, instead of the buffer $H$ it builds in the agent loop, so that the two
@@ -71,9 +69,7 @@ grid. HKNP includes the expansions of the navigational level.}
 \label{fig:expA}
 \end{figure}
 
-\subsection{Experiment B: Growing the Hidden Part}
-
-This experiment tests whether planning only with what is known keeps the effort independent of the
+\paragraph{Experiment B: Growing the Hidden Part.} This experiment tests whether planning only with what is known keeps the effort independent of the
 number of hidden facts, by comparing HKNP with the contingent planner, which considers every
 possible value of them. We hide the content of the sources, whose number $N$ goes from 2 to 6, and
 give a single goal on a $13 \times 13$ grid; each source adds one hidden fact with five possible values, so there are $5^N$
@@ -91,9 +87,7 @@ at every state, although most actions of Forja have no effect away from a contac
 with what is known thus trades an exponential planning effort for a cost in exploration that does
 not grow with the number of hidden facts.
 
-\subsection{Experiment C: Sequences of Goals}
-
-This experiment tests whether keeping the knowledge base makes later goals cheaper. We give a
+\paragraph{Experiment C: Sequences of Goals.} This experiment tests whether keeping the knowledge base makes later goals cheaper. We give a
 sequence of 20 goals in the same world, on a $31 \times 31$ grid with 36 sources, each drawn
 uniformly among the goal items achievable in that world, and compare HKNP
 with HKNP without memory, which forgets its knowledge base after each goal but keeps $H$, so that the
