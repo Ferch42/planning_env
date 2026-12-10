@@ -8,6 +8,7 @@ Writes forja/clean/figures/fig{A,B,C}.{png,pdf}.
 from __future__ import annotations
 
 import json
+import math
 import os
 import sys
 from collections import defaultdict
@@ -82,16 +83,18 @@ def fig_A(rows):
     save(fig, "figA")
 
 
-def fig_B(rows):
+def fig_B(rows, ax=None):
     """Planning effort per instance vs N (one goal). Agents from expB_agents.json when present
     (rerun with the current route counting); contingent from expB.json."""
     agents = load("B_agents") or rows
+    own = ax is None
     G = defaultdict(list)
     for r in agents:
         if r["N"] <= 6:                        # same range for every method (contingent fits up to 6)
             G[r["N"]].append(r)
     xs = sorted(G)
-    fig, ax = plt.subplots(figsize=(3.4, 2.6))
+    if own:
+        fig, ax = plt.subplots(figsize=(3.4, 2.6))
     for m in ("hknp", "flat"):
         curve(ax, xs, [[sum(x["expanded"] + x["nav"] for x in r[m]["records"]) for r in G[N]] for N in xs], m)
     C = defaultdict(list)
@@ -103,36 +106,53 @@ def fig_B(rows):
         curve(ax, cx, [C[N] for N in cx], "contingent")
     tidy(ax, "resource sources N", "nodes expanded per instance")
     ax.set_xticks(xs)
-    ax.legend(fontsize=7, frameon=False, loc="center right", bbox_to_anchor=(1, .62))
-    save(fig, "figB")
+    ax.legend(fontsize=7, frameon=False, loc="upper left")
+    if own:
+        save(fig, "figB")
     return {N: len(C[N]) for N in cx}
 
 
-def fig_C(rows):
+def fig_C(rows, ax=None):
     """Along the goal sequence: steps / optimal steps, per world and goal, with and without memory."""
     n = len(rows[0]["goals"])
     xs = list(range(1, n + 1))
     O = [r["optimal"]["records"] for r in rows]
-    fig, ax = plt.subplots(figsize=(3.4, 2.4))
+    own = ax is None
+    if own:
+        fig, ax = plt.subplots(figsize=(3.4, 2.4))
     for m in ("hknp", "hknp-no-memory"):
         H = [r[m]["records"] for r in rows]
         curve(ax, xs, [[h[i]["steps"] / o[i]["steps"] for h, o in zip(H, O)] for i in range(n)], m)
     ax.axhline(1, color=STYLE["oracle"][0], lw=1.2, ls="--", label="optimal")
     tidy(ax, "goal index", "steps / optimal steps", log=False)
     ax.set_yscale("log", base=2)
-    ax.set_yticks([1, 2, 4, 8, 16, 32, 64])
-    ax.set_yticklabels(["1", "2", "4", "8", "16", "32", "64"])
+    top = 2 ** math.ceil(math.log2(max(max(l.get_ydata()) for l in ax.get_lines() if len(l.get_ydata()) > 2)))
+    ticks = [2 ** k for k in range(int(math.log2(top)) + 1)]
+    ax.set_yticks(ticks)
+    ax.set_yticklabels([str(t) for t in ticks])
     ax.minorticks_off()
-    ax.set_ylim(0.9, 80)
+    ax.set_ylim(0.9, top * 1.25)
     ax.set_xticks([1, 5, 10, 15, 20])
     ax.legend(fontsize=7, frameon=False)
+    if own:
+        fig.tight_layout()
+        save(fig, "figC")
+
+
+def fig_BC(rows):
+    """Experiments B and C stacked in one column."""
+    fig, (a, b) = plt.subplots(2, 1, figsize=(3.4, 4.3))
+    fig_B(load("B"), a)
+    fig_C(rows, b)
+    a.set_title("(a) Experiment B", fontsize=8)
+    b.set_title("(b) Experiment C", fontsize=8)
     fig.tight_layout()
-    save(fig, "figC")
+    save(fig, "figBC")
 
 
 if __name__ == "__main__":
     which = sys.argv[1:] or ["A", "B", "C"]
     for e in which:
-        rows = load(e)
+        rows = load("C" if e == "BC" else e)
         if rows:
             print("ok", e, globals()[f"fig_{e}"](rows) or "")

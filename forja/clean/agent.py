@@ -39,7 +39,7 @@ class GoalRecord:
 
 
 def run(P: Params, content, goals: List[str], planner="hknp", memory=True, oracle=False,
-        seed=0, max_steps=50_000, discover=False, explore_steps=None, learn_map=False,
+        seed=0, max_steps=200_000, discover=False, explore_steps=None, learn_map=False,
         explore_every=None, explore_len=0):
     """Main loop of the qualification (Algorithm 5): plan; if a plan is found, execute it;
     otherwise execute `explore_steps` exploratory actions; repeat. No caching of failed calls.

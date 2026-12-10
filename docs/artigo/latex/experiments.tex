@@ -1,6 +1,6 @@
 % ============================================================================
 % Section 5: Experimental Evaluation. Numbers from forja/clean/results (medians over instances).
-% Figures: Figures/figA.pdf, Figures/figB.pdf, Figures/figC.pdf (copies in this folder).
+% Figures: Figures/figA.pdf, Figures/figBC.pdf (copies in this folder).
 % ============================================================================
 
 \section{Experimental Evaluation}
@@ -64,20 +64,15 @@ grid. HKNP includes the expansions of the navigational level.}
 
 This experiment tests how the planning effort grows with the number of hidden facts, when the agent
 must plan without knowing the content of the sources. We hide the content of the sources and give
-a single goal on a $13 \times 13$ grid, with $N = 2, \ldots, 6$ sources (Figure~\ref{fig:expB}). The effort of the contingent planner grows exponentially, from 10k nodes
+a single goal on a $13 \times 13$ grid, with $N = 2, \ldots, 6$ sources (Figure~\ref{fig:expBC}a). The effort of the contingent planner grows exponentially, from 10k nodes
 with two sources to 22.7M with six, and it does not finish with seven. The effort of HKNP and Flat
-does not grow with $N$: HKNP expands between 1.3k and 2.2k nodes per instance, and Flat between
-7.6k and 34k. The price is paid in execution: the contingent policy takes 20 to 30 steps, close to
-Optimal, and Flat, which is given the map, between 41 and 113, while HKNP, which must also build
-$H$ before it can plan routes, takes between 358 and 388.
+does not grow with $N$: HKNP expands between 4.4k and 6.6k nodes per instance, and Flat between
+55k and 111k. The price is paid in execution: the contingent policy takes 20 to 30 steps, close to
+Optimal, and Flat, which is given the map, between 234 and 414, while HKNP, which must also build
+$H$ before it can plan routes, takes between 1.8k and 2.2k. Most of these steps are spent
+exploring: exploration tries every action at every state, and most actions of Forja have no effect
+away from a contact point.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.85\columnwidth]{Figures/figB.pdf}
-\caption{Experiment B: total nodes expanded per instance (one goal, $13 \times 13$ grid) as the
-number of resource sources grows (median and interquartile range, logarithmic scale).}
-\label{fig:expB}
-\end{figure}
 
 \subsection{Experiment C: Sequences of Goals}
 
@@ -85,22 +80,23 @@ This experiment tests whether keeping the knowledge base across goals makes late
 We give 20 goals in the same world, on a $31 \times 31$ grid with 36 sources, and compare HKNP with
 HKNP without memory, which forgets its knowledge base at every goal but keeps $H$; the difference
 between the two therefore measures the value of remembering what was learned about the sources,
-not about the map (Figure~\ref{fig:expC}).
-On the first goal, HKNP takes $40\times$ the steps of Optimal, since it must explore both the map
-and the sources; afterwards it takes between $2.4\times$ and $3.0\times$, and $5.1\times$ over the
+not about the map (Figure~\ref{fig:expBC}b).
+On the first goal, HKNP takes $202\times$ the steps of Optimal, since it must explore both the map
+and the sources; afterwards it takes between $2.0\times$ and $3.4\times$, and $20\times$ over the
 sequence. It remains above Optimal because it uses the sources it knows even when an unseen one is
 closer, its routes only cross the parts of the map it has visited, and its knowledge level
 minimizes operators, not steps. Without memory, the agent explores the sources again at every goal
-and takes $11.2\times$ the steps of Optimal. HKNP learns most of what it needs during the first
-goal and keeps it: it knows the content of about 62\% of the sources throughout the sequence,
-whereas without memory the agent knows between 7\% and 35\% of them.
+and takes $54\times$ the steps of Optimal. HKNP learns most of what it needs during the first
+goal and keeps it: it knows the content of 62\% of the sources after the first goal and 71\% from the third
+on, whereas without memory the agent knows between 6\% and 25\% of them.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{Figures/figC.pdf}
-\caption{Experiment C: a sequence of 20 goals in the same world ($31 \times 31$, 36 sources):
-steps per goal relative to Optimal (logarithmic scale, base 2), median and interquartile range over
-10 worlds.}
-\label{fig:expC}
+\includegraphics[width=\columnwidth]{Figures/figBC.pdf}
+\caption{(a) Experiment B: total nodes expanded per instance (one goal, $13 \times 13$ grid) as
+the number of resource sources grows (logarithmic scale). (b) Experiment C: a sequence of 20 goals
+in the same world ($31 \times 31$, 36 sources): steps per goal relative to Optimal (logarithmic
+scale, base 2). Median and interquartile range over 10 worlds.}
+\label{fig:expBC}
 \end{figure}
 %% ----------------------------------------
