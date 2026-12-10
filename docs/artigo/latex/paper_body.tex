@@ -438,8 +438,8 @@ transitions that change the symbolic factor. A contact point $(m, \alpha, m', o)
 its operator is applicable with what is known, $Pre(o) \subseteq \Pi'^+$. Operators whose preconditions are unknown
 are simply not applied. This is the main difference from contingent planning, which
 applies actions with conditional effects even when it does not know whether their conditions hold.
-The uncertainty then spreads with every such action, and the belief states grow exponentially with
-the number of hidden facts \citep{rintanen2004,albore2009}. By
+With this, conditional actions spread and amplify the uncertainty, making the size of the belief
+state grow exponentially with the number of hidden facts \citep{rintanen2004,albore2009}. By
 Assumption~1, activating the contact point takes the agent to $m'$ and changes the knowledge base
 only through the effects of $o$, so the new node is $(m', \delta_\Pi(\Pi', o))$. The planner does not
 reason about how the agent reaches $m$: it asks the navigational level planner for a route from $y$
