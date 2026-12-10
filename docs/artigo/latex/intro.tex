@@ -6,30 +6,51 @@
 
 \section{Introduction}
 
-%% ??? NAO REVISADO (introducao temporaria, segue o roteiro do autor)
-Agents in the real world, whether robots or people, act on a wealth of sensory information. Much
-of it can be organized into two levels of abstraction. At the low level, the senses tell the agent
-directly about its surroundings and about how its own movements change them; this is all it needs
-to move from one place to another, and it is available at every moment. At the high level, the
-agent reasons about the objects of the world and their relations: what a place contains, what can
-be made from it, what a tool is for. This knowledge is never given at once: the agent perceives
-only part of it at any time, and must accumulate it as it explores. The two levels are also largely
-independent: we cross a room in the same way whatever its drawers contain, and what they contain
-only matters when we decide what to do there. Automated planning, in contrast, usually describes the
-world at a single level of abstraction \citep{automated_planning}, and when part of it is unknown,
-it reasons about every state the world may be in, a number that grows exponentially with the number
-of hidden facts \citep{rintanen2004,albore2009}.
+%% ??? NAO REVISADO (introducao: posicionamento e modelo teorico)
+Agents in the real world have to deal with a wealth of information in order to act and achieve
+their goals. This information can naturally be described at two levels of abstraction. The low
+level is the agent's sensory input: what it perceives of its surroundings and how its own actions
+change it, which is all it needs to move from one place to another. The high level describes the
+objects of the world and their relations: what each place contains, what can be made from it, what
+an object is for. Differently from many classical planning formulations, in which the agent
+perceives the full state \citep{automated_planning}, the state of the objects cannot be directly
+perceived: the agent observes only part of it at any time, and must build its knowledge of the
+world as it acts. The sensory input, on the other hand, is fully observed. The two levels are also
+largely independent: an agent crosses a room in the same way whatever its drawers contain, and what
+they contain only matters when it decides what to do there.
 
-Approaches to planning under partial observability differ mainly in how they treat what the agent
-does not know. Contingent planners reason about all of it in advance; online replanners make
-assumptions about it and revise them as they observe \citep{bonet2011}; hierarchical approaches
-separate levels of abstraction, but either assume a fully known world or reason over probabilistic
-beliefs \citep{kaelbling2013}. In this work, we take a simpler stance: the agent plans only with
-what it knows, and gathers knowledge when this is not enough. We show that, when the two levels of
-abstraction interact only at a few places, this stance lets the agent plan each level separately,
-avoids reasoning about the possible worlds altogether, and turns the knowledge gathered for one goal
-into an advantage for the following ones. We contribute a framework that formalizes this setting, a
-hierarchical planner built on it, and an empirical evaluation of its benefits.
+Planning with partial information has mostly been addressed by reasoning about the uncertainty
+itself. Contingent and conformant planners represent what the agent does not know as a belief
+state, the set of states the world may be in, and build plans that work in all of them
+\citep{hoffmann2005,albore2009}; the size of these belief states grows exponentially with the
+number of hidden facts \citep{rintanen2004}. Online replanners reduce this cost by assuming values
+for the unknown facts and revising them as observations arrive \citep{bonet2011}, and probabilistic
+models maintain a distribution over the hidden part of the state, even when they separate it from
+an observable part \citep{ong2010} or plan hierarchically \citep{kaelbling2013}. In all of these,
+the hidden facts enter the planning problem, as branches, assumptions or probabilities, and the
+state is described at a single level, or at levels whose models are given in advance.
+
+We build a framework that separates the two levels and treats uncertainty differently. The state
+has two factors: the sensory input, which is fully observable, and the classical state of the
+objects, which is partially observable. The two factors interact only at a few known
+\emph{contact points}, where an action of the agent applies an operator to the objects; elsewhere,
+moving changes nothing but the sensory input. Instead of a belief over the possible states, the agent
+keeps a knowledge base of the facts it knows to be true or false, which update rules derive from
+its observations and keep consistent with the world. Uncertainty is thus not something the agent
+plans over, but simply what it does not know yet: it plans only with what it knows, so that every
+plan it finds is guaranteed to achieve its goal in the world, and when what it knows is not
+enough, it explores to perceive more. Because the knowledge base is always true and only grows,
+what the agent learns while pursuing one goal remains valid for every goal that follows.
+
+This separation leads to a hierarchical planner, HKNP, that plans at two levels: a knowledge
+level, which chooses the contact points to visit using only known facts, and a navigational level,
+which plans the routes between them over the transitions the agent has experienced, without
+consulting the knowledge base. Its planning effort does not depend on the number of hidden facts,
+the routes it computes serve every planning call, and its cost of learning the world is paid once
+and amortized over the goals that follow, at the price of plans that may be longer than optimal.
+Our contributions are the framework, with its guarantee that plans built with what is known achieve
+the goal; HKNP; and an empirical evaluation of these benefits, both on isolated problems and on
+sequences of goals in the same world.
 
 %% ----------------------------------------
 
