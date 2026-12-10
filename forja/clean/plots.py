@@ -140,14 +140,29 @@ def fig_C(rows, ax=None):
 
 
 def fig_BC(rows):
-    """Experiments B and C stacked in one column."""
-    fig, (a, b) = plt.subplots(2, 1, figsize=(3.4, 4.3))
-    fig_B(load("B"), a)
-    fig_C(rows, b)
-    a.set_title("(a) Experiment B", fontsize=8)
-    b.set_title("(b) Experiment C", fontsize=8)
-    fig.tight_layout()
-    save(fig, "figBC")
+    """Experiments B and C side by side within one column."""
+    with plt.rc_context({"font.size": 6, "axes.labelsize": 6, "xtick.labelsize": 5.5,
+                         "ytick.labelsize": 5.5}):
+        fig, (a, b) = plt.subplots(1, 2, figsize=(3.4, 1.75))
+        fig_B(load("B"), a)
+        fig_C(rows, b)
+        a.set_xlabel("sources N")
+        a.set_ylabel("nodes expanded")
+        b.set_xlabel("goal index")
+        b.set_ylabel("steps / optimal")
+        b.set_xticks([1, 10, 20])
+        b.set_ylim(0.9, 3000)                 # headroom for the legend above the curves
+        b.set_yticks([1, 4, 16, 64, 256])
+        b.set_yticklabels(["1", "4", "16", "64", "256"])
+        for ax, t in ((a, "(a) Experiment B"), (b, "(b) Experiment C")):
+            ax.set_title(t, fontsize=6.5)
+            ax.legend(fontsize=4.8, frameon=False, loc="upper left" if ax is a else "upper right",
+                      handlelength=1.6, borderaxespad=0.2)
+            for l in ax.get_lines():
+                l.set_linewidth(1.2)
+                l.set_markersize(2.5)
+        fig.tight_layout(pad=0.3, w_pad=0.6)
+        save(fig, "figBC")
 
 
 if __name__ == "__main__":
