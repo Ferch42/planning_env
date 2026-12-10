@@ -516,7 +516,8 @@ contingent planner is limited to 6\,GB and four hours.
 
 \subsection{Experiment A: Separation of the Two Levels}
 
-This experiment isolates the effect of separating the two levels. We give both planners the same
+This experiment tests whether separating the two levels reduces the planning effort, and isolates
+that effect from everything else. We give both planners the same
 model, the content of every source and the whole map, and measure one planning call
 (Figure~\ref{fig:expA}). The two planners then solve exactly the same problem, and any difference
 in effort comes from the separation alone. In the agent loop, HKNP plans instead over the partial
@@ -540,8 +541,9 @@ grid. HKNP includes the expansions of the navigational level.}
 
 \subsection{Experiment B: Growing the Hidden Part}
 
-We hide the content of the sources and give a single goal on a $13 \times 13$ grid
-(Figure~\ref{fig:expB}). The effort of the contingent planner grows exponentially, from 10k nodes
+This experiment tests how the planning effort grows with the number of hidden facts, when the agent
+must plan without knowing the content of the sources. We hide the content of the sources and give
+a single goal on a $13 \times 13$ grid, with $N = 2, \ldots, 6$ sources (Figure~\ref{fig:expB}). The effort of the contingent planner grows exponentially, from 10k nodes
 with two sources to 22.7M with six, and it does not finish with seven. The effort of HKNP and Flat
 does not grow with $N$: HKNP expands between 1.3k and 2.2k nodes per instance, and Flat between
 7.6k and 34k. The price is paid in execution: the contingent policy takes 20 to 30 steps, close to
@@ -558,9 +560,11 @@ number of resource sources grows (median and interquartile range, logarithmic sc
 
 \subsection{Experiment C: Sequences of Goals}
 
-We give 20 goals in the same world, on a $31 \times 31$ grid with 36 sources, and compare HKNP
-with HKNP without memory, which forgets its knowledge base, but not $H$, at every goal
-(Figure~\ref{fig:expC}).
+This experiment tests whether keeping the knowledge base across goals makes later goals cheaper.
+We give 20 goals in the same world, on a $31 \times 31$ grid with 36 sources, and compare HKNP with
+HKNP without memory, which forgets its knowledge base at every goal but keeps $H$; the difference
+between the two therefore measures the value of remembering what was learned about the sources,
+not about the map (Figure~\ref{fig:expC}).
 On the first goal, HKNP takes $40\times$ the steps of Optimal, since it must explore both the map
 and the sources; afterwards it takes between $2.4\times$ and $3.0\times$, and $5.1\times$ over the
 sequence. It remains above Optimal because it uses the sources it knows even when an unseen one is
