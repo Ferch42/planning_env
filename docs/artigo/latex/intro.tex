@@ -18,12 +18,11 @@ contains, and they have different modes of observability: the sensory input is f
 every moment, whereas the objects are only partially observable.
 
 Automated planning, however, often considers a single level of abstraction and a single mode of
-observability, either full or partial. Assuming full observability \citep{automated_planning}
-simplifies the problem, but is unrealistic in such worlds, since the agent would have to know in
-advance facts that it can only discover by acting. Accounting for partial observability removes this
-assumption, but at a high price: the planner must reason about every state the world may be in
-\citep{albore2009,ong2010}, and the number of these states grows exponentially with the number of
-hidden facts, which soon makes planning impractical.
+observability, either full or partial. Assuming full observability is a simplification that is often
+unrealistic, since the agent would have to know in advance facts that it can only discover by
+acting. On the other hand, solutions for the partially observable case are expensive, because they
+must reason about every state the world may be in \citep{albore2009,ong2010}, and the number of
+these states grows exponentially with the number of hidden facts.
 
 In this work, we propose a theoretical model for decision making with two factors and two modes of
 observability. An observation function restricts what the agent can perceive of the world, and
