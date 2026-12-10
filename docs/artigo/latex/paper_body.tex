@@ -426,15 +426,26 @@ updates $\Pi$ with $\delta_R$. Both $\Pi$ and $H$ are kept across goals.
 
 \subsection{Knowledge Level}
 
-The knowledge level (Algorithm~\ref{alg:know}) is a breadth-first search over nodes $(y, \Pi')$,
-pairs of a navigational state and a knowledge base, starting from the current $(x, \Pi)$. Its
-transitions are given by the contact points. A contact point $(m, \alpha, m', o) \in C$ can be used
-from $(y, \Pi')$ if its operator is applicable with what is known, $Pre(o) \subseteq \Pi'^+$, and
-the navigational level finds a route from $y$ to $m$ that activates no other contact point. Following the route and then executing
-$\alpha$ takes the agent to $m'$ and, by Assumption~1, applies $o$, so the successor is
-$(m', \delta_\Pi(\Pi', o))$, reached with the actions $\mathit{route} \cdot \alpha$. The search
-stops at the first node whose knowledge base contains the goal, $G \subseteq \Pi'$, and returns
-the actions along the path to it.
+The knowledge level (Algorithm~\ref{alg:know}) looks for a sequence of contact points that leads
+from what HKNP knows now to a knowledge base in which the goal is known. It is a breadth-first
+search whose nodes are pairs $(y, \Pi')$: a navigational state $y$, where the agent would be, and
+the knowledge base $\Pi'$ it would have there. The search starts from the current node $(x, \Pi)$
+and repeats the following steps until the queue is empty.
+
+It takes the oldest node $(y, \Pi')$ from the queue and checks whether the goal is known in it,
+$G \subseteq \Pi'$. If so, the plan is the sequence of actions along the path from $(x, \Pi)$ to
+this node. Otherwise, it generates the successors of the node, one for each contact point the agent
+could activate next. A contact point $(m, \alpha, m', o) \in C$ is considered only if its operator is
+applicable with what is known, $Pre(o) \subseteq \Pi'^+$; an operator whose preconditions are not
+known to hold is never applied, which is how the search avoids reasoning about hidden facts. For
+each such contact point, the knowledge level asks the navigational level for a route from $y$ to
+$m$. If there is one, following it and then executing $\alpha$ takes the agent to $m'$ and, by
+Assumption~1, applies $o$, so the successor is $(m', \delta_\Pi(\Pi', o))$, reached with the
+actions $\mathit{route} \cdot \alpha$. Successors that were already visited are discarded; the
+others are added to the queue, together with their parent and these actions. If the queue empties
+without reaching the goal, no plan exists with what is known, and the main loop explores. Since
+each transition applies one operator, the plan found has the fewest operators, though not
+necessarily the fewest steps.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Plan}(x, \Pi, G)$: knowledge level}
@@ -464,17 +475,24 @@ the actions along the path to it.
 
 \subsection{Navigational Level}
 
-The navigational level (Algorithm~\ref{alg:route}) is also a breadth-first search, over
-navigational states, from $y$ to $m$. Its transitions are those stored in the buffer $H$: a state
-$z$ leads to $z'$ with the action $a$ if $(z, a, z') \in H$. The search stops when it reaches $m$,
-and returns the shortest route to it within $H$. A transition that activates a contact point,
-$(z, a, z', o) \in C$, is never expanded: it would change the symbolic factor in the middle of the
-route. Every route therefore leaves the symbolic factor unchanged, which is what allows the
-knowledge level to treat it as a single step, followed by the activation of the one contact point
-it aims at. Since $H$ only holds transitions that HKNP has experienced, and the environment is
-deterministic, every route can be executed as planned, but only through the parts of the world
-already visited. For efficiency, the search from each state is kept and resumed by later calls, so
-that routes to several contact points share their expansions.
+The navigational level (Algorithm~\ref{alg:route}) answers the queries of the knowledge level:
+given a navigational state $y$ and the location $m$ of a contact point, it finds a sequence of
+actions that takes the agent from $y$ to $m$ without changing the symbolic factor. It is also a
+breadth-first search, now over navigational states only, whose transitions are those stored in the
+buffer $H$.
+
+Starting from $y$, it takes the oldest state $z$ from the queue and stops if $z = m$, returning the
+actions along the path from $y$ to $m$, which is the shortest route within $H$. Otherwise, it
+expands $z$ through every stored transition $(z, a, z') \in H$, except those that activate a contact
+point, $(z, a, z', o) \in C$: executing one of them in the middle of a route would apply its
+operator, and the knowledge base would no longer be the one the knowledge level assumed. Each new
+state is added to the queue with its parent. If the queue empties, $m$ cannot be reached through
+$H$, and the knowledge level does not use that contact point. Every route therefore leaves the
+symbolic factor unchanged, so the knowledge level can treat it as a single step followed by the
+activation of the one contact point it aims at. Since $H$ only holds transitions that HKNP has
+experienced, and the environment is deterministic, every route can be executed as planned, but
+only through the parts of the world already visited. For efficiency, the search from each state is
+kept and resumed by later calls, so that routes to several contact points share their expansions.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Route}(y, m)$: navigational level}
@@ -532,7 +550,18 @@ and executes it. \textbf{Optimal} knows the content of every source, and gives a
 number of steps. HKNP uses Algorithms~\ref{alg:hknp}--\ref{alg:route} with $T_{max} = 20$, and
 starts without the map, building $H$ as it moves; the baselines are given the map.
 
-\paragraph{Procedure.} An instance is a world, generated from a random seed, and a goal; the agent
+\paragraph{Two protocols.} Planners are usually evaluated on isolated problems: each instance is
+solved from its initial state, and whatever the planner learns about the world while solving it is
+discarded before the next one. This protocol measures the cost of a single problem, and we use it
+in Experiments~A and~B. It does not capture, however, the situation our framework is designed for:
+an agent that lives in the same world, receives one goal after another, and accumulates knowledge
+along the way. Here, what matters is not only the cost of the first goal, which includes the
+exploration needed to learn the world, but how this cost is amortized over the following ones.
+Experiment~C therefore uses a sequential protocol: a sequence of goals in the same world, solved by
+a single agent that keeps its knowledge base and its buffer between goals. HKNP is designed for this
+setting, and it is where its advantage is clearest.
+
+\paragraph{Procedure.} In the isolated protocol, an instance is a world, generated from a random seed, and a goal; the agent
 starts with an empty inventory and with the knowledge given by its first observation. Unless
 stated otherwise, each configuration is run on 10 worlds with each of the five goal items, that is,
 50 instances. We measure the planning effort as the number of nodes expanded, including the
@@ -591,7 +620,8 @@ at every state, although most actions of Forja have no effect away from a contac
 with what is known thus trades an exponential planning effort for a cost in exploration that does
 not grow with the number of hidden facts.
 
-\paragraph{Experiment C: Sequences of Goals.} This experiment tests whether keeping the knowledge base makes later goals cheaper. We give a
+\paragraph{Experiment C: Sequences of Goals.} This experiment uses the sequential protocol, and tests whether keeping the knowledge base makes
+later goals cheaper. We give a
 sequence of 20 goals in the same world, on a $31 \times 31$ grid with 36 sources, each drawn
 uniformly among the goal items achievable in that world, and compare HKNP
 with HKNP without memory, which forgets its knowledge base after each goal but keeps $H$, so that the
@@ -605,7 +635,9 @@ goal with between $2.0\times$ and $3.4\times$ the steps of Optimal, $20\times$ o
 sequence. Without memory, the agent knows only between 6\% and 25\% of the sources, explores them
 again at every goal, and takes $54\times$ the steps of Optimal. HKNP stays above Optimal because it
 uses the sources it knows even when an unseen one is closer, its routes only cross the parts of the
-map it has visited, and its knowledge level minimizes operators, not steps.
+map it has visited, and its knowledge level minimizes operators, not steps. HKNP without memory is close to
+solving each goal in isolation, except that it keeps $H$: the gap between the two curves is the
+gain of accumulating knowledge, which the isolated protocol cannot measure.
 
 \begin{figure}[t]
 \centering

@@ -36,7 +36,18 @@ and executes it. \textbf{Optimal} knows the content of every source, and gives a
 number of steps. HKNP uses Algorithms~\ref{alg:hknp}--\ref{alg:route} with $T_{max} = 20$, and
 starts without the map, building $H$ as it moves; the baselines are given the map.
 
-\paragraph{Procedure.} An instance is a world, generated from a random seed, and a goal; the agent
+\paragraph{Two protocols.} Planners are usually evaluated on isolated problems: each instance is
+solved from its initial state, and whatever the planner learns about the world while solving it is
+discarded before the next one. This protocol measures the cost of a single problem, and we use it
+in Experiments~A and~B. It does not capture, however, the situation our framework is designed for:
+an agent that lives in the same world, receives one goal after another, and accumulates knowledge
+along the way. Here, what matters is not only the cost of the first goal, which includes the
+exploration needed to learn the world, but how this cost is amortized over the following ones.
+Experiment~C therefore uses a sequential protocol: a sequence of goals in the same world, solved by
+a single agent that keeps its knowledge base and its buffer between goals. HKNP is designed for this
+setting, and it is where its advantage is clearest.
+
+\paragraph{Procedure.} In the isolated protocol, an instance is a world, generated from a random seed, and a goal; the agent
 starts with an empty inventory and with the knowledge given by its first observation. Unless
 stated otherwise, each configuration is run on 10 worlds with each of the five goal items, that is,
 50 instances. We measure the planning effort as the number of nodes expanded, including the
@@ -95,7 +106,8 @@ at every state, although most actions of Forja have no effect away from a contac
 with what is known thus trades an exponential planning effort for a cost in exploration that does
 not grow with the number of hidden facts.
 
-\paragraph{Experiment C: Sequences of Goals.} This experiment tests whether keeping the knowledge base makes later goals cheaper. We give a
+\paragraph{Experiment C: Sequences of Goals.} This experiment uses the sequential protocol, and tests whether keeping the knowledge base makes
+later goals cheaper. We give a
 sequence of 20 goals in the same world, on a $31 \times 31$ grid with 36 sources, each drawn
 uniformly among the goal items achievable in that world, and compare HKNP
 with HKNP without memory, which forgets its knowledge base after each goal but keeps $H$, so that the
@@ -109,7 +121,9 @@ goal with between $2.0\times$ and $3.4\times$ the steps of Optimal, $20\times$ o
 sequence. Without memory, the agent knows only between 6\% and 25\% of the sources, explores them
 again at every goal, and takes $54\times$ the steps of Optimal. HKNP stays above Optimal because it
 uses the sources it knows even when an unseen one is closer, its routes only cross the parts of the
-map it has visited, and its knowledge level minimizes operators, not steps.
+map it has visited, and its knowledge level minimizes operators, not steps. HKNP without memory is close to
+solving each goal in isolation, except that it keeps $H$: the gap between the two curves is the
+gain of accumulating knowledge, which the isolated protocol cannot measure.
 
 \begin{figure}[t]
 \centering
