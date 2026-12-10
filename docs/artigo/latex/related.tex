@@ -4,25 +4,41 @@
 
 \section{Related Works}
 
-%% >>> MODIFICADO (corte para reduzir paginas)
-\paragraph{Contingent planning.} Offline contingent planners search the space of belief states or
-translate the problem into a non-deterministic one \citep{hoffmann2005,albore2009}, and are
-limited to few hidden facts. Online replanners such as the K-replanner \citep{bonet2011} scale
-further by assuming convenient values for unknown fluents and replanning when observations
-contradict them. HKNP is also online, but not optimistic: it plans only with what it knows and
-explores when this is not enough.
+%% >>> MODIFICADO (reescrita a partir da tabela comparativa)
+Our work touches three lines of research: planning with incomplete information, the representation
+of what an agent knows, and models that split the state into an observable and a hidden part.
+Each provides one piece of HKNP; none combines them.
 
-\paragraph{Knowledge-based planning.} Knowledge represented as facts known to be true or false
-appears in the 0-approximation \citep{son2001} and in PKS \citep{petrick2002}, where knowledge
-changes through the agent's actions and sensing. In our framework it changes through passive
-observations combined by update rules, a simple, sound alternative to exact belief tracking
-\citep{bonet2014}.
+\paragraph{Planning with incomplete information.} Offline contingent planners reason about every
+state the world may be in, and build a plan or policy that works in all of them
+\citep{hoffmann2005,albore2009}. This is what makes them complete, and also what makes their
+effort grow exponentially with the number of hidden facts, as Experiment~B shows. Online
+replanners avoid this cost by planning under assumptions and replanning when observations
+contradict them: the K-replanner assumes convenient values for the unknown fluents
+\citep{bonet2011}, and SDR samples a possible state and plans for it \citep{brafman2012}. HKNP
+shares their loop of planning, executing and replanning, but makes no assumption about what it
+does not know: it plans only with what it knows, and explores when this is not enough. Its plans
+are therefore always executable, at the price of the exploration they require.
 
-\paragraph{Factored and hierarchical models.} Mixed-observability MDPs \citep{ong2010} also split
-the state into a fully and a partially observable part, but are probabilistic and solved over
-beliefs. Task and motion planning \citep{garrett2020} separates a symbolic from a geometric level;
-in our framework the two levels meet only at contact points. Crafting benchmarks such as Minecraft
-\citep{johnson2016malmo} and Crafter \citep{hafner2022crafter} are mostly addressed with
-reinforcement learning; Forja keeps their structure in a deterministic form in which planners can
-be compared exactly.
+\paragraph{Planning with what is known.} The representation of knowledge as facts known to be true
+or false comes from the 0-approximation \citep{son2001} and the K-literals of $K_0$
+\citep{palacios2009}, on which our partial states are built. PKS \citep{petrick2002} also plans
+at the level of knowledge rather than of possible states, as HKNP does. In both, however,
+knowledge changes through the effects of the agent's actions, including sensing actions. In our
+framework it changes through observations the agent receives passively, combined by update rules;
+the rules are a local, sound and incomplete alternative to exact belief tracking
+\citep{amir2003,bonet2014}.
+
+\paragraph{Factored and hierarchical models.} Mixed-observability MDPs \citep{ong2010} split the
+state as we do, into a fully and a partially observable part, but are probabilistic and solved over
+beliefs, without separating the two parts into levels. Hierarchical planning in belief space
+\citep{kaelbling2013} and task and motion planning \citep{garrett2020} separate a symbolic from a
+geometric level, and the former handles uncertainty through probabilistic beliefs; both are given
+the geometric model, while HKNP learns its navigational model from experience and links the two
+levels only at contact points. The closest work we know is partially observable hierarchical RL
+with AI planning \citep{rozek2024}, which also plans at an abstract level over predicates whose
+values are unknown and revealed during execution, with low-level behaviour learned by
+reinforcement learning. Finally, crafting domains such as Minecraft \citep{johnson2016malmo} and
+Crafter \citep{hafner2022crafter} are mostly addressed with reinforcement learning; Forja keeps
+their structure in a deterministic form in which planners can be compared exactly.
 %% ----------------------------------------
