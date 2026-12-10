@@ -13,7 +13,7 @@ A  Separation. Content of every point known; ONE planning call from the start, e
 B  Growing hidden part. One goal per instance, N = 2..6 points. hknp, flat and oracle run the
    agent loop; contingent computes one strong policy (only for the N in --contingent-ns) and
    executes it. The contingent planner is told that the goal is achievable.
-C  Sequence of 20 goals in the same world, 31x31 grid, N = 36 points (several sources of each
+C  Sequence of 20 goals in the same world, 51x51 grid, N = 36 points (several sources of each
    resource, so knowing more keeps paying off). The world is drawn until some goal item is
    achievable; the goals are drawn among the achievable ones (Random(1000 + seed)).
    hknp, hknp without memory (forgets what it learned at every goal: the effect of learning),
@@ -46,7 +46,7 @@ HERE = os.path.dirname(__file__)
 MEM_GB = 6.0                       # per-process memory cap
 WALL = 4 * 3600.0                  # per contingent search
 CONTINGENT_NS = (2, 3, 4, 5, 6)
-C_SIZE, C_N, C_GOALS = 31, 36, 20
+C_SIZE, C_N, C_GOALS = 51, 36, 20
 
 
 def cap_memory(gb=MEM_GB):
