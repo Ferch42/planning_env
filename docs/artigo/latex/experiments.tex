@@ -50,9 +50,10 @@ framework is designed for: the first goal pays for the exploration needed to lea
 what matters is how this cost is amortized over the following goals.
 
 \paragraph{Procedure.} At the start of an instance, the agent stands at its corner with an empty
-inventory, and its knowledge base holds only its first observation. Unless stated otherwise, each
-configuration is run on 10 worlds, generated from seeds 0 to 9, with each of the five goal items,
-for 50 instances. The random choices of the agents (ties in exploration, and the goal sequences of
+inventory, and its knowledge base holds only its first observation. Every experiment uses
+10 worlds, generated from seeds 0 to 9. In Experiments~A and~B, each configuration (a grid size and
+a number of sources) is run on these 10 worlds with each of the five goal items, for 50 instances;
+in Experiment~C, each world receives a sequence of goals. The random choices of the agents (ties in exploration, and the goal sequences of
 Experiment~C) also come from fixed seeds, so every run can be repeated exactly. We measure the
 planning effort as the number of nodes expanded, including the navigational level for HKNP, and the
 execution cost as the number of steps until the goal is held, and report medians with
