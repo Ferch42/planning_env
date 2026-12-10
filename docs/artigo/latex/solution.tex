@@ -43,16 +43,19 @@ The knowledge level can thus reason about operators while abstracting away how t
 and the navigational level can reach a contact point without reasoning about the objects of the
 world.
 
-This organization brings three advantages. First, the effort is independent of the number of
-hidden facts: the knowledge level plans only with the facts that are known, so it never has to deal
-with the uncertainty about the hidden ones, nor pay the cost of considering their possible values,
-which grows exponentially with their number \citep{rintanen2004,albore2009}. Second, navigation is
-independent of knowledge: routes between contact points do not depend on the symbolic factor, so
-the navigational level computes them without consulting the knowledge base, and the same routes
-serve every planning call. Third, knowledge is reused across goals: since the knowledge base is
-always growing and consistent with the environment, what HKNP learns while pursuing one goal is
-still true when it pursues the next ones, so that new goals are solved faster, with less
-exploration.
+This organization brings three advantages:
+\begin{enumerate}
+  \item \textbf{effort independent of the number of hidden facts}: the knowledge level plans only
+        with the facts that are known, so it never has to deal with the uncertainty about the
+        hidden ones, nor pay the cost of considering their possible values, which grows
+        exponentially with their number \citep{rintanen2004,albore2009};
+  \item \textbf{navigation independent of knowledge}: routes between contact points do not depend
+        on the symbolic factor, so the navigational level computes them without consulting the
+        knowledge base, and the same routes serve every planning call;
+  \item \textbf{knowledge reused across goals}: since the knowledge base is always growing and
+        consistent with the environment, what HKNP learns while pursuing one goal is still true
+        when it pursues the next ones, so that new goals are solved faster, with less exploration.
+\end{enumerate}
 The price is that plans may be longer than necessary, and that HKNP must spend steps exploring when
 its knowledge is insufficient.
 
@@ -62,17 +65,16 @@ its knowledge is insufficient.
 \subsection{Main Loop}
 
 The main loop (Algorithm~\ref{alg:hknp}) runs until the goal is known to hold, $G \subseteq \Pi$.
-At each iteration, it calls the knowledge level from the current navigational state $x$ and
-knowledge base $\Pi$. If a plan is found, HKNP executes it to the end. If no plan is found, what HKNP knows, or the part of
-the world it has visited, is not enough, and the only way forward is to gather more of it: HKNP
-explores for $T_{max}$ steps and plans again, now with a larger $\Pi$ and a larger $H$. Every action,
-of a plan or of exploration, is executed by $\textsc{Step}$, which adds the experienced transition
-to $H$ and updates $\Pi$ with $\delta_R$, so that nothing the agent perceives is lost, whatever the
-reason it acted.
+At each iteration, HKNP calls the knowledge level from its current navigational state $x$ and
+knowledge base $\Pi$. If a plan is found, HKNP executes it to the end. Otherwise, it executes an
+exploration procedure for $T_{max}$ steps, and then tries to plan again with what it has learned in
+the meantime.
 
-Exploration is count-based: HKNP keeps the number $n(x, a)$ of times it has
-executed each action $a$ at each state $x$ and, at the current state, takes an action of $A$ that
-minimizes $n(x, a)$, breaking ties at random. $\Pi$ and $H$ are kept across goals.
+The exploration procedure is count-based. HKNP keeps the number $n(x, a)$ of times it has executed
+each action $a$ at each state $x$; at every step, it takes the action of $A$ with the smallest count
+at its current state, breaking ties at random. Every action, whether it belongs to a plan or to
+exploration, is executed by $\textsc{Step}$, which stores the experienced transition in $H$ and
+updates $\Pi$ with $\delta_R$. Both $\Pi$ and $H$ are kept across goals.
 
 \begin{algorithm}[t]
 \caption{HKNP: main loop}
