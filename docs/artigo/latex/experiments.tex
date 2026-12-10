@@ -11,8 +11,8 @@ We evaluate HKNP in Forja (Figure~\ref{fig:forja}), a crafting domain built on t
 \paragraph{Domain.} The world is an $L \times L$ grid in which the agent moves in four directions,
 starting at a corner. A workbench lies at the centre, and $N$ resource sources lie at fixed cells.
 Each source provides one of four resources (wood, stone, iron or fiber) or nothing; the contents
-are drawn uniformly, and redrawn until the goal is achievable, so that there are $5^N$ possible
-worlds. The agent can \emph{collect} one unit of the resource of the source it stands on, carry at
+are drawn uniformly, and redrawn until the goal is achievable. With $N$ sources, there are thus
+$5^N$ possible worlds. The agent can \emph{collect} one unit of the resource of the source it stands on, carry at
 most four items, and \emph{craft} or \emph{discard} items at the workbench. The recipe book
 (Figure~\ref{fig:forja}c) turns resources into three intermediate items and five goal items, each
 with several recipes, so that a goal can usually be reached from different sources; a goal is to
@@ -24,8 +24,7 @@ holds the content of every source and the inventory. The contact points are the 
 actions at the $N$ sources and the \emph{craft} and \emph{discard} actions at the workbench, so
 they lie at $N + 1$ cells. The update rules record the observed contents and the inventory, and
 infer from each observation that a source provides that resource and no other. The content of the
-sources is the hidden part of the world: it never changes, and the agent only learns it by going
-close enough to see it.
+sources is the hidden part of the world, and it never changes.
 
 \paragraph{Planners.} We compare HKNP with three baselines, which share its actions, state encoding
 and knowledge base; no planner uses a heuristic. \textbf{Flat} runs the same main loop as HKNP,
@@ -62,17 +61,18 @@ the raw per-instance results will be released.
 
 \paragraph{Experiment A: Separation of the Two Levels.} This experiment tests whether separating the two levels reduces the planning effort, by comparing
 HKNP with Flat on the same problem. We give both the same model, with the content of every source
-and the whole map, and measure the effort of a single planning call from the initial state (Figure~\ref{fig:expA}). HKNP
-is given the whole map, instead of the buffer $H$ it builds in the agent loop, so that the two
-planners solve exactly the same problem. Both always found a plan; HKNP's was as short as Flat's
+and the whole map instead of the buffer $H$ that HKNP builds in the agent loop, so that the two
+planners solve exactly the same problem, and measure the effort of a single planning call from the
+initial state (Figure~\ref{fig:expA}); ratios below compare median efforts. Both always found a plan; HKNP's was as short as Flat's
 in 75\% of the instances, and $1.12\times$ as long on average.
 
 The effort depends on the two quantities that Assumption~1 relates: the size of the navigational
 space and the number of contact points. As the grid grows from $13 \times 13$ to $31 \times 31$,
-the advantage of HKNP grows from $2.4\times$ to $4.3\times$: Flat expands every cell again for
+the advantage of HKNP grows from $2.4\times$ to $4.3\times$, though not monotonically ($2.1\times$
+at $19 \times 19$): Flat expands every cell again for
 every inventory, whereas HKNP searches the grid once from each contact point. As the number of
 sources grows, the advantage shrinks, from $5.1\times$ with 4 sources to $1.1\times$ with 32, and
-Flat becomes faster with 64 or more, when contact points occupy over 7\% of the cells and the
+Flat becomes faster with 64 or more, when contact points occupy about 7\% of the cells and the
 knowledge level branches over many of them at every node. The separation pays off, as expected,
 while contact points are sparse.
 
@@ -98,8 +98,9 @@ Flat, which plans over primitive actions, between 55k and 111k.
 The price is paid in execution. The contingent policy takes 20 to 30 steps, close to Optimal,
 because it accounts for every world in advance. HKNP and Flat must instead explore until they know
 enough to plan: Flat, which is given the map, takes between 234 and 414 steps, and HKNP, which must
-also build $H$, between 1.8k and 2.2k. Most of these steps are exploration, which tries every action
-at every state, although most actions of Forja have no effect away from a contact point. Planning
+also build $H$, between 1.8k and 2.2k. Almost all of these steps are exploration (99\% for HKNP and
+96\% for Flat), which tries every action at every state, although most actions of Forja have no
+effect away from a contact point. Planning
 with what is known thus trades an exponential planning effort for a cost in exploration that does
 not grow with the number of hidden facts.
 
@@ -113,8 +114,8 @@ difference measures only the value of remembering the sources (Figure~\ref{fig:e
 The first goal is the most expensive for both: HKNP takes $202\times$ the steps of Optimal, since it
 must explore both the map and the sources before it can plan. From then on, the two versions
 diverge. HKNP learns most of what it needs during the first goal and keeps it: it knows the content
-of 62\% of the sources after the first goal and 71\% from the third on, and solves each following
-goal with between $2.0\times$ and $3.4\times$ the steps of Optimal, $20\times$ over the whole
+of 62\% of the sources after the first goal and 71\% from the third on, and the median cost of each
+following goal lies between $2.0\times$ and $3.4\times$ the steps of Optimal, $20\times$ over the whole
 sequence. Without memory, the agent knows only between 6\% and 25\% of the sources, explores them
 again at every goal, and takes $54\times$ the steps of Optimal. HKNP stays above Optimal because it
 uses the sources it knows even when an unseen one is closer, its routes only cross the parts of the
@@ -128,7 +129,7 @@ gain of accumulating knowledge.
 \caption{(a) Experiment B: total nodes expanded per instance (one goal, $13 \times 13$ grid) as
 the number of resource sources grows (logarithmic scale). (b) Experiment C: a sequence of 20 goals
 in the same world ($31 \times 31$, 36 sources): steps per goal relative to Optimal (logarithmic
-scale, base 2). Median and interquartile range over 10 worlds.}
+scale, base 2). Medians and interquartile ranges over 50 instances in (a) and 10 worlds in (b).}
 \label{fig:expBC}
 \end{figure}
 %% ----------------------------------------

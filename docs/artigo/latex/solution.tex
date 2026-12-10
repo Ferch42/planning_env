@@ -172,8 +172,8 @@ assumed. Excluding these transitions guarantees that every route leaves the symb
 unchanged, so the knowledge level planner can treat a route as a single step, followed by the
 activation of the contact point it aims at.
 
-Finally, since the knowledge level planner asks for many routes from the same states, the search
-from each state is memoized and reused by later calls, saving computation.
+Finally, we add a simple optimization: since the knowledge level planner asks for many routes from
+the same states, the search from each state is memoized and reused by later calls, saving computation.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Route}(y, m)$: navigational level planner}
