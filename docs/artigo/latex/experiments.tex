@@ -48,19 +48,15 @@ instance per core. In Experiments~B and~C, each instance is limited to 6\,GB, an
 the agents' step limit. Random choices use fixed seeds; the code, the instance generator and the
 per-instance results will be released.
 
-\paragraph{Experiment A: the value of the hierarchy.} We first compare HKNP with Flat on a fully
-observable version of the problem, in which both know every content and every transition of the
-map, so that a single planning call solves each instance and only the hierarchical composition
-differs (Figure~\ref{fig:expA}). HKNP excels as the map grows: Flat combines every cell with every
-inventory, whereas HKNP combines inventories only with the cells of the contact points and searches
-the map once from each of them, so its effort grows more slowly, and its advantage rises from
-$2.4\times$ on the smallest map to $4.3\times$ on the largest. On a fixed map, adding contact
-points works in the opposite direction: each new source adds a cell where the knowledge level
-branches and a route search, while Flat's search space, bounded by the cells of the map, does not
-grow. The advantage falls from $5.1\times$ with 4 sources to $1.1\times$ with 32, and the curves
-cross before 64 sources, when contact points cover about 7\% of the cells. The hierarchy thus pays
-off when contact points are sparse, as Assumption~1 states, with plans nearly as short as Flat's
-(equal in 75\% of the instances, $1.12\times$ longer on average).
+\paragraph{Experiment A: the value of the hierarchy.} This experiment tests whether separating
+navigation from knowledge reduces the planning effort. HKNP and Flat solve a fully observable
+version of the problem, in which every content and transition is known, so that only the
+hierarchical composition differs (Figure~\ref{fig:expA}). As the map grows, HKNP's effort grows
+more slowly than Flat's: Flat combines every cell with every inventory, while HKNP reasons about
+inventories only at the contact points and searches the map once from each of them. On a fixed
+map, adding contact points has the opposite effect, and the curves cross once contact points cover
+a few percent of the cells. The hierarchy therefore pays off when contact points are sparse, as
+Assumption~1 states, with plans nearly as short as Flat's.
 
 \begin{figure}[t]
 \centering
@@ -72,30 +68,26 @@ on a $31 \times 31$ grid. Median (line) and interquartile range (shaded) over 50
 \label{fig:expA}
 \end{figure}
 
-\paragraph{Experiment B: planning with hidden facts.} We then hide the contents and let the agent
-start with its first observation only (Figure~\ref{fig:expBC}a). The effort of the contingent
-planner, which plans for every possible world, grows exponentially with the number of sources, from
-10k to 22.7M nodes. The effort of HKNP and Flat does not grow, since neither applies an operator
-whose preconditions are unknown: hidden sources simply do not enter their searches. HKNP stays
-between 4.4k and 6.6k nodes, about 5{,}000 times less than the contingent planner with six sources
-and an order of magnitude less than Flat, as Experiment~A predicts. The price is paid in execution:
-the contingent policy takes 20 to 30 steps, close to Optimal, whereas Flat, given the map, takes
-234 to 414, and HKNP, which must also learn the map, 1.8k to 2.2k, almost all of them exploring.
-HKNP thus avoids the exponential planning effort, at the price of an exploration cost that does not
-grow with the number of hidden facts.
+\paragraph{Experiment B: planning with hidden facts.} This experiment tests whether planning only
+with what is known keeps the effort independent of the number of hidden facts. With the contents
+hidden, the effort of the contingent planner, which plans for every possible world, grows
+exponentially with the number of sources, whereas the effort of HKNP and Flat stays flat, since
+hidden sources do not enter their searches (Figure~\ref{fig:expBC}a); HKNP remains below Flat, as
+Experiment~A predicts. The price is paid in execution: the contingent policy is close to optimal,
+while HKNP and Flat spend most of their steps exploring. Planning with what is known thus replaces
+an exponential planning effort by an exploration cost that does not grow with the hidden part of
+the world.
 
-\paragraph{Experiment C: a sequence of goals.} This exploration cost depends on the world, not on
-the goal. We finally evaluate the setting for which the framework is designed, an agent that stays
-in its world and solves one goal after another, comparing HKNP with a version that forgets its
-knowledge base after each goal but keeps $H$ (Figure~\ref{fig:expBC}b). HKNP pays a high cost at
-the beginning and then solves the following goals quickly. The first goal costs $202\times$ the
-steps of Optimal, since the agent must explore both the map and the sources; HKNP learns the
-content of 62\% of the sources during it, and 71\% by the third goal, and since its knowledge base
-only grows and stays true, every later goal costs between $2.0\times$ and $3.4\times$ Optimal.
-Without memory, the curve stays high: the agent knows 6\% to 25\% of the sources, explores them again
-at every goal, and the whole sequence costs $54\times$ Optimal instead of $20\times$. HKNP stays
-above Optimal because it uses the sources it knows even when an unseen one is closer, its routes
-only cross visited parts of the map, and its knowledge level minimizes operators, not steps.
+\paragraph{Experiment C: a sequence of goals.} The exploration cost of Experiment~B depends on the
+world, not on the goal. This last experiment tests whether it is amortized in the setting the
+framework is designed for, an agent that stays in its world and solves one goal after another. We
+compare HKNP with a version that forgets its knowledge base after each goal but keeps $H$
+(Figure~\ref{fig:expBC}b). Both pay a high cost on the first goal, when the map and the sources are
+unknown. HKNP then keeps what it learned, and later goals cost only a small multiple of Optimal,
+whereas without memory the agent explores the sources again at every goal and its cost stays high.
+Since the knowledge base only grows and stays true, what HKNP learns for one goal serves all the
+following ones. It remains above Optimal because it uses the sources it knows even when an unseen
+one is closer, and its routes only cross the parts of the map it has visited.
 
 \begin{figure}[t]
 \centering
