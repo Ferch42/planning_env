@@ -90,8 +90,7 @@ number of hidden facts, by comparing HKNP with the contingent planner, which pla
 every possible state of the world. We hide the content of the sources, whose number $N$ goes from 2 to 6, and
 give a single goal on a $13 \times 13$ grid; each source adds one hidden fact with five possible values, so there are $5^N$
 possible worlds (Figure~\ref{fig:expBC}a). The effort of the contingent planner follows the number
-of worlds: it grows from 10k nodes with two sources to 22.7M with six, and the planner does not
-finish with seven. The effort of HKNP and Flat does not grow with $N$, since both ignore the
+of worlds: it grows from 10k nodes with two sources to 22.7M with six. The effort of HKNP and Flat does not grow with $N$, since both ignore the
 sources whose content they do not know: HKNP expands between 4.4k and 6.6k nodes per instance, and
 Flat, which plans over primitive actions, between 55k and 111k.
 
