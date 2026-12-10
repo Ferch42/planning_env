@@ -388,14 +388,25 @@ its knowledge is insufficient.
 
 The main loop (Algorithm~\ref{alg:hknp}) runs until the goal is known to hold, $G \subseteq \Pi$.
 At each iteration, it calls the knowledge level from the current navigational state $x$ and
-knowledge base $\Pi$. If a plan is found, HKNP executes it to the end; otherwise it explores for
-$T_{max}$ steps and plans again. Every action, of a plan or of exploration, is executed by
-$\textsc{Step}$, which adds the experienced transition to $H$ and updates $\Pi$ with $\delta_R$.
+knowledge base $\Pi$. If a plan is found, HKNP executes it to the end, without checking its
+progress along the way. This is safe because of the two assumptions: a plan found with what is
+known achieves the goal in the world, since the knowledge base is consistent with it, and its
+routes reach the contact points they aim at, since they are made of transitions already
+experienced in a deterministic environment. If no plan is found, what HKNP knows, or the part of
+the world it has visited, is not enough, and the only way forward is to gather more of it: HKNP
+explores for $T_{max}$ steps and plans again, now with a larger $\Pi$ and a larger $H$. Every action,
+of a plan or of exploration, is executed by $\textsc{Step}$, which adds the experienced transition
+to $H$ and updates $\Pi$ with $\delta_R$, so that nothing the agent perceives is lost, whatever the
+reason it acted.
+
 Exploration is count-based: HKNP keeps the number $n(x, a)$ of times it has executed each action
-$a$ at each state $x$ and takes an action that minimizes $n(x, a)$, breaking ties at random, which
-leads it towards the actions and parts of the world it has tried least. Exploration does not avoid
-contact points: activating one may change the symbolic factor, but the update rules keep $\Pi$
-consistent with it. $\Pi$ and $H$ are kept across goals.
+$a$ at each state $x$ and takes an action that minimizes $n(x, a)$, breaking ties at random. A purely
+random choice would keep returning to the states it has already seen; preferring the actions tried
+least leads HKNP towards the transitions it has not experienced, and therefore towards the parts of
+the world it has not yet observed. Exploration considers every action and does not avoid contact
+points: activating one may change the symbolic factor, but the update rules keep $\Pi$ consistent
+with it, so exploring never makes the knowledge base wrong. Finally, $\Pi$ and $H$ are kept across
+goals, which is what makes the third advantage above possible.
 
 \begin{algorithm}[t]
 \caption{HKNP: main loop}
@@ -433,9 +444,19 @@ the navigational level finds a route from $y$ to $m$. Following the route and th
 $\alpha$ takes the agent to $m'$ and, by Assumption~1, applies $o$, so the successor is
 $(m', \delta_\Pi(\Pi', o))$, reached with the actions $\mathit{route} \cdot \alpha$. The search
 stops at the first node whose knowledge base contains the goal, $G \subseteq \Pi'$, and returns
-the actions along the path to it. It minimizes the number of operators, not of steps. A source
-whose content is unknown is simply not used, since its operators are not applicable, instead of
-being expanded into one branch per possible content, as in contingent planning.
+the actions along the path to it.
+
+Two choices define this level. First, its nodes contain the knowledge base, not a belief over
+classical states: the search only applies operators whose preconditions are known to hold, so a
+source whose content is unknown is simply not used, instead of being expanded into one branch per
+possible content, as in contingent planning. This is the source of the first advantage, and it is
+also what makes the plan safe to execute, since every operator it applies is applicable in the
+world. Second, its transitions are the contact points, not the primitive actions: by Assumption~1,
+only contact points change the symbolic factor, so the knowledge base changes only at the end of
+each transition, and the search branches over the few places where something can happen instead
+of over every step of the way. Breadth-first search then returns a plan with the fewest operators,
+which is not necessarily the one with the fewest steps, since routes of different lengths count as
+a single transition; this is part of the price mentioned above.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Plan}(x, \Pi, G)$: knowledge level}
@@ -468,10 +489,19 @@ being expanded into one branch per possible content, as in contingent planning.
 The navigational level (Algorithm~\ref{alg:route}) is a breadth-first search over navigational
 states, from $y$ to $m$. Its transitions are those of the buffer $H$ that activate no contact
 point: a state $z$ leads to $z'$ with the action $a$ if $(z, a, z') \in H$ and there is no
-$(z, a, z', o) \in C$, so that a route leaves the symbolic factor unchanged and the knowledge level
-can treat it as a single step. The search stops when it reaches $m$. In our implementation, the
+$(z, a, z', o) \in C$. The search stops when it reaches $m$, and, since all transitions have the
+same cost, the route it returns is the shortest one within $H$.
+
+Excluding the transitions that activate contact points guarantees that a route leaves the symbolic
+factor unchanged, which is what allows the knowledge level to treat it as a single step. Searching
+over $H$, rather than over a model of the environment, means that HKNP needs no prior knowledge of
+the navigational dynamics: every route it plans is made of transitions it has experienced, which,
+the environment being deterministic, behave the same when executed again. The price is that a
+route can only cross parts of the world that HKNP has already visited, and may be longer than the
+shortest one in the environment. Since this level never consults the knowledge base, its result
+does not depend on what HKNP knows, which is the second advantage: in our implementation, the
 search from each state is kept and resumed by later calls, so that routes to several contact
-points share their expansions.
+points, and across planning calls, share their expansions.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Route}(y, m)$: navigational level}
@@ -494,10 +524,14 @@ points share their expansions.
 \end{algorithmic}
 \end{algorithm}
 
-Two levels also reduce the effort: with $\mathcal{B}$ the knowledge bases reached and $k$ the
-states where contact points lie, a search over primitive actions handles up to
-$|\mathcal{B}|\,|X|$ nodes, the two levels about $|\mathcal{B}|\,k + k\,|X|$, which pays off when
-contact points are few.
+Together, the two levels also reduce the planning effort. With $\mathcal{B}$ the knowledge bases
+reached and $k$ the states where contact points lie, a search over primitive actions must combine
+every knowledge base with every navigational state, handling up to $|\mathcal{B}|\,|X|$ nodes. The
+knowledge level only combines knowledge bases with the $k$ states of contact points, and the
+navigational level only searches over $X$ from these $k$ states, independently of the knowledge
+base, so that the two handle about $|\mathcal{B}|\,k + k\,|X|$ nodes. The product becomes a sum,
+which pays off when contact points are few relative to the navigational states, as Assumption~1
+states.
 %% ----------------------------------------
 
 
