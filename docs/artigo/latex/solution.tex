@@ -116,12 +116,10 @@ transitions that change the symbolic factor. A contact point $(m, \alpha, m', o)
 its operator is applicable with what is known, $Pre(o) \subseteq \Pi'^+$; operators whose
 preconditions are unknown are simply not applied. This is the main difference from contingent
 planning, which applies actions with conditional effects even when it does not know whether their
-conditions hold: each such action spreads and amplifies the uncertainty, and the size of the belief
-state grows exponentially with the number of hidden facts \citep{rintanen2004,albore2009}. Since
-the knowledge level planner only applies operators known to be applicable, each node holds a
-single knowledge base, and its successor follows directly from Assumption~1: activating the
-contact point takes the agent to $m'$ and changes the knowledge base only through the effects of
-$o$, so the new node is $(m', \delta_\Pi(\Pi', o))$. The planner does not
+conditions hold, letting each of them spread and amplify the uncertainty, so that the size of the
+belief state grows exponentially with the number of hidden facts \citep{rintanen2004,albore2009}.
+By Assumption~1, activating the contact point takes the agent to $m'$ and changes the knowledge base
+only through the effects of $o$, so the new node is $(m', \delta_\Pi(\Pi', o))$. The planner does not
 reason about how the agent reaches $m$: it asks the navigational level planner for a route from $y$
 to $m$, and discards the contact point if there is none. The plan returned is the sequence of
 routes and actions $\alpha$ along the path to the first node that satisfies the goal, and has the fewest operators, though not
