@@ -6,37 +6,36 @@
 
 \section{Introduction}
 
-%% ??? NAO REVISADO (introducao: tres paragrafos, roteiro do autor)
+%% ??? NAO REVISADO (introducao: roteiro do autor)
 Agents in the real world have to deal with a wealth of information in order to act and achieve
-their goals. This information can naturally be described at two levels of abstraction: a first
-level, which deals with sensory input such as images and sounds and with how the agent's actions
-change it, and a second level, which deals with the objects of the world and their relations. The
-two levels differ in what the agent can observe. Consider an agent in front of a closed drawer: it
-sees the drawer, its position and the way to reach it, but it does not see what is inside, which it
-learns only by opening the drawer. Its sensory input is thus available in full at every moment,
-whereas the objects are only partially observable. The example also shows that the two levels are
-largely independent: the agent reaches the drawer in the same way, whatever it contains.
+their goals, and this information can naturally be described at two levels of abstraction. The
+first level deals with sensory input, such as images and sounds, and with how the agent's actions
+change it; the second deals with the objects of the world and their relations. Consider, for
+example, an agent in a room looking at a closed drawer. Its senses tell it where the drawer is and
+how to reach it, but not what the drawer contains, which the agent learns only by opening it. The
+two levels are largely independent, since the agent reaches the drawer in the same way whatever it
+contains, and they have different modes of observability: the sensory input is fully observed at
+every moment, whereas the objects are only partially observable.
 
-Classical planning describes the world at a single level of abstraction, as a fully observable
-state \citep{automated_planning}. When this state is only partially observable, planning usually
-keeps the single level and reasons over belief states, the sets of states the world may be in,
-building plans that work in all of them \citep{albore2009}. The number of possible states grows
-exponentially with the number of hidden facts, and so does the cost of planning. Moreover, since
-the single level mixes the two kinds of information, every possible state of the objects is
-combined with every position of the agent, although the way to reach the drawer does not depend on
-what it contains.
+Automated planning often considers a single level of abstraction and a single mode of
+observability, either full or partial. Solutions that assume full observability
+\citep{automated_planning} are brittle in such worlds, since they require knowing in advance facts
+that the agent can only discover by acting. Solutions for partial observability reason about every
+state the world may be in \citep{albore2009,ong2010}; since the number of these states grows
+exponentially with the number of hidden facts, they quickly become too expensive to be practical.
 
-In this work, we propose a framework that describes the world at the two levels, each with its own
-observability: a fully observable factor for the sensory input, and a partially observable factor
-for the objects, about which the agent keeps a knowledge base of the facts it has perceived.
-Uncertainty is then no longer something to plan over, but simply what the agent does not know yet.
-By assuming that the two levels interact only at a few known \emph{contact points}, and that update
-rules keep the knowledge base consistent with the world, we propose a solution, HKNP, that plans at
-the two levels separately and only with what it knows, and explores when this is not enough. This
-is advantageous in three ways: every plan it finds achieves the goal in the world, its planning
-effort does not depend on the number of hidden facts, and what it learns for one goal serves every
-goal that follows. We evaluate these benefits empirically, both on isolated problems and on
-sequences of goals in the same world.
+In this work, we first model this situation with a framework in which the state has two factors,
+each with its own mode of observability: a fully observable factor for the sensory input, and a
+partially observable factor for the objects, about which the agent keeps a knowledge base of the
+facts it has perceived. We then propose a middle ground between the two kinds of solutions. By
+assuming that the two levels interact only at a few known \emph{contact points}, and that update
+rules keep the knowledge base consistent with the world, our solution, HKNP, plans at the two
+levels separately and only with what it knows, and deals with uncertainty through exploration
+rather than by planning over it. Every plan it finds achieves the goal, its planning effort does
+not depend on the number of hidden facts, and what it learns for one goal serves every goal that
+follows. Our experiments show that HKNP avoids the exponential growth of planning under partial
+observability, at the price of an exploration cost that, in a sequence of goals, is paid mostly
+once.
 
 %% ----------------------------------------
 
