@@ -119,15 +119,18 @@ def fig_C(rows):
     for m in ("hknp", "hknp-no-memory"):
         H = [r[m]["records"] for r in rows]
         curve(ax[0], xs, [[h[i]["steps"] / o[i]["steps"] for h, o in zip(H, O)] for i in range(n)], m)
-        curve(ax[1], xs, [[h[i]["map_states"] / (r["size"] if "size" in r else 31) ** 2
-                           for h, r in zip(H, rows)] for i in range(n)], m)
+        if m == "hknp":
+            curve(ax[1], xs, [[h[i]["map_states"] / (r["size"] if "size" in r else 31) ** 2
+                               for h, r in zip(H, rows)] for i in range(n)], m)
     ax[0].axhline(1, color=STYLE["oracle"][0], lw=1.2, ls="--", label="optimal")
     tidy(ax[0], "goal index", "steps / optimal steps", log=False)
     ax[0].set_yscale("log", base=2)
     ax[0].set_yticks([1, 2, 4, 8, 16, 32, 64])
     ax[0].set_yticklabels(["1", "2", "4", "8", "16", "32", "64"])
     ax[0].minorticks_off()
+    ax[1].axhline(1, color=STYLE["oracle"][0], lw=1.2, ls="--", label="whole map")
     tidy(ax[1], "goal index", "fraction of the map in H", log=False)
+    ax[1].legend(fontsize=7, frameon=False, loc="center right")
     ax[0].set_ylim(0.9, 80)
     ax[1].set_ylim(0, 1.05)
     for a in ax:
