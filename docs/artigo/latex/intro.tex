@@ -31,11 +31,11 @@ with what it perceives, the agent builds a knowledge base. By assuming that the 
 between the two levels are sparse, and that the knowledge base is always updated and consistent
 with the world, we propose a solution that plans only with what the agent knows, and deals with
 uncertainty by exploring and gathering more information about the world, rather than by trying to
-plan for every contingency. Our experiments support this
-trade-off: the planning effort of our solution stays nearly constant while that of a contingent
-planner explodes, separating the two levels pays off whenever they interact rarely, and an agent
-that keeps its knowledge turns an expensive first goal into much cheaper later ones, at the cost of
-longer plans.
+plan for every contingency. Our solution does not expect a given
+model of the world: it builds one on the fly, by storing what it perceives, and with this partial
+model it finds plans, albeit suboptimal ones. It thus offers a trade-off between planning effort
+and plan quality. When goals come in sequence, the cost of exploration is mitigated, since it is
+highest at the start and decreases as the agent's knowledge grows.
 
 %% ----------------------------------------
 
