@@ -104,26 +104,17 @@ updates $\Pi$ with $\delta_R$. Both $\Pi$ and $H$ are kept across goals.
 
 \subsection{Knowledge Level}
 
-The knowledge level (Algorithm~\ref{alg:know}) looks for a sequence of contact points that leads
-from what HKNP knows now to a knowledge base in which the goal is known. It is a breadth-first
-search whose nodes are pairs $(y, \Pi')$: a navigational state $y$, where the agent would be, and
-the knowledge base $\Pi'$ it would have there. The search starts from the current node $(x, \Pi)$
-and repeats the following steps until the queue is empty.
-
-It takes the oldest node $(y, \Pi')$ from the queue and checks whether the goal is known in it,
-$G \subseteq \Pi'$. If so, the plan is the sequence of actions along the path from $(x, \Pi)$ to
-this node. Otherwise, it generates the successors of the node, one for each contact point the agent
-could activate next. A contact point $(m, \alpha, m', o) \in C$ is considered only if its operator is
-applicable with what is known, $Pre(o) \subseteq \Pi'^+$; an operator whose preconditions are not
-known to hold is never applied, which is how the search avoids reasoning about hidden facts. For
-each such contact point, the knowledge level asks the navigational level for a route from $y$ to
-$m$. If there is one, following it and then executing $\alpha$ takes the agent to $m'$ and, by
-Assumption~1, applies $o$, so the successor is $(m', \delta_\Pi(\Pi', o))$, reached with the
-actions $\mathit{route} \cdot \alpha$. Successors that were already visited are discarded; the
-others are added to the queue, together with their parent and these actions. If the queue empties
-without reaching the goal, no plan exists with what is known, and the main loop explores. Since
-each transition applies one operator, the plan found has the fewest operators, though not
-necessarily the fewest steps.
+The knowledge level (Algorithm~\ref{alg:know}) is a breadth-first search over pairs $(y, \Pi')$ of
+a navigational state and a knowledge base, starting from the current $(x, \Pi)$. When it takes a
+node, it checks whether its knowledge base satisfies the goal, $G \subseteq \Pi'$; otherwise, it
+expands the node through the contact points. A contact point $(m, \alpha, m', o)$ is used only if
+its operator is applicable with what is known, $Pre(o) \subseteq \Pi'^+$, so hidden facts are never
+branched over. By Assumption~1, activating it leads to the node $(m', \delta_\Pi(\Pi', o))$: the
+agent ends at $m'$, and the knowledge base changes only by the effects of $o$. The search abstracts
+away how the agent reaches $m$ by calling the navigational level, which returns a route from $y$ to
+$m$, or fails, in which case the contact point is not used. The plan is the concatenation of the
+routes and of the actions $\alpha$ along the path to the goal; it has the fewest operators, though
+not necessarily the fewest steps. If no node satisfies the goal, the main loop explores.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Plan}(x, \Pi, G)$: knowledge level}
@@ -153,24 +144,16 @@ necessarily the fewest steps.
 
 \subsection{Navigational Level}
 
-The navigational level (Algorithm~\ref{alg:route}) answers the queries of the knowledge level:
-given a navigational state $y$ and the location $m$ of a contact point, it finds a sequence of
-actions that takes the agent from $y$ to $m$ without changing the symbolic factor. It is also a
-breadth-first search, now over navigational states only, whose transitions are those stored in the
-buffer $H$.
-
-Starting from $y$, it takes the oldest state $z$ from the queue and stops if $z = m$, returning the
-actions along the path from $y$ to $m$, which is the shortest route within $H$. Otherwise, it
-expands $z$ through every stored transition $(z, a, z') \in H$, except those that activate a contact
-point, $(z, a, z', o) \in C$: executing one of them in the middle of a route would apply its
-operator, and the knowledge base would no longer be the one the knowledge level assumed. Each new
-state is added to the queue with its parent. If the queue empties, $m$ cannot be reached through
-$H$, and the knowledge level does not use that contact point. Every route therefore leaves the
-symbolic factor unchanged, so the knowledge level can treat it as a single step followed by the
-activation of the one contact point it aims at. Since $H$ only holds transitions that HKNP has
-experienced, and the environment is deterministic, every route can be executed as planned, but
-only through the parts of the world already visited. For efficiency, the search from each state is
-kept and resumed by later calls, so that routes to several contact points share their expansions.
+The navigational level (Algorithm~\ref{alg:route}) is a breadth-first search over navigational
+states, from $y$ until it reaches $m$, whose transitions are the experienced ones stored in $H$. It
+differs from a plain search on a graph in one point: it never expands a transition that activates a
+contact point, $(z, a, z', o) \in C$, since this would apply an operator in the middle of the route.
+Every route therefore leaves the symbolic factor unchanged, which is what allows the knowledge
+level to treat it as a single step, followed by the activation of the one contact point it aims at.
+Since $H$ only holds experienced transitions and the environment is deterministic, every route can
+be executed as planned, but only through the parts of the world already visited. For efficiency,
+the search from each state is kept and resumed by later calls, so that routes to several contact
+points share their expansions.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Route}(y, m)$: navigational level}
