@@ -273,6 +273,12 @@ class Model:
     def neighbors(self, u: int):
         return self.next[u] if self.H is None else self.H.get(u, ())
 
+    def map_states(self) -> int:
+        """Number of navigational states in H (sources or targets of stored transitions)."""
+        if self.H is None:
+            return len(self.cell_xy)
+        return len(set(self.H) | {v for e in self.H.values() for _, v in e})
+
     def add_transition(self, u: int, m: str, v: int) -> bool:
         """Store an experienced move in H. Returns True if H grew (cached route searches are
         then discarded, since they were computed over a smaller H)."""

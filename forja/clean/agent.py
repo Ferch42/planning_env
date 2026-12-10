@@ -35,6 +35,7 @@ class GoalRecord:
     nav: int             # BFS expansions for routes, summed over the calls
     seconds: float
     known: int           # points whose content is known when the goal is reached
+    map_states: int = 0  # navigational states in the buffer H when the goal is reached (all if the map is given)
 
 
 def run(P: Params, content, goals: List[str], planner="hknp", memory=True, oracle=False,
@@ -95,6 +96,7 @@ def run(P: Params, content, goals: List[str], planner="hknp", memory=True, oracl
                     act(a, rec)
                     rec.explore += 1
         rec.known = M.known(dom)
+        rec.map_states = M.map_states()
         records.append(rec)
         sim.deliver(g)
         if not memory:
