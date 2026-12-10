@@ -648,12 +648,12 @@ planning over knowledge, and factored and hierarchical models of the state.
 \paragraph{Planning with incomplete information.} Offline contingent planners reason about every
 state the world may be in, and build a plan or policy that works in all of them
 \citep{hoffmann2005,albore2009}. This is what makes them complete, and also what makes their
-effort grow exponentially with the number of hidden facts, as Experiment~B shows. Online
+effort grow exponentially with the number of hidden facts. Online
 replanners avoid this cost by planning under assumptions and replanning when observations
 contradict them; the K-replanner, for instance, assumes convenient values for the unknown fluents
-\citep{bonet2011}. HKNP
-shares their loop of planning, executing and replanning, but makes no assumption about what it
-does not know: it plans only with what it knows, and explores when this is not enough. Its plans
+\citep{bonet2011}. HKNP,
+in contrast, makes no assumption about what it does not know: it plans only with what it knows
+and, when this is not enough, explores the world instead of replanning. Its plans
 are therefore always executable, at the price of the exploration they require.
 
 \paragraph{Planning with what is known.} Representing what the agent knows, rather than the
