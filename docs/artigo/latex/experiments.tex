@@ -59,10 +59,10 @@ grid. HKNP includes the expansions of the navigational level.}
 We hide the content of the sources and give a single goal on a $13 \times 13$ grid
 (Figure~\ref{fig:expB}). The effort of the contingent planner grows exponentially, from 10k nodes
 with two sources to 22.7M with six, and it does not finish with seven. The effort of HKNP and Flat
-does not grow with $N$: HKNP expands between 390 and 990 nodes per instance, and Flat between 7.6k
-and 34k. The price is paid in execution: the contingent policy takes 20 to 30 steps, close to
-Optimal, while HKNP takes 41 to 117, mostly exploring; its plans match Flat's length in 193 of the
-250 instances.
+does not grow with $N$: HKNP expands between 1.3k and 2.2k nodes per instance, and Flat between
+7.6k and 34k. The price is paid in execution: the contingent policy takes 20 to 30 steps, close to
+Optimal, and Flat, which is given the map, between 41 and 113, while HKNP, which must also build
+$H$ before it can plan routes, takes between 358 and 388.
 
 \begin{figure}[t]
 \centering
@@ -75,12 +75,15 @@ number of resource sources grows (median and interquartile range, logarithmic sc
 \subsection{Experiment C: Sequences of Goals}
 
 We give 20 goals in the same world, on a $31 \times 31$ grid with 36 sources, and compare HKNP
-with HKNP without memory, which forgets its knowledge base at every goal (Figure~\ref{fig:expC}).
-HKNP takes $1.85\times$ the steps of Optimal on the first goal, while it explores, and between
-$1.6\times$ and $2.5\times$ afterwards, $2.29\times$ over the sequence: it uses the sources it
-knows even when an unseen one is closer, and its knowledge level minimizes operators, not steps.
-Without memory, the agent explores at every goal and takes $6.5\times$ the steps of Optimal. At
-the end, HKNP knows 44\% of the sources, against at most 18\% without memory.
+with HKNP without memory, which forgets its knowledge base, but not $H$, at every goal
+(Figure~\ref{fig:expC}).
+On the first goal, HKNP takes $40\times$ the steps of Optimal, since it must explore both the map
+and the sources; afterwards it takes between $2.4\times$ and $3.0\times$, and $5.1\times$ over the
+sequence. It remains above Optimal because it uses the sources it knows even when an unseen one is
+closer, its routes only cross the parts of the map it has visited, and its knowledge level
+minimizes operators, not steps. Without memory, the agent explores the sources again at every goal
+and takes $11.2\times$ the steps of Optimal. At the end, HKNP knows 62\% of the sources, against
+10\% without memory.
 
 \begin{figure}[t]
 \centering
