@@ -10,7 +10,7 @@ foram cadastrados no EasyChair; depois disso só ajustes menores).
       declaração ética opcional) na página 9. Compilar e conferir.
 - [ ] **Duplo-cego**: sem nomes, afiliação ou agradecimentos identificáveis; trabalho próprio
       (qualificação) citado na terceira pessoa.
-- [ ] **Reprodutibilidade** (no corpo do artigo, seção experimental):
+- [x] **Reprodutibilidade** (feito, exceto link e commit) (no corpo do artigo, seção experimental):
   - hardware e SO (rodou em Intel Xeon 2.1 GHz, 4 núcleos, Linux, Python 3.11);
   - limites de tempo e memória por instância: contingente 6 GB e 4 h; agentes limitados a
     200 mil passos (falta no texto);

@@ -41,8 +41,16 @@ starts with an empty inventory and with the knowledge given by its first observa
 stated otherwise, each configuration is run on 10 worlds with each of the five goal items, that is,
 50 instances. We measure the planning effort as the number of nodes expanded, including the
 navigational level for HKNP, and the execution cost as the number of steps taken until the goal is
-held. We report medians with interquartile ranges. The contingent planner is limited to 6\,GB of
-memory and four hours per instance.
+held. We report medians with interquartile ranges. Worlds are generated from seeds 0 to 9, and the
+random choices of the agents (ties in exploration, the goal sequences of Experiment~C) from fixed
+seeds, so every run can be repeated exactly.
+
+All planners are implemented in Python 3.11 in a single code base, with no external solver, and run
+on an Intel Xeon processor at 2.1\,GHz with 15\,GB of memory under Ubuntu 24.04, one instance per
+core on four cores. In Experiments~B and~C, each instance is limited to 6\,GB of memory, the
+contingent planner to four hours per instance, and the agents to a number of steps (50{,}000 in
+Experiment~B, 200{,}000 in Experiment~C) that no run reached. The code, the instance generator and
+the raw per-instance results will be released.
 
 \paragraph{Experiment A: Separation of the Two Levels.} This experiment tests whether separating the two levels reduces the planning effort, by comparing
 HKNP with Flat on the same problem. We give both the same model, with the content of every source
