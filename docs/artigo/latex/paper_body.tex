@@ -368,9 +368,9 @@ world.
 This organization brings three advantages:
 \begin{enumerate}
   \item \textbf{effort independent of the number of hidden facts}: the knowledge level plans only
-        with the facts that are known, and ignores the hidden ones instead of considering each of
-        their possible values, as contingent planning does, whose belief states grow exponentially
-        with the number of hidden facts \citep{rintanen2004,albore2009};
+        with the facts that are known, so it never has to deal with the uncertainty about the hidden
+        ones, nor pay the cost of considering their possible values, which grows exponentially with
+        their number \citep{rintanen2004,albore2009};
   \item \textbf{navigation independent of knowledge}: routes between contact points do not depend
         on the symbolic factor, so the navigational level computes them without consulting the
         knowledge base, and the same routes serve every planning call;
@@ -465,18 +465,17 @@ the actions along the path to it.
 
 \subsection{Navigational Level}
 
-The navigational level (Algorithm~\ref{alg:route}) is a breadth-first search over navigational
-states, from $y$ to $m$. Its transitions are those of the buffer $H$ that activate no contact
-point: a state $z$ leads to $z'$ with the action $a$ if $(z, a, z') \in H$ and there is no
-$(z, a, z', o) \in C$. The search stops when it reaches $m$, and, since all transitions have the
-same cost, the route it returns is the shortest one within $H$.
-
-Excluding the transitions that activate contact points guarantees that a route leaves the symbolic
-factor unchanged, so the knowledge level can treat it as a single step. Since $H$ only holds
-transitions HKNP has experienced, and the environment is deterministic, every route can be executed
-as planned, but only through the parts of the world already visited. For efficiency, the search
-from each state is kept and resumed by later calls, so that routes to several contact points share
-their expansions.
+The navigational level (Algorithm~\ref{alg:route}) is also a breadth-first search, over
+navigational states, from $y$ to $m$. Its transitions are those stored in the buffer $H$: a state
+$z$ leads to $z'$ with the action $a$ if $(z, a, z') \in H$. The search stops when it reaches $m$,
+and returns the shortest route to it within $H$. A transition that activates a contact point,
+$(z, a, z', o) \in C$, is never expanded: it would change the symbolic factor in the middle of the
+route. Every route therefore leaves the symbolic factor unchanged, which is what allows the
+knowledge level to treat it as a single step, followed by the activation of the one contact point
+it aims at. Since $H$ only holds transitions that HKNP has experienced, and the environment is
+deterministic, every route can be executed as planned, but only through the parts of the world
+already visited. For efficiency, the search from each state is kept and resumed by later calls, so
+that routes to several contact points share their expansions.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Route}(y, m)$: navigational level}
@@ -504,10 +503,19 @@ their expansions.
 \section{Experimental Evaluation}
 
 %% >>> MODIFICADO (corte para reduzir paginas)
-We evaluate HKNP in Forja (Figure~\ref{fig:forja}) with three experiments: (A) the two levels
-reduce the search effort when contact points are sparse; (B) planning only with what is known
-avoids the exponential growth of contingent planning; (C) keeping the knowledge base makes later
-goals cheap.
+We evaluate HKNP in Forja (Figure~\ref{fig:forja}) with three experiments. Each one tests a
+single claim, by comparing HKNP with a baseline that differs from it only in the aspect under test.
+\begin{itemize}
+  \item \textbf{(A) The separation of the two levels reduces the planning effort.} HKNP and a
+        planner over primitive actions solve the same problem, with everything known, so any
+        difference in effort comes from the separation alone.
+  \item \textbf{(B) Planning with what is known keeps the effort independent of the number of
+        hidden facts.} We increase the number of hidden facts and compare HKNP with a contingent
+        planner, which considers every possible value of them.
+  \item \textbf{(C) Keeping the knowledge base makes later goals cheaper.} We give a sequence of
+        goals in the same world and compare HKNP with a version of itself that forgets its
+        knowledge base after each goal.
+\end{itemize}
 
 \paragraph{Domain.} Forja is an $n \times n$ grid with 4-connected moves, where the agent starts at
 a corner and the workbench is at the centre. $N$ resource sources at fixed cells each provide one
@@ -535,19 +543,17 @@ contingent planner is limited to 6\,GB and four hours.
 
 \subsection{Experiment A: Separation of the Two Levels}
 
-This experiment tests whether separating the two levels reduces the planning effort, and isolates
-that effect from everything else. We give both planners the same
-model, the content of every source and the whole map, and measure one planning call
-(Figure~\ref{fig:expA}). The two planners then solve exactly the same problem, and any difference
-in effort comes from the separation alone. In the agent loop, HKNP plans instead over the partial
-buffer $H$ it has built; this further reduces its effort, since it searches a smaller graph, but
-mixes the effect of the separation with that of a smaller model, and lengthens its routes, which
-only cross the parts of the map it has visited. Both planners always found a plan; HKNP's was as short as Flat's in 75\%
+We give HKNP and Flat the same model, with the content of every source and the whole map, and
+measure the effort of a single planning call from the initial state (Figure~\ref{fig:expA}). We
+give HKNP the whole map, instead of the buffer $H$ it builds in the agent loop, because a partial
+$H$ would reduce its effort further and mix the effect of the separation with that of a smaller
+model. Both planners always found a plan; HKNP's was as short as Flat's in 75\%
 of the instances, and $1.12\times$ as long on average. As the grid grows from $13 \times 13$ to
 $31 \times 31$, the advantage of HKNP grows from $2.4\times$ to $4.3\times$, since Flat expands
 every cell for every inventory. As the number of sources grows, it shrinks: $5.1\times$ with 4
 sources and $1.1\times$ with 32; with 64 or more, when contact points occupy over 7\% of the cells,
-Flat is faster, as the effort analysis predicts.
+Flat is faster: the separation pays off only while contact points are sparse, as Assumption~1
+requires.
 
 \begin{figure}[t]
 \centering
@@ -560,9 +566,9 @@ grid. HKNP includes the expansions of the navigational level.}
 
 \subsection{Experiment B: Growing the Hidden Part}
 
-This experiment tests how the planning effort grows with the number of hidden facts, when the agent
-must plan without knowing the content of the sources. We hide the content of the sources and give
-a single goal on a $13 \times 13$ grid, with $N = 2, \ldots, 6$ sources (Figure~\ref{fig:expBC}a). The effort of the contingent planner grows exponentially, from 10k nodes
+We hide the content of the sources, whose number $N$ goes from 2 to 6, and give a single goal on a
+$13 \times 13$ grid; each source adds one hidden fact with five possible values
+(Figure~\ref{fig:expBC}a). The effort of the contingent planner grows exponentially, from 10k nodes
 with two sources to 22.7M with six, and it does not finish with seven. The effort of HKNP and Flat
 does not grow with $N$: HKNP expands between 4.4k and 6.6k nodes per instance, and Flat between
 55k and 111k. The price is paid in execution: the contingent policy takes 20 to 30 steps, close to
@@ -571,14 +577,11 @@ $H$ before it can plan routes, takes between 1.8k and 2.2k. Most of these steps 
 exploring: exploration tries every action at every state, and most actions of Forja have no effect
 away from a contact point.
 
-
 \subsection{Experiment C: Sequences of Goals}
 
-This experiment tests whether keeping the knowledge base across goals makes later goals cheaper.
 We give 20 goals in the same world, on a $31 \times 31$ grid with 36 sources, and compare HKNP with
-HKNP without memory, which forgets its knowledge base at every goal but keeps $H$; the difference
-between the two therefore measures the value of remembering what was learned about the sources,
-not about the map (Figure~\ref{fig:expBC}b).
+HKNP without memory, which forgets its knowledge base after each goal but keeps $H$, so that the
+difference measures only the value of remembering the sources (Figure~\ref{fig:expBC}b).
 On the first goal, HKNP takes $202\times$ the steps of Optimal, since it must explore both the map
 and the sources; afterwards it takes between $2.0\times$ and $3.4\times$, and $20\times$ over the
 sequence. It remains above Optimal because it uses the sources it knows even when an unseen one is
