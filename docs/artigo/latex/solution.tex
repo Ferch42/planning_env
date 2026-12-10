@@ -159,14 +159,13 @@ returns a sequence of actions that takes the agent from $y$ to $m$, or fails if 
 a breadth-first search over navigational states only. The knowledge base plays no role in it,
 since moving between contact points does not depend on the symbolic factor.
 
-Two features distinguish this search from a search over a known map. The first is where its
-transitions come from. HKNP has no model of the navigational dynamics, so the search uses the
-buffer $H$ of transitions it has experienced: from a state $z$, it follows only the actions that
-HKNP has already executed at $z$. Since the environment is deterministic, these transitions are
-exact, and a route made of them can be executed as planned. The cost is that routes only cross the
-parts of the world that HKNP has visited, and may be longer than the shortest ones.
+The search runs over the partial model of the navigational dynamics that HKNP has built from
+experience: its transitions are those stored in the buffer $H$, so from a state $z$ it follows only
+the actions that HKNP has already executed at $z$. Since the environment is deterministic, these
+transitions are exact, and a route made of them can be executed as planned, although it can only
+cross the parts of the world that HKNP has visited.
 
-The second feature is that the search never follows a transition that activates a contact point,
+Within this model, the search never follows a transition that activates a contact point,
 $(z, a, z', o) \in C$. Following one would apply an operator in the middle of the route, and the
 agent would reach $m$ with a knowledge base different from the one the knowledge level planner
 assumed. Excluding these transitions guarantees that every route leaves the symbolic factor
