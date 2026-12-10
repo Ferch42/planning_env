@@ -3,21 +3,23 @@
 
 %% ??? NAO REVISADO (introducao: tres paragrafos, roteiro do autor)
 Agents in the real world have to deal with a wealth of information in order to act and achieve
-their goals. This information can naturally be described at two levels of abstraction. The first
-level deals with sensory input, such as images and sounds, and with how the agent's actions change
-it. The second deals with the objects of the world and their relations. The two levels differ in
-what the agent can observe: its sensory input is available in full at every moment, whereas the
-objects are only partially observable. An agent looking at a closed drawer, for instance, sees the
-drawer, but learns what is inside only when it opens it. They are also largely independent, since
-the agent reaches the drawer in the same way whatever it contains.
+their goals. This information can naturally be described at two levels of abstraction: a first
+level, which deals with sensory input such as images and sounds and with how the agent's actions
+change it, and a second level, which deals with the objects of the world and their relations. The
+two levels differ in what the agent can observe. Consider an agent in front of a closed drawer: it
+sees the drawer, its position and the way to reach it, but it does not see what is inside, which it
+learns only by opening the drawer. Its sensory input is thus available in full at every moment,
+whereas the objects are only partially observable. The example also shows that the two levels are
+largely independent: the agent reaches the drawer in the same way, whatever it contains.
 
-Automated planning, in contrast, typically describes such a world at a single level of abstraction,
-with a single mode of observability. What the agent cannot observe is then treated as uncertainty to
-be planned over. Contingent planners build plans for every state the world may be in, and the
-number of these states grows exponentially with the number of hidden facts \citep{albore2009}.
-Online replanners avoid this cost by assuming values for the unknown facts and revising them as
-they observe \citep{bonet2011}. Even models that separate an observable from a hidden part of the
-state still reason over beliefs about the hidden one \citep{ong2010}.
+Classical planning describes the world at a single level of abstraction, as a fully observable
+state \citep{automated_planning}. When this state is only partially observable, planning usually
+keeps the single level and reasons over belief states, the sets of states the world may be in,
+building plans that work in all of them \citep{albore2009}. The number of possible states grows
+exponentially with the number of hidden facts, and so does the cost of planning. Moreover, since
+the single level mixes the two kinds of information, every possible state of the objects is
+combined with every position of the agent, although the way to reach the drawer does not depend on
+what it contains.
 
 In this work, we propose a framework that describes the world at the two levels, each with its own
 observability: a fully observable factor for the sensory input, and a partially observable factor
