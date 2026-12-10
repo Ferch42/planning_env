@@ -1,46 +1,24 @@
 
 \section{Introduction}
 
-%% ??? NAO REVISADO (introducao temporaria)
-An agent that acts in the real world rarely knows everything about it. A robot that moves around a
-building, a farm or a mine usually knows where it is, since its position is given by its sensors,
-but it does not know what each place contains until it goes there and looks. Classical planning,
-in contrast, presupposes a fully observable world described at a single level of abstraction
-\citep{automated_planning}. Many problems, however, have two distinct parts: a navigational part,
-tied to the sensors, which the agent observes fully, and a symbolic part, made of objects and their
-relations, which it observes only partially. These two parts are also largely independent: the way
-the robot crosses a room does not depend on what the objects in the room are.
+%% ??? NAO REVISADO (introducao temporaria, curta)
+A robot that moves around a building or a farm usually knows where it is, but not what each place
+contains until it goes there and looks. Many planning problems share this structure: a
+navigational part, tied to the sensors and fully observable, and a symbolic part, made of objects
+and their relations, that is only partially observable and largely independent of how the agent
+moves. Classical planning assumes full observability \citep{automated_planning}, and contingent
+planning handles the hidden part by reasoning about every state the world may be in, at a cost
+that grows exponentially with the number of hidden facts \citep{rintanen2004,albore2009}.
 
-Planning under partial observability usually treats the hidden part of the world as uncertainty to
-be reasoned about. Contingent planners consider every state the world may be in, and build plans
-that branch on observations \citep{hoffmann2005,albore2009}; since the number of possible states
-grows exponentially with the number of hidden facts, so does the cost of planning
-\citep{rintanen2004}. Online replanners reduce this cost by planning under convenient assumptions
-about the unknown facts and replanning when observations contradict them \citep{bonet2011}, and
-factored and hierarchical models separate an observable from a hidden part, or a geometric from a
-symbolic level, but reason over probabilistic beliefs or assume that the geometric model is given
-\citep{ong2010,kaelbling2013}. Most of these approaches also solve each problem in isolation: what
-the agent learns about the world while pursuing one goal is not carried over to the next.
+We propose to plan only with what is known, and to explore when this is not enough. Our
+contributions are (i) a framework in which a navigational and a symbolic factor interact only at a
+few known \emph{contact points}, and the agent keeps a knowledge base that update rules maintain
+consistent with the world, so that plans found with what is known achieve the goal; (ii) HKNP, a
+planner that chooses contact points at a knowledge level and plans routes between them at a
+navigational level, over the transitions it has experienced; and (iii) an evaluation showing that
+this separation reduces the planning effort, keeps it from growing with the number of hidden facts,
+and lets knowledge gathered for one goal make the following goals cheaper.
 
-We take a different view. Instead of reasoning about what it does not know, the agent plans only
-with what it knows, and gathers more knowledge when this is not enough. We formalize this view in a
-framework in which the state has a navigational and a symbolic factor that interact only at a few
-known \emph{contact points}, and in which the agent keeps a knowledge base of the symbolic facts it
-has perceived, updated by rules that keep it consistent with the world. This separation lets the
-agent plan in two levels: a knowledge level, which chooses the contact points to visit using only
-known facts, and a navigational level, which plans the routes between them over the transitions the
-agent has experienced, without consulting the knowledge base. Since the knowledge base only grows
-and stays true, what the agent learns for one goal remains valid for the next ones.
-
-This organization avoids the exponential growth of reasoning about every possible world, reuses
-routes across planning calls, and makes the cost of learning the world an investment that later
-goals amortize. Its price is optimality: plans may be longer than necessary, and the agent must
-explore when what it knows is not enough. Our contributions are (i) a framework for planning with a
-fully observable navigational factor and a partially observable symbolic one, linked by contact
-points and update rules, under which plans found with what is known achieve the goal in the world;
-(ii) HKNP, a hierarchical planner that plans with what it knows and explores otherwise; and (iii) an
-empirical evaluation of the three benefits of this organization, both on isolated problems and on
-sequences of goals in the same world.
 %% ----------------------------------------
 
 %% === IGUAL (ja revisado pelo autor)
