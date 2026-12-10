@@ -550,16 +550,13 @@ and executes it. \textbf{Optimal} knows the content of every source, and gives a
 number of steps. HKNP uses Algorithms~\ref{alg:hknp}--\ref{alg:route} with $T_{max} = 20$, and
 starts without the map, building $H$ as it moves; the baselines are given the map.
 
-\paragraph{Two protocols.} Planners are usually evaluated on isolated problems: each instance is
-solved from its initial state, and whatever the planner learns about the world while solving it is
-discarded before the next one. This protocol measures the cost of a single problem, and we use it
-in Experiments~A and~B. It does not capture, however, the situation our framework is designed for:
-an agent that lives in the same world, receives one goal after another, and accumulates knowledge
-along the way. Here, what matters is not only the cost of the first goal, which includes the
-exploration needed to learn the world, but how this cost is amortized over the following ones.
-Experiment~C therefore uses a sequential protocol: a sequence of goals in the same world, solved by
-a single agent that keeps its knowledge base and its buffer between goals. HKNP is designed for this
-setting, and it is where its advantage is clearest.
+\paragraph{Two protocols.} We evaluate HKNP under two protocols. In the isolated protocol, used in
+Experiments~A and~B, each instance is a single goal solved from the initial state, so that the
+planners are compared on the cost of one problem. In the sequential protocol, used in
+Experiment~C, a single agent lives in the same world and receives one goal after another, keeping
+its knowledge base and its buffer between goals. This second setting is the one our framework is
+designed for: the cost of the first goal includes the exploration needed to learn the world, and
+what matters is how this cost is amortized over the following ones.
 
 \paragraph{Procedure.} In the isolated protocol, an instance is a world, generated from a random seed, and a goal; the agent
 starts with an empty inventory and with the knowledge given by its first observation. Unless
@@ -637,7 +634,7 @@ again at every goal, and takes $54\times$ the steps of Optimal. HKNP stays above
 uses the sources it knows even when an unseen one is closer, its routes only cross the parts of the
 map it has visited, and its knowledge level minimizes operators, not steps. HKNP without memory is close to
 solving each goal in isolation, except that it keeps $H$: the gap between the two curves is the
-gain of accumulating knowledge, which the isolated protocol cannot measure.
+gain of accumulating knowledge.
 
 \begin{figure}[t]
 \centering
