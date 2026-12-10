@@ -656,27 +656,33 @@ in contrast, makes no assumption about what it does not know: it plans only with
 and, when this is not enough, explores the world instead of replanning. Its plans
 are therefore always executable, at the price of the exploration they require.
 
-\paragraph{Planning with what is known.} Representing what the agent knows, rather than the
-possible states of the world, has a long tradition. Epistemic planning models knowledge with
-dynamic epistemic logic, in which actions change what one or several agents know
-\citep{bolander2011}. PKS takes a more practical
-route, and plans directly over databases of facts the agent knows, updated by the epistemic effects
-of its actions \citep{petrick2002}. HKNP shares with these approaches the idea of planning over
-knowledge, but differs in how knowledge changes: not through the effects of the agent's actions,
-including sensing actions, but through observations it receives passively, combined by update
-rules. The rules are a local, sound and incomplete alternative to exact belief tracking
-\citep{amir2003}.
+\paragraph{Planning with what is known.} Planning over what the agent knows has been explored in
+several ways. Epistemic planning represents knowledge with dynamic epistemic logic, which
+generalizes sets of possible states and can also express what other agents know
+\citep{bolander2011}. PKS takes the opposite direction, and plans over databases of facts the agent
+knows, updated by the effects of its actions and by domain-specific rules, with a sound but
+incomplete inference \citep{petrick2002}. HKNP shares this representation, but not the way it is
+used: PKS builds conditional plans that branch on the outcome of each sensing action, and therefore
+still plans for every contingency. HKNP never branches; its knowledge grows from observations it
+receives passively as it acts, and when this knowledge is not enough, it explores. Its update rules
+are also a local, sound and incomplete alternative to logical filtering, which tracks the possible
+states exactly and remains compact only for restricted classes of actions \citep{amir2003}.
 
 \paragraph{Factored and hierarchical models.} Mixed-observability MDPs \citep{ong2010} split the
-state as we do, into a fully and a partially observable part, but are probabilistic and solved over
-beliefs, without separating the two parts into levels. Hierarchical planning in belief space
-\citep{kaelbling2013} and task and motion planning \citep{garrett2020} separate a symbolic from a
-geometric level, and the former handles uncertainty through probabilistic beliefs; both are given
-the geometric model, while HKNP learns its navigational model from experience and links the two
-levels only at contact points. The closest work we know is partially observable hierarchical RL
-with AI planning \citep{rozek2024}, which also plans at an abstract level over predicates whose
-values are unknown and revealed during execution, with low-level behaviour learned by
-reinforcement learning.
+state as we do, into a fully and a partially observable part; RockSample, one of their benchmarks,
+has the same structure as Forja, with a rover that knows its position but not the value of the
+rocks. They are, however, probabilistic, require the full model in advance and are solved offline
+over beliefs, without separating the two parts into levels. Hierarchical planning in belief space
+\citep{kaelbling2013} separates a symbolic from a geometric level and, like HKNP, plans over a
+symbolic description of what the robot knows, but this description is probabilistic and the
+geometric model is given. Task and motion planning \citep{garrett2020} also separates the two
+levels, under full observability. HKNP, in contrast, learns its navigational model from experience
+and links the two levels only at contact points. The closest work we know is partially observable
+hierarchical RL with AI planning \citep{rozek2024}, which also plans at an abstract level over
+predicates whose values are revealed during execution, and learns the low level by reinforcement
+learning. Its abstract planner, however, enumerates the possible outcomes of each discovery, as in
+contingent planning, while HKNP plans only with what it knows and builds its navigational model
+without rewards.
 %% ----------------------------------------
 
 
