@@ -115,23 +115,16 @@ The knowledge level (Algorithm~\ref{alg:know}) is a breadth-first search over no
 pairs of a navigational state and a knowledge base, starting from the current $(x, \Pi)$. Its
 transitions are given by the contact points. A contact point $(m, \alpha, m', o) \in C$ can be used
 from $(y, \Pi')$ if its operator is applicable with what is known, $Pre(o) \subseteq \Pi'^+$, and
-the navigational level finds a route from $y$ to $m$. Following the route and then executing
+the navigational level finds a route from $y$ to $m$ that activates no other contact point. Following the route and then executing
 $\alpha$ takes the agent to $m'$ and, by Assumption~1, applies $o$, so the successor is
 $(m', \delta_\Pi(\Pi', o))$, reached with the actions $\mathit{route} \cdot \alpha$. The search
 stops at the first node whose knowledge base contains the goal, $G \subseteq \Pi'$, and returns
 the actions along the path to it.
 
-Two choices define this level. First, its nodes contain the knowledge base, not a belief over
-classical states: the search only applies operators whose preconditions are known to hold, so a
-source whose content is unknown is simply not used, instead of being expanded into one branch per
-possible content, as in contingent planning. This is the source of the first advantage, and it is
-also what makes the plan safe to execute, since every operator it applies is applicable in the
-world. Second, its transitions are the contact points, not the primitive actions: by Assumption~1,
-only contact points change the symbolic factor, so the knowledge base changes only at the end of
-each transition, and the search branches over the few places where something can happen instead
-of over every step of the way. Breadth-first search then returns a plan with the fewest operators,
-which is not necessarily the one with the fewest steps, since routes of different lengths count as
-a single transition; this is part of the price mentioned above.
+Since nodes hold what is known rather than a belief, a source whose content is unknown is not
+used instead of being branched over, and since transitions are contact points, the search branches
+only where the symbolic factor can change. The plan has the fewest operators, not necessarily the
+fewest steps.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Plan}(x, \Pi, G)$: knowledge level}
