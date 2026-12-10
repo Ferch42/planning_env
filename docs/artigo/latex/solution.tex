@@ -47,9 +47,8 @@ This organization brings three advantages:
 \begin{enumerate}
   \item \textbf{effort independent of the number of hidden facts}: the knowledge level only
         applies operators whose preconditions are known to hold, so it never reasons about the
-        possible states of the world. Contingent planning, in contrast, applies each action to
-        every possible state through its conditional effects, and its belief states grow
-        exponentially with the number of hidden facts \citep{rintanen2004,albore2009};
+        possible states of the world, whose number grows exponentially with the number of hidden
+        facts;
   \item \textbf{navigation independent of knowledge}: routes between contact points do not depend
         on the symbolic factor, so the navigational level computes them without consulting the
         knowledge base, and the same routes serve every planning call;
@@ -116,8 +115,9 @@ A node that does not satisfy the goal is expanded through the contact points, si
 transitions that change the symbolic factor. A contact point $(m, \alpha, m', o)$ is used only if
 its operator is applicable with what is known, $Pre(o) \subseteq \Pi'^+$. This is the main
 difference from contingent planning, where an action whose outcome depends on hidden facts is
-applied to every possible state through its conditional effects: here, an operator whose
-preconditions are unknown is simply not applied. By
+applied to every possible state through its conditional effects, and belief states grow
+exponentially with the number of hidden facts \citep{rintanen2004,albore2009}: here, an operator
+whose preconditions are unknown is simply not applied. By
 Assumption~1, activating the contact point takes the agent to $m'$ and changes the knowledge base
 only through the effects of $o$, so the new node is $(m', \delta_\Pi(\Pi', o))$. The planner does not
 reason about how the agent reaches $m$: it asks the navigational level planner for a route from $y$
