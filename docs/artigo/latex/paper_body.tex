@@ -374,9 +374,13 @@ transitions are known to be possible, and the navigational level computes routes
 every route uses transitions that exist in the environment. In our experiments the map is given,
 so $H$ contains every transition of $T$ from the start.
 
-The main loop (Algorithm~\ref{alg:hknp}) alternates between planning and exploring. It calls the
-knowledge level with the current navigational state and knowledge base; if a plan is found, HKNP
-executes it, and otherwise it explores for $T_{max}$ steps and plans again. Exploration is
+The main loop (Algorithm~\ref{alg:hknp}) alternates between planning and exploring. At each
+iteration, it calls the knowledge level with the current navigational state and knowledge base. If
+a plan is found, HKNP executes it to the end without replanning: the plan uses only what is known,
+so, as we show at the end of this section, it achieves the goal. Otherwise, what HKNP knows is not
+enough, and it explores for $T_{max}$ steps before planning again. The parameter $T_{max}$ balances
+the effort of planning, which is repeated after every phase of exploration, against the steps
+spent exploring after the knowledge base would already suffice. Exploration is
 count-based: at each step, among the actions that activate no contact point, HKNP takes the one it
 has executed the fewest times from its current navigational state, breaking ties at random. A
 purely random walk tends to revisit the same places, whereas preferring the least tried actions
