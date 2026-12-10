@@ -6,23 +6,25 @@
 
 \section{Introduction}
 
-%% ??? NAO REVISADO (introducao temporaria, curta)
-A robot that moves around a building or a farm usually knows where it is, but not what each place
-contains until it goes there and looks. Many planning problems share this structure: a
-navigational part, tied to the sensors and fully observable, and a symbolic part, made of objects
-and their relations, that is only partially observable and largely independent of how the agent
-moves. Classical planning assumes full observability \citep{automated_planning}, and contingent
-planning handles the hidden part by reasoning about every state the world may be in, at a cost
-that grows exponentially with the number of hidden facts \citep{rintanen2004,albore2009}.
+%% ??? NAO REVISADO (introducao temporaria, segue o roteiro do autor)
+Agents in the real world have to deal with a wealth of sensory information. This information,
+however, can often be divided into two levels of abstraction: a low level, tied to the sensors,
+which describes where the agent is and how it moves, and a high level, which describes the objects
+of the world and their relations. The first is fully observable, while the second is only partially
+observable: the agent always knows where it is, but learns what the world contains only as it
+explores it. Automated planning usually describes the world at a single level of abstraction
+\citep{automated_planning}, and when part of it is unknown, it reasons about every state the world
+may be in, whose number grows exponentially with the number of hidden facts
+\citep{rintanen2004,albore2009}.
 
-We propose to plan only with what is known, and to explore when this is not enough. Our
-contributions are (i) a framework in which a navigational and a symbolic factor interact only at a
-few known \emph{contact points}, and the agent keeps a knowledge base that update rules maintain
+In this work, we propose to plan at the two levels separately, and to plan only with what is known.
+Our contributions are (i) a framework in which the two levels interact only at a few known
+\emph{contact points}, and in which the agent keeps a knowledge base that update rules maintain
 consistent with the world, so that plans found with what is known achieve the goal; (ii) HKNP, a
-planner that chooses contact points at a knowledge level and plans routes between them at a
-navigational level, over the transitions it has experienced; and (iii) an evaluation showing that
-this separation reduces the planning effort, keeps it from growing with the number of hidden facts,
-and lets knowledge gathered for one goal make the following goals cheaper.
+planner that chooses contact points at a knowledge level, plans routes between them at a
+navigational level, and explores when what it knows is not enough; and (iii) an evaluation showing
+that this separation reduces the planning effort, keeps it from growing with the number of hidden
+facts, and lets the knowledge gathered for one goal make the following goals cheaper.
 
 %% ----------------------------------------
 
