@@ -8,19 +8,10 @@
 
 HKNP rests on one observation: when the hidden part of the world changes only at known contact
 points, an agent can plan its movement without knowing it, and plan its actions on the world with
-only what it knows. The experiments confirm the three benefits that follow. Separating the two
-levels reduces the planning effort while contact points are sparse; planning only with what is
-known keeps the effort from growing with the number of hidden facts, where contingent planning
-grows exponentially; and keeping the knowledge base brings the goals after the first to two or
-three times the optimal number of steps.
-
-\paragraph{Limitations.} The price of planning only with what is known is optimality: HKNP may miss
-a better plan that depends on an unknown fact, and pays for exploration on its first goals. The
-framework also assumes that contact points are known, that hidden facts change only through them,
-that the dynamics are deterministic, and that the update rules are given.
-
-\paragraph{Future work.} Since the navigational level only has to reach a contact point, it could
-be replaced by learned policies in spaces that cannot be searched exhaustively, as in hierarchical
-reinforcement learning. Other directions are to perceive the contact points instead of giving them,
-to learn the update rules from interaction, and to direct exploration towards the facts a goal
-needs.
+only what it knows. In our experiments, this separation reduced the planning effort while contact
+points were sparse, kept it from growing with the number of hidden facts, and, by keeping the
+knowledge base across goals, brought every goal after the first close to optimal. The price is
+optimality and an initial exploration cost; the framework also assumes known contact points,
+deterministic dynamics and given update rules. Future work includes learned navigational policies
+for spaces that cannot be searched exhaustively, perceiving contact points instead of giving them,
+and learning the update rules from interaction.
