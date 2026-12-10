@@ -387,7 +387,7 @@ its knowledge is insufficient.
 \subsection{Main Loop}
 
 The main loop (Algorithm~\ref{alg:hknp}) runs until the goal is known to hold, $G \subseteq \Pi$.
-At each iteration, HKNP calls the knowledge level from its current navigational state $x$ and
+At each iteration, HKNP runs the knowledge level planner from its current navigational state $x$ and
 knowledge base $\Pi$. If a plan is found, HKNP executes it to the end. Otherwise, it executes an
 exploration procedure for $T_{max}$ steps, and then tries to plan again with what it has learned in
 the meantime.
