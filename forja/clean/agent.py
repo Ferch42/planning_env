@@ -4,7 +4,8 @@
       while the goal is not held:
           plan with what is known
           if a plan is found: execute it, observing and updating knowledge after every action
-          else: execute T_MAX random moves, observing and updating knowledge after every move
+          else: execute T_MAX exploratory moves (count-based: the move least tried from the
+                current cell, ties at random), observing and updating knowledge after every move
       deliver the goal item
 
 Options: memory=False forgets knowledge and move counts at every goal; oracle=True starts
@@ -39,11 +40,14 @@ class GoalRecord:
 def run(P: Params, content, goals: List[str], planner="hknp", memory=True, oracle=False,
         seed=0, max_steps=50_000, discover=False, explore_steps=None):
     """Main loop of the qualification (Algorithm 5): plan; if a plan is found, execute it;
-    otherwise execute `explore_steps` random exploratory moves; repeat. No caching of failed calls."""
+    otherwise execute `explore_steps` exploratory moves; repeat. No caching of failed calls.
+    The only change from the qualification: exploration is count-based (the move executed the fewest
+    times from the current cell, ties at random) instead of random."""
     T = T_MAX if explore_steps is None else explore_steps
     sim, M, rng = Sim(P, content), Model(P), random.Random(seed)
     plan_fn = PLANNERS[planner]
     moves = list(MOVES)
+    tried = {}
 
     def fresh_knowledge():
         if oracle:
@@ -80,12 +84,15 @@ def run(P: Params, content, goals: List[str], planner="hknp", memory=True, oracl
                     act(a, rec)
             else:
                 for _ in range(T):
-                    act(rng.choice(moves), rec)
+                    x = M.cid(sim.x)
+                    a = min(moves, key=lambda m: (tried.get((x, m), 0), rng.random()))
+                    tried[(x, a)] = tried.get((x, a), 0) + 1
+                    act(a, rec)
                     rec.explore += 1
         rec.known = M.known(dom)
         records.append(rec)
         sim.deliver(g)
         if not memory:
-            dom = fresh_knowledge()
+            dom, tried = fresh_knowledge(), {}
             fresh_places()
     return records, True

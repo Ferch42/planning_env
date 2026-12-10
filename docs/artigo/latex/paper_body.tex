@@ -376,8 +376,12 @@ so $H$ contains every transition of $T$ from the start.
 
 The main loop (Algorithm~\ref{alg:hknp}) alternates between planning and exploring. It calls the
 knowledge level with the current navigational state and knowledge base; if a plan is found, HKNP
-executes it, and otherwise it executes $T_{max}$ random actions that activate no contact point,
-and plans again. Exploration only moves, for two reasons. Moving never changes the symbolic
+executes it, and otherwise it explores for $T_{max}$ steps and plans again. Exploration is
+count-based: at each step, among the actions that activate no contact point, HKNP takes the one it
+has executed the fewest times from its current navigational state, breaking ties at random. A
+purely random walk tends to revisit the same places, whereas preferring the least tried actions
+leads HKNP towards the parts of the world it has visited least, where it is more likely to observe
+facts it does not know. Exploration only moves, for two reasons. Moving never changes the symbolic
 factor, so exploring cannot undo what HKNP has achieved or change the world in ways it has not
 planned; and, since observations are passive, moving is enough to perceive new parts of the world.
 
@@ -392,20 +396,25 @@ When it receives a new goal, it keeps $\Pi$ and $H$, so that what it has learned
 \caption{HKNP: main loop}
 \label{alg:hknp}
 \begin{algorithmic}[1]
-\REQUIRE goal $G$, contact points $C$, rules $R$, knowledge base $\Pi$, buffer $H$
+\REQUIRE goal $G$, contact points $C$, rules $R$, knowledge base $\Pi$, buffer $H$, current
+         navigational state $x$
+\STATE $n(\cdot) \leftarrow 0$ \COMMENT{times each action was executed at each state}
 \WHILE{$G \not\subseteq \Pi^+$}
-  \STATE $x \leftarrow$ current navigational state
   \STATE $\mathit{plan} \leftarrow \textsc{Plan}(x, \Pi, G)$
   \IF{$\mathit{plan} \neq \textsc{Fail}$}
-    \STATE $\mathit{actions} \leftarrow \mathit{plan}$
+    \FORALL{$a$ in $\mathit{plan}$}
+      \STATE $\textsc{Step}(a)$
+    \ENDFOR
   \ELSE
-    \STATE $\mathit{actions} \leftarrow T_{max}$ random actions that activate no contact point
+    \FOR{$T_{max}$ times}
+      \STATE $a \leftarrow$ action least executed at $x$ that activates no contact point
+      \STATE $n(x, a) \leftarrow n(x, a) + 1$; $\textsc{Step}(a)$
+    \ENDFOR
   \ENDIF
-  \FORALL{$a$ in $\mathit{actions}$}
-    \STATE execute $a$; perceive $x'$ and the observation $w$
-    \STATE $H \leftarrow H \cup \{(x, a, x')\}$; $\Pi \leftarrow \delta_R(\Pi, w)$; $x \leftarrow x'$
-  \ENDFOR
 \ENDWHILE
+\STATE
+\STATE \textbf{procedure} $\textsc{Step}(a)$: execute $a$; perceive $x'$ and the observation $w$;
+       $H \leftarrow H \cup \{(x, a, x')\}$; $\Pi \leftarrow \delta_R(\Pi, w)$; $x \leftarrow x'$
 \end{algorithmic}
 \end{algorithm}
 
