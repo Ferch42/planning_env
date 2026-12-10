@@ -399,14 +399,11 @@ of a plan or of exploration, is executed by $\textsc{Step}$, which adds the expe
 to $H$ and updates $\Pi$ with $\delta_R$, so that nothing the agent perceives is lost, whatever the
 reason it acted.
 
-Exploration is count-based: HKNP keeps the number $n(x, a)$ of times it has executed each action
-$a$ at each state $x$ and takes an action that minimizes $n(x, a)$, breaking ties at random. A purely
-random choice would keep returning to the states it has already seen; preferring the actions tried
-least leads HKNP towards the transitions it has not experienced, and therefore towards the parts of
-the world it has not yet observed. Exploration considers every action and does not avoid contact
-points: activating one may change the symbolic factor, but the update rules keep $\Pi$ consistent
-with it, so exploring never makes the knowledge base wrong. Finally, $\Pi$ and $H$ are kept across
-goals, which is what makes the third advantage above possible.
+Exploration must guarantee that every state is eventually visited, so that every fact that can
+be perceived is eventually perceived and every transition a route may need is eventually stored in
+$H$. We implement it with a count-based procedure: HKNP keeps the number $n(x, a)$ of times it has
+executed each action $a$ at each state $x$ and, at the current state, takes an action of $A$ that
+minimizes $n(x, a)$, breaking ties at random. $\Pi$ and $H$ are kept across goals.
 
 \begin{algorithm}[t]
 \caption{HKNP: main loop}
