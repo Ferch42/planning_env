@@ -14,8 +14,8 @@ state the world may be in, and build a plan or policy that works in all of them
 \citep{hoffmann2005,albore2009}. This is what makes them complete, and also what makes their
 effort grow exponentially with the number of hidden facts, as Experiment~B shows. Online
 replanners avoid this cost by planning under assumptions and replanning when observations
-contradict them: the K-replanner assumes convenient values for the unknown fluents
-\citep{bonet2011}, and SDR samples a possible state and plans for it \citep{brafman2012}. HKNP
+contradict them; the K-replanner, for instance, assumes convenient values for the unknown fluents
+\citep{bonet2011}. HKNP
 shares their loop of planning, executing and replanning, but makes no assumption about what it
 does not know: it plans only with what it knows, and explores when this is not enough. Its plans
 are therefore always executable, at the price of the exploration they require.
@@ -27,7 +27,7 @@ at the level of knowledge rather than of possible states, as HKNP does. In both,
 knowledge changes through the effects of the agent's actions, including sensing actions. In our
 framework it changes through observations the agent receives passively, combined by update rules;
 the rules are a local, sound and incomplete alternative to exact belief tracking
-\citep{amir2003,bonet2014}.
+\citep{amir2003}.
 
 \paragraph{Factored and hierarchical models.} Mixed-observability MDPs \citep{ong2010} split the
 state as we do, into a fully and a partially observable part, but are probabilistic and solved over
@@ -38,7 +38,5 @@ the geometric model, while HKNP learns its navigational model from experience an
 levels only at contact points. The closest work we know is partially observable hierarchical RL
 with AI planning \citep{rozek2024}, which also plans at an abstract level over predicates whose
 values are unknown and revealed during execution, with low-level behaviour learned by
-reinforcement learning. Finally, crafting domains such as Minecraft \citep{johnson2016malmo} and
-Crafter \citep{hafner2022crafter} are mostly addressed with reinforcement learning; Forja keeps
-their structure in a deterministic form in which planners can be compared exactly.
+reinforcement learning.
 %% ----------------------------------------
