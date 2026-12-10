@@ -366,18 +366,21 @@ The knowledge level can thus reason about operators while abstracting away how t
 and the navigational level can reach a contact point without reasoning about the objects of the
 world.
 
-This organization brings three advantages. First, since the knowledge level only uses operators
-that are applicable with what is known, it never branches over the values of hidden facts, so
-\textbf{its effort does not grow with the number of hidden facts}, unlike contingent planning,
-whose belief states grow exponentially with it \citep{rintanen2004,albore2009}. Second, since
-routes between contact points do not depend on the symbolic factor, \textbf{navigation is
-independent of knowledge}: the navigational level computes routes without consulting the knowledge
-base, and the same routes serve every planning call. Third, since the knowledge base is always kept
-updated and consistent with the environment, and grows as HKNP observes, \textbf{knowledge is
-reused across goals}: what HKNP learns while pursuing one goal remains available and true for the
-following ones, so the cost of exploration is shared by a sequence of goals. The price is
-that plans may be longer than necessary, and that HKNP must spend steps exploring when its
-knowledge is insufficient.
+This organization brings three advantages:
+\begin{enumerate}
+  \item \textbf{effort independent of the number of hidden facts}: the knowledge level only uses
+        operators that are applicable with what is known, so it never branches over the values of
+        hidden facts, unlike contingent planning, whose belief states grow exponentially with their
+        number \citep{rintanen2004,albore2009};
+  \item \textbf{navigation independent of knowledge}: routes between contact points do not depend
+        on the symbolic factor, so the navigational level computes them without consulting the
+        knowledge base, and the same routes serve every planning call;
+  \item \textbf{knowledge reused across goals}: the knowledge base only grows and always remains
+        consistent with the environment, so what HKNP learns while pursuing one goal is still true
+        when it pursues the next ones, and the cost of exploration is shared by the whole sequence.
+\end{enumerate}
+The price is that plans may be longer than necessary, and that HKNP must spend steps exploring when
+its knowledge is insufficient.
 
 \subsection{Main Loop}
 
