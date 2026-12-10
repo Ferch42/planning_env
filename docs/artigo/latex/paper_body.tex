@@ -426,25 +426,24 @@ updates $\Pi$ with $\delta_R$. Both $\Pi$ and $H$ are kept across goals.
 
 \subsection{Knowledge Level Planner}
 
-The knowledge level planner (Algorithm~\ref{alg:know}) searches for a sequence of contact points
-that takes HKNP from what it knows now to a knowledge base in which the goal is known. It is a
-breadth-first search, but its nodes are not states of the world: they are pairs $(y, \Pi')$ of the
-navigational state where the agent would be and the knowledge base it would have there, starting
-from the current $(x, \Pi)$. Accordingly, its goal test asks whether the goal is known, $G \subseteq
-\Pi'$, rather than whether it holds.
+The knowledge level planner (Algorithm~\ref{alg:know}) looks for a sequence of contact points that
+leads from what HKNP knows now to a knowledge base in which the goal is known. It is a breadth-first
+search whose nodes are not states of the world, but pairs $(y, \Pi')$: the navigational state $y$
+where the agent would be, and the knowledge base $\Pi'$ it would have there. The search starts from
+the current pair $(x, \Pi)$, and a node is a goal if the goal is known in it, $G \subseteq \Pi'$.
 
-When a node does not satisfy the goal, the planner expands it through the contact points, which are
-the only transitions that can change the symbolic factor. A contact point $(m, \alpha, m', o)$ is
-used only if its operator is applicable with what is known, $Pre(o) \subseteq \Pi'^+$. This is what
-distinguishes the search from contingent planning: an operator whose preconditions are unknown is
-simply not applied, instead of being expanded into one branch per possible value of the hidden
-facts. By Assumption~1, activating the contact point leaves the agent at $m'$ and changes the
-knowledge base only by the effects of $o$, so the successor is $(m', \delta_\Pi(\Pi', o))$. How the
-agent gets from $y$ to $m$ is abstracted away: the planner calls the navigational level planner,
-which returns a route or fails, in which case the contact point is not used from this node. The
-plan is the concatenation of the routes and of the actions $\alpha$ along the path found; it has
-the fewest operators, though not necessarily the fewest steps. If no node satisfies the goal, what
-HKNP knows is not enough, and the main loop explores.
+A node that is not a goal is expanded through the contact points, since they are the only
+transitions that change the symbolic factor. A contact point $(m, \alpha, m', o)$ is used only if
+its operator is applicable with what is known, $Pre(o) \subseteq \Pi'^+$. This is the main
+difference from contingent planning: an operator whose preconditions are unknown is not applied,
+rather than expanded into one branch for each possible value of the hidden facts. By
+Assumption~1, activating the contact point takes the agent to $m'$ and changes the knowledge base
+only through the effects of $o$, so the new node is $(m', \delta_\Pi(\Pi', o))$. The planner does not
+reason about how the agent reaches $m$: it asks the navigational level planner for a route from $y$
+to $m$, and discards the contact point if there is none. The plan returned is the sequence of
+routes and actions $\alpha$ along the path to the goal, and has the fewest operators, though not
+necessarily the fewest steps. If no goal node is found, what HKNP knows is not enough, and the main
+loop explores.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Plan}(x, \Pi, G)$: knowledge level planner}
@@ -474,19 +473,27 @@ HKNP knows is not enough, and the main loop explores.
 
 \subsection{Navigational Level Planner}
 
-The navigational level planner (Algorithm~\ref{alg:route}) finds the routes the knowledge level
-planner asks for: given a navigational state $y$ and the location $m$ of a contact point, it
-returns a sequence of actions from $y$ to $m$. It is a breadth-first search over navigational
-states, with two particularities. First, its transitions are not given by a model of the
-environment, but are those HKNP has experienced, stored in $H$; since the environment is
-deterministic, every route can be executed as planned, but only through the parts of the world
-already visited. Second, it never expands a transition that activates a contact point,
-$(z, a, z', o) \in C$: such a transition would apply an operator in the middle of the route, and the
-knowledge base would no longer be the one the knowledge level planner assumed. Every route
-therefore leaves the symbolic factor unchanged, which is what allows the knowledge level planner to
-treat it as a single step, followed by the activation of the one contact point it aims at. For
-efficiency, the search from each state is kept and resumed by later calls, so that routes to
-several contact points share their expansions.
+The navigational level planner (Algorithm~\ref{alg:route}) computes the routes that the knowledge
+level planner asks for. Given a navigational state $y$ and the location $m$ of a contact point, it
+returns a sequence of actions that takes the agent from $y$ to $m$, or fails if it finds none. It is
+a breadth-first search over navigational states only: the knowledge base plays no role in it, since
+by Assumption~1 moving between contact points does not depend on the symbolic factor.
+
+The search differs from a search over a given map in two ways. First, its transitions are not taken
+from a model of the environment, which HKNP does not have, but from the buffer $H$ of transitions
+it has experienced: from a state $z$, the search can only follow the actions that HKNP has already
+executed at $z$, to the states they led to. Since the environment is deterministic, a route made of
+such transitions leads exactly where the search expects when it is executed. The counterpart is
+that routes can only cross parts of the world that HKNP has already visited, so a contact point it
+has seen but never reached may be unreachable for the planner, and routes may be longer than the
+shortest ones in the environment. Second, the search never follows a transition that activates a
+contact point, $(z, a, z', o) \in C$. Following one would apply an operator in the middle of the
+route, and the agent would arrive at $m$ with a knowledge base different from the one the
+knowledge level planner assumed. Every route therefore leaves the symbolic factor unchanged, which
+is what allows the knowledge level planner to treat it as a single step, followed by the activation
+of the contact point it aims at. Since the knowledge level planner asks for many routes from the
+same states, the search from each state is kept and resumed by later calls, so that routes to
+different contact points share their expansions.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Route}(y, m)$: navigational level planner}
