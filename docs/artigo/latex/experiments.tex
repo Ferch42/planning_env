@@ -6,13 +6,7 @@
 \section{Experimental Evaluation}
 
 %% >>> MODIFICADO (secao reescrita como narrativa unica)
-We evaluate HKNP in Forja (Figure~\ref{fig:forja}), a crafting domain built on the running example,
-through three experiments that follow the advantages discussed in the previous section. Experiment~A
-evaluates the value of the hierarchical composition alone, by comparing HKNP with a flat planner
-when everything is known. Experiment~B hides the contents of the sources and compares how the
-planning effort of HKNP, of the flat planner and of a contingent planner grows with the number of
-hidden facts. Experiment~C turns to the setting for which the framework is designed, in which an
-agent solves a sequence of goals in the same world and can reuse what it has learned.
+We evaluate HKNP in Forja (Figure~\ref{fig:forja}), a crafting domain built on the running example.
 
 \paragraph{Domain.} The agent starts at a corner of an $L \times L$ grid, with a workbench at the
 centre and $N$ resource sources spread over the grid. Each source provides wood, stone, iron, fiber
@@ -58,8 +52,8 @@ on a $31 \times 31$ grid. Median (line) and interquartile range (shaded) over 50
 \end{figure}
 
 \paragraph{Experiment B: planning with hidden facts.} This experiment tests whether planning only
-with what is known keeps the effort independent of the number of hidden facts. With the contents
-hidden, the effort of the contingent planner, which plans for every possible world, grows
+with what is known keeps the effort independent of the number of hidden facts. We hide the contents
+of the sources and compare HKNP, Flat and the contingent planner as the number of sources grows. The effort of the contingent planner, which plans for every possible world, grows
 exponentially with the number of sources, whereas the effort of HKNP and Flat stays flat, since
 hidden sources do not enter their searches (Figure~\ref{fig:expBC}a); HKNP remains below Flat, as
 Experiment~A predicts. The price is paid in execution: the contingent policy is close to optimal,
