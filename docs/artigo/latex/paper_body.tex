@@ -20,17 +20,17 @@ must reason about every state the world may be in \citep{albore2009,ong2010}. Ea
 can multiply the uncertainty, so the number of these states, and the cost of planning, grows
 exponentially with the number of hidden facts.
 
-In this work, we propose a theoretical model for decision making with two factors and two modes of
-observability. An observation function restricts what the agent can perceive of the world, and
-with what it perceives, the agent builds a knowledge base. By assuming that the contact points
-between the two levels are sparse, and that the knowledge base is always updated and consistent
-with the world, we propose a solution that plans only with what the agent knows, and deals with
-uncertainty by exploring and gathering more information about the world, rather than by trying to
-plan for every contingency. Our solution does not expect a given
-model of the world: it builds one on the fly, by storing what it perceives, and with this partial
-model it finds plans, albeit suboptimal ones. It thus offers a trade-off between planning effort
-and plan quality. When goals come in sequence, the cost of exploration is mitigated, since it is
-highest at the start and decreases as the agent's knowledge grows.
+In this work, we propose a theoretical model of decision making with two factors, each with its own
+mode of observability. An observation function restricts what the agent can perceive, and from what
+it perceives, the agent builds a knowledge base of the world. Assuming that the two levels meet only
+at a few contact points, and that the knowledge base is always updated and consistent with the
+world, we then propose a solution that plans only with what the agent knows. Rather than trying to
+plan for every contingency, it deals with uncertainty by exploring, and by gathering more
+information about the world. Nor does it expect a given model of the world: it builds one on the
+fly, storing what it perceives, and plans over this partial model, at the cost of suboptimal plans.
+The solution thus trades plan quality for planning effort. When goals come in sequence, the cost
+of exploration is also mitigated, since it is highest at the start and decreases as the agent's
+knowledge grows.
 
 %% ----------------------------------------
 
