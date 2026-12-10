@@ -6,6 +6,9 @@ until the goal is achievable. Planning effort = search nodes expanded; the BFS e
 routes are stored apart as "nav". No planner uses a heuristic or pruning.
 
 A  Separation. Content of every point known; ONE planning call from the start, empty inventory.
+   Both plan over the whole map. A_partial (not in the paper): HKNP plans over the buffer H built
+   by its count-based exploration (rounds of 20 moves) until a plan exists over H; Flat over the
+   whole map.
    hknp vs flat; flat finds the shortest plan, hknp (BFS) the one with fewest operators. Grid 13/19/25/31 with N = 6, and N = 4/8/16/32/64/100 on 31x31.
 B  Growing hidden part. One goal per instance, N = 2..6 points. hknp, flat and oracle run the
    agent loop; contingent computes one strong policy (only for the N in --contingent-ns) and
@@ -35,7 +38,9 @@ from multiprocessing import Pool
 
 from .agent import run
 from .planners import contingent, execute_policy, flat, hknp
-from .world import GOALS, Model, Params, add, generate, goal_sequence
+import random
+
+from .world import GOALS, MOVES, Model, Params, Sim, add, generate, goal_sequence
 
 HERE = os.path.dirname(__file__)
 MEM_GB = 6.0                       # per-process memory cap
@@ -80,19 +85,47 @@ def contingent_sequence(P, content, goals):
 
 
 # ---------------------------------------------------------------- A
-def job_A(args):
+def explored_buffer(P, content, seed, dom, goal, T=20):
+    """The buffer H that HKNP builds with its count-based exploration, in rounds of T moves, until
+    it can find a plan over H (used in experiment A: HKNP plans over this partial map, Flat over
+    the whole map)."""
+    M, sim, rng, tried = Model(P), Sim(P, content), random.Random(seed), {}
+    M.H = {}
+    while True:
+        for _ in range(T):
+            x = M.cid(sim.x)
+            a = min(MOVES, key=lambda m: (tried.get((x, m), 0), rng.random()))
+            tried[(x, a)] = tried.get((x, a), 0) + 1
+            sim.step(a)
+            M.add_transition(x, a, M.cid(sim.x))
+        probe = Model(P)
+        probe.H = M.H
+        if hknp(probe, probe.start, 0, dom, goal).actions is not None:
+            return M.H
+
+
+def job_A(args, partial=False):
     size, N, s, g = args
     P = Params(size=size, n_points=N)
     content = generate(P, s, g)
     M0 = Model(P)
     dom = M0.update(M0.full, dict(enumerate(content)))
     row = dict(size=size, N=N, seed=s, goal=g)
+    H = explored_buffer(P, content, s, dom, g) if partial else None
     for name, fn in (("hknp", hknp), ("flat", flat)):
         M = Model(P)
+        if name == "hknp" and partial:
+            M.H = H                                  # A_partial: HKNP over its explored H, Flat over the map
         r = fn(M, M.start, 0, dom, g)
         row[name] = dict(cost=r.cost, expanded=r.expanded, nav=r.nav, seconds=round(r.seconds, 3))
+    if partial:
+        row["map_states"] = len(set(H) | {v for e in H.values() for _, v in e})
     assert row["hknp"]["cost"] >= row["flat"]["cost"], row      # BFS: fewest operators, not steps
     return row
+
+
+def job_A_partial(args):
+    return job_A(args, partial=True)
 
 
 def jobs_A(seeds, args):
@@ -146,6 +179,7 @@ def jobs_C(seeds, args):
 
 # ---------------------------------------------------------------- runner
 EXPS = {"A": (job_A, jobs_A, ("size", "N", "seed", "goal")),
+        "A_partial": (job_A_partial, jobs_A, ("size", "N", "seed", "goal")),
         "B": (job_B, jobs_B, ("N", "seed", "goal")),
         "B_agents": (job_B_agents, jobs_B, ("N", "seed", "goal")),
         "C": (job_C, jobs_C, ("seed",))}
