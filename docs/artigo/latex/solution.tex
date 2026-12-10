@@ -12,13 +12,17 @@ sufficient to build a plan. Therefore, a solution must do two things: plan with 
 knowledge when planning fails. We propose the Hierarchical Knowledge and Navigation Planner
 (HKNP), an algorithm that does both. Given the operators $O$, the contact points $C$ and the
 update rules $R$, HKNP pursues a goal $G \subseteq F$ until it knows that the goal holds,
-$G \subseteq \Pi^+$. After every action, whether it belongs to a plan or to exploration, HKNP
-updates its knowledge base with the update rules, so its knowledge remains true and it can explore
-freely; whenever it plans, it plans from all it has observed so far. In the same way, HKNP builds
-a model of the low-level dynamics by storing, in a buffer $H$, the navigational transitions it
-experiences; since the environment is deterministic, each stored transition behaves the same way
-whenever it is executed again. This model grows as HKNP moves, and it is used to plan routes. In our
-experiments the map is given, so $H$ is complete from the start. HKNP works at three levels of
+$G \subseteq \Pi^+$. After every action it executes, whether it belongs to a plan or to exploration,
+HKNP updates its knowledge base with the update rules. Since the rules keep the knowledge base
+true, HKNP can explore freely, and each time it plans, it uses everything it has observed so far.
+
+HKNP also builds a model of the low-level dynamics. It stores the navigational transitions it
+experiences in a buffer $H$; since the environment is deterministic, a stored transition always
+leads to the same state when it is executed again. The buffer grows as HKNP moves, and the
+navigational level plans routes over it. In our experiments the map is given, so $H$ contains
+every transition from the start.
+
+HKNP works at three levels of
 abstraction:
 \begin{enumerate}
   \item the \textbf{main loop} chooses between planning and exploration: it executes a plan when what
@@ -34,13 +38,17 @@ The knowledge level can thus reason about operators while abstracting away how t
 and the navigational level can reach a contact point without reasoning about the objects of the
 world.
 
-This organization brings three advantages. HKNP never branches over the values of hidden facts,
-so its \textbf{effort does not depend on the number of possible worlds}, which makes contingent
-planning grow exponentially \citep{rintanen2004,albore2009}. Routes do not depend on $\sigma$, so
-\textbf{navigation is independent of knowledge}, and routes are computed once and reused across
-planning calls. And hidden facts are static, so \textbf{knowledge is reused across goals}: what
-HKNP learns for one goal remains valid for the next ones. The price is that plans may be longer than necessary, and that HKNP must explore when its knowledge
-is insufficient.
+This organization brings three advantages. First, since the knowledge level only uses operators
+that are applicable with what is known, it never branches over the values of hidden facts, so
+\textbf{its effort does not grow with the number of hidden facts}, unlike contingent planning,
+whose belief states grow exponentially with it \citep{rintanen2004,albore2009}. Second, since
+routes between contact points do not depend on the symbolic factor, \textbf{navigation is
+independent of knowledge}: the navigational level computes routes without consulting the knowledge
+base, and the same routes serve every planning call. Third, since hidden facts are static,
+\textbf{knowledge is reused across goals}: what HKNP learns while pursuing one goal remains true
+for the following ones, so the cost of exploration is shared by a sequence of goals. The price is
+that plans may be longer than necessary, and that HKNP must spend steps exploring when its
+knowledge is insufficient.
 
 \subsection{Main Loop}
 
