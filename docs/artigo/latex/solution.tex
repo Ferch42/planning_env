@@ -45,10 +45,10 @@ world.
 
 This organization brings three advantages:
 \begin{enumerate}
-  \item \textbf{effort independent of the number of hidden facts}: the knowledge level only uses
-        operators that are applicable with what is known, so it never branches over the values of
-        hidden facts, unlike contingent planning, whose belief states grow exponentially with their
-        number \citep{rintanen2004,albore2009};
+  \item \textbf{effort independent of the number of hidden facts}: the knowledge level plans only
+        with the facts that are known, and ignores the hidden ones instead of considering each of
+        their possible values, as contingent planning does, whose belief states grow exponentially
+        with the number of hidden facts \citep{rintanen2004,albore2009};
   \item \textbf{navigation independent of knowledge}: routes between contact points do not depend
         on the symbolic factor, so the navigational level computes them without consulting the
         knowledge base, and the same routes serve every planning call;
@@ -66,20 +66,14 @@ its knowledge is insufficient.
 
 The main loop (Algorithm~\ref{alg:hknp}) runs until the goal is known to hold, $G \subseteq \Pi$.
 At each iteration, it calls the knowledge level from the current navigational state $x$ and
-knowledge base $\Pi$. If a plan is found, HKNP executes it to the end, without checking its
-progress along the way. This is safe because of the two assumptions: a plan found with what is
-known achieves the goal in the world, since the knowledge base is consistent with it, and its
-routes reach the contact points they aim at, since they are made of transitions already
-experienced in a deterministic environment. If no plan is found, what HKNP knows, or the part of
+knowledge base $\Pi$. If a plan is found, HKNP executes it to the end. If no plan is found, what HKNP knows, or the part of
 the world it has visited, is not enough, and the only way forward is to gather more of it: HKNP
 explores for $T_{max}$ steps and plans again, now with a larger $\Pi$ and a larger $H$. Every action,
 of a plan or of exploration, is executed by $\textsc{Step}$, which adds the experienced transition
 to $H$ and updates $\Pi$ with $\delta_R$, so that nothing the agent perceives is lost, whatever the
 reason it acted.
 
-Exploration must guarantee that every state is eventually visited, so that every fact that can
-be perceived is eventually perceived and every transition a route may need is eventually stored in
-$H$. We implement it with a count-based procedure: HKNP keeps the number $n(x, a)$ of times it has
+Exploration is count-based: HKNP keeps the number $n(x, a)$ of times it has
 executed each action $a$ at each state $x$ and, at the current state, takes an action of $A$ that
 minimizes $n(x, a)$, breaking ties at random. $\Pi$ and $H$ are kept across goals.
 
@@ -121,11 +115,6 @@ $(m', \delta_\Pi(\Pi', o))$, reached with the actions $\mathit{route} \cdot \alp
 stops at the first node whose knowledge base contains the goal, $G \subseteq \Pi'$, and returns
 the actions along the path to it.
 
-Since nodes hold what is known rather than a belief, a source whose content is unknown is not
-used instead of being branched over, and since transitions are contact points, the search branches
-only where the symbolic factor can change. The plan has the fewest operators, not necessarily the
-fewest steps.
-
 \begin{algorithm}[t]
 \caption{$\textsc{Plan}(x, \Pi, G)$: knowledge level}
 \label{alg:know}
@@ -161,15 +150,11 @@ $(z, a, z', o) \in C$. The search stops when it reaches $m$, and, since all tran
 same cost, the route it returns is the shortest one within $H$.
 
 Excluding the transitions that activate contact points guarantees that a route leaves the symbolic
-factor unchanged, which is what allows the knowledge level to treat it as a single step. Searching
-over $H$, rather than over a model of the environment, means that HKNP needs no prior knowledge of
-the navigational dynamics: every route it plans is made of transitions it has experienced, which,
-the environment being deterministic, behave the same when executed again. The price is that a
-route can only cross parts of the world that HKNP has already visited, and may be longer than the
-shortest one in the environment. Since this level never consults the knowledge base, its result
-does not depend on what HKNP knows, which is the second advantage: in our implementation, the
-search from each state is kept and resumed by later calls, so that routes to several contact
-points, and across planning calls, share their expansions.
+factor unchanged, so the knowledge level can treat it as a single step. Since $H$ only holds
+transitions HKNP has experienced, and the environment is deterministic, every route can be executed
+as planned, but only through the parts of the world already visited. For efficiency, the search
+from each state is kept and resumed by later calls, so that routes to several contact points share
+their expansions.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Route}(y, m)$: navigational level}
