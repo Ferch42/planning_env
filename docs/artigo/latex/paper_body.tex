@@ -334,7 +334,11 @@ sufficient to build a plan. Therefore, a solution must do two things: plan with 
 knowledge when planning fails. We propose the Hierarchical Knowledge and Navigation Planner
 (HKNP), an algorithm that does both. HKNP is given the operators $O$, the contact points $C$ and the
 update rules $R$. It receives a goal $G \subseteq F$ and pursues it until the goal is known to
-hold, $G \subseteq \Pi^+$. HKNP works at three levels of abstraction:
+hold, $G \subseteq \Pi^+$. We assume that, after every action, whether it belongs to a plan or to
+exploration, HKNP updates its knowledge base with the update rules. By Assumption~2, what it knows
+then remains true at every step, so HKNP can explore freely, and whenever it plans, it plans from
+the knowledge base accumulated from all its observations so far, which is in general not the one
+it started with. HKNP works at three levels of abstraction:
 \begin{enumerate}
   \item the \textbf{main loop} chooses between planning and exploration: it executes a plan when what
         HKNP knows is enough to reach the goal, and explores otherwise;
@@ -368,17 +372,18 @@ knowledge is insufficient, HKNP must spend steps exploring before it can plan.
 
 \subsection{Main Loop}
 
-HKNP builds a model of how it can move by storing the deterministic transitions it executes in a
-buffer $H \subseteq X \times A \times X$. The buffer grows as HKNP moves, it indicates which
-transitions are known to be possible, and the navigational level computes routes only over it, so
-every route uses transitions that exist in the environment. In our experiments the map is given,
-so $H$ contains every transition of $T$ from the start.
+HKNP is not given the low-level dynamics of the environment: it does not know in advance which
+moves are possible from each navigational state. It builds a model of these dynamics by storing the
+transitions it experiences, which, the environment being deterministic, will always behave the same
+way when executed again. This model, a buffer $H$ of transitions, grows as HKNP moves through the
+world, and the navigational level plans routes only over it, so every route it returns is made of
+moves that HKNP has already seen succeed. In our experiments the map is given, so the buffer
+contains every transition from the start.
 
 The main loop (Algorithm~\ref{alg:hknp}) alternates between planning and exploring. At each
 iteration, it calls the knowledge level with the current navigational state and knowledge base. If
 a plan is found, HKNP executes it to the end without replanning: the plan uses only what is known,
-so, as we show at the end of this section, it achieves the goal. Otherwise, what HKNP knows is not
-enough, and it explores for $T_{max}$ steps before planning again. The parameter $T_{max}$ balances
+so it achieves the goal. Otherwise, what HKNP knows is not enough, and it explores for $T_{max}$ steps before planning again. The parameter $T_{max}$ balances
 the effort of planning, which is repeated after every phase of exploration, against the steps
 spent exploring after the knowledge base would already suffice. Exploration is
 count-based: at each step, among the actions that activate no contact point, HKNP takes the one it
@@ -387,14 +392,8 @@ purely random walk tends to revisit the same places, whereas preferring the leas
 leads HKNP towards the parts of the world it has visited least, where it is more likely to observe
 facts it does not know. Exploration only moves, for two reasons. Moving never changes the symbolic
 factor, so exploring cannot undo what HKNP has achieved or change the world in ways it has not
-planned; and, since observations are passive, moving is enough to perceive new parts of the world.
-
-After every action, whether it belongs to a plan or to exploration, HKNP adds the transition to
-$H$ and updates its knowledge base with the rules, $\Pi \leftarrow \delta_R(\Pi, w)$. By
-Assumption~2, the knowledge base therefore remains true at every step, so HKNP can explore freely:
-when it plans again, it plans from a knowledge base that is consistent with the world, which is in
-general not the one it started with, but the one accumulated from all its observations so far.
-When it receives a new goal, it keeps $\Pi$ and $H$, so that what it has learned is reused.
+planned; and, since observations are passive, moving is enough to perceive new parts of the world. When HKNP receives a new goal,
+it keeps $\Pi$ and $H$, so that what it has learned is reused.
 
 \begin{algorithm}[t]
 \caption{HKNP: main loop}
@@ -499,29 +498,6 @@ number of navigational states where contact points are located. A search over pr
 works on up to $|\mathcal{B}|\,|X|$ nodes, while the two levels need about $|\mathcal{B}|\,k$
 nodes, plus routes from each of these states, about $k\,|X|$. The separation pays off when there
 are few contact points, compared both with $|X|$ and with the number of knowledge bases reached.
-
-\subsection{Soundness}
-
-The framework guarantees that a plan found with what the agent knows achieves the goal. HKNP,
-however, does not plan over primitive actions: it plans over contact points and appends routes
-between them. We show that this abstraction preserves soundness. A plan of HKNP is a path in the
-navigational space, $x, a_1, x_1, a_2, x_2, \ldots$, which the knowledge level summarizes by the
-contact points it activates, $c_1, \ldots, c_n$, with operators $o_1, \ldots, o_n$.
-
-\begin{proposition}[Soundness]\label{prop:sound}
-Given a knowledge base $\Pi$, a navigational state $x$ and a path from $x$ over the transitions of
-$H$, if the operators $o_1, \ldots, o_n$ of the contact points it activates, applied in turn to
-$\Pi$, are applicable and achieve $G$, then executing the path achieves $G$ in the environment.
-\end{proposition}
-
-\noindent\emph{Proof sketch.} By Assumption~1, the symbolic factor changes along the path only at
-$c_1, \ldots, c_n$, by their operators. By Assumption~2, $\Pi \subseteq \bar{\sigma}$, so each
-$o_i$ applicable in the knowledge base is applicable in the environment, and the knowledge base
-remains consistent with $\sigma$ after it, as shown in the background. The goal, known at the end,
-therefore holds in $\sigma$. \hfill$\square$
-
-Every plan returned by the knowledge level satisfies the proposition, so every plan that HKNP
-executes achieves its goal, even though it was computed with only part of the world.
 %% ----------------------------------------
 
 
