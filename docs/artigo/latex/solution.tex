@@ -119,12 +119,25 @@ being expanded into one branch per possible content, as in contingent planning.
 \caption{$\textsc{Plan}(x, \Pi, G)$: knowledge level}
 \label{alg:know}
 \begin{algorithmic}[1]
-\STATE \textbf{initial node:} $(x, \Pi)$
-\STATE \textbf{successors of} $(y, \Pi')$: for each $(m, \alpha, m', o) \in C$ with
-       $Pre(o) \subseteq \Pi'^+$ and $\mathit{route} = \textsc{Route}(y, m) \neq \textsc{Fail}$,
-       the node $(m', \delta_\Pi(\Pi', o))$, reached with the actions $\mathit{route} \cdot \alpha$
-\STATE \textbf{goal condition:} $G \subseteq \Pi'$
-\RETURN the actions on the path found by breadth-first search, or \textsc{Fail}
+\STATE $Q \leftarrow \langle (x, \Pi) \rangle$; $V \leftarrow \{(x, \Pi)\}$
+       \COMMENT{nodes: navigational state and knowledge base}
+\WHILE{$Q$ is not empty}
+  \STATE $(y, \Pi') \leftarrow \textsc{Pop}(Q)$
+  \IF{$G \subseteq \Pi'$}
+    \RETURN the actions on the path to $(y, \Pi')$ \COMMENT{goal is known}
+  \ENDIF
+  \FORALL{$(m, \alpha, m', o) \in C$ such that $Pre(o) \subseteq \Pi'^+$}
+    \STATE $\mathit{route} \leftarrow \textsc{Route}(y, m)$
+    \IF{$\mathit{route} \neq \textsc{Fail}$}
+      \STATE $\xi \leftarrow (m', \delta_\Pi(\Pi', o))$ \COMMENT{activate the contact point}
+      \IF{$\xi \notin V$}
+        \STATE $V \leftarrow V \cup \{\xi\}$; $\mathit{parent}(\xi) \leftarrow ((y, \Pi'), \mathit{route} \cdot \alpha)$
+        \STATE $\textsc{Push}(Q, \xi)$
+      \ENDIF
+    \ENDIF
+  \ENDFOR
+\ENDWHILE
+\RETURN \textsc{Fail}
 \end{algorithmic}
 \end{algorithm}
 
@@ -142,11 +155,20 @@ points share their expansions.
 \caption{$\textsc{Route}(y, m)$: navigational level}
 \label{alg:route}
 \begin{algorithmic}[1]
-\STATE \textbf{initial node:} $y$
-\STATE \textbf{successors of} $z$: each $z'$ with $(z, a, z') \in H$ and $(z, a, z', o) \notin C$
-       for every $o \in O$, reached with the action $a$
-\STATE \textbf{goal condition:} $z = m$
-\RETURN the actions on the path found by breadth-first search, or \textsc{Fail}
+\STATE $Q \leftarrow \langle y \rangle$; $V \leftarrow \{y\}$ \COMMENT{nodes: navigational states}
+\WHILE{$Q$ is not empty}
+  \STATE $z \leftarrow \textsc{Pop}(Q)$
+  \IF{$z = m$}
+    \RETURN the actions on the path from $y$ to $m$
+  \ENDIF
+  \FORALL{$(z, a, z') \in H$ such that $(z, a, z', o) \notin C$ for every $o \in O$}
+    \IF{$z' \notin V$}
+      \STATE $V \leftarrow V \cup \{z'\}$; $\mathit{parent}(z') \leftarrow (z, a)$
+      \STATE $\textsc{Push}(Q, z')$
+    \ENDIF
+  \ENDFOR
+\ENDWHILE
+\RETURN \textsc{Fail}
 \end{algorithmic}
 \end{algorithm}
 
