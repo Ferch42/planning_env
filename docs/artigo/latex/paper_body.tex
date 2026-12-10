@@ -423,60 +423,52 @@ consistent with it. $\Pi$ and $H$ are kept across goals.
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Knowledge and Navigational Levels}
+\subsection{Knowledge Level}
 
-Both levels are breadth-first searches, which differ only in their nodes, successors and goal
-test. Algorithm~\ref{alg:levels} states them as two calls to the same procedure
-$\textsc{BFS}(s_0, \textsc{Succ}, \textsc{Goal})$, where $\textsc{Succ}(s)$ returns pairs
-$(\ell, s')$ of a successor $s'$ and the sequence of actions $\ell$ that leads from $s$ to it, and
-the plan returned is the concatenation of these sequences along the path to the first node that
-satisfies $\textsc{Goal}$.
-
-The knowledge level searches over nodes $(y, \Pi')$, pairs of a navigational state and a knowledge
-base, starting from the current $(x, \Pi)$. Its successors are given by the contact points. A
-contact point $(m, \alpha, m', o) \in C$ can be used from $(y, \Pi')$ if its operator is applicable
-with what is known, $Pre(o) \subseteq \Pi'^+$, and the navigational level finds a route from $y$
-to $m$. Following the route and then executing $\alpha$ takes the agent to $m'$ and, by
-Assumption~1, applies $o$, so the successor is $(m', \delta_\Pi(\Pi', o))$, reached with the
-actions $\mathit{route} \cdot \alpha$. A node is a goal if $G \subseteq \Pi'$. The search
-minimizes the number of operators, not of steps. A source whose content is unknown is simply not
-used, since its operators are not applicable, instead of being expanded into one branch per
-possible content, as in contingent planning.
-
-The navigational level searches over navigational states, from $y$ to $m$. The successors of a
-state $z$ are the transitions $(z, a, z') \in H$ that activate no contact point, that is, such that
-no $(z, a, z', o) \in C$, so that a route leaves the symbolic factor unchanged and the knowledge
-level can treat it as a single step. In our implementation, the search from each state is kept
-and resumed by later calls, so that routes to several contact points share their expansions.
+The knowledge level (Algorithm~\ref{alg:know}) is a breadth-first search over nodes $(y, \Pi')$,
+pairs of a navigational state and a knowledge base, starting from the current $(x, \Pi)$. Its
+transitions are given by the contact points. A contact point $(m, \alpha, m', o) \in C$ can be used
+from $(y, \Pi')$ if its operator is applicable with what is known, $Pre(o) \subseteq \Pi'^+$, and
+the navigational level finds a route from $y$ to $m$. Following the route and then executing
+$\alpha$ takes the agent to $m'$ and, by Assumption~1, applies $o$, so the successor is
+$(m', \delta_\Pi(\Pi', o))$, reached with the actions $\mathit{route} \cdot \alpha$. The search
+stops at the first node whose knowledge base contains the goal, $G \subseteq \Pi'$, and returns
+the actions along the path to it. It minimizes the number of operators, not of steps. A source
+whose content is unknown is simply not used, since its operators are not applicable, instead of
+being expanded into one branch per possible content, as in contingent planning.
 
 \begin{algorithm}[t]
-\caption{Knowledge level ($\textsc{Plan}$) and navigational level ($\textsc{Route}$)}
-\label{alg:levels}
+\caption{$\textsc{Plan}(x, \Pi, G)$: knowledge level}
+\label{alg:know}
 \begin{algorithmic}[1]
-\STATE \textbf{function} $\textsc{Plan}(x, \Pi, G)$:
-       \textbf{return} $\textsc{BFS}\big((x, \Pi), \textsc{SuccK}, (y, \Pi') \mapsto G \subseteq \Pi'\big)$
-\STATE \textbf{function} $\textsc{SuccK}(y, \Pi')$:
-\STATE \quad \textbf{return} $\{(\mathit{route} \cdot \alpha,\ (m', \delta_\Pi(\Pi', o))) :
-       (m, \alpha, m', o) \in C,\ Pre(o) \subseteq \Pi'^+,$
-\STATE \quad\quad $\mathit{route} = \textsc{Route}(y, m) \neq \textsc{Fail}\}$
-\STATE \textbf{function} $\textsc{Route}(y, m)$:
-       \textbf{return} $\textsc{BFS}(y, \textsc{SuccN}, z \mapsto z = m)$
-\STATE \textbf{function} $\textsc{SuccN}(z)$:
-       \textbf{return} $\{(a, z') : (z, a, z') \in H,\ (z, a, z', \cdot) \notin C\}$
-\STATE
-\STATE \textbf{function} $\textsc{BFS}(s_0, \textsc{Succ}, \textsc{Goal})$:
-\STATE $V \leftarrow \{s_0\}$; $Q \leftarrow \langle s_0 \rangle$
-\WHILE{$Q$ is not empty}
-  \STATE $s \leftarrow \textsc{Pop}(Q)$
-  \IF{$\textsc{Goal}(s)$}
-    \RETURN the concatenated sequences $\ell$ on the path from $s_0$ to $s$
-  \ENDIF
-  \FORALL{$(\ell, s') \in \textsc{Succ}(s)$ with $s' \notin V$}
-    \STATE $V \leftarrow V \cup \{s'\}$; $\mathit{parent}(s') \leftarrow (s, \ell)$;
-           $\textsc{Push}(Q, s')$
-  \ENDFOR
-\ENDWHILE
-\RETURN \textsc{Fail}
+\STATE \textbf{initial node:} $(x, \Pi)$
+\STATE \textbf{successors of} $(y, \Pi')$: for each $(m, \alpha, m', o) \in C$ with
+       $Pre(o) \subseteq \Pi'^+$ and $\mathit{route} = \textsc{Route}(y, m) \neq \textsc{Fail}$,
+       the node $(m', \delta_\Pi(\Pi', o))$, reached with the actions $\mathit{route} \cdot \alpha$
+\STATE \textbf{goal condition:} $G \subseteq \Pi'$
+\RETURN the actions on the path found by breadth-first search, or \textsc{Fail}
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Navigational Level}
+
+The navigational level (Algorithm~\ref{alg:route}) is a breadth-first search over navigational
+states, from $y$ to $m$. Its transitions are those of the buffer $H$ that activate no contact
+point: a state $z$ leads to $z'$ with the action $a$ if $(z, a, z') \in H$ and there is no
+$(z, a, z', o) \in C$, so that a route leaves the symbolic factor unchanged and the knowledge level
+can treat it as a single step. The search stops when it reaches $m$. In our implementation, the
+search from each state is kept and resumed by later calls, so that routes to several contact
+points share their expansions.
+
+\begin{algorithm}[t]
+\caption{$\textsc{Route}(y, m)$: navigational level}
+\label{alg:route}
+\begin{algorithmic}[1]
+\STATE \textbf{initial node:} $y$
+\STATE \textbf{successors of} $z$: each $z'$ with $(z, a, z') \in H$ and $(z, a, z', o) \notin C$
+       for every $o \in O$, reached with the action $a$
+\STATE \textbf{goal condition:} $z = m$
+\RETURN the actions on the path found by breadth-first search, or \textsc{Fail}
 \end{algorithmic}
 \end{algorithm}
 
@@ -508,7 +500,7 @@ these observations and infer that a source provides a single resource. With $N$ 
 $5^N$ possible worlds.
 
 \paragraph{Methods.} All planners share the same actions, state encoding and knowledge base, and
-use no heuristic. \textbf{HKNP} uses Algorithms~\ref{alg:hknp} and~\ref{alg:levels}, with $T_{max} = 20$,
+use no heuristic. \textbf{HKNP} uses Algorithms~\ref{alg:hknp}--\ref{alg:route}, with $T_{max} = 20$,
 and starts without the map, building $H$ as it moves; the other planners search over primitive
 actions and are given the map.
 \textbf{Flat} uses the same main loop with a uniform-cost search over $(x, \Pi)$ and primitive
