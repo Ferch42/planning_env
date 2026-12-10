@@ -1,7 +1,7 @@
 """Experiments A, B and C.
 
 Common to all: 13x13 grid unless stated, radius 2, capacity 4, start (0,0), workshop at the centre,
-map known, 10 seeds. Worlds: generate(P, seed, goal) draws every point uniformly and draws again
+map known to Flat, Contingent and Optimal; HKNP builds it (buffer H) in B and C, 10 seeds. Worlds: generate(P, seed, goal) draws every point uniformly and draws again
 until the goal is achievable. Planning effort = search nodes expanded; the BFS expansions for
 routes are stored apart as "nav". No planner uses a heuristic or pruning.
 
@@ -107,7 +107,7 @@ def job_B(args):
     P = Params(size=13, n_points=N)
     content = generate(P, s, g)
     row = dict(N=N, seed=s, goal=g, content=content)
-    for name, kw in (("hknp", dict(planner="hknp")), ("flat", dict(planner="flat")),
+    for name, kw in (("hknp", dict(planner="hknp", learn_map=True)), ("flat", dict(planner="flat")),
                      ("oracle", dict(planner="hknp_ucs", oracle=True))):
         row[name] = agent(P, content, [g], s, **kw)
     if with_contingent:
@@ -133,7 +133,8 @@ def job_C(args):
     content = generate(P, s)
     goals = goal_sequence(content, 1000 + s, C_GOALS)
     row = dict(seed=s, content=content, goals=goals)
-    for name, kw in (("hknp", dict(planner="hknp")), ("hknp-no-memory", dict(planner="hknp", memory=False)),
+    for name, kw in (("hknp", dict(planner="hknp", learn_map=True)),
+                     ("hknp-no-memory", dict(planner="hknp", memory=False, learn_map=True)),
                      ("optimal", dict(planner="hknp_ucs", oracle=True))):
         row[name] = agent(P, content, goals, s, **kw)
     return row

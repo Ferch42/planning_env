@@ -25,7 +25,7 @@ HKNP also builds a model of the low-level dynamics. It keeps a buffer
 $H \subseteq X \times A \times X$ of the transitions $(x, a, x')$ it has experienced in the
 environment. Since the environment is deterministic, a stored transition always leads to the same
 state when executed again. The buffer grows as HKNP moves, and the navigational level plans routes
-over it. In our experiments the map is given, so $H$ contains every transition from the start.
+over it, so HKNP can only plan routes through parts of the world it has already visited.
 
 HKNP works at three levels of
 abstraction:

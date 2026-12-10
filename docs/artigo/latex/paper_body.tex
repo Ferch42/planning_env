@@ -347,7 +347,7 @@ HKNP also builds a model of the low-level dynamics. It keeps a buffer
 $H \subseteq X \times A \times X$ of the transitions $(x, a, x')$ it has experienced in the
 environment. Since the environment is deterministic, a stored transition always leads to the same
 state when executed again. The buffer grows as HKNP moves, and the navigational level plans routes
-over it. In our experiments the map is given, so $H$ contains every transition from the start.
+over it, so HKNP can only plan routes through parts of the world it has already visited.
 
 HKNP works at three levels of
 abstraction:
@@ -503,7 +503,9 @@ these observations and infer that a source provides a single resource. With $N$ 
 $5^N$ possible worlds.
 
 \paragraph{Methods.} All planners share the same actions, state encoding and knowledge base, and
-use no heuristic. \textbf{HKNP} uses Algorithms~\ref{alg:hknp}--\ref{alg:route}, with $T_{max} = 20$.
+use no heuristic. \textbf{HKNP} uses Algorithms~\ref{alg:hknp}--\ref{alg:route}, with $T_{max} = 20$,
+and starts without the map, building $H$ as it moves; the other planners search over primitive
+actions and are given the map.
 \textbf{Flat} uses the same main loop with a uniform-cost search over $(x, \Pi)$ and primitive
 actions, which finds the shortest plan with what is known. \textbf{Contingent} computes, by an
 AND/OR search over the same primitive actions, a strong policy of minimum worst-case cost, knowing
@@ -514,7 +516,7 @@ contingent planner is limited to 6\,GB and four hours.
 
 \subsection{Experiment A: Separation of the Two Levels}
 
-We give the agent the content of every source and measure one planning call
+We give the agent the content of every source and the map, and measure one planning call
 (Figure~\ref{fig:expA}). Both planners always found a plan; HKNP's was as short as Flat's in 75\%
 of the instances, and $1.12\times$ as long on average. As the grid grows from $13 \times 13$ to
 $31 \times 31$, the advantage of HKNP grows from $2.4\times$ to $4.3\times$, since Flat expands

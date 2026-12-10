@@ -82,6 +82,8 @@ def test_agent_reaches_goals():
         for planner in ("hknp", "flat"):
             recs, ok = run(P, content, goals, planner=planner, seed=s)
             assert ok and len(recs) == len(goals)
+        recs, ok = run(P, content, goals, planner="hknp", seed=s, learn_map=True)
+        assert ok and len(recs) == len(goals)
 
 
 if __name__ == "__main__":

@@ -77,6 +77,8 @@ def _high_succ(M: Model, x, inv, dom):
         acts = M.high_actions(e, inv, dom)
         if acts:
             route = M.route(x, c)
+            if route is None:
+                continue
             out += [(route + [a], (c, inv2)) for a, inv2 in acts]
     return out
 

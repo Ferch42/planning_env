@@ -248,6 +248,7 @@ class Model:
         self.full = sum(FULL_POINT << (NC * p) for p in range(self.n))
         self.ws_cell = self.cid(workshop(P))
         self.known_places = None                      # None: every place of contact is known a priori
+        self.H = None                                 # None: the map is given; else {cell: [(move, cell')]} experienced
         self.nav_expanded = 0                         # BFS expansions for routes (planning effort)
         self._bfs: Dict[int, dict] = {}
         self._consistent: Dict[Tuple[int, str], bool] = {}
@@ -268,18 +269,32 @@ class Model:
         self.known_places |= added
         return bool(added)
 
-    # ---- navigation (the map is known)
-    def route(self, a: int, b: int) -> List[str]:
+    # ---- navigation: over the whole map, or over the buffer H of experienced transitions
+    def neighbors(self, u: int):
+        return self.next[u] if self.H is None else self.H.get(u, ())
+
+    def add_transition(self, u: int, m: str, v: int) -> bool:
+        """Store an experienced move in H. Returns True if H grew (cached route searches are
+        then discarded, since they were computed over a smaller H)."""
+        if self.H is None or u == v or (m, v) in self.H.get(u, ()):
+            return False
+        self.H.setdefault(u, []).append((m, v))
+        self._bfs = {}
+        return True
+
+    def route(self, a: int, b: int) -> Optional[List[str]]:
         """Shortest route from cell a to cell b. Breadth-first search from a that stops as soon
         as b is reached; it is kept and resumed if another destination is asked from a.
-        Every cell taken from the queue counts in nav_expanded."""
+        Every cell taken from the queue counts in nav_expanded. None if b cannot be reached."""
         if a not in self._bfs:
             self._bfs[a] = ({a: None}, deque([a]))
         parent, q = self._bfs[a]
         while b not in parent:
+            if not q:
+                return None
             u = q.popleft()
             self.nav_expanded += 1
-            for m, v in self.next[u]:
+            for m, v in self.neighbors(u):
                 if v not in parent:
                     parent[v] = (u, m)
                     q.append(v)

@@ -38,7 +38,7 @@ class GoalRecord:
 
 
 def run(P: Params, content, goals: List[str], planner="hknp", memory=True, oracle=False,
-        seed=0, max_steps=50_000, discover=False, explore_steps=None):
+        seed=0, max_steps=50_000, discover=False, explore_steps=None, learn_map=False):
     """Main loop of the qualification (Algorithm 5): plan; if a plan is found, execute it;
     otherwise execute `explore_steps` exploratory moves; repeat. No caching of failed calls.
     The only change from the qualification: exploration is count-based (the move executed the fewest
@@ -61,11 +61,16 @@ def run(P: Params, content, goals: List[str], planner="hknp", memory=True, oracl
 
     def act(a, rec):
         nonlocal dom, total
+        x0 = M.cid(sim.x)
         dom = M.update(dom, sim.step(a))
+        if a in MOVES:
+            M.add_transition(x0, a, M.cid(sim.x))
         M.see(M.cid(sim.x))
         rec.steps += 1
         total += 1
 
+    if learn_map and not oracle:
+        M.H = {}                                     # HKNP starts without the map and builds H
     fresh_places()
     dom = fresh_knowledge()
     records, total = [], 0
