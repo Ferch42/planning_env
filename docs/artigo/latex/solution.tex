@@ -21,12 +21,11 @@ updates its knowledge base accordingly, $\Pi_{t+1} = \delta_R(\Pi_t, w_{t+1})$. 
 keep the knowledge base true, HKNP can explore freely, and each time it plans, it can use the most
 updated knowledge base so far.
 
-HKNP also builds a model of the low-level dynamics. Formally, it keeps a buffer
-$H \subseteq X \times A \times X$ that stores the transitions $(x, a, x')$ it experiences in the
-environment, with $x' = T(x, a)$; since the environment is deterministic, a stored transition
-always leads to the same state when it is executed again. The buffer grows as HKNP moves, and the
-navigational level plans routes over it. In our experiments the map is given, so $H$ contains
-every transition from the start.
+HKNP also builds a model of the low-level dynamics. It keeps a buffer
+$H \subseteq X \times A \times X$ of the transitions $(x, a, x')$ it has experienced in the
+environment. Since the environment is deterministic, a stored transition always leads to the same
+state when executed again. The buffer grows as HKNP moves, and the navigational level plans routes
+over it. In our experiments the map is given, so $H$ contains every transition from the start.
 
 HKNP works at three levels of
 abstraction:
