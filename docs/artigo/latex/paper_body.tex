@@ -531,39 +531,28 @@ planning effort of HKNP, of the flat planner and of a contingent planner grows w
 hidden facts. Experiment~C turns to the setting for which the framework is designed, in which an
 agent solves a sequence of goals in the same world and can reuse what it has learned.
 
-\paragraph{Domain.} The agent starts at a corner of an $L \times L$ grid and moves in four
-directions. A workbench lies at the centre, and $N$ resource sources at fixed cells spread evenly
-over the grid; each source provides wood, stone, iron or fiber, or nothing. On a source, the agent
-can \emph{collect} one unit of its resource; it carries at most four items, and at the workbench it
-can \emph{craft} an item from those it carries or \emph{discard} one. The recipe book
-(Figure~\ref{fig:forja}c) defines three intermediate and five goal items, most with several
-recipes, and a goal is to hold a goal item. The agent always observes its inventory, and sees the
-content of a source within two cells (Chebyshev distance). A world assigns each source one of its
-five possible contents, with equal probability and independently of the others; a world in which
-the goal cannot be crafted is generated again, so $N$ sources yield $5^N$ possible worlds. In the
-framework, the navigational factor is the agent's cell; the symbolic factor holds the inventory and
-the source contents, which are hidden and never change; the contact points are \emph{collect} at
-each source and \emph{craft} and \emph{discard} at the workbench, on $N+1$ cells; and the update
-rules record what is observed and infer that a source provides the observed resource and no other.
+\paragraph{Domain.} The agent starts at a corner of an $L \times L$ grid, with a workbench at the
+centre and $N$ resource sources spread over the grid. Each source provides wood, stone, iron, fiber
+or nothing, drawn at random with equal probability, so there are $5^N$ possible worlds. The agent
+can \emph{collect} at a source, carry up to four items, and \emph{craft} or \emph{discard} items at
+the workbench, following the recipe book of Figure~\ref{fig:forja}c; a goal is to hold one of five
+goal items. It always observes its inventory, and sees the content of a source within two cells. The
+navigational factor is the cell, the symbolic factor holds the inventory and the hidden, static
+contents of the sources, and the contact points are the \emph{collect}, \emph{craft} and
+\emph{discard} actions at the $N + 1$ cells of the sources and the workbench.
 
-\paragraph{Planners.} All planners share the actions, the state encoding and the knowledge base,
-and none uses a heuristic. HKNP ($T_{max} = 20$) starts without the map and builds $H$ as it moves.
-The three baselines search over primitive actions and are given the map. \textbf{Flat} runs the
-same main loop, but plans with a uniform-cost search over $(x, \Pi)$, so it finds the shortest plan
-with what is known. \textbf{Contingent} computes, by an AND/OR search, a strong policy of minimum
-worst-case cost, knowing that the goal is achievable, and then executes it. \textbf{Optimal} knows
-the content of every source; its number of steps is a lower bound.
-
-\paragraph{Instances and metrics.} Each configuration has 10 randomly generated worlds; in the
-single-goal experiments, each world is paired with each of the five goal items. Planning effort is
-the number of nodes expanded, including the navigational level for HKNP, and execution cost is the
-number of steps until the goal is held.
-
-\paragraph{Implementation.} All planners are written in one Python~3.11 code base, with no
-external solver, and run on an Intel Xeon at 2.1\,GHz with 15\,GB of memory under Ubuntu 24.04, one
-instance per core. In Experiments~B and~C, each instance is limited to 6\,GB, and Contingent to four hours; no run reaches
+\paragraph{Planners and metrics.} All planners share the actions, state encoding and knowledge base,
+and use no heuristic.\footnote{All planners are implemented in Python~3.11, with no external solver,
+and run on an Intel Xeon at 2.1\,GHz with 15\,GB of memory (Ubuntu 24.04), one instance per core.
+In Experiments~B and~C, instances are limited to 6\,GB, and Contingent to four hours; no run reaches
 the agents' step limit. Random choices use fixed seeds; the code, the instance generator and the
-per-instance results will be released.
+per-instance results will be released.} HKNP ($T_{max} = 20$) starts without the map and builds $H$
+as it moves; the baselines search over primitive actions and are given the map. \textbf{Flat} runs
+the same main loop with a uniform-cost search over $(x, \Pi)$; \textbf{Contingent} computes a strong
+policy of minimum worst-case cost by AND/OR search before acting; \textbf{Optimal} knows every
+content and bounds the number of steps from below. Each configuration has 10 random worlds, each
+paired with every goal item in the single-goal experiments. We measure the planning effort in nodes
+expanded, including the navigational level for HKNP, and the execution cost in steps.
 
 \paragraph{Experiment A: the value of the hierarchy.} This experiment tests whether separating
 navigation from knowledge reduces the planning effort. HKNP and Flat solve a fully observable
