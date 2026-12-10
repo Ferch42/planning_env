@@ -21,16 +21,16 @@ can multiply the uncertainty, so the number of these states, and the cost of pla
 exponentially with the number of hidden facts.
 
 In this work, we propose a theoretical model of decision making with two factors, each with its own
-mode of observability. An observation function restricts what the agent can perceive, and from what
-it perceives, the agent builds a knowledge base of the world. Assuming that the two levels meet only
-at a few contact points, and that the knowledge base is always updated and consistent with the
-world, we then propose a solution that plans only with what the agent knows. Rather than trying to
-plan for every contingency, it deals with uncertainty by exploring, and by gathering more
-information about the world. Nor does it expect a given model of the world: it builds one on the
-fly, storing what it perceives, and plans over this partial model, at the cost of suboptimal plans.
-The solution thus trades plan quality for planning effort. When goals come in sequence, the cost
-of exploration is also mitigated, since it is highest at the start and decreases as the agent's
-knowledge grows.
+mode of observability. An observation function restricts what the agent can perceive, and from its
+observations the agent builds a knowledge base of the world. Under the assumptions that the two
+levels interact only at a few contact points and that the knowledge base is always updated and
+consistent with the world, we propose a solution that plans only with what the agent knows and
+handles uncertainty by exploring the world to gather information, instead of planning for every
+contingency. The solution does not require a model of the world in advance: it builds one during
+execution from what it perceives, and plans over this partial model, at the cost of suboptimal
+plans. It therefore offers a trade-off between planning effort and plan quality. When goals are
+solved in sequence, the cost of exploration is further mitigated, since it is concentrated at the
+start and decreases as the knowledge of the agent grows.
 
 %% ----------------------------------------
 
