@@ -17,16 +17,21 @@ $G \in 2^{2F}$, until it knows that the goal holds, $G \subseteq \Pi$.
 We assume that HKNP uses the update rules to keep its knowledge base updated and consistent with
 the environment. Each time it executes an action $a_t$ in the environment, whether it belongs to a
 plan or to exploration, HKNP receives the observation $w_{t+1} = \Omega(x_{t+1}, \sigma_{t+1})$ and
-updates its knowledge base as in the framework, $\Pi_{t+1} = \delta_R(\Pi_t, w_{t+1})$. While
-planning, in contrast, HKNP does not act and observes nothing: it predicts how an operator $o$
-would change its knowledge base with $\delta_\Pi(\Pi, o)$. Since the rules keep the knowledge base
-true, HKNP can explore freely, and each time it plans, it uses everything it has observed so far.
+updates its knowledge base accordingly, $\Pi_{t+1} = \delta_R(\Pi_t, w_{t+1})$. Since the rules
+keep the knowledge base true, HKNP can explore freely, and each time it plans, it uses everything
+it has observed so far.
 
 HKNP also builds a model of the low-level dynamics. It stores the navigational transitions it
 experiences in a buffer $H$; since the environment is deterministic, a stored transition always
 leads to the same state when it is executed again. The buffer grows as HKNP moves, and the
 navigational level plans routes over it. In our experiments the map is given, so $H$ contains
 every transition from the start.
+
+Planning therefore relies on models of both factors, whereas execution relies on the environment.
+While planning, HKNP does not act and observes nothing: it predicts how an operator $o$ would
+change its knowledge base with $\delta_\Pi(\Pi, o)$, and how it can move with the transitions
+stored in $H$. Only when it executes actions does it receive observations and update its
+knowledge base with $\delta_R$.
 
 HKNP works at three levels of
 abstraction:
