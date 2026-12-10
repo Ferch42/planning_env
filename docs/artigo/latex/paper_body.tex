@@ -435,11 +435,11 @@ in its knowledge base, $G \subseteq \Pi'$.
 
 A node that does not satisfy the goal is expanded through the contact points, since they are the only
 transitions that change the symbolic factor. A contact point $(m, \alpha, m', o)$ is used only if
-its operator is applicable with what is known, $Pre(o) \subseteq \Pi'^+$. This is the main
-difference from contingent planning, where an action whose outcome depends on hidden facts is
-applied to every possible state through its conditional effects, and belief states grow
-exponentially with the number of hidden facts \citep{rintanen2004,albore2009}: here, an operator
-whose preconditions are unknown is simply not applied. By
+its operator is applicable with what is known, $Pre(o) \subseteq \Pi'^+$. Operators whose preconditions are unknown
+are simply not applied. This is the main difference from contingent planning, which applies such an
+action to every possible state of the world through its conditional effects; since the number of
+possible states grows exponentially with the number of hidden facts, so does the cost of planning
+\citep{rintanen2004,albore2009}. By
 Assumption~1, activating the contact point takes the agent to $m'$ and changes the knowledge base
 only through the effects of $o$, so the new node is $(m', \delta_\Pi(\Pi', o))$. The planner does not
 reason about how the agent reaches $m$: it asks the navigational level planner for a route from $y$
