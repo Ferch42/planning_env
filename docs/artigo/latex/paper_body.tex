@@ -336,12 +336,12 @@ knowledge when planning fails. We propose the Hierarchical Knowledge and Navigat
 update rules $R$. It receives a goal $G \subseteq F$ and pursues it until the goal is known to
 hold, $G \subseteq \Pi^+$. HKNP works at three levels of abstraction:
 \begin{enumerate}
-  \item the \emph{main loop} chooses between planning and exploration: it executes a plan when what
+  \item the \textbf{main loop} chooses between planning and exploration: it executes a plan when what
         HKNP knows is enough to reach the goal, and explores otherwise;
-  \item the \emph{knowledge level} plans in the space of knowledge bases, as a sequence of contact
+  \item the \textbf{knowledge level} plans in the space of knowledge bases, as a sequence of contact
         points whose operators lead from the current knowledge base to one in which the goal is
         known;
-  \item the \emph{navigational level} refines each operator of this plan into the primitive
+  \item the \textbf{navigational level} refines each operator of this plan into the primitive
         actions that implement it in the environment: the route to its contact point, followed by
         the action that activates it.
 \end{enumerate}
@@ -349,48 +349,58 @@ The knowledge level can thus reason about operators while abstracting away how t
 and the navigational level can reach a contact point without reasoning about the objects of the
 world.
 
-This organization reflects the structure of the problem, and it is the source of the main
-advantages of HKNP. Because the knowledge level only considers operators that are applicable with
-what is known, its search never branches over the possible values of hidden facts; its effort
-depends on the knowledge bases actually reached, rather than on the number of possible worlds,
-which is what makes the effort of contingent planning grow exponentially. Because routes between
-contact points do not depend on the symbolic factor, the navigational level computes them
-independently of what HKNP knows and reuses them across planning calls, so that the knowledge level
-never searches over individual moves. Finally, because the hidden facts are static, the knowledge
-accumulated while pursuing one goal remains valid for the following ones, and the cost of
-exploration is amortized over a sequence of goals. These advantages come at a price: the plans
-found may be longer than necessary, and, when its knowledge is insufficient, HKNP must spend steps
-exploring before it can plan.
+This organization reflects the structure of the problem and brings three advantages:
+\begin{enumerate}
+  \item \textbf{planning effort independent of the number of possible worlds}: since the knowledge
+        level only considers operators that are applicable with what is known, its search never
+        branches over the possible values of hidden facts, whose number makes the effort of
+        contingent planning grow exponentially \citep{rintanen2004,albore2009};
+  \item \textbf{navigation independent of knowledge}: since routes between contact points do not
+        depend on the symbolic factor, the navigational level computes them regardless of what
+        HKNP knows and reuses them across planning calls, so that the knowledge level never
+        searches over individual moves;
+  \item \textbf{knowledge reused across goals}: since the hidden facts are static, the knowledge
+        accumulated while pursuing one goal remains valid for the following ones, and the cost of
+        exploration is amortized over a sequence of goals.
+\end{enumerate}
+These advantages come at a price: the plans found may be longer than necessary, and, when its
+knowledge is insufficient, HKNP must spend steps exploring before it can plan.
 
 \subsection{Main Loop}
 
 The main loop (Algorithm~\ref{alg:hknp}) keeps the knowledge base $\Pi$ and a buffer
-$H \subseteq X \times A \times X$ of the navigational transitions it has experienced, which is its
-model of how it can move. At each step, if no plan is in progress, it asks the knowledge level for
-one. If a plan exists, HKNP executes its next action. If not, what it knows is not enough to reach
-the goal, and HKNP explores: among the actions that activate no contact point, it takes the one it
-has executed the fewest times from its current navigational state, breaking ties at random.
-Exploration only moves, for two reasons. Moving never changes the symbolic factor, so exploring
-cannot undo what HKNP has achieved or change the world in ways it has not planned; and, since
-observations are passive, moving is enough to perceive new parts of the world. Preferring the
-least tried actions leads HKNP towards the parts of the world it has visited least.
+$H \subseteq X \times A \times X$ of navigational transitions. HKNP is not given the navigational
+transition function $T$; the buffer is its model of how it can move. Every transition that HKNP
+executes is added to $H$, so the model grows as HKNP moves, and at any time it indicates which
+transitions are known to be possible. The navigational level computes routes only over $H$, so
+every route it returns uses transitions that exist in the environment. In our experiments the map
+is given, so $H$ contains every transition of $T$ from the start.
 
-After every action, HKNP stores the transition in $H$ and updates its knowledge base with the
-rules, $\Pi \leftarrow \delta_R(\Pi, w)$. It plans again only when $\Pi$ or $H$ has changed,
-since planning with the same knowledge would fail again. When it receives a new goal, it keeps
-$\Pi$ and $H$, so that what it has learned is reused. In our experiments the map is given, so $H$
-contains every transition of $T$ from the start, and exploration only gathers knowledge.
+At each step, if no plan is in progress, HKNP asks the knowledge level for one. If a plan exists,
+HKNP executes its next action. If not, what it knows is not enough to reach the goal, and HKNP
+explores: among the actions that activate no contact point, it takes the one it has executed the
+fewest times from its current navigational state, breaking ties at random. Exploration only
+moves, for two reasons. Moving never changes the symbolic factor, so exploring cannot undo what
+HKNP has achieved or change the world in ways it has not planned; and, since observations are
+passive, moving is enough to perceive new parts of the world. Preferring the least tried actions
+leads HKNP towards the parts of the world it has visited least.
+
+After every action, HKNP adds the transition to $H$ and updates its knowledge base with the rules,
+$\Pi \leftarrow \delta_R(\Pi, w)$. When it receives a new goal, it keeps $\Pi$ and $H$, so that
+what it has learned is reused. In our implementation, a planning call that failed is not repeated
+until $\Pi$ or $H$ changes, since with the same inputs it would fail again; this saves planning
+effort without changing the behaviour of HKNP.
 
 \begin{algorithm}[t]
 \caption{HKNP: main loop}
 \label{alg:hknp}
 \begin{algorithmic}[1]
 \REQUIRE goal $G$, contact points $C$, rules $R$, knowledge base $\Pi$, buffer $H$
-\STATE $\mathit{plan} \leftarrow \langle\rangle$; $\mathit{changed} \leftarrow \TRUE$
+\STATE $\mathit{plan} \leftarrow \langle\rangle$
 \WHILE{$G \not\subseteq \Pi^+$}
   \STATE $x \leftarrow$ current navigational state
-  \IF{no plan is in progress \AND $\mathit{changed}$}
-    \STATE $\mathit{plan} \leftarrow \textsc{Plan}(x, \Pi, G)$; $\mathit{changed} \leftarrow \FALSE$
+  \IF{no plan is in progress}
+    \STATE $\mathit{plan} \leftarrow \textsc{Plan}(x, \Pi, G)$
   \ENDIF
   \IF{a plan is in progress}
     \STATE $a \leftarrow$ next action of $\mathit{plan}$
@@ -398,9 +408,7 @@ contains every transition of $T$ from the start, and exploration only gathers kn
     \STATE $a \leftarrow$ least tried action at $x$ that activates no contact point
   \ENDIF
   \STATE execute $a$; perceive $x'$ and the observation $w$
-  \STATE $H \leftarrow H \cup \{(x, a, x')\}$; $\Pi' \leftarrow \delta_R(\Pi, w)$
-  \STATE $\mathit{changed} \leftarrow \mathit{changed} \lor (\Pi' \neq \Pi) \lor (H \text{ grew})$;
-         $\Pi \leftarrow \Pi'$
+  \STATE $H \leftarrow H \cup \{(x, a, x')\}$; $\Pi \leftarrow \delta_R(\Pi, w)$
 \ENDWHILE
 \end{algorithmic}
 \end{algorithm}
