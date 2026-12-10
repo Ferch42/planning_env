@@ -1,34 +1,35 @@
 
 \section{Introduction}
 
-%% ??? NAO REVISADO (introducao condensada)
+%% ??? NAO REVISADO (introducao: tres paragrafos, roteiro do autor)
 Agents in the real world have to deal with a wealth of information in order to act and achieve
-their goals, and this information can naturally be described at two levels of abstraction. The
-first deals with sensory input, such as images and sounds, and with how the agent's actions change
-it; it is fully observed at every moment, and is all the agent needs to move around. The second
-deals with objects and their relations, which are only partially observable: an agent looking at a
-closed drawer sees the drawer, but learns what is inside only by opening it. The two levels are
-also largely independent, since the agent reaches the drawer in the same way whatever it contains.
+their goals. This information can naturally be described at two levels of abstraction. The first
+level deals with sensory input, such as images and sounds, and with how the agent's actions change
+it. The second deals with the objects of the world and their relations. The two levels differ in
+what the agent can observe: its sensory input is available in full at every moment, whereas the
+objects are only partially observable. An agent looking at a closed drawer, for instance, sees the
+drawer, but learns what is inside only when it opens it. They are also largely independent, since
+the agent reaches the drawer in the same way whatever it contains.
 
-Automated planning typically frames this setting at a single level of abstraction, with a single
-mode of observability, and treats what is hidden as uncertainty to plan over: contingent planners
-build plans for every state the world may be in, whose number grows exponentially with the number
-of hidden facts \citep{albore2009}, and online replanners plan under assumptions about the unknown
-facts and revise them as they observe \citep{bonet2011}. Even models that separate an observable
-from a hidden part of the state reason over beliefs about the hidden one \citep{ong2010}. We
-change this framing. In our framework, the state has a fully observable factor for the sensory
-input and a partially observable factor for the objects, which interact only at a few known
-\emph{contact points}, and the agent keeps a knowledge base of the facts it knows, which update
-rules derive from its observations and keep consistent with the world. Uncertainty is then not
-something the agent plans over, but simply what it does not know yet.
+Automated planning, in contrast, typically describes such a world at a single level of abstraction,
+with a single mode of observability. What the agent cannot observe is then treated as uncertainty to
+be planned over. Contingent planners build plans for every state the world may be in, and the
+number of these states grows exponentially with the number of hidden facts \citep{albore2009}.
+Online replanners avoid this cost by assuming values for the unknown facts and revising them as
+they observe \citep{bonet2011}. Even models that separate an observable from a hidden part of the
+state still reason over beliefs about the hidden one \citep{ong2010}.
 
-Our solution, HKNP, plans at the two levels separately and only with what it knows: a knowledge
-level chooses the contact points to visit using known facts, a navigational level plans the routes
-between them over the transitions the agent has experienced, and the agent explores when what it
-knows is not enough. Every plan it finds achieves the goal, its planning effort does not depend on
-the number of hidden facts, and what it learns for one goal serves every goal that follows. We
-contribute the framework, HKNP, and an empirical evaluation of these benefits on isolated problems
-and on sequences of goals in the same world.
+In this work, we propose a framework that describes the world at the two levels, each with its own
+observability: a fully observable factor for the sensory input, and a partially observable factor
+for the objects, about which the agent keeps a knowledge base of the facts it has perceived.
+Uncertainty is then no longer something to plan over, but simply what the agent does not know yet.
+By assuming that the two levels interact only at a few known \emph{contact points}, and that update
+rules keep the knowledge base consistent with the world, we propose a solution, HKNP, that plans at
+the two levels separately and only with what it knows, and explores when this is not enough. This
+is advantageous in three ways: every plan it finds achieves the goal in the world, its planning
+effort does not depend on the number of hidden facts, and what it learns for one goal serves every
+goal that follows. We evaluate these benefits empirically, both on isolated problems and on
+sequences of goals in the same world.
 
 %% ----------------------------------------
 
