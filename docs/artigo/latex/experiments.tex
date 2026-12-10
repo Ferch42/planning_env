@@ -10,8 +10,10 @@ We evaluate HKNP in Forja (Figure~\ref{fig:forja}), a crafting domain built on t
 
 \paragraph{Domain.} The world is an $L \times L$ grid in which the agent moves in four directions,
 starting at a corner. A workbench lies at the centre, and $N$ resource sources lie at fixed cells.
-Each source provides one of four resources (wood, stone, iron or fiber) or nothing; the contents
-are drawn uniformly, and redrawn until the goal is achievable. With $N$ sources, there are thus
+Each source provides one of four resources (wood, stone, iron or fiber) or nothing. The
+content of each source is drawn at random among these five options, with equal probability and
+independently of the other sources, and the whole world is drawn again until the goal is
+achievable. With $N$ sources, there are thus
 $5^N$ possible worlds. The agent can \emph{collect} one unit of the resource of the source it stands on, carry at
 most four items, and \emph{craft} or \emph{discard} items at the workbench. The recipe book
 (Figure~\ref{fig:forja}c) turns resources into three intermediate items and five goal items, each
