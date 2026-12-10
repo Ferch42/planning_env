@@ -21,8 +21,9 @@ Automated planning, however, often considers a single level of abstraction and a
 observability, either full or partial. Assuming full observability is a simplification that is often
 unrealistic, since the agent would have to know in advance facts that it can only discover by
 acting. On the other hand, solutions for the partially observable case are expensive, because they
-must reason about every state the world may be in \citep{albore2009,ong2010}, and the number of
-these states grows exponentially with the number of hidden facts.
+must reason about every state the world may be in \citep{albore2009,ong2010}. Each hidden fact
+multiplies the number of these states, so the cost of planning grows exponentially with how much
+of the world is hidden.
 
 In this work, we propose a theoretical model for decision making with two factors and two modes of
 observability. An observation function restricts what the agent can perceive of the world, and
@@ -30,11 +31,11 @@ with what it perceives, the agent builds a knowledge base. By assuming that the 
 between the two levels are sparse, and that the knowledge base is always updated and consistent
 with the world, we propose a solution that plans only with what the agent knows, and deals with
 uncertainty by exploring and gathering more information about the world, rather than by trying to
-plan for every contingency. This middle ground between the two kinds
-of approaches keeps the planning effort independent of the number of hidden facts, and lets what
-the agent learns for one goal serve every goal that follows. Our experiments show that it avoids
-the exponential growth of planning under partial observability, at the price of an exploration
-cost that, in a sequence of goals, is paid mostly once.
+plan for every contingency. This middle ground keeps the cost of planning
+independent of how much of the world is hidden, and since what the agent learns remains true, the
+knowledge gathered for one goal serves every goal that follows. Our experiments show that the
+solution avoids the exponential growth of planning under partial observability, and that the price
+it pays in exploration is mostly paid once, on the first goals an agent receives in a world.
 
 %% ----------------------------------------
 
