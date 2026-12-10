@@ -528,9 +528,9 @@ We evaluate HKNP in Forja (Figure~\ref{fig:forja}), a crafting domain built on t
 \paragraph{Domain.} The world is an $L \times L$ gridworld. The agent starts at a corner and moves in
 four directions; a workbench lies at the centre, and $N$ resource sources lie at fixed cells spread
 evenly over the grid. Each source provides one of four resources (wood, stone, iron or fiber), or
-nothing. At the source it stands on, the agent can \emph{collect} one unit of its resource; it
-carries at most four items, and at the workbench it can \emph{craft} an item from the ones it
-carries, or \emph{discard} one. The recipe book (Figure~\ref{fig:forja}c) defines three
+nothing. When standing on a source, the agent can \emph{collect} one unit of the source's
+resource. The agent carries at most four items, and at the workbench it can \emph{craft} a new item
+from the items it carries, or \emph{discard} one of them. The recipe book (Figure~\ref{fig:forja}c) defines three
 intermediate items and five goal items, most with several recipes, so that a goal can usually be
 reached from different resources. A goal is to hold one goal item. The agent always observes its
 inventory, and observes the content of a source when it is within two cells of it.
