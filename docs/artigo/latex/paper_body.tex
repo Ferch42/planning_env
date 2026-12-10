@@ -566,16 +566,16 @@ and the sources; afterwards it takes between $2.4\times$ and $3.0\times$, and $5
 sequence. It remains above Optimal because it uses the sources it knows even when an unseen one is
 closer, its routes only cross the parts of the map it has visited, and its knowledge level
 minimizes operators, not steps. Without memory, the agent explores the sources again at every goal
-and takes $11.2\times$ the steps of Optimal. Finally, HKNP does not need a complete model of the
-low-level dynamics: it solves all 20 goals with the transitions it stored while exploring for the
-first goal, which cover about 35\% of the map, whereas Flat and Optimal are given the whole map.
+and takes $11.2\times$ the steps of Optimal. HKNP learns most of what it needs during the first
+goal and keeps it: it knows the content of about 62\% of the sources throughout the sequence,
+whereas without memory the agent knows between 7\% and 35\% of them.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{Figures/figC.pdf}
 \caption{Experiment C: a sequence of 20 goals in the same world ($31 \times 31$, 36 sources).
-(a) Steps per goal relative to Optimal (logarithmic scale, base 2). (b) Fraction of the
-navigational states of the map in the buffer $H$ of HKNP; Flat and Optimal use the whole map. Median and interquartile range over 10 worlds.}
+(a) Steps per goal relative to Optimal (logarithmic scale, base 2). (b) Fraction of
+resource sources whose content the agent knows. Median and interquartile range over 10 worlds.}
 \label{fig:expC}
 \end{figure}
 %% ----------------------------------------
