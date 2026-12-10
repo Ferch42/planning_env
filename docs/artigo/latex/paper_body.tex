@@ -656,13 +656,16 @@ shares their loop of planning, executing and replanning, but makes no assumption
 does not know: it plans only with what it knows, and explores when this is not enough. Its plans
 are therefore always executable, at the price of the exploration they require.
 
-\paragraph{Planning with what is known.} The representation of knowledge as facts known to be true
-or false comes from the 0-approximation \citep{son2001} and the K-literals of $K_0$
-\citep{palacios2009}, on which our partial states are built. PKS \citep{petrick2002} also plans
-at the level of knowledge rather than of possible states, as HKNP does. In both, however,
-knowledge changes through the effects of the agent's actions, including sensing actions. In our
-framework it changes through observations the agent receives passively, combined by update rules;
-the rules are a local, sound and incomplete alternative to exact belief tracking
+\paragraph{Planning with what is known.} Representing what the agent knows, rather than the
+possible states of the world, has a long tradition. In the situation calculus, knowledge is
+modelled through the states the agent considers possible, and sensing actions narrow them down
+\citep{scherl2003}. Epistemic planning generalizes this view with dynamic epistemic logic, in which
+actions change what one or several agents know \citep{bolander2011}. PKS takes a more practical
+route, and plans directly over databases of facts the agent knows, updated by the epistemic effects
+of its actions \citep{petrick2002}. HKNP shares with these approaches the idea of planning over
+knowledge, but differs in how knowledge changes: not through the effects of the agent's actions,
+including sensing actions, but through observations it receives passively, combined by update
+rules. The rules are a local, sound and incomplete alternative to exact belief tracking
 \citep{amir2003}.
 
 \paragraph{Factored and hierarchical models.} Mixed-observability MDPs \citep{ong2010} split the
