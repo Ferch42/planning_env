@@ -10,13 +10,11 @@
 Since the agent has to act based on what it perceives and knows, what it knows may not be
 sufficient to build a plan. Therefore, a solution must do two things: plan with its knowledge base, and gather
 knowledge when planning fails. We propose the Hierarchical Knowledge and Navigation Planner
-(HKNP), an algorithm that does both. HKNP is given the operators $O$, the contact points $C$ and the
-update rules $R$. It receives a goal $G \subseteq F$ and pursues it until the goal is known to
-hold, $G \subseteq \Pi^+$. We assume that, after every action, whether it belongs to a plan or to
-exploration, HKNP updates its knowledge base with the update rules. By Assumption~2, what it knows
-then remains true at every step, so HKNP can explore freely, and whenever it plans, it plans from
-the knowledge base accumulated from all its observations so far, which is in general not the one
-it started with. HKNP works at three levels of abstraction:
+(HKNP), an algorithm that does both. Given the operators $O$, the contact points $C$ and the
+update rules $R$, HKNP pursues a goal $G \subseteq F$ until it knows that the goal holds,
+$G \subseteq \Pi^+$. After every action, whether it belongs to a plan or to exploration, HKNP
+updates its knowledge base with the update rules, so its knowledge remains true and it can explore
+freely; whenever it plans, it plans from all it has observed so far. HKNP works at three levels of abstraction:
 \begin{enumerate}
   \item the \textbf{main loop} chooses between planning and exploration: it executes a plan when what
         HKNP knows is enough to reach the goal, and explores otherwise;
@@ -31,22 +29,18 @@ The knowledge level can thus reason about operators while abstracting away how t
 and the navigational level can reach a contact point without reasoning about the objects of the
 world.
 
-This organization reflects the structure of the problem and brings three advantages:
+This organization brings three advantages:
 \begin{enumerate}
-  \item \textbf{planning effort independent of the number of possible worlds}: since the knowledge
-        level only considers operators that are applicable with what is known, its search never
-        branches over the possible values of hidden facts, whose number makes the effort of
-        contingent planning grow exponentially \citep{rintanen2004,albore2009};
-  \item \textbf{navigation independent of knowledge}: since routes between contact points do not
-        depend on the symbolic factor, the navigational level computes them regardless of what
-        HKNP knows and reuses them across planning calls, so that the knowledge level never
-        searches over individual moves;
-  \item \textbf{knowledge reused across goals}: since the hidden facts are static, the knowledge
-        accumulated while pursuing one goal remains valid for the following ones, and the cost of
-        exploration is amortized over a sequence of goals.
+  \item \textbf{effort independent of the number of possible worlds}: HKNP never branches over
+        the values of hidden facts, which makes contingent planning grow exponentially
+        \citep{rintanen2004,albore2009};
+  \item \textbf{navigation independent of knowledge}: routes do not depend on $\sigma$, so they are
+        computed once and reused across planning calls;
+  \item \textbf{knowledge reused across goals}: hidden facts are static, so what HKNP learns for one
+        goal remains valid for the next ones.
 \end{enumerate}
-These advantages come at a price: the plans found may be longer than necessary, and, when its
-knowledge is insufficient, HKNP must spend steps exploring before it can plan.
+The price is that plans may be longer than necessary, and that HKNP must explore when its knowledge
+is insufficient.
 
 \subsection{Main Loop}
 
