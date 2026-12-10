@@ -113,7 +113,8 @@ contingent planning.
 
 The navigational level (Algorithm~\ref{alg:route}) is a breadth-first search over the transitions
 of $H$ that activate no contact point, so that a route leaves the symbolic factor unchanged and the
-knowledge level can treat it as a single step.
+knowledge level can treat it as a single step. In our implementation, the search from each state is kept and resumed by later
+calls, so that routes to several contact points share their expansions.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Route}(x, m)$: navigational level}

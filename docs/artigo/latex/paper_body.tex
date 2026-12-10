@@ -59,7 +59,7 @@ uncertainty about the initial state, conditional effects and sensing \citep{son2
 single initial state, it specifies a logical formula $I$ over $F$ that describes what is known
 about the initial situation. The states that satisfy $I$ are those the agent considers possible,
 and together they form its initial \emph{belief state}, $b_0 = \{s \in 2^F : s \models I\}$.
-Operators may have \emph{conditional effects} $C \rightarrow L$, which make $L$ true only if $C$
+Operators may have \emph{conditional effects} $\phi \rightarrow L$, which make $L$ true only if $\phi$
 holds; since the actual classical state is unknown, the same operator may lead to many possible
 classical states.
 \emph{Sensing actions} reveal the value of a hidden fluent $l \in F$ and split the belief state $b$ into
@@ -435,7 +435,8 @@ contingent planning.
 
 The navigational level (Algorithm~\ref{alg:route}) is a breadth-first search over the transitions
 of $H$ that activate no contact point, so that a route leaves the symbolic factor unchanged and the
-knowledge level can treat it as a single step.
+knowledge level can treat it as a single step. In our implementation, the search from each state is kept and resumed by later
+calls, so that routes to several contact points share their expansions.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Route}(x, m)$: navigational level}
