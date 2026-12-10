@@ -381,14 +381,21 @@ This organization brings three advantages:
 The price is that plans may be longer than necessary, and that HKNP must spend steps exploring when
 its knowledge is insufficient.
 
+%% ----------------------------------------
+
+%% >>> MODIFICADO (formulas no texto; algoritmos unificados com BFS)
 \subsection{Main Loop}
 
-The main loop (Algorithm~\ref{alg:hknp}) plans from the current state and knowledge base. If a plan
-is found, HKNP executes it to the end; otherwise it explores for $T_{max}$ steps and plans again.
-Exploration is count-based: HKNP takes the action, among those that activate no contact point, that
-it has executed the fewest times at its current state, which leads it towards the parts of the
-world it has visited least. It only moves, since moving never changes the symbolic factor and,
-observations being passive, is enough to perceive new facts. $\Pi$ and $H$ are kept across goals.
+The main loop (Algorithm~\ref{alg:hknp}) runs until the goal is known to hold, $G \subseteq \Pi$.
+At each iteration, it calls the knowledge level from the current navigational state $x$ and
+knowledge base $\Pi$. If a plan is found, HKNP executes it to the end; otherwise it explores for
+$T_{max}$ steps and plans again. Every action, of a plan or of exploration, is executed by
+$\textsc{Step}$, which adds the experienced transition to $H$ and updates $\Pi$ with $\delta_R$.
+Exploration is count-based: HKNP keeps the number $n(x, a)$ of times it has executed each action
+$a$ at each state $x$ and, among the actions that activate no contact point, takes one that
+minimizes $n(x, a)$, breaking ties at random, which leads it towards the parts of the world it has
+visited least. It only moves, since moving never changes the symbolic factor and, observations
+being passive, is enough to perceive new facts. $\Pi$ and $H$ are kept across goals.
 
 \begin{algorithm}[t]
 \caption{HKNP: main loop}
@@ -405,7 +412,7 @@ observations being passive, is enough to perceive new facts. $\Pi$ and $H$ are k
     \ENDFOR
   \ELSE
     \FOR{$T_{max}$ times}
-      \STATE $a \leftarrow$ action least executed at $x$ that activates no contact point
+      \STATE $a \leftarrow \arg\min_{a'} n(x, a')$ over the $a'$ that activate no contact point
       \STATE $n(x, a) \leftarrow n(x, a) + 1$; $\textsc{Step}(a)$
     \ENDFOR
   \ENDIF
@@ -416,59 +423,57 @@ observations being passive, is enough to perceive new facts. $\Pi$ and $H$ are k
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{Knowledge Level}
+\subsection{Knowledge and Navigational Levels}
 
-The knowledge level (Algorithm~\ref{alg:know}) is a breadth-first search over nodes $(x, \Pi)$
-whose actions are the contact points: every $(m, \alpha, m', o) \in C$ whose operator is applicable
-in $\Pi$, and whose location $m$ the navigational level can reach, leads to
-$(m', \delta_\Pi(\Pi, o))$. A node is a goal if $G \subseteq \Pi$. The search minimizes the
-number of operators, not of steps, and appends the routes to the plan. A source whose content is
-unknown is simply not used, instead of being expanded into one branch per possible content, as in
-contingent planning.
+Both levels are breadth-first searches, which differ only in their nodes, successors and goal
+test. Algorithm~\ref{alg:levels} states them as two calls to the same procedure
+$\textsc{BFS}(s_0, \textsc{Succ}, \textsc{Goal})$, where $\textsc{Succ}(s)$ returns pairs
+$(\ell, s')$ of a successor $s'$ and the sequence of actions $\ell$ that leads from $s$ to it, and
+the plan returned is the concatenation of these sequences along the path to the first node that
+satisfies $\textsc{Goal}$.
 
-\begin{algorithm}[t]
-\caption{$\textsc{Plan}(x, \Pi, G)$: knowledge level}
-\label{alg:know}
-\begin{algorithmic}[1]
-\STATE $V \leftarrow \{(x, \Pi)\}$; $Q \leftarrow \langle (x, \Pi) \rangle$
-\WHILE{$Q$ is not empty}
-  \STATE $(y, \Pi') \leftarrow \textsc{Pop}(Q)$
-  \IF{$G \subseteq \Pi'$}
-    \RETURN the routes and actions on the path to $(y, \Pi')$
-  \ENDIF
-  \FORALL{$(m, \alpha, m', o) \in C$ with $o$ applicable in $\Pi'$}
-    \STATE $\mathit{route} \leftarrow \textsc{Route}(y, m)$; $\xi \leftarrow (m', \delta_\Pi(\Pi', o))$
-    \IF{$\mathit{route} \neq \textsc{Fail}$ \AND $\xi \notin V$}
-      \STATE $V \leftarrow V \cup \{\xi\}$; $\mathit{parent}(\xi) \leftarrow ((y, \Pi'), \mathit{route} \cdot \alpha)$
-      \STATE $\textsc{Push}(Q, \xi)$
-    \ENDIF
-  \ENDFOR
-\ENDWHILE
-\RETURN \textsc{Fail}
-\end{algorithmic}
-\end{algorithm}
+The knowledge level searches over nodes $(y, \Pi')$, pairs of a navigational state and a knowledge
+base, starting from the current $(x, \Pi)$. Its successors are given by the contact points. A
+contact point $(m, \alpha, m', o) \in C$ can be used from $(y, \Pi')$ if its operator is applicable
+with what is known, $Pre(o) \subseteq \Pi'^+$, and the navigational level finds a route from $y$
+to $m$. Following the route and then executing $\alpha$ takes the agent to $m'$ and, by
+Assumption~1, applies $o$, so the successor is $(m', \delta_\Pi(\Pi', o))$, reached with the
+actions $\mathit{route} \cdot \alpha$. A node is a goal if $G \subseteq \Pi'$. The search
+minimizes the number of operators, not of steps. A source whose content is unknown is simply not
+used, since its operators are not applicable, instead of being expanded into one branch per
+possible content, as in contingent planning.
 
-\subsection{Navigational Level}
-
-The navigational level (Algorithm~\ref{alg:route}) is a breadth-first search over the transitions
-of $H$ that activate no contact point, so that a route leaves the symbolic factor unchanged and the
-knowledge level can treat it as a single step. In our implementation, the search from each state is kept and resumed by later
-calls, so that routes to several contact points share their expansions.
+The navigational level searches over navigational states, from $y$ to $m$. The successors of a
+state $z$ are the transitions $(z, a, z') \in H$ that activate no contact point, that is, such that
+no $(z, a, z', o) \in C$, so that a route leaves the symbolic factor unchanged and the knowledge
+level can treat it as a single step. In our implementation, the search from each state is kept
+and resumed by later calls, so that routes to several contact points share their expansions.
 
 \begin{algorithm}[t]
-\caption{$\textsc{Route}(x, m)$: navigational level}
-\label{alg:route}
+\caption{Knowledge level ($\textsc{Plan}$) and navigational level ($\textsc{Route}$)}
+\label{alg:levels}
 \begin{algorithmic}[1]
-\STATE $\mathit{parent}(x) \leftarrow \bot$; $Q \leftarrow \langle x \rangle$
+\STATE \textbf{function} $\textsc{Plan}(x, \Pi, G)$:
+       \textbf{return} $\textsc{BFS}\big((x, \Pi), \textsc{SuccK}, (y, \Pi') \mapsto G \subseteq \Pi'\big)$
+\STATE \textbf{function} $\textsc{SuccK}(y, \Pi')$:
+\STATE \quad \textbf{return} $\{(\mathit{route} \cdot \alpha,\ (m', \delta_\Pi(\Pi', o))) :
+       (m, \alpha, m', o) \in C,\ Pre(o) \subseteq \Pi'^+,$
+\STATE \quad\quad $\mathit{route} = \textsc{Route}(y, m) \neq \textsc{Fail}\}$
+\STATE \textbf{function} $\textsc{Route}(y, m)$:
+       \textbf{return} $\textsc{BFS}(y, \textsc{SuccN}, z \mapsto z = m)$
+\STATE \textbf{function} $\textsc{SuccN}(z)$:
+       \textbf{return} $\{(a, z') : (z, a, z') \in H,\ (z, a, z', \cdot) \notin C\}$
+\STATE
+\STATE \textbf{function} $\textsc{BFS}(s_0, \textsc{Succ}, \textsc{Goal})$:
+\STATE $V \leftarrow \{s_0\}$; $Q \leftarrow \langle s_0 \rangle$
 \WHILE{$Q$ is not empty}
-  \STATE $y \leftarrow \textsc{Pop}(Q)$
-  \IF{$y = m$}
-    \RETURN the actions on the path from $x$ to $m$
+  \STATE $s \leftarrow \textsc{Pop}(Q)$
+  \IF{$\textsc{Goal}(s)$}
+    \RETURN the concatenated sequences $\ell$ on the path from $s_0$ to $s$
   \ENDIF
-  \FORALL{$(y, a, y') \in H$ that activates no contact point}
-    \IF{$y'$ has no parent}
-      \STATE $\mathit{parent}(y') \leftarrow (y, a)$; $\textsc{Push}(Q, y')$
-    \ENDIF
+  \FORALL{$(\ell, s') \in \textsc{Succ}(s)$ with $s' \notin V$}
+    \STATE $V \leftarrow V \cup \{s'\}$; $\mathit{parent}(s') \leftarrow (s, \ell)$;
+           $\textsc{Push}(Q, s')$
   \ENDFOR
 \ENDWHILE
 \RETURN \textsc{Fail}
@@ -503,7 +508,7 @@ these observations and infer that a source provides a single resource. With $N$ 
 $5^N$ possible worlds.
 
 \paragraph{Methods.} All planners share the same actions, state encoding and knowledge base, and
-use no heuristic. \textbf{HKNP} uses Algorithms~\ref{alg:hknp}--\ref{alg:route}, with $T_{max} = 20$,
+use no heuristic. \textbf{HKNP} uses Algorithms~\ref{alg:hknp} and~\ref{alg:levels}, with $T_{max} = 20$,
 and starts without the map, building $H$ as it moves; the other planners search over primitive
 actions and are given the map.
 \textbf{Flat} uses the same main loop with a uniform-cost search over $(x, \Pi)$ and primitive

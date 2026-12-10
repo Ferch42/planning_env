@@ -24,7 +24,7 @@ these observations and infer that a source provides a single resource. With $N$ 
 $5^N$ possible worlds.
 
 \paragraph{Methods.} All planners share the same actions, state encoding and knowledge base, and
-use no heuristic. \textbf{HKNP} uses Algorithms~\ref{alg:hknp}--\ref{alg:route}, with $T_{max} = 20$,
+use no heuristic. \textbf{HKNP} uses Algorithms~\ref{alg:hknp} and~\ref{alg:levels}, with $T_{max} = 20$,
 and starts without the map, building $H$ as it moves; the other planners search over primitive
 actions and are given the map.
 \textbf{Flat} uses the same main loop with a uniform-cost search over $(x, \Pi)$ and primitive
