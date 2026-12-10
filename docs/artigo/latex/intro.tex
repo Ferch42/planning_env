@@ -17,14 +17,16 @@ explores it. Automated planning usually describes the world at a single level of
 may be in, whose number grows exponentially with the number of hidden facts
 \citep{rintanen2004,albore2009}.
 
-In this work, we propose to plan at the two levels separately, and to plan only with what is known.
-Our contributions are (i) a framework in which the two levels interact only at a few known
-\emph{contact points}, and in which the agent keeps a knowledge base that update rules maintain
-consistent with the world, so that plans found with what is known achieve the goal; (ii) HKNP, a
-planner that chooses contact points at a knowledge level, plans routes between them at a
-navigational level, and explores when what it knows is not enough; and (iii) an evaluation showing
-that this separation reduces the planning effort, keeps it from growing with the number of hidden
-facts, and lets the knowledge gathered for one goal make the following goals cheaper.
+Approaches to planning under partial observability differ mainly in how they treat what the agent
+does not know. Contingent planners reason about all of it in advance; online replanners make
+assumptions about it and revise them as they observe \citep{bonet2011}; hierarchical approaches
+separate levels of abstraction, but either assume a fully known world or reason over probabilistic
+beliefs \citep{kaelbling2013}. In this work, we take a simpler stance: the agent plans only with
+what it knows, and gathers knowledge when this is not enough. We show that, when the two levels of
+abstraction interact only at a few places, this stance lets the agent plan each level separately,
+avoids reasoning about the possible worlds altogether, and turns the knowledge gathered for one goal
+into an advantage for the following ones. We contribute a framework that formalizes this setting, a
+hierarchical planner built on it, and an empirical evaluation of its benefits.
 
 %% ----------------------------------------
 
