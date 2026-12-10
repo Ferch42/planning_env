@@ -2,15 +2,18 @@
 \section{Introduction}
 
 %% ??? NAO REVISADO (introducao temporaria, segue o roteiro do autor)
-Agents in the real world have to deal with a wealth of sensory information. This information,
-however, can often be divided into two levels of abstraction: a low level, tied to the sensors,
-which describes where the agent is and how it moves, and a high level, which describes the objects
-of the world and their relations. The first is fully observable, while the second is only partially
-observable: the agent always knows where it is, but learns what the world contains only as it
-explores it. Automated planning usually describes the world at a single level of abstraction
-\citep{automated_planning}, and when part of it is unknown, it reasons about every state the world
-may be in, whose number grows exponentially with the number of hidden facts
-\citep{rintanen2004,albore2009}.
+Agents in the real world, whether robots or people, act on a wealth of sensory information. Much
+of it can be organized into two levels of abstraction. At the low level, the senses tell the agent
+directly about its surroundings and about how its own movements change them; this is all it needs
+to move from one place to another, and it is available at every moment. At the high level, the
+agent reasons about the objects of the world and their relations: what a place contains, what can
+be made from it, what a tool is for. This knowledge is never given at once: the agent perceives
+only part of it at any time, and must accumulate it as it explores. The two levels are also largely
+independent: we cross a room in the same way whatever its drawers contain, and what they contain
+only matters when we decide what to do there. Automated planning, in contrast, usually describes the
+world at a single level of abstraction \citep{automated_planning}, and when part of it is unknown,
+it reasons about every state the world may be in, a number that grows exponentially with the number
+of hidden facts \citep{rintanen2004,albore2009}.
 
 Approaches to planning under partial observability differ mainly in how they treat what the agent
 does not know. Contingent planners reason about all of it in advance; online replanners make
