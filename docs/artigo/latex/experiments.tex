@@ -8,51 +8,55 @@
 %% >>> MODIFICADO (dominio e procedimento experimental)
 We evaluate HKNP in Forja (Figure~\ref{fig:forja}), a crafting domain built on the running example.
 
-\paragraph{Domain.} The world is an $L \times L$ grid in which the agent moves in four directions,
-starting at a corner. A workbench lies at the centre, and $N$ resource sources lie at fixed cells.
-Each source provides one of four resources (wood, stone, iron or fiber) or nothing. The
-content of each source is drawn at random among these five options, with equal probability and
-independently of the other sources, and the whole world is drawn again until the goal is
-achievable. With $N$ sources, there are thus
-$5^N$ possible worlds. The agent can \emph{collect} one unit of the resource of the source it stands on, carry at
-most four items, and \emph{craft} or \emph{discard} items at the workbench. The recipe book
-(Figure~\ref{fig:forja}c) turns resources into three intermediate items and five goal items, each
-with several recipes, so that a goal can usually be reached from different sources; a goal is to
-hold one goal item. The agent always observes its inventory, and observes the content of a source
-when it is within two cells of it.
+\paragraph{Domain.} The world is an $L \times L$ grid. The agent starts at a corner and moves in
+four directions; a workbench lies at the centre, and $N$ resource sources lie at fixed cells spread
+evenly over the grid. Each source provides one of four resources (wood, stone, iron or fiber), or
+nothing. At the source it stands on, the agent can \emph{collect} one unit of its resource; it
+carries at most four items, and at the workbench it can \emph{craft} an item from the ones it
+carries, or \emph{discard} one. The recipe book (Figure~\ref{fig:forja}c) defines three
+intermediate items and five goal items, most with several recipes, so that a goal can usually be
+reached from different resources. A goal is to hold one goal item. The agent always observes its
+inventory, and observes the content of a source when it is within two cells of it.
 
-In terms of the framework, the navigational factor is the agent's cell and the symbolic factor
+The positions of the sources are fixed and known, but their contents are not. To generate a world,
+we give each source one of its five possible contents at random, with equal probability and
+independently of the other sources; if the goal cannot be crafted from the resulting resources, the
+world is discarded and generated again. A world with $N$ sources is thus one of $5^N$ possibilities,
+and the agent does not know which.
+
+In terms of the framework, the navigational factor is the agent's cell, and the symbolic factor
 holds the content of every source and the inventory. The contact points are the \emph{collect}
-actions at the $N$ sources and the \emph{craft} and \emph{discard} actions at the workbench, so
-they lie at $N + 1$ cells. The update rules record the observed contents and the inventory, and
-infer from each observation that a source provides that resource and no other. The content of the
-sources is the hidden part of the world, and it never changes.
+actions at the $N$ sources and the \emph{craft} and \emph{discard} actions at the workbench, so they
+lie at $N + 1$ cells. The update rules record the observed contents and inventory, and infer from
+each observation that a source provides that resource and no other. The contents of the sources are
+the hidden part of the world, and they never change.
 
 \paragraph{Planners.} We compare HKNP with three baselines, which share its actions, state encoding
-and knowledge base; no planner uses a heuristic. \textbf{Flat} runs the same main loop as HKNP,
-but plans with a uniform-cost search over $(x, \Pi)$ and primitive actions, so it finds the
-shortest plan with what is known. \textbf{Contingent} computes, by an AND/OR search over the same
-primitive actions, a strong policy of minimum worst-case cost, knowing that the goal is achievable,
-and executes it. \textbf{Optimal} knows the content of every source, and gives a lower bound on the
-number of steps. HKNP uses Algorithms~\ref{alg:hknp}--\ref{alg:route} with $T_{max} = 20$, and
-starts without the map, building $H$ as it moves; the baselines are given the map.
+and knowledge base; no planner uses a heuristic.
+\textbf{Flat} runs the same main loop as HKNP, but plans with a uniform-cost search over
+$(x, \Pi)$ and primitive actions, so it finds the shortest plan with what is known.
+\textbf{Contingent} computes, by an AND/OR search over the same primitive actions, a strong policy
+of minimum worst-case cost, knowing that the goal is achievable, and executes it.
+\textbf{Optimal} knows the content of every source, and gives a lower bound on the number of steps.
+HKNP uses Algorithms~\ref{alg:hknp}--\ref{alg:route} with $T_{max} = 20$; it starts without the
+map and builds $H$ as it moves, whereas the baselines are given the map.
 
-\paragraph{Single vs.\ sequential goals.} We evaluate HKNP under two protocols. In the single-goal protocol, used in
-Experiments~A and~B, each instance is a single goal solved from the initial state, so that the
-planners are compared on the cost of one problem. In the sequential protocol, used in
-Experiment~C, a single agent lives in the same world and receives one goal after another, keeping
-its knowledge base and its buffer between goals. This second setting is the one our framework is
-designed for: the cost of the first goal includes the exploration needed to learn the world, and
-what matters is how this cost is amortized over the following ones.
+\paragraph{Single vs.\ sequential goals.} We use two protocols. In the single-goal protocol
+(Experiments~A and~B), each instance is one world and one goal, solved from the initial state, and
+the planners are compared on the cost of that problem alone. In the sequential protocol
+(Experiment~C), a single agent lives in one world and receives a sequence of goals, keeping its
+knowledge base and its buffer from one goal to the next. The second protocol is the setting our
+framework is designed for: the first goal pays for the exploration needed to learn the world, and
+what matters is how this cost is amortized over the following goals.
 
-\paragraph{Procedure.} In the single-goal protocol, an instance is a world, generated from a random seed, and a goal; the agent
-starts with an empty inventory and with the knowledge given by its first observation. Unless
-stated otherwise, each configuration is run on 10 worlds with each of the five goal items, that is,
-50 instances. We measure the planning effort as the number of nodes expanded, including the
-navigational level for HKNP, and the execution cost as the number of steps taken until the goal is
-held. We report medians with interquartile ranges. Worlds are generated from seeds 0 to 9, and the
-random choices of the agents (ties in exploration, the goal sequences of Experiment~C) from fixed
-seeds, so every run can be repeated exactly.
+\paragraph{Procedure.} At the start of an instance, the agent stands at its corner with an empty
+inventory, and its knowledge base holds only its first observation. Unless stated otherwise, each
+configuration is run on 10 worlds, generated from seeds 0 to 9, with each of the five goal items,
+for 50 instances. The random choices of the agents (ties in exploration, and the goal sequences of
+Experiment~C) also come from fixed seeds, so every run can be repeated exactly. We measure the
+planning effort as the number of nodes expanded, including the navigational level for HKNP, and the
+execution cost as the number of steps until the goal is held, and report medians with
+interquartile ranges.
 
 All planners are implemented in Python 3.11 in a single code base, with no external solver, and run
 on an Intel Xeon processor at 2.1\,GHz with 15\,GB of memory under Ubuntu 24.04, one instance per
@@ -61,22 +65,22 @@ contingent planner to four hours per instance, and the agents to a number of ste
 Experiment~B, 200{,}000 in Experiment~C) that no run reached. The code, the instance generator and
 the raw per-instance results will be released.
 
-\paragraph{Experiment A: Separation of the Two Levels.} This experiment tests whether separating the two levels reduces the planning effort, by comparing
-HKNP with Flat on the same problem. We give both the same model, with the content of every source
-and the whole map instead of the buffer $H$ that HKNP builds in the agent loop, so that the two
-planners solve exactly the same problem, and measure the effort of a single planning call from the
-initial state (Figure~\ref{fig:expA}); ratios below compare median efforts. Both always found a plan; HKNP's was as short as Flat's
-in 75\% of the instances, and $1.12\times$ as long on average.
+\paragraph{Experiment A: Separation of the Two Levels.} This experiment tests whether separating
+the two levels reduces the planning effort, by comparing HKNP with Flat on exactly the same
+problem: both are given the content of every source and the whole map (HKNP uses the map instead of
+its buffer $H$), and we measure the effort of a single planning call from the initial state
+(Figure~\ref{fig:expA}); ratios compare median efforts. Both planners always found a plan; HKNP's
+was as short as Flat's in 75\% of the instances, and $1.12\times$ as long on average.
 
 The effort depends on the two quantities that Assumption~1 relates: the size of the navigational
-space and the number of contact points. As the grid grows from $13 \times 13$ to $31 \times 31$,
-the advantage of HKNP grows from $2.4\times$ to $4.3\times$, though not monotonically ($2.1\times$
-at $19 \times 19$): Flat expands every cell again for
-every inventory, whereas HKNP searches the grid once from each contact point. As the number of
-sources grows, the advantage shrinks, from $5.1\times$ with 4 sources to $1.1\times$ with 32, and
-Flat becomes faster with 64 or more, when contact points occupy about 7\% of the cells and the
-knowledge level branches over many of them at every node. The separation pays off, as expected,
-while contact points are sparse.
+space and the number of contact points. As the grid grows from $13 \times 13$ to $31 \times 31$
+with six sources, the advantage of HKNP grows from $2.4\times$ to $4.3\times$, though not
+monotonically ($2.1\times$ at $19 \times 19$): Flat expands every cell again for every inventory,
+whereas HKNP searches the grid once from each contact point. As the number of sources on the
+$31 \times 31$ grid grows, the advantage shrinks, from $5.1\times$ with 4 sources to $1.1\times$
+with 32, and Flat becomes faster with 64 or more, when contact points occupy about 7\% of the cells
+and the knowledge level branches over many of them at every node. The separation pays off, as
+expected, while contact points are sparse.
 
 \begin{figure}[t]
 \centering
@@ -87,42 +91,42 @@ grid. HKNP includes the expansions of the navigational level.}
 \label{fig:expA}
 \end{figure}
 
-\paragraph{Experiment B: Growing the Hidden Part.} This experiment tests whether planning only with what is known keeps the effort independent of the
-number of hidden facts, by comparing HKNP with the contingent planner, which plans over
-every possible state of the world. We hide the content of the sources, whose number $N$ goes from 2 to 6, and
-give a single goal on a $13 \times 13$ grid; each source adds one hidden fact with five possible values, so there are $5^N$
-possible worlds (Figure~\ref{fig:expBC}a). The effort of the contingent planner follows the number
-of worlds: it grows from 10k nodes with two sources to 22.7M with six. The effort of HKNP and Flat does not grow with $N$, since both ignore the
-sources whose content they do not know: HKNP expands between 4.4k and 6.6k nodes per instance, and
-Flat, which plans over primitive actions, between 55k and 111k.
+\paragraph{Experiment B: Growing the Hidden Part.} This experiment tests whether planning only with
+what is known keeps the planning effort independent of the number of hidden facts, by comparing
+HKNP and Flat with the contingent planner, which plans over every possible world. All contents are
+hidden, and we give a single goal on a $13 \times 13$ grid with $N = 2, \ldots, 6$ sources, that is,
+from 25 to 15{,}625 possible worlds (Figure~\ref{fig:expBC}a). The effort of the contingent planner
+follows the number of worlds: it grows from 10k nodes with two sources to 22.7M with six. The effort
+of HKNP and Flat does not grow with $N$, since both ignore the sources whose content they do not
+know: HKNP expands between 4.4k and 6.6k nodes per instance, and Flat, which plans over primitive
+actions, between 55k and 111k.
 
 The price is paid in execution. The contingent policy takes 20 to 30 steps, close to Optimal,
 because it accounts for every world in advance. HKNP and Flat must instead explore until they know
 enough to plan: Flat, which is given the map, takes between 234 and 414 steps, and HKNP, which must
 also build $H$, between 1.8k and 2.2k. Almost all of these steps are exploration (99\% for HKNP and
 96\% for Flat), which tries every action at every state, although most actions of Forja have no
-effect away from a contact point. Planning
-with what is known thus trades an exponential planning effort for a cost in exploration that does
-not grow with the number of hidden facts.
+effect away from a contact point. Planning with what is known thus trades an exponential planning
+effort for an exploration cost that does not grow with the number of hidden facts.
 
-\paragraph{Experiment C: Sequences of Goals.} This experiment uses the sequential protocol, and tests whether keeping the knowledge base makes
-later goals cheaper. We give a
-sequence of 20 goals in the same world, on a $31 \times 31$ grid with 36 sources, each drawn
-uniformly among the goal items achievable in that world, and compare HKNP
-with HKNP without memory, which forgets its knowledge base after each goal but keeps $H$, so that the
-difference measures only the value of remembering the sources (Figure~\ref{fig:expBC}b).
+\paragraph{Experiment C: Sequences of Goals.} This experiment uses the sequential protocol, and
+tests whether keeping the knowledge base makes later goals cheaper. Each of 10 worlds, on a
+$31 \times 31$ grid with 36 sources, receives a sequence of 20 goals, each drawn at random among
+the goal items achievable in that world. We compare HKNP with HKNP without memory, which forgets its
+knowledge base after each goal but keeps $H$, so that the difference measures only the value of
+remembering the sources (Figure~\ref{fig:expBC}b).
 
-The first goal is the most expensive for both: HKNP takes $202\times$ the steps of Optimal, since it
-must explore both the map and the sources before it can plan. From then on, the two versions
-diverge. HKNP learns most of what it needs during the first goal and keeps it: it knows the content
-of 62\% of the sources after the first goal and 71\% from the third on, and the median cost of each
-following goal lies between $2.0\times$ and $3.4\times$ the steps of Optimal, $20\times$ over the whole
-sequence. Without memory, the agent knows only between 6\% and 25\% of the sources, explores them
-again at every goal, and takes $54\times$ the steps of Optimal. HKNP stays above Optimal because it
-uses the sources it knows even when an unseen one is closer, its routes only cross the parts of the
-map it has visited, and its knowledge level minimizes operators, not steps. HKNP without memory is close to
-solving each goal in isolation, except that it keeps $H$: the gap between the two curves is the
-gain of accumulating knowledge.
+The first goal is the most expensive for both, and identical: HKNP takes $202\times$ the steps of
+Optimal, since it must explore both the map and the sources before it can plan. From then on, the
+two versions diverge. HKNP learns most of what it needs during the first goal and keeps it: it knows
+the content of 62\% of the sources after the first goal and 71\% from the third on, and the median
+cost of each following goal lies between $2.0\times$ and $3.4\times$ the steps of Optimal, for
+$20\times$ over the whole sequence. Without memory, the agent knows only between 6\% and 25\% of the
+sources, explores them again at every goal, and takes $54\times$ the steps of Optimal. HKNP stays
+above Optimal because it uses the sources it knows even when an unseen one is closer, its routes
+only cross the parts of the map it has visited, and its knowledge level minimizes operators, not
+steps. HKNP without memory is close to solving each goal in isolation, except that it keeps $H$: the
+gap between the two curves is the gain of accumulating knowledge.
 
 \begin{figure}[t]
 \centering
