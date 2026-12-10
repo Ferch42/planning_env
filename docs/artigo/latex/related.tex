@@ -5,40 +5,24 @@
 \section{Related Works}
 
 %% >>> MODIFICADO (corte para reduzir paginas)
-\paragraph{Contingent planning.} Offline contingent planners search the space of belief states:
-MBP represents them with binary decision diagrams \citep{bertoli2006}, Contingent-FF keeps them
-implicit \citep{hoffmann2005}, POND guides the search with planning-graph heuristics
-\citep{bryce2006}, and CLG and PO-PRP translate the problem into a fully observable
-non-deterministic one \citep{albore2009,muise2014}. Since the policy grows with the number of
-possible worlds, they are limited to few hidden facts \citep{rintanen2004}, as our contingent
-baseline. Online replanners scale further by planning for one assumed outcome and replanning when
-an observation contradicts it: SDR samples possible initial states \citep{brafman2012}, and the
-K-replanner assumes that unknown fluents can be observed to take convenient values
-\citep{bonet2011}. HKNP is also online, but not optimistic: it plans only with what it knows and
+\paragraph{Contingent planning.} Offline contingent planners search the space of belief states or
+translate the problem into a non-deterministic one \citep{hoffmann2005,albore2009}, and are
+limited to few hidden facts. Online replanners such as the K-replanner \citep{bonet2011} scale
+further by assuming convenient values for unknown fluents and replanning when observations
+contradict them. HKNP is also online, but not optimistic: it plans only with what it knows and
 explores when this is not enough.
 
-\paragraph{Knowledge-based planning.} Pairs of sets of fluents known to be true and false appear in
-the 0-approximation of \citet{son2001}, equivalent to $K_0$, and in PKS, which plans with databases
-of known facts updated by actions and sensing \citep{petrick2002,petrick2004}; related ideas
-include local closed-world information \citep{etzioni1997}, PSIPLAN \citep{babaian2000}, the
-situation calculus \citep{scherl2003} and dynamic epistemic logic \citep{bolander2011}. In these
-works knowledge changes through the agent's actions; in ours it changes through passive
-observations, combined with what is known by update rules. Logical filtering \citep{amir2003} and
-belief tracking \citep{bonet2014} update beliefs from observations exactly, at a higher cost; our
-rules give up exactness for a simple, sound update.
+\paragraph{Knowledge-based planning.} Knowledge represented as facts known to be true or false
+appears in the 0-approximation \citep{son2001} and in PKS \citep{petrick2002}, where knowledge
+changes through the agent's actions and sensing. In our framework it changes through passive
+observations combined by update rules, a simple, sound alternative to exact belief tracking
+\citep{bonet2014}.
 
-\paragraph{POMDPs and hierarchical planning.} Mixed-observability MDPs \citep{ong2010} also factor
-the state into a fully and a partially observable part, and hidden-parameter MDPs
-\citep{doshivelez2016} model fixed hidden parameters, but both are probabilistic and solved over
-beliefs. Separating a symbolic level from a navigational or geometric one is the basis of task and
-motion planning \citep{garrett2020}, also in belief space \citep{kaelbling2013}, and of options in
-reinforcement learning \citep{sutton1999}; \citet{rozek2024} guide hierarchical reinforcement
-learning with planning under partial observability. In our framework the two levels meet only at
-contact points.
-
-\paragraph{Crafting environments.} Minecraft \citep{johnson2016malmo,guss2019minerl}, Crafter
-\citep{hafner2022crafter} and the Craft environment \citep{andreas2017} are common benchmarks for
-gathering and combining resources under partial observability, mostly addressed with
-reinforcement learning. Forja keeps their structure in a deterministic form in which planners can
+\paragraph{Factored and hierarchical models.} Mixed-observability MDPs \citep{ong2010} also split
+the state into a fully and a partially observable part, but are probabilistic and solved over
+beliefs. Task and motion planning \citep{garrett2020} separates a symbolic from a geometric level;
+in our framework the two levels meet only at contact points. Crafting benchmarks such as Minecraft
+\citep{johnson2016malmo} and Crafter \citep{hafner2022crafter} are mostly addressed with
+reinforcement learning; Forja keeps their structure in a deterministic form in which planners can
 be compared exactly.
 %% ----------------------------------------

@@ -44,28 +44,16 @@ is insufficient.
 
 \subsection{Main Loop}
 
-HKNP is not given the low-level dynamics of the environment: it does not know in advance which
-moves are possible from each navigational state. It builds a model of these dynamics by storing the
-transitions it experiences, which, the environment being deterministic, will always behave the same
-way when executed again. This model, a buffer $H$ of transitions, grows as HKNP moves through the
-world, and the navigational level plans routes only over it, so every route it returns is made of
-moves that HKNP has already seen succeed. In our experiments the map is given, so the buffer
-contains every transition from the start.
+HKNP is not given the low-level dynamics: it stores the transitions it experiences, which in a
+deterministic environment always behave the same way, in a buffer $H$ that grows as it moves, and
+plans routes only over it. In our experiments the map is given, so $H$ is complete from the start.
 
-The main loop (Algorithm~\ref{alg:hknp}) alternates between planning and exploring. At each
-iteration, it calls the knowledge level with the current navigational state and knowledge base. If
-a plan is found, HKNP executes it to the end without replanning: the plan uses only what is known,
-so it achieves the goal. Otherwise, what HKNP knows is not enough, and it explores for $T_{max}$ steps before planning again. The parameter $T_{max}$ balances
-the effort of planning, which is repeated after every phase of exploration, against the steps
-spent exploring after the knowledge base would already suffice. Exploration is
-count-based: at each step, among the actions that activate no contact point, HKNP takes the one it
-has executed the fewest times from its current navigational state, breaking ties at random. A
-purely random walk tends to revisit the same places, whereas preferring the least tried actions
-leads HKNP towards the parts of the world it has visited least, where it is more likely to observe
-facts it does not know. Exploration only moves, for two reasons. Moving never changes the symbolic
-factor, so exploring cannot undo what HKNP has achieved or change the world in ways it has not
-planned; and, since observations are passive, moving is enough to perceive new parts of the world. When HKNP receives a new goal,
-it keeps $\Pi$ and $H$, so that what it has learned is reused.
+The main loop (Algorithm~\ref{alg:hknp}) plans from the current state and knowledge base. If a plan
+is found, HKNP executes it to the end; otherwise it explores for $T_{max}$ steps and plans again.
+Exploration is count-based: HKNP takes the action, among those that activate no contact point, that
+it has executed the fewest times at its current state, which leads it towards the parts of the
+world it has visited least. It only moves, since moving never changes the symbolic factor and,
+observations being passive, is enough to perceive new facts. $\Pi$ and $H$ are kept across goals.
 
 \begin{algorithm}[t]
 \caption{HKNP: main loop}
@@ -95,22 +83,13 @@ it keeps $\Pi$ and $H$, so that what it has learned is reused.
 
 \subsection{Knowledge Level}
 
-The knowledge level (Algorithm~\ref{alg:know}) is a breadth-first search over nodes $(x, \Pi)$,
-made of a navigational state and a knowledge base. Its actions are the contact points: from a node
-$(x, \Pi)$, every contact point $(m, \alpha, m', o) \in C$ whose operator is applicable in $\Pi$,
-and which the navigational level can reach from $x$, leads to the node
-\[
-(m', \delta_\Pi(\Pi, o)).
-\]
-A node is a goal if $G \subseteq \Pi^+$. The search does not count the steps of the routes: it
-returns a plan with the fewest operators, and the routes are only appended to it.
-
-Requiring the operator to be applicable in $\Pi$ is what makes HKNP plan only with what it knows:
-it does not plan to collect wood from a source unless it knows that the source provides wood. A
-source whose content is unknown is simply not used, instead of being expanded into one branch per
-possible content, as in contingent planning. Since the contact points are known, the search
-considers every sequence of them that HKNP can reach over $H$, so it finds a plan whenever one
-exists with what is known.
+The knowledge level (Algorithm~\ref{alg:know}) is a breadth-first search over nodes $(x, \Pi)$
+whose actions are the contact points: every $(m, \alpha, m', o) \in C$ whose operator is applicable
+in $\Pi$, and whose location $m$ the navigational level can reach, leads to
+$(m', \delta_\Pi(\Pi, o))$. A node is a goal if $G \subseteq \Pi^+$. The search minimizes the
+number of operators, not of steps, and appends the routes to the plan. A source whose content is
+unknown is simply not used, instead of being expanded into one branch per possible content, as in
+contingent planning.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Plan}(x, \Pi, G)$: knowledge level}
@@ -136,13 +115,9 @@ exists with what is known.
 
 \subsection{Navigational Level}
 
-The navigational level (Algorithm~\ref{alg:route}) refines each step of the knowledge level into
-primitive actions: given $x$ and the location $m$ of a contact point, it returns a shortest
-sequence of actions from $x$ to $m$. It is a breadth-first search over the transitions stored in
-$H$, restricted to those that activate no contact point, so that, by Assumption~1, following the
-route does not change the symbolic factor and the knowledge level can treat it as a single step.
-Since the route does not depend on $\sigma$ or on $\Pi$, the search from each $x$ is kept and
-resumed by later calls, and routes to several contact points share their expansions.
+The navigational level (Algorithm~\ref{alg:route}) is a breadth-first search over the transitions
+of $H$ that activate no contact point, so that a route leaves the symbolic factor unchanged and the
+knowledge level can treat it as a single step.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Route}(x, m)$: navigational level}
@@ -164,10 +139,8 @@ resumed by later calls, and routes to several contact points share their expansi
 \end{algorithmic}
 \end{algorithm}
 
-The separation into two levels also reduces the search effort. Let
-$\mathcal{B} \subseteq 2^{2F}$ be the set of knowledge bases reached by the search, and $k$ the
-number of navigational states where contact points are located. A search over primitive actions
-works on up to $|\mathcal{B}|\,|X|$ nodes, while the two levels need about $|\mathcal{B}|\,k$
-nodes, plus routes from each of these states, about $k\,|X|$. The separation pays off when there
-are few contact points, compared both with $|X|$ and with the number of knowledge bases reached.
+Two levels also reduce the effort: with $\mathcal{B}$ the knowledge bases reached and $k$ the
+states where contact points lie, a search over primitive actions handles up to
+$|\mathcal{B}|\,|X|$ nodes, the two levels about $|\mathcal{B}|\,k + k\,|X|$, which pays off when
+contact points are few.
 %% ----------------------------------------

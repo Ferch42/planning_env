@@ -366,28 +366,16 @@ is insufficient.
 
 \subsection{Main Loop}
 
-HKNP is not given the low-level dynamics of the environment: it does not know in advance which
-moves are possible from each navigational state. It builds a model of these dynamics by storing the
-transitions it experiences, which, the environment being deterministic, will always behave the same
-way when executed again. This model, a buffer $H$ of transitions, grows as HKNP moves through the
-world, and the navigational level plans routes only over it, so every route it returns is made of
-moves that HKNP has already seen succeed. In our experiments the map is given, so the buffer
-contains every transition from the start.
+HKNP is not given the low-level dynamics: it stores the transitions it experiences, which in a
+deterministic environment always behave the same way, in a buffer $H$ that grows as it moves, and
+plans routes only over it. In our experiments the map is given, so $H$ is complete from the start.
 
-The main loop (Algorithm~\ref{alg:hknp}) alternates between planning and exploring. At each
-iteration, it calls the knowledge level with the current navigational state and knowledge base. If
-a plan is found, HKNP executes it to the end without replanning: the plan uses only what is known,
-so it achieves the goal. Otherwise, what HKNP knows is not enough, and it explores for $T_{max}$ steps before planning again. The parameter $T_{max}$ balances
-the effort of planning, which is repeated after every phase of exploration, against the steps
-spent exploring after the knowledge base would already suffice. Exploration is
-count-based: at each step, among the actions that activate no contact point, HKNP takes the one it
-has executed the fewest times from its current navigational state, breaking ties at random. A
-purely random walk tends to revisit the same places, whereas preferring the least tried actions
-leads HKNP towards the parts of the world it has visited least, where it is more likely to observe
-facts it does not know. Exploration only moves, for two reasons. Moving never changes the symbolic
-factor, so exploring cannot undo what HKNP has achieved or change the world in ways it has not
-planned; and, since observations are passive, moving is enough to perceive new parts of the world. When HKNP receives a new goal,
-it keeps $\Pi$ and $H$, so that what it has learned is reused.
+The main loop (Algorithm~\ref{alg:hknp}) plans from the current state and knowledge base. If a plan
+is found, HKNP executes it to the end; otherwise it explores for $T_{max}$ steps and plans again.
+Exploration is count-based: HKNP takes the action, among those that activate no contact point, that
+it has executed the fewest times at its current state, which leads it towards the parts of the
+world it has visited least. It only moves, since moving never changes the symbolic factor and,
+observations being passive, is enough to perceive new facts. $\Pi$ and $H$ are kept across goals.
 
 \begin{algorithm}[t]
 \caption{HKNP: main loop}
@@ -417,22 +405,13 @@ it keeps $\Pi$ and $H$, so that what it has learned is reused.
 
 \subsection{Knowledge Level}
 
-The knowledge level (Algorithm~\ref{alg:know}) is a breadth-first search over nodes $(x, \Pi)$,
-made of a navigational state and a knowledge base. Its actions are the contact points: from a node
-$(x, \Pi)$, every contact point $(m, \alpha, m', o) \in C$ whose operator is applicable in $\Pi$,
-and which the navigational level can reach from $x$, leads to the node
-\[
-(m', \delta_\Pi(\Pi, o)).
-\]
-A node is a goal if $G \subseteq \Pi^+$. The search does not count the steps of the routes: it
-returns a plan with the fewest operators, and the routes are only appended to it.
-
-Requiring the operator to be applicable in $\Pi$ is what makes HKNP plan only with what it knows:
-it does not plan to collect wood from a source unless it knows that the source provides wood. A
-source whose content is unknown is simply not used, instead of being expanded into one branch per
-possible content, as in contingent planning. Since the contact points are known, the search
-considers every sequence of them that HKNP can reach over $H$, so it finds a plan whenever one
-exists with what is known.
+The knowledge level (Algorithm~\ref{alg:know}) is a breadth-first search over nodes $(x, \Pi)$
+whose actions are the contact points: every $(m, \alpha, m', o) \in C$ whose operator is applicable
+in $\Pi$, and whose location $m$ the navigational level can reach, leads to
+$(m', \delta_\Pi(\Pi, o))$. A node is a goal if $G \subseteq \Pi^+$. The search minimizes the
+number of operators, not of steps, and appends the routes to the plan. A source whose content is
+unknown is simply not used, instead of being expanded into one branch per possible content, as in
+contingent planning.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Plan}(x, \Pi, G)$: knowledge level}
@@ -458,13 +437,9 @@ exists with what is known.
 
 \subsection{Navigational Level}
 
-The navigational level (Algorithm~\ref{alg:route}) refines each step of the knowledge level into
-primitive actions: given $x$ and the location $m$ of a contact point, it returns a shortest
-sequence of actions from $x$ to $m$. It is a breadth-first search over the transitions stored in
-$H$, restricted to those that activate no contact point, so that, by Assumption~1, following the
-route does not change the symbolic factor and the knowledge level can treat it as a single step.
-Since the route does not depend on $\sigma$ or on $\Pi$, the search from each $x$ is kept and
-resumed by later calls, and routes to several contact points share their expansions.
+The navigational level (Algorithm~\ref{alg:route}) is a breadth-first search over the transitions
+of $H$ that activate no contact point, so that a route leaves the symbolic factor unchanged and the
+knowledge level can treat it as a single step.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Route}(x, m)$: navigational level}
@@ -486,86 +461,52 @@ resumed by later calls, and routes to several contact points share their expansi
 \end{algorithmic}
 \end{algorithm}
 
-The separation into two levels also reduces the search effort. Let
-$\mathcal{B} \subseteq 2^{2F}$ be the set of knowledge bases reached by the search, and $k$ the
-number of navigational states where contact points are located. A search over primitive actions
-works on up to $|\mathcal{B}|\,|X|$ nodes, while the two levels need about $|\mathcal{B}|\,k$
-nodes, plus routes from each of these states, about $k\,|X|$. The separation pays off when there
-are few contact points, compared both with $|X|$ and with the number of knowledge bases reached.
+Two levels also reduce the effort: with $\mathcal{B}$ the knowledge bases reached and $k$ the
+states where contact points lie, a search over primitive actions handles up to
+$|\mathcal{B}|\,|X|$ nodes, the two levels about $|\mathcal{B}|\,k + k\,|X|$, which pays off when
+contact points are few.
 %% ----------------------------------------
 
 
 \section{Experimental Evaluation}
 
-%% ??? NAO REVISADO
+%% >>> MODIFICADO (corte para reduzir paginas)
+We evaluate HKNP in Forja (Figure~\ref{fig:forja}) with three experiments: (A) the two levels
+reduce the search effort when contact points are sparse; (B) planning only with what is known
+avoids the exponential growth of contingent planning; (C) keeping the knowledge base makes later
+goals cheap.
 
-We evaluate HKNP in a simulated crafting world, Forja (Figure~\ref{fig:forja}), with three
-experiments: (A) separating the two levels reduces the search
-effort when contact points are sparse; (B) planning only with what is known avoids the exponential growth
-of contingent planning as the number of hidden facts increases; (C) keeping the knowledge base
-across goals makes later goals cheap.
+\paragraph{Domain.} Forja is an $n \times n$ grid with 4-connected moves, where the agent starts at
+a corner and the workbench is at the centre. $N$ resource sources at fixed cells each provide one
+of four resources (wood, stone, iron, fiber) or nothing, drawn uniformly until the goal is
+achievable. The agent carries at most four items; its actions are the moves, \emph{collect} at a
+source, and \emph{craft} and \emph{discard} at the workbench. Three intermediate items and five goal
+items are crafted from the resources, with several recipes each (Figure~\ref{fig:forja}c); a goal is
+to hold a goal item. The navigational factor is the cell, the symbolic factor the content of every
+source and the inventory, and the contact points lie at $k = N + 1$ cells. The agent observes the
+inventory and the content of every source within Chebyshev distance 2; the update rules record
+these observations and infer that a source provides a single resource. With $N$ sources there are
+$5^N$ possible worlds.
 
-\subsection{Domain}
-
-Forja is a simplified version of the running example, on an $n \times n$ grid, with 4-connected moves and no
-obstacles. The agent starts at a corner, and the workbench is at the centre of the grid. The grid
-contains $N$ resource sources at fixed cells; each source provides one of four resources (wood, stone, iron or fiber) or
-nothing, drawn uniformly and redrawn until the goal can be achieved; its content never changes,
-and a source never runs out. The agent can
-carry at most four items. Its actions are the four moves; \emph{collect}, which picks up one unit of
-the resource of the source the agent stands on; and \emph{craft} and \emph{discard}, at the
-workbench. Three intermediate items are crafted from one resource each (plank from wood, rope from
-fiber, ingot from iron), and five goal items from two intermediate items or resources, each with
-several recipes (Figure~\ref{fig:forja}c); for instance, a stone pickaxe is made from stone and
-either a plank or a rope. A goal is to hold one unit of a goal item.
-
-%% >>> MODIFICADO (running example do framework incorporado aqui)
-In terms of the framework, the navigational factor is the cell of the agent, and the symbolic
-factor contains the content of every source and the inventory. The agent moves in the same way
-whatever the sources provide, so $T$ does not depend on $\sigma$. The contact points are the cells
-of the resource sources, where the agent picks up resources, and of the workbench, where it crafts
-items, so contact points are located at $k = N + 1$ cells; the agent knows where they are, but not
-what the sources provide. Moves never activate contact points, and the map is given, so $H$
-contains every transition of $T$. The observation function returns the content of every source
-within Chebyshev distance 2 of the agent, and the inventory. Two kinds of update rules suffice:
-observation rules add what the agent observes to the knowledge base, where it remains after the
-source leaves the field of view, and an inference rule states that a source known to provide one
-resource provides no other. The contents of the sources are the hidden facts: with $N$ sources,
-there are $5^N$ possible worlds.
-%% ----------------------------------------
-
-\paragraph{Methods.} We compare four planners, which share the same actions, the same state
-encoding and the same knowledge base, and none of which uses a heuristic or pruning:
-\begin{itemize}
-  \item \textbf{HKNP}: Algorithms~\ref{alg:hknp}--\ref{alg:route}.
-  \item \textbf{Flat}: the same agent loop, with a uniform-cost search over $(x, \Pi)$ with
-        primitive actions, one action at a time, instead of the two levels. It finds the
-        shortest plan with what is known.
-  \item \textbf{Contingent}: an AND/OR search over $(x, \Pi)$, with the same
-        primitive actions as Flat, that branches on every possible observation after each move.
-        It computes a strong policy, one that reaches the goal in every world consistent with
-        what it knows, with minimum worst-case cost, by iterative deepening on that cost; the
-        policy is then executed. The planner is told that the goal is achievable.
-  \item \textbf{Optimal}: the agent loop starting with the content of every source known, and
-        planning the shortest plan.
-\end{itemize}
-We measure the planning effort as the number of nodes expanded by the search; for HKNP it also
-includes the nodes expanded by the breadth-first searches of the navigational level. Every
-setting is run on 50 instances (10 worlds and the five goal items), except where stated, and we
-report medians, with the interquartile range as a band in the figures. HKNP and Flat explore for
-$T_{max} = 20$ steps after a failed planning call; smaller values make the agent replan more often,
-at a higher planning effort, and larger ones waste steps exploring after its knowledge would
-already suffice. The contingent planner is limited to 6\,GB of memory and four hours per
-instance.
+\paragraph{Methods.} All planners share the same actions, state encoding and knowledge base, and
+use no heuristic. \textbf{HKNP} uses Algorithms~\ref{alg:hknp}--\ref{alg:route}, with $T_{max} = 20$.
+\textbf{Flat} uses the same main loop with a uniform-cost search over $(x, \Pi)$ and primitive
+actions, which finds the shortest plan with what is known. \textbf{Contingent} computes, by an
+AND/OR search over the same primitive actions, a strong policy of minimum worst-case cost, knowing
+that the goal is achievable, and executes it. \textbf{Optimal} knows the content of every source.
+Planning effort is the number of nodes expanded, including the navigational level for HKNP. We
+report medians over 50 instances (10 worlds and five goals) with interquartile ranges; the
+contingent planner is limited to 6\,GB and four hours.
 
 \subsection{Experiment A: Separation of the Two Levels}
 
-To isolate the effect of the two levels, we give the agent the content of every source and
-measure one planning call from the start with an empty inventory. In this setting HKNP and Flat
-search the same problem, and both found a plan in every instance. HKNP's plan was as short as Flat's in 75\% of the 500
-instances, and $1.12\times$ as long on average; at worst, it was $2.1\times$ as long, when it
-chose a source far from the workbench. We vary the size of the grid, with $N = 6$, and the number of
-sources on a $31 \times 31$ grid (Figure~\ref{fig:expA}).
+We give the agent the content of every source and measure one planning call
+(Figure~\ref{fig:expA}). Both planners always found a plan; HKNP's was as short as Flat's in 75\%
+of the instances, and $1.12\times$ as long on average. As the grid grows from $13 \times 13$ to
+$31 \times 31$, the advantage of HKNP grows from $2.4\times$ to $4.3\times$, since Flat expands
+every cell for every inventory. As the number of sources grows, it shrinks: $5.1\times$ with 4
+sources and $1.1\times$ with 32; with 64 or more, when contact points occupy over 7\% of the cells,
+Flat is faster, as the effort analysis predicts.
 
 \begin{figure}[t]
 \centering
@@ -576,22 +517,15 @@ grid. HKNP includes the expansions of the navigational level.}
 \label{fig:expA}
 \end{figure}
 
-As the grid grows from $13 \times 13$ to $31 \times 31$, HKNP expands between 1.2k and 4.1k nodes,
-and Flat between 2.9k and 17.5k, so the advantage of HKNP grows from $2.4\times$ to $4.3\times$:
-Flat expands every cell for every inventory, while HKNP expands only the contact points. As the number of
-sources grows on the $31 \times 31$ grid, the advantage shrinks: $5.1\times$ with 4 sources,
-$1.8\times$ with 16 and $1.1\times$ with 32. The two methods are even between 32 and 64 sources,
-when contact points occupy between 3\% and 7\% of the cells, and Flat is faster with 64 and 100
-sources ($0.67\times$ and $0.45\times$). As the
-effort analysis predicts, the routes from each contact point cost about $k\,|X|$, which
-outweighs the savings once contact points are no longer few.
-
 \subsection{Experiment B: Growing the Hidden Part}
 
-We now hide the content of the sources and give the agent a single goal, on a $13 \times 13$ grid
-with $N = 2, \ldots, 6$ sources. HKNP and Flat run the agent loop, planning with what is known and
-exploring when no plan exists; the contingent planner computes a policy for every world
-consistent with what it knows (Figure~\ref{fig:expB}).
+We hide the content of the sources and give a single goal on a $13 \times 13$ grid
+(Figure~\ref{fig:expB}). The effort of the contingent planner grows exponentially, from 10k nodes
+with two sources to 22.7M with six, and it does not finish with seven. The effort of HKNP and Flat
+does not grow with $N$: HKNP expands between 390 and 990 nodes per instance, and Flat between 7.6k
+and 34k. The price is paid in execution: the contingent policy takes 20 to 30 steps, close to
+Optimal, while HKNP takes 41 to 117, mostly exploring; its plans match Flat's length in 193 of the
+250 instances.
 
 \begin{figure}[t]
 \centering
@@ -601,25 +535,15 @@ number of resource sources grows (median and interquartile range, logarithmic sc
 \label{fig:expB}
 \end{figure}
 
-The effort of the contingent planner grows exponentially with the number of hidden facts: from
-10k nodes with two sources to 223k, 649k, 3.5M and 22.7M with six sources, and from 0.1 to 252
-seconds. With seven sources it did not finish within the limits. The effort of HKNP and Flat does
-not grow with $N$: HKNP expands between 390 and 990 nodes per instance, summed over all its
-planning calls, and Flat between 7.6k and 34k. Both plan only with what they know, so their search
-space does not contain the unknown worlds. The price is paid in execution: the contingent policy
-takes between 20 and 30 steps (median), close to Optimal (about 20), while HKNP, which explores,
-takes between 41 and 117. Most of these steps are exploration; the plans themselves differ little
-from Flat's: HKNP took the same number of steps as Flat in 193 of the 250 instances, and at
-most $1.16\times$ as many in the others.
-
 \subsection{Experiment C: Sequences of Goals}
 
-Finally, we give the agent a sequence of 20 goals in the same world, on a $31 \times 31$ grid with
-36 sources, so that every resource is usually available at several sources. The goals are drawn
-among the goal items that can be made in that world, and we use 10 worlds. We compare HKNP with
-HKNP without memory, which forgets its knowledge base at every new goal, and with Optimal
-(Figure~\ref{fig:expC}). Flat is not shown, since its planning effort is far larger at this size,
-and the contingent planner does not fit.
+We give 20 goals in the same world, on a $31 \times 31$ grid with 36 sources, and compare HKNP
+with HKNP without memory, which forgets its knowledge base at every goal (Figure~\ref{fig:expC}).
+HKNP takes $1.85\times$ the steps of Optimal on the first goal, while it explores, and between
+$1.6\times$ and $2.5\times$ afterwards, $2.29\times$ over the sequence: it uses the sources it
+knows even when an unseen one is closer, and its knowledge level minimizes operators, not steps.
+Without memory, the agent explores at every goal and takes $6.5\times$ the steps of Optimal. At
+the end, HKNP knows 44\% of the sources, against at most 18\% without memory.
 
 \begin{figure}[t]
 \centering
@@ -629,58 +553,31 @@ and the contingent planner does not fit.
 sources whose content the agent knows. Median and interquartile range over 10 worlds.}
 \label{fig:expC}
 \end{figure}
-
-On the first goal, HKNP takes $1.85\times$ the steps of Optimal, since it has to explore to find
-the resources it needs. On the following goals it explores little, but the ratio stays between
-$1.6\times$ and $2.5\times$, and over the whole sequence HKNP takes $2.29\times$ the steps of
-Optimal. Two reasons add up. HKNP knows only part of the world, so it uses the sources it knows,
-even when a closer source it has not seen would be better. And its knowledge level minimizes the
-number of operators, not of steps: with 36 sources, several sources often provide the same
-resource, and the breadth-first search may pick one far from the agent. Without memory, the agent
-explores again at every goal, and it takes between $1.85\times$ and $7.0\times$ the steps of Optimal
-per goal (median over worlds), and $6.5\times$ over the whole sequence (median over worlds of the
-ratio of total steps). At the end of the sequence HKNP knows the content of about 44\% of the
-sources, while without memory the agent never knows more than about 18\% of them.
+%% ----------------------------------------
 
 
 \section{Related Works}
 
 %% >>> MODIFICADO (corte para reduzir paginas)
-\paragraph{Contingent planning.} Offline contingent planners search the space of belief states:
-MBP represents them with binary decision diagrams \citep{bertoli2006}, Contingent-FF keeps them
-implicit \citep{hoffmann2005}, POND guides the search with planning-graph heuristics
-\citep{bryce2006}, and CLG and PO-PRP translate the problem into a fully observable
-non-deterministic one \citep{albore2009,muise2014}. Since the policy grows with the number of
-possible worlds, they are limited to few hidden facts \citep{rintanen2004}, as our contingent
-baseline. Online replanners scale further by planning for one assumed outcome and replanning when
-an observation contradicts it: SDR samples possible initial states \citep{brafman2012}, and the
-K-replanner assumes that unknown fluents can be observed to take convenient values
-\citep{bonet2011}. HKNP is also online, but not optimistic: it plans only with what it knows and
+\paragraph{Contingent planning.} Offline contingent planners search the space of belief states or
+translate the problem into a non-deterministic one \citep{hoffmann2005,albore2009}, and are
+limited to few hidden facts. Online replanners such as the K-replanner \citep{bonet2011} scale
+further by assuming convenient values for unknown fluents and replanning when observations
+contradict them. HKNP is also online, but not optimistic: it plans only with what it knows and
 explores when this is not enough.
 
-\paragraph{Knowledge-based planning.} Pairs of sets of fluents known to be true and false appear in
-the 0-approximation of \citet{son2001}, equivalent to $K_0$, and in PKS, which plans with databases
-of known facts updated by actions and sensing \citep{petrick2002,petrick2004}; related ideas
-include local closed-world information \citep{etzioni1997}, PSIPLAN \citep{babaian2000}, the
-situation calculus \citep{scherl2003} and dynamic epistemic logic \citep{bolander2011}. In these
-works knowledge changes through the agent's actions; in ours it changes through passive
-observations, combined with what is known by update rules. Logical filtering \citep{amir2003} and
-belief tracking \citep{bonet2014} update beliefs from observations exactly, at a higher cost; our
-rules give up exactness for a simple, sound update.
+\paragraph{Knowledge-based planning.} Knowledge represented as facts known to be true or false
+appears in the 0-approximation \citep{son2001} and in PKS \citep{petrick2002}, where knowledge
+changes through the agent's actions and sensing. In our framework it changes through passive
+observations combined by update rules, a simple, sound alternative to exact belief tracking
+\citep{bonet2014}.
 
-\paragraph{POMDPs and hierarchical planning.} Mixed-observability MDPs \citep{ong2010} also factor
-the state into a fully and a partially observable part, and hidden-parameter MDPs
-\citep{doshivelez2016} model fixed hidden parameters, but both are probabilistic and solved over
-beliefs. Separating a symbolic level from a navigational or geometric one is the basis of task and
-motion planning \citep{garrett2020}, also in belief space \citep{kaelbling2013}, and of options in
-reinforcement learning \citep{sutton1999}; \citet{rozek2024} guide hierarchical reinforcement
-learning with planning under partial observability. In our framework the two levels meet only at
-contact points.
-
-\paragraph{Crafting environments.} Minecraft \citep{johnson2016malmo,guss2019minerl}, Crafter
-\citep{hafner2022crafter} and the Craft environment \citep{andreas2017} are common benchmarks for
-gathering and combining resources under partial observability, mostly addressed with
-reinforcement learning. Forja keeps their structure in a deterministic form in which planners can
+\paragraph{Factored and hierarchical models.} Mixed-observability MDPs \citep{ong2010} also split
+the state into a fully and a partially observable part, but are probabilistic and solved over
+beliefs. Task and motion planning \citep{garrett2020} separates a symbolic from a geometric level;
+in our framework the two levels meet only at contact points. Crafting benchmarks such as Minecraft
+\citep{johnson2016malmo} and Crafter \citep{hafner2022crafter} are mostly addressed with
+reinforcement learning; Forja keeps their structure in a deterministic form in which planners can
 be compared exactly.
 %% ----------------------------------------
 
