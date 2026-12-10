@@ -516,8 +516,13 @@ contingent planner is limited to 6\,GB and four hours.
 
 \subsection{Experiment A: Separation of the Two Levels}
 
-We give the agent the content of every source and the map, and measure one planning call
-(Figure~\ref{fig:expA}). Both planners always found a plan; HKNP's was as short as Flat's in 75\%
+This experiment isolates the effect of separating the two levels. We give both planners the same
+model, the content of every source and the whole map, and measure one planning call
+(Figure~\ref{fig:expA}). The two planners then solve exactly the same problem, and any difference
+in effort comes from the separation alone. In the agent loop, HKNP plans instead over the partial
+buffer $H$ it has built; this further reduces its effort, since it searches a smaller graph, but
+mixes the effect of the separation with that of a smaller model, and lengthens its routes, which
+only cross the parts of the map it has visited. Both planners always found a plan; HKNP's was as short as Flat's in 75\%
 of the instances, and $1.12\times$ as long on average. As the grid grows from $13 \times 13$ to
 $31 \times 31$, the advantage of HKNP grows from $2.4\times$ to $4.3\times$, since Flat expands
 every cell for every inventory. As the number of sources grows, it shrinks: $5.1\times$ with 4
@@ -561,15 +566,16 @@ and the sources; afterwards it takes between $2.4\times$ and $3.0\times$, and $5
 sequence. It remains above Optimal because it uses the sources it knows even when an unseen one is
 closer, its routes only cross the parts of the map it has visited, and its knowledge level
 minimizes operators, not steps. Without memory, the agent explores the sources again at every goal
-and takes $11.2\times$ the steps of Optimal. At the end, HKNP knows 62\% of the sources, against
-10\% without memory.
+and takes $11.2\times$ the steps of Optimal. HKNP builds $H$ during the first goal, covering about
+35\% of the map, and does not need to extend it afterwards; without memory, the agent keeps
+exploring and $H$ grows to about 74\% of the map.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{Figures/figC.pdf}
 \caption{Experiment C: a sequence of 20 goals in the same world ($31 \times 31$, 36 sources).
-(a) Steps per goal relative to Optimal (logarithmic scale, base 2). (b) Fraction of resource
-sources whose content the agent knows. Median and interquartile range over 10 worlds.}
+(a) Steps per goal relative to Optimal (logarithmic scale, base 2). (b) Fraction of the
+navigational states of the map in the buffer $H$. Median and interquartile range over 10 worlds.}
 \label{fig:expC}
 \end{figure}
 %% ----------------------------------------
