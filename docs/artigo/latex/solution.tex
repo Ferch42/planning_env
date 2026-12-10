@@ -46,47 +46,43 @@ knowledge is insufficient, HKNP must spend steps exploring before it can plan.
 
 \subsection{Main Loop}
 
-The main loop (Algorithm~\ref{alg:hknp}) keeps the knowledge base $\Pi$ and a buffer
-$H \subseteq X \times A \times X$ of navigational transitions. HKNP is not given the navigational
-transition function $T$; the buffer is its model of how it can move. Every transition that HKNP
-executes is added to $H$, so the model grows as HKNP moves, and at any time it indicates which
-transitions are known to be possible. The navigational level computes routes only over $H$, so
-every route it returns uses transitions that exist in the environment. In our experiments the map
-is given, so $H$ contains every transition of $T$ from the start.
+HKNP builds a model of how it can move by storing the deterministic transitions it executes in a
+buffer $H \subseteq X \times A \times X$. The buffer grows as HKNP moves, it indicates which
+transitions are known to be possible, and the navigational level computes routes only over it, so
+every route uses transitions that exist in the environment. In our experiments the map is given,
+so $H$ contains every transition of $T$ from the start.
 
-At each step, if no plan is in progress, HKNP asks the knowledge level for one. If a plan exists,
-HKNP executes its next action. If not, what it knows is not enough to reach the goal, and HKNP
-explores: among the actions that activate no contact point, it takes the one it has executed the
-fewest times from its current navigational state, breaking ties at random. Exploration only
-moves, for two reasons. Moving never changes the symbolic factor, so exploring cannot undo what
-HKNP has achieved or change the world in ways it has not planned; and, since observations are
-passive, moving is enough to perceive new parts of the world. Preferring the least tried actions
-leads HKNP towards the parts of the world it has visited least.
+The main loop (Algorithm~\ref{alg:hknp}) alternates between planning and exploring. It calls the
+knowledge level with the current navigational state and knowledge base; if a plan is found, HKNP
+executes it, and otherwise it executes $T_{max}$ random actions that activate no contact point,
+and plans again. Exploration only moves, for two reasons. Moving never changes the symbolic
+factor, so exploring cannot undo what HKNP has achieved or change the world in ways it has not
+planned; and, since observations are passive, moving is enough to perceive new parts of the world.
 
-After every action, HKNP adds the transition to $H$ and updates its knowledge base with the rules,
-$\Pi \leftarrow \delta_R(\Pi, w)$. When it receives a new goal, it keeps $\Pi$ and $H$, so that
-what it has learned is reused. In our implementation, a planning call that failed is not repeated
-until $\Pi$ or $H$ changes, since with the same inputs it would fail again; this saves planning
-effort without changing the behaviour of HKNP.
+After every action, whether it belongs to a plan or to exploration, HKNP adds the transition to
+$H$ and updates its knowledge base with the rules, $\Pi \leftarrow \delta_R(\Pi, w)$. By
+Assumption~2, the knowledge base therefore remains true at every step, so HKNP can explore freely:
+when it plans again, it plans from a knowledge base that is consistent with the world, which is in
+general not the one it started with, but the one accumulated from all its observations so far.
+When it receives a new goal, it keeps $\Pi$ and $H$, so that what it has learned is reused.
 
 \begin{algorithm}[t]
 \caption{HKNP: main loop}
 \label{alg:hknp}
 \begin{algorithmic}[1]
 \REQUIRE goal $G$, contact points $C$, rules $R$, knowledge base $\Pi$, buffer $H$
-\STATE $\mathit{plan} \leftarrow \langle\rangle$
 \WHILE{$G \not\subseteq \Pi^+$}
   \STATE $x \leftarrow$ current navigational state
-  \IF{no plan is in progress}
-    \STATE $\mathit{plan} \leftarrow \textsc{Plan}(x, \Pi, G)$
-  \ENDIF
-  \IF{a plan is in progress}
-    \STATE $a \leftarrow$ next action of $\mathit{plan}$
+  \STATE $\mathit{plan} \leftarrow \textsc{Plan}(x, \Pi, G)$
+  \IF{$\mathit{plan} \neq \textsc{Fail}$}
+    \STATE $\mathit{actions} \leftarrow \mathit{plan}$
   \ELSE
-    \STATE $a \leftarrow$ least tried action at $x$ that activates no contact point
+    \STATE $\mathit{actions} \leftarrow T_{max}$ random actions that activate no contact point
   \ENDIF
-  \STATE execute $a$; perceive $x'$ and the observation $w$
-  \STATE $H \leftarrow H \cup \{(x, a, x')\}$; $\Pi \leftarrow \delta_R(\Pi, w)$
+  \FORALL{$a$ in $\mathit{actions}$}
+    \STATE execute $a$; perceive $x'$ and the observation $w$
+    \STATE $H \leftarrow H \cup \{(x, a, x')\}$; $\Pi \leftarrow \delta_R(\Pi, w)$; $x \leftarrow x'$
+  \ENDFOR
 \ENDWHILE
 \end{algorithmic}
 \end{algorithm}

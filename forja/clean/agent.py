@@ -1,11 +1,10 @@
 """The agent loop (HKNP, flat and oracle share it; only the planner changes).
 
-  for each goal:
+  for each goal (as in the qualification, Algorithm 5):
       while the goal is not held:
-          if there is no plan and knowledge changed since the last try: plan
-          if there is a plan: execute its next action
-          else: explore (the move least tried from this cell, ties at random)
-          observe and update knowledge
+          plan with what is known
+          if a plan is found: execute it, observing and updating knowledge after every action
+          else: execute T_MAX random moves, observing and updating knowledge after every move
       deliver the goal item
 
 Options: memory=False forgets knowledge and move counts at every goal; oracle=True starts
@@ -21,6 +20,7 @@ from typing import List
 from .planners import flat, hknp, hknp_ucs
 from .world import CONTENTS, MOVES, Model, Params, Sim, count
 
+T_MAX = 20                                    # exploratory steps after a failed planning call
 PLANNERS = {"hknp": hknp, "flat": flat, "hknp_ucs": hknp_ucs}
 
 
@@ -37,10 +37,13 @@ class GoalRecord:
 
 
 def run(P: Params, content, goals: List[str], planner="hknp", memory=True, oracle=False,
-        seed=0, max_steps=50_000, discover=False):
+        seed=0, max_steps=50_000, discover=False, explore_steps=None):
+    """Main loop of the qualification (Algorithm 5): plan; if a plan is found, execute it;
+    otherwise execute `explore_steps` random exploratory moves; repeat. No caching of failed calls."""
+    T = T_MAX if explore_steps is None else explore_steps
     sim, M, rng = Sim(P, content), Model(P), random.Random(seed)
     plan_fn = PLANNERS[planner]
-    tried = {}
+    moves = list(MOVES)
 
     def fresh_knowledge():
         if oracle:
@@ -52,42 +55,37 @@ def run(P: Params, content, goals: List[str], planner="hknp", memory=True, oracl
             M.known_places = set()
             M.see(M.cid(sim.x))
 
+    def act(a, rec):
+        nonlocal dom, total
+        dom = M.update(dom, sim.step(a))
+        M.see(M.cid(sim.x))
+        rec.steps += 1
+        total += 1
+
     fresh_places()
     dom = fresh_knowledge()
     records, total = [], 0
     for g in goals:
         rec = GoalRecord(g, 0, 0, 0, 0, 0, 0.0, 0)
-        plan, changed = None, True
         while count(sim.inv, g) == 0:
             if total >= max_steps:
                 return records, False
-            x = M.cid(sim.x)
-            if plan is None and changed:
-                r = plan_fn(M, x, sim.inv, dom, g)
-                rec.calls += 1
-                rec.expanded += r.expanded
-                rec.nav += r.nav
-                rec.seconds += r.seconds
-                plan = deque(r.actions) if r.actions is not None else None
-                changed = False
-            if plan:
-                a = plan.popleft()
-                plan = plan or None
+            r = plan_fn(M, M.cid(sim.x), sim.inv, dom, g)
+            rec.calls += 1
+            rec.expanded += r.expanded
+            rec.nav += r.nav
+            rec.seconds += r.seconds
+            if r.actions is not None:
+                for a in r.actions:
+                    act(a, rec)
             else:
-                a = min(MOVES, key=lambda m: (tried.get((x, m), 0), rng.random()))
-                rec.explore += 1
-            if a in MOVES:
-                tried[(x, a)] = tried.get((x, a), 0) + 1
-            dom2 = M.update(dom, sim.step(a))
-            changed |= dom2 != dom
-            changed |= M.see(M.cid(sim.x))
-            dom = dom2
-            rec.steps += 1
-            total += 1
+                for _ in range(T):
+                    act(rng.choice(moves), rec)
+                    rec.explore += 1
         rec.known = M.known(dom)
         records.append(rec)
         sim.deliver(g)
         if not memory:
-            dom, tried = fresh_knowledge(), {}
+            dom = fresh_knowledge()
             fresh_places()
     return records, True
