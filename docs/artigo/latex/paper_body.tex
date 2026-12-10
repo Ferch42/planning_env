@@ -1,51 +1,40 @@
 
 \section{Introduction}
 
-%% ??? NAO REVISADO (introducao: posicionamento e modelo teorico)
+%% ??? NAO REVISADO (introducao: segue o roteiro do autor)
 Agents in the real world have to deal with a wealth of information in order to act and achieve
 their goals. This information can naturally be described at two levels of abstraction. The first
-level deals with sensory input, such as images, distances or the agent's own position and
-orientation, and with how its actions change this input; it is all the agent needs to move from one
-place to another. The second level deals with the objects of the world and their relations: what
-each place contains, what can be made from it, what an object is for. Differently from many classical planning formulations, in which the agent
-perceives the full state \citep{automated_planning}, the state of the objects cannot be directly
-perceived: the agent observes only part of it at any time, and must build its knowledge of the
-world as it acts. The sensory input, on the other hand, is fully observed. The two levels are also
-largely independent: an agent crosses a room in the same way whatever its drawers contain, and what
-they contain only matters when it decides what to do there.
+level deals with sensory input, such as images and sounds, and with how the agent's actions change
+it; this is all the agent needs to move around. The second level deals with objects and their
+relations. The two levels differ in how much the agent can observe. Its sensory input is fully
+observed at every moment, but the objects of the world are only partially observable: an agent
+looking at a closed drawer sees the drawer, but not what is inside it, and learns it only by
+going there and opening it. The two levels are also largely independent: the agent reaches the
+drawer in the same way whatever it contains.
 
-Planning with partial information has mostly been addressed by reasoning about the uncertainty
-itself. Contingent and conformant planners represent what the agent does not know as a belief
-state, the set of states the world may be in, and build plans that work in all of them
-\citep{hoffmann2005,albore2009}; the size of these belief states grows exponentially with the
-number of hidden facts \citep{rintanen2004}. Online replanners reduce this cost by assuming values
-for the unknown facts and revising them as observations arrive \citep{bonet2011}, and probabilistic
-models maintain a distribution over the hidden part of the state, even when they separate it from
-an observable part \citep{ong2010} or plan hierarchically \citep{kaelbling2013}. In all of these,
-the hidden facts enter the planning problem, as branches, assumptions or probabilities, and the
-state is described at a single level, or at levels whose models are given in advance.
+Automated planning typically frames this setting at a single level of abstraction, with a single
+mode of observability \citep{automated_planning}. When part of the world is hidden, the uncertainty
+is then reasoned about as a whole: contingent planners represent it as belief states, sets of
+possible states that grow exponentially with the number of hidden facts
+\citep{hoffmann2005,albore2009,rintanen2004}; online replanners assume values for the unknown facts
+and revise them as they observe \citep{bonet2011}; and probabilistic models maintain a distribution
+over the hidden part \citep{ong2010,kaelbling2013}. We change this framing. We propose a framework
+in which the state has two factors, a fully observable one for the sensory input and a partially
+observable one for the objects, which interact only at a few known \emph{contact points}, where an
+action of the agent applies an operator to the objects. Instead of a belief over the possible
+states, the agent keeps a knowledge base of the facts it knows to be true or false, which update
+rules derive from its observations and keep consistent with the world. Uncertainty is then not
+something the agent plans over, but simply what it does not know yet.
 
-We build a framework that separates the two levels and treats uncertainty differently. The state
-has two factors: the sensory input, which is fully observable, and the classical state of the
-objects, which is partially observable. The two factors interact only at a few known
-\emph{contact points}, where an action of the agent applies an operator to the objects; elsewhere,
-moving changes nothing but the sensory input. Instead of a belief over the possible states, the agent
-keeps a knowledge base of the facts it knows to be true or false, which update rules derive from
-its observations and keep consistent with the world. Uncertainty is thus not something the agent
-plans over, but simply what it does not know yet: it plans only with what it knows, so that every
-plan it finds is guaranteed to achieve its goal in the world, and when what it knows is not
-enough, it explores to perceive more. Because the knowledge base is always true and only grows,
-what the agent learns while pursuing one goal remains valid for every goal that follows.
-
-This separation leads to a hierarchical planner, HKNP, that plans at two levels: a knowledge
-level, which chooses the contact points to visit using only known facts, and a navigational level,
-which plans the routes between them over the transitions the agent has experienced, without
-consulting the knowledge base. Its planning effort does not depend on the number of hidden facts,
-the routes it computes serve every planning call, and its cost of learning the world is paid once
-and amortized over the goals that follow, at the price of plans that may be longer than optimal.
-Our contributions are the framework, with its guarantee that plans built with what is known achieve
-the goal; HKNP; and an empirical evaluation of these benefits, both on isolated problems and on
-sequences of goals in the same world.
+Our solution, HKNP, plans at the two levels separately and only with what it knows. A knowledge
+level chooses the contact points to visit using known facts, and a navigational level plans the
+routes between them over the transitions the agent has experienced, without consulting the
+knowledge base; when what the agent knows is not enough, it explores to perceive more. Every plan it
+finds achieves its goal in the world, its planning effort does not depend on the number of hidden
+facts, and, since its knowledge base is always true and only grows, what it learns while pursuing
+one goal serves every goal that follows. Our contributions are the framework, HKNP, and an
+empirical evaluation of these benefits, both on isolated problems and on sequences of goals in the
+same world.
 
 %% ----------------------------------------
 
