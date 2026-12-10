@@ -24,9 +24,9 @@ are the \emph{collect} actions at the sources and the \emph{craft} and \emph{dis
 workbench, so they lie at only $N + 1$ cells of the grid.
 
 \paragraph{Planners.} We compare HKNP ($T_{max} = 20$) with three planners, none of which uses a
-heuristic. \textbf{Flat} is HKNP without the hierarchy: it runs the same main loop, with the same
-knowledge base and exploration, but plans with a uniform-cost search over pairs $(x, \Pi)$ and
-primitive actions. \textbf{Contingent} knows which contents are possible but not the actual ones,
+heuristic. \textbf{Flat} plans over the whole state, with a uniform-cost search over pairs $(x, \Pi)$
+and primitive actions; like HKNP, it executes each plan it finds, explores when it finds none, and
+updates the same knowledge base. \textbf{Contingent} knows which contents are possible but not the actual ones,
 and computes, before acting, a policy that reaches the goal in every possible world with the
 minimum worst-case number of steps, by AND/OR search. \textbf{Optimal} knows the actual contents,
 and its number of steps is a lower bound for the other planners. The three baselines are given the
@@ -43,7 +43,8 @@ these limits.}
 
 \paragraph{Experiment A: when does the hierarchy pay off?} To isolate the hierarchy, we remove the
 uncertainty: every content and the whole map are known, so that HKNP and Flat solve the same
-deterministic problem with a single planning call and differ only in how they decompose it. We vary
+deterministic problem with a single planning call, one over two levels and the other over the
+whole state. We vary
 the size of the grid with a fixed number of sources, and the number of sources on a fixed grid
 (Figure~\ref{fig:expA}). As the grid grows, the effort of Flat grows faster than that of HKNP, since
 Flat combines every cell with every inventory, while HKNP considers inventories only at the contact
