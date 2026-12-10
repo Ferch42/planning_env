@@ -70,10 +70,10 @@ knowledge base $\Pi$. If a plan is found, HKNP executes it to the end; otherwise
 $T_{max}$ steps and plans again. Every action, of a plan or of exploration, is executed by
 $\textsc{Step}$, which adds the experienced transition to $H$ and updates $\Pi$ with $\delta_R$.
 Exploration is count-based: HKNP keeps the number $n(x, a)$ of times it has executed each action
-$a$ at each state $x$ and, among the actions that activate no contact point, takes one that
-minimizes $n(x, a)$, breaking ties at random, which leads it towards the parts of the world it has
-visited least. It only moves, since moving never changes the symbolic factor and, observations
-being passive, is enough to perceive new facts. $\Pi$ and $H$ are kept across goals.
+$a$ at each state $x$ and takes an action that minimizes $n(x, a)$, breaking ties at random, which
+leads it towards the actions and parts of the world it has tried least. Exploration does not avoid
+contact points: activating one may change the symbolic factor, but the update rules keep $\Pi$
+consistent with it. $\Pi$ and $H$ are kept across goals.
 
 \begin{algorithm}[t]
 \caption{HKNP: main loop}
@@ -90,7 +90,7 @@ being passive, is enough to perceive new facts. $\Pi$ and $H$ are kept across go
     \ENDFOR
   \ELSE
     \FOR{$T_{max}$ times}
-      \STATE $a \leftarrow \arg\min_{a'} n(x, a')$ over the $a'$ that activate no contact point
+      \STATE $a \leftarrow \arg\min_{a' \in A} n(x, a')$
       \STATE $n(x, a) \leftarrow n(x, a) + 1$; $\textsc{Step}(a)$
     \ENDFOR
   \ENDIF
