@@ -351,17 +351,12 @@ The knowledge level can thus reason about operators while abstracting away how t
 and the navigational level can reach a contact point without reasoning about the objects of the
 world.
 
-This organization brings three advantages:
-\begin{enumerate}
-  \item \textbf{effort independent of the number of possible worlds}: HKNP never branches over
-        the values of hidden facts, which makes contingent planning grow exponentially
-        \citep{rintanen2004,albore2009};
-  \item \textbf{navigation independent of knowledge}: routes do not depend on $\sigma$, so they are
-        computed once and reused across planning calls;
-  \item \textbf{knowledge reused across goals}: hidden facts are static, so what HKNP learns for one
-        goal remains valid for the next ones.
-\end{enumerate}
-The price is that plans may be longer than necessary, and that HKNP must explore when its knowledge
+This organization brings three advantages. HKNP never branches over the values of hidden facts,
+so its \textbf{effort does not depend on the number of possible worlds}, which makes contingent
+planning grow exponentially \citep{rintanen2004,albore2009}. Routes do not depend on $\sigma$, so
+\textbf{navigation is independent of knowledge}, and routes are computed once and reused across
+planning calls. And hidden facts are static, so \textbf{knowledge is reused across goals}: what
+HKNP learns for one goal remains valid for the next ones. The price is that plans may be longer than necessary, and that HKNP must explore when its knowledge
 is insufficient.
 
 \subsection{Main Loop}
