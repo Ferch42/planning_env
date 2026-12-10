@@ -173,8 +173,7 @@ unchanged, so the knowledge level planner can treat a route as a single step, fo
 activation of the contact point it aims at.
 
 Finally, since the knowledge level planner asks for many routes from the same states, the search
-from each state is kept and resumed by later calls, so that routes to different contact points
-share their expansions.
+from each state is memoized and reused by later calls, saving computation.
 
 \begin{algorithm}[t]
 \caption{$\textsc{Route}(y, m)$: navigational level planner}
