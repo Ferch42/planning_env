@@ -109,29 +109,23 @@ def fig_B(rows):
 
 
 def fig_C(rows):
-    """Along the goal sequence: (a) HKNP steps / optimal steps, per world and goal;
-    (b) fraction of the resource sources whose content the agent knows."""
+    """Along the goal sequence: steps / optimal steps, per world and goal, with and without memory."""
     n = len(rows[0]["goals"])
     xs = list(range(1, n + 1))
-    N = len(rows[0]["content"])
     O = [r["optimal"]["records"] for r in rows]
-    fig, ax = plt.subplots(1, 2, figsize=(5.2, 2.3))
+    fig, ax = plt.subplots(figsize=(3.4, 2.4))
     for m in ("hknp", "hknp-no-memory"):
         H = [r[m]["records"] for r in rows]
-        curve(ax[0], xs, [[h[i]["steps"] / o[i]["steps"] for h, o in zip(H, O)] for i in range(n)], m)
-        curve(ax[1], xs, [[h[i]["known"] / N for h in H] for i in range(n)], m)
-    ax[0].axhline(1, color=STYLE["oracle"][0], lw=1.2, ls="--", label="optimal")
-    tidy(ax[0], "goal index", "steps / optimal steps", log=False)
-    ax[0].set_yscale("log", base=2)
-    ax[0].set_yticks([1, 2, 4, 8, 16, 32, 64])
-    ax[0].set_yticklabels(["1", "2", "4", "8", "16", "32", "64"])
-    ax[0].minorticks_off()
-    tidy(ax[1], "goal index", "fraction of sources known", log=False)
-    ax[0].set_ylim(0.9, 80)
-    ax[1].set_ylim(0, 1.05)
-    for a in ax:
-        a.set_xticks([1, 5, 10, 15, 20])
-    ax[0].legend(fontsize=7, frameon=False)
+        curve(ax, xs, [[h[i]["steps"] / o[i]["steps"] for h, o in zip(H, O)] for i in range(n)], m)
+    ax.axhline(1, color=STYLE["oracle"][0], lw=1.2, ls="--", label="optimal")
+    tidy(ax, "goal index", "steps / optimal steps", log=False)
+    ax.set_yscale("log", base=2)
+    ax.set_yticks([1, 2, 4, 8, 16, 32, 64])
+    ax.set_yticklabels(["1", "2", "4", "8", "16", "32", "64"])
+    ax.minorticks_off()
+    ax.set_ylim(0.9, 80)
+    ax.set_xticks([1, 5, 10, 15, 20])
+    ax.legend(fontsize=7, frameon=False)
     fig.tight_layout()
     save(fig, "figC")
 
