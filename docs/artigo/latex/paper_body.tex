@@ -440,7 +440,7 @@ preconditions are unknown are simply not applied. This is the main difference fr
 planning, which applies actions with conditional effects even when it does not know whether their
 conditions hold, letting each of them spread and amplify the uncertainty, so that the size of the
 belief state grows exponentially with the number of hidden facts \citep{rintanen2004,albore2009}.
-By Assumption~1, activating the contact point takes the agent to $m'$ and changes the knowledge base
+Activating the contact point takes the agent to $m'$ and changes the knowledge base
 only through the effects of $o$, so the new node is $(m', \delta_\Pi(\Pi', o))$. The planner does not
 reason about how the agent reaches $m$: it asks the navigational level planner for a route from $y$
 to $m$, and discards the contact point if there is none. The plan returned is the sequence of
@@ -480,7 +480,7 @@ The navigational level planner (Algorithm~\ref{alg:route}) computes the routes t
 level planner asks for. Given a navigational state $y$ and the location $m$ of a contact point, it
 returns a sequence of actions that takes the agent from $y$ to $m$, or fails if there is none. It is
 a breadth-first search over navigational states only. The knowledge base plays no role in it,
-since, by Assumption~1, moving between contact points does not depend on the symbolic factor.
+since moving between contact points does not depend on the symbolic factor.
 
 Two features distinguish this search from a search over a known map. The first is where its
 transitions come from. HKNP has no model of the navigational dynamics, so the search uses the
