@@ -336,7 +336,12 @@ knowledge when planning fails. We propose the Hierarchical Knowledge and Navigat
 update rules $R$, HKNP pursues a goal $G \subseteq F$ until it knows that the goal holds,
 $G \subseteq \Pi^+$. After every action, whether it belongs to a plan or to exploration, HKNP
 updates its knowledge base with the update rules, so its knowledge remains true and it can explore
-freely; whenever it plans, it plans from all it has observed so far. HKNP works at three levels of abstraction:
+freely; whenever it plans, it plans from all it has observed so far. In the same way, HKNP builds
+a model of the low-level dynamics by storing, in a buffer $H$, the navigational transitions it
+experiences; since the environment is deterministic, each stored transition behaves the same way
+whenever it is executed again. This model grows as HKNP moves, and it is used to plan routes. In our
+experiments the map is given, so $H$ is complete from the start. HKNP works at three levels of
+abstraction:
 \begin{enumerate}
   \item the \textbf{main loop} chooses between planning and exploration: it executes a plan when what
         HKNP knows is enough to reach the goal, and explores otherwise;
@@ -360,10 +365,6 @@ HKNP learns for one goal remains valid for the next ones. The price is that plan
 is insufficient.
 
 \subsection{Main Loop}
-
-HKNP is not given the low-level dynamics: it stores the transitions it experiences, which in a
-deterministic environment always behave the same way, in a buffer $H$ that grows as it moves, and
-plans routes only over it. In our experiments the map is given, so $H$ is complete from the start.
 
 The main loop (Algorithm~\ref{alg:hknp}) plans from the current state and knowledge base. If a plan
 is found, HKNP executes it to the end; otherwise it explores for $T_{max}$ steps and plans again.
