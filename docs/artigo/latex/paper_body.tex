@@ -372,9 +372,10 @@ that are applicable with what is known, it never branches over the values of hid
 whose belief states grow exponentially with it \citep{rintanen2004,albore2009}. Second, since
 routes between contact points do not depend on the symbolic factor, \textbf{navigation is
 independent of knowledge}: the navigational level computes routes without consulting the knowledge
-base, and the same routes serve every planning call. Third, since hidden facts are static,
-\textbf{knowledge is reused across goals}: what HKNP learns while pursuing one goal remains true
-for the following ones, so the cost of exploration is shared by a sequence of goals. The price is
+base, and the same routes serve every planning call. Third, since the knowledge base is always kept
+updated and consistent with the environment, and grows as HKNP observes, \textbf{knowledge is
+reused across goals}: what HKNP learns while pursuing one goal remains available and true for the
+following ones, so the cost of exploration is shared by a sequence of goals. The price is
 that plans may be longer than necessary, and that HKNP must spend steps exploring when its
 knowledge is insufficient.
 
