@@ -10,11 +10,15 @@
 Since the agent has to act based on what it perceives and knows, what it knows may not be
 sufficient to build a plan. Therefore, a solution must do two things: plan with its knowledge base, and gather
 knowledge when planning fails. We propose the Hierarchical Knowledge and Navigation Planner
-(HKNP), an algorithm that does both. Given the operators $O$, the contact points $C$ and the
-update rules $R$, HKNP pursues a goal $G \subseteq F$ until it knows that the goal holds,
-$G \subseteq \Pi^+$. After every action it executes, whether it belongs to a plan or to exploration,
-HKNP updates its knowledge base with the update rules. Since the rules keep the knowledge base
-true, HKNP can explore freely, and each time it plans, it uses everything it has observed so far.
+(HKNP), an algorithm that does both. Given the operators $O$, the set of contact points $C$ and the
+set of update rules $R$, HKNP pursues a goal, which we also represent as a partial state
+$G \in 2^{2F}$, until it knows that the goal holds, $G \subseteq \Pi$. We assume that HKNP uses the
+update rules to keep its knowledge base updated and consistent with the environment: for every
+action it executes in the environment, whether it belongs to a plan or to exploration, it updates
+the knowledge base with $\delta_R$. While planning, in contrast, HKNP observes nothing, and it
+predicts how operators change its knowledge base with $\delta_\Pi$. Since the rules keep the
+knowledge base true, HKNP can explore freely, and each time it plans, it uses everything it has
+observed so far.
 
 HKNP also builds a model of the low-level dynamics. It stores the navigational transitions it
 experiences in a buffer $H$; since the environment is deterministic, a stored transition always
@@ -66,7 +70,7 @@ observations being passive, is enough to perceive new facts. $\Pi$ and $H$ are k
 \REQUIRE goal $G$, contact points $C$, rules $R$, knowledge base $\Pi$, buffer $H$, current
          navigational state $x$
 \STATE $n(\cdot) \leftarrow 0$ \COMMENT{times each action was executed at each state}
-\WHILE{$G \not\subseteq \Pi^+$}
+\WHILE{$G \not\subseteq \Pi$}
   \STATE $\mathit{plan} \leftarrow \textsc{Plan}(x, \Pi, G)$
   \IF{$\mathit{plan} \neq \textsc{Fail}$}
     \FORALL{$a$ in $\mathit{plan}$}
@@ -90,7 +94,7 @@ observations being passive, is enough to perceive new facts. $\Pi$ and $H$ are k
 The knowledge level (Algorithm~\ref{alg:know}) is a breadth-first search over nodes $(x, \Pi)$
 whose actions are the contact points: every $(m, \alpha, m', o) \in C$ whose operator is applicable
 in $\Pi$, and whose location $m$ the navigational level can reach, leads to
-$(m', \delta_\Pi(\Pi, o))$. A node is a goal if $G \subseteq \Pi^+$. The search minimizes the
+$(m', \delta_\Pi(\Pi, o))$. A node is a goal if $G \subseteq \Pi$. The search minimizes the
 number of operators, not of steps, and appends the routes to the plan. A source whose content is
 unknown is simply not used, instead of being expanded into one branch per possible content, as in
 contingent planning.
@@ -102,7 +106,7 @@ contingent planning.
 \STATE $V \leftarrow \{(x, \Pi)\}$; $Q \leftarrow \langle (x, \Pi) \rangle$
 \WHILE{$Q$ is not empty}
   \STATE $(y, \Pi') \leftarrow \textsc{Pop}(Q)$
-  \IF{$G \subseteq \Pi'^{+}$}
+  \IF{$G \subseteq \Pi'$}
     \RETURN the routes and actions on the path to $(y, \Pi')$
   \ENDIF
   \FORALL{$(m, \alpha, m', o) \in C$ with $o$ applicable in $\Pi'$}
