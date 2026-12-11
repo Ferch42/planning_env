@@ -6,39 +6,40 @@
 
 %% >>> MODIFICADO (cada trabalho: quem propos qual metodo, o que faz, o que alcanca, relacao com HKNP)
 \paragraph{Planning with incomplete information.} Offline contingent planners build a plan that
-covers every possible outcome of their observations \citep{hoffmann2005,albore2009}; they are
+covers every possible outcome of their observations \citep{hoffmann2005,albore2009}. They are
 complete, but their plans can grow exponentially with the number of hidden facts
-\citep{komarnitsky2016}, the cost that HKNP avoids. \citet{bonet2011} proposed the K-replanner,
-which compiles the problem into a classical one over known literals, assumes convenient values for
-the unknown facts, and replans when an observation refutes them, solving problems whose contingent
-plans are too large to compute. Like HKNP, it
-interleaves planning and acting, but relies on assumptions where HKNP explores. \citet{merlin2024}
-proposed locally observable Markov decision processes, in which objects are observed only within
-sensor range and remain known once observed, and a planner that runs a classical planner over the
-observed objects and, when it finds no plan, searches for an object that could make one feasible;
-in a kitchen domain, it solves tasks with many hidden objects that an object-oriented POMDP solver
-cannot. HKNP follows the same principle, but also infers facts through update rules, explores by
-counts instead of searching for a chosen object, and learns its navigational model instead of
+\citep{komarnitsky2016}, which is precisely the cost that HKNP avoids. Interleaving planning and
+acting, the K-replanner of \citet{bonet2011} compiles the
+problem into a classical one over known literals, assumes convenient values for the unknown facts,
+and replans whenever an observation refutes them, solving problems whose contingent plans are
+too large to compute. HKNP explores instead of making such
+assumptions. The principle of planning only with what is known underlies the work
+of \citet{merlin2024} on locally observable Markov decision processes, in which objects are
+observed only within sensor range and remain known once observed. Their planner runs a classical
+planner over the objects observed so far and, when no plan exists, searches for an object that
+could make one feasible, solving kitchen tasks with many hidden objects that an object-oriented
+POMDP solver cannot. HKNP differs in that it infers hidden facts through update rules, explores by
+counts rather than searching for a chosen object, and learns its navigational model instead of
 receiving the map.
 
-\paragraph{Planning with what is known.} \citet{petrick2002} proposed PKS (Planning with Knowledge
-and Sensing), which represents what the agent knows as databases of known facts, updated by actions
-and by domain-specific rules, and builds by forward search conditional plans that branch on the
-outcomes of sensing actions; this representation scales better than planners over possible worlds
-on many problems. The knowledge base of HKNP follows the same idea, but HKNP builds plans only with
-what it already knows and explores when none exists.
+\paragraph{Planning with what is known.} Representing what the agent knows, instead of the
+possible states of the world, is the basis of PKS (Planning with Knowledge and Sensing)
+\citep{petrick2002}, which keeps databases of known facts, updated by actions and by domain-specific
+rules, and builds, by forward search, conditional plans that branch on the outcomes of sensing
+actions; on many problems, this representation scales better than planning over possible worlds.
+The knowledge base of HKNP follows the same idea, but is used differently: HKNP plans only with
+what it already knows and, instead of branching, explores when no plan exists.
 
-\paragraph{Factored and hierarchical models.} \citet{ong2010} proposed mixed-observability Markov
-decision processes (MOMDPs), which split the state, as our framework does, into a fully and a
-partially observable part, and adapted a point-based solver to keep beliefs only over the hidden
-part, speeding it up many times; the model is probabilistic, and the policy is computed offline
-from a full model. \citet{nguyen2022} proposed HILMO, a hierarchical reinforcement learning method
-for the MOMDPs in which, as in HKNP, the observable part evolves independently of the hidden one: an
-upper level chooses where to go from the history of observations, and a lower level gets there,
-which improves sample efficiency in long-horizon control tasks. HKNP shares this division of
-labour, but its levels are a planner over knowledge and a search over experienced transitions, with
-no training. Finally, \citet{kaelbling2013} proposed hierarchical planning in belief space, and
-\citet{garrett2020replan} online replanning over particle beliefs; both separate a symbolic from a
-navigation level and plan observation actions on real robots, but reason over probabilistic
-beliefs and are given the map.
+\paragraph{Factored and hierarchical models.} \citet{ong2010} introduced mixed-observability Markov
+decision processes (MOMDPs), whose state is split, as in our framework, into a fully and a
+partially observable part. Keeping beliefs only over the hidden part speeds up point-based solvers
+many times, but the model is probabilistic and solved offline. Building on this model, \citet{nguyen2022} proposed HILMO, a hierarchical reinforcement
+learning method for the MOMDPs in which, as in HKNP, the observable part evolves independently of
+the hidden one: an upper level chooses where to go from the history of observations, and a lower
+level gets there, improving sample efficiency in long-horizon control. HKNP divides the
+work in the same way, but its levels are a planner over knowledge and a search over experienced
+transitions, and require no training. Hierarchical planning in belief space \citep{kaelbling2013}
+and online replanning over particle beliefs \citep{garrett2020replan} likewise separate a symbolic
+from a navigation level and plan observation actions on real robots; unlike HKNP, they reason over
+probabilistic beliefs and are given the map.
 %% ----------------------------------------
