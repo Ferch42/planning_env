@@ -7,8 +7,7 @@
 %% >>> MODIFICADO (cada trabalho: quem propos qual metodo, o que faz, o que alcanca, relacao com HKNP)
 \paragraph{Planning with incomplete information.} Offline contingent planners build a plan that
 covers every possible outcome of their observations \citep{hoffmann2005,albore2009}. They are
-complete, but their plans can grow exponentially with the number of hidden facts
-\citep{komarnitsky2016}, which is precisely the cost that HKNP avoids. Interleaving planning and
+complete, but their plans can grow exponentially with the number of hidden facts, which is precisely the cost that HKNP avoids. Interleaving planning and
 acting, the K-replanner of \citet{bonet2011} compiles the
 problem into a classical one over known literals, assumes convenient values for the unknown facts,
 and replans whenever an observation refutes them, solving problems whose contingent plans are
@@ -42,8 +41,5 @@ learning method for the MOMDPs in which, as in HKNP, the observable part evolves
 the hidden one: an upper level chooses where to go from the history of observations, and a lower
 level gets there, improving sample efficiency in long-horizon control. HKNP divides the
 work in the same way, but its levels are a planner over knowledge and a search over experienced
-transitions, and require no training. Hierarchical planning in belief space \citep{kaelbling2013}
-and online replanning over particle beliefs \citep{garrett2020replan} likewise separate a symbolic
-from a navigation level and plan observation actions on real robots; unlike HKNP, they reason over
-probabilistic beliefs and are given the map.
+transitions, and require no training.
 %% ----------------------------------------
