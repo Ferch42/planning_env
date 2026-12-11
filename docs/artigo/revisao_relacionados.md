@@ -248,3 +248,71 @@ Legenda: **OK** = a afirmação se sustenta · **AJUSTAR** = impreciso, precisa 
 - Kaelbling & Lozano-Pérez 2013 (BHPN): https://lis.csail.mit.edu/pubs/tlp/IJRRBelFinal.pdf
 - Garrett et al. 2020 (PDDLStream): https://arxiv.org/abs/1802.08705
 - Rozek et al. 2024: https://ctpelok77.github.io/papers/aaai2024c.pdf
+
+---
+
+## Busca no Consensus (11/12) — trabalhos que NÃO citamos
+
+Quatro buscas: replanejamento online sob observabilidade parcial; planejamento no nível do
+conhecimento; MOMDP/observabilidade mista; planejamento simbólico + exploração em Minecraft.
+Base só nos resumos; ler os artigos antes de citar.
+
+### Muito próximos (RISCO se ficarem de fora)
+
+- **Merlin et al. 2024, "Robot Task Planning Under Local Observability" (ICRA).**
+  https://consensus.app/papers/details/w:c7e137c5-3250-4c05-ad90-660a32349fd8/
+  Locally observable MDP (LOMDP): incerteza sobre atributos de objetos, sensor de alcance
+  limitado. Processo em três etapas: "first, the robot plans using only observed objects; if that
+  fails, it generates a target object that, if observed, could result in a feasible plan;
+  finally, it attempts to locate and observe the target, replanning after each newly observed
+  object." → É praticamente o laço do HKNP (planejar com o que se sabe; se falhar, buscar
+  informação). Diferenças prováveis: a exploração deles é dirigida a um objeto-alvo; o HKNP
+  explora por contagem e aprende o modelo navegacional; não há separação em níveis com contact
+  points. **Prioridade máxima para ler e citar.**
+- **Garrett et al. 2020, "Online Replanning in Belief Space for Partially Observable Task and
+  Motion Problems" (ICRA) — SS-Replan.**
+  https://consensus.app/papers/details/w:8e78df24-70f8-4f6f-933b-b0ded4af5f50/
+  TAMP parcialmente observável com replanejamento online no espaço de crenças híbridas; o
+  exemplo do resumo é "opening a drawer to observe its contents" — o mesmo exemplo da nossa
+  introdução. Seria a citação certa no lugar do PDDLStream que tiramos.
+- **Nguyen et al. 2022, "Hierarchical Reinforcement Learning Under Mixed Observability" (HILMO).**
+  https://consensus.app/papers/details/w:a51927fc-0445-4350-9e64-f909f328cb56/
+  Subclasse de MOMDP em que ações afetam o componente observável, que afeta o oculto;
+  hierarquia de dois níveis que "restricts partial observability to the top level while the
+  bottom level remains fully observable". → Mesma estrutura de dois níveis do HKNP, só que com
+  RL e recompensa. Cabe no parágrafo de modelos fatorados, junto do MOMDP.
+
+### Próximos (bons para posicionar)
+
+- **Shani et al. 2013, "Heuristics for Planning under Partial Observability with Sensing
+  Actions" (HCP).** https://consensus.app/papers/details/w:0f9512a8-453e-4dda-be76-091ef8fdc7a4/
+  "In between sensing actions, one can use classical planning to derive the path to the next
+  sensing action" — evita manter o espaço de crenças. Parecido com a ideia de planejar até um
+  ponto de contato.
+- **Bonet & Geffner 2014, LW1.**
+  https://consensus.app/papers/details/w:ee362889-f905-46a7-b518-8eaca88453b3/
+  Une o escopo do CLG à eficiência do K-replanner; o resumo confirma que o CLG é "complete for
+  problems that have width 1" (reforça o ponto 1.2 acima).
+- **Komarnitsky & Shani 2016; Maliah et al. 2021** — planos contingentes via replanejamento
+  online; dizem que "a plan tree can be exponential in the number of state variables" — boa
+  fonte para a frase sobre custo exponencial do contingente.
+  https://consensus.app/papers/details/w:9a5c27b0-8af4-4b59-8269-25a9ddaef497/
+- **Petrick & Bacchus 2004** (extensão do PKS) e **Oglietti 2005** (semântica formal do PKS) —
+  não precisam entrar; `petrick2002` basta.
+
+### Domínio (só se houver espaço)
+
+- **Hill et al. 2023, MinePlanner** — benchmark de planejamento clássico em Minecraft.
+  https://consensus.app/papers/details/w:679be845-3847-412d-a640-ee2ec6aff8cf/
+- **Matthews et al. 2024, Craftax** e Crafter — benchmarks de RL com crafting e exploração.
+- **Yang et al. 2021, MPPS** — ambiente 2D inspirado em Minecraft, parcialmente observado, com
+  modelo generativo das regiões ocultas.
+
+### Sugestão de mudança no texto (não aplicada)
+
+1. Parágrafo 1: acrescentar LOMDP como o trabalho mais próximo ("plans using only observed
+   objects and, when that fails, searches for an object that could make a plan feasible"),
+   com a diferença do HKNP.
+2. Parágrafo 3: trocar a frase "The closest work we know is…" (Rozek) — o LOMDP e o K-replanner
+   são mais próximos; HILMO entra junto do MOMDP.
+3. Se quiser recolocar TAMP, citar SS-Replan (parcialmente observável) em vez de PDDLStream.
