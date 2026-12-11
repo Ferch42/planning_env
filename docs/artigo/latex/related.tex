@@ -21,11 +21,10 @@ POMDP solver cannot. HKNP differs in that it infers hidden facts through update 
 counts rather than searching for a chosen object, and learns its navigational model instead of
 receiving the map.
 
-\paragraph{Planning with what is known.} Epistemic planning enriches automated planning with
-knowledge and belief, usually expressed in modal logic. In the dynamic epistemic logic formulation
-of \citet{bolander2011}, knowledge is a set of possible worlds linked by an indistinguishability
+\paragraph{Planning with what is known.} Epistemic planning reasons about knowledge and belief,
+usually in modal logic. In the dynamic epistemic logic formulation of \citet{bolander2011}, knowledge is a set of possible worlds linked by an indistinguishability
 relation, updated by event models; this captures partial observability and the knowledge of other
-agents, but makes plan existence only semi-decidable with several agents. To regain efficiency, later work restricts the logic, for
+agents, but makes plan existence only semi-decidable with several agents. Later work restricts the logic, for
 instance to nested beliefs of bounded depth, and compiles the problem into classical planning
 \citep{muise2015}.
 For a single agent, PKS (Planning with Knowledge and Sensing) \citep{petrick2002} plans directly

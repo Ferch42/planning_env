@@ -1,17 +1,16 @@
 % ============================================================================
-% Section 7: Discussion and Limitations (conclusion).
+% Section 7: Conclusion.
 % ============================================================================
 
-\section{Discussion and Limitations}
+\section{Conclusion}
 
-%% >>> MODIFICADO (compactada; foco nos beneficios)
-
-HKNP rests on one observation: when the hidden part of the world changes only at known contact
-points, an agent can plan its movement without knowing it, and plan its actions on the world with
-only what it knows. In our experiments, this separation reduced the planning effort while contact
-points were sparse, kept it from growing with the number of hidden facts, and, by keeping the
-knowledge base across goals, made every goal after the first cost about three times the optimum. The price is
-optimality and an initial exploration cost; the framework also assumes known contact points,
-deterministic dynamics and given update rules. Future work includes learned navigational policies
-for spaces that cannot be searched exhaustively, perceiving contact points instead of giving them,
-and learning the update rules from interaction.
+%% >>> MODIFICADO (conclusao: diferencial, limitacoes leves, trabalhos futuros)
+We presented a framework for planning with a fully observable navigational level and a partially
+observable symbolic level that interact only at a few contact points, and HKNP, a planner that exploits this structure. HKNP plans over what it knows instead of
+over the possible states of the world, builds its navigational model from experience, and explores
+when its knowledge is not enough. In our experiments, the separation reduced the planning effort
+while contact points were sparse, planning with what is known kept the effort from growing with the
+number of hidden facts, and keeping the knowledge base across goals concentrated the cost of
+exploration at the first goal. These gains cost longer executions and rest on
+sparse and known contact points, deterministic dynamics, and given, consistent update rules. Future work includes learning the navigational level,
+perceiving contact points, learning update rules, and directing exploration toward the information the planner needs.
