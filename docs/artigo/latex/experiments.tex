@@ -9,37 +9,42 @@
 We evaluate HKNP in Forja (Figure~\ref{fig:forja}), a crafting gridworld that implements the
 running example.
 
-\paragraph{Domain.} Forja is an $L \times L$ gridworld in which the agent moves in four directions,
-starting at a corner. A workbench lies at the centre of the grid, and $N$ resource sources are spread
-over it. Each source provides one of four resources, wood, stone, iron or fiber, or nothing; when a
-world is generated, the content of each source is drawn at random, so that $N$ sources give $5^N$
-possible worlds. At a source, the agent can \emph{collect} one unit of its resource, and it can carry
-up to four items. At the workbench, it can \emph{craft} new items from the ones it carries,
-following the recipe book of Figure~\ref{fig:forja}c, or \emph{discard} them. A goal is to hold one
-of five goal items, each of which can be crafted in several ways. The agent always observes its
-inventory, but sees the content of a source only when it is within two cells of it. In the terms of
-our framework, the navigational factor is the agent's cell, and the symbolic factor holds its
-inventory and the contents of the sources, which are hidden and never change. The contact points
-are the \emph{collect} actions at the sources and the \emph{craft} and \emph{discard} actions at the
-workbench, so they lie at only $N + 1$ cells of the grid.
+\paragraph{Domain.} Forja models an agent that gathers raw materials and crafts items in a world
+it does not fully know. The world is an $L \times L$ grid without obstacles, with a workbench at its
+centre and $N$ resource sources at fixed cells; the agent starts at a corner and moves in four
+directions. The agent knows where the sources are, but not what they provide: each source provides
+wood, stone, iron, fiber or nothing, drawn at random when the world is generated, so that $N$
+sources give $5^N$ possible worlds. Sources never run out, and their contents never change. At a
+source, the agent can \emph{collect} one unit of its resource, and it can carry up to four items.
+At the workbench, it can \emph{craft} new items from the ones it carries, following the recipe book
+of Figure~\ref{fig:forja}c, or \emph{discard} them. A goal is to hold one of five goal items, each
+of which can be crafted in several ways. All actions are deterministic. After each action, the
+agent observes its inventory and the content of every source within two cells of it. In the terms
+of our framework, the navigational factor is the agent's cell, and the symbolic factor holds its
+inventory and the contents of the sources. The contact points are the \emph{collect} actions at the
+sources and the \emph{craft} and \emph{discard} actions at the workbench, so they lie at only
+$N + 1$ cells of the grid.
 
 \paragraph{Planners.} We compare HKNP ($T_{max} = 20$) with three planners, none of which uses a
-heuristic. \textbf{Flat} plans over the whole state, with a uniform-cost search over pairs $(x, \Pi)$
-and primitive actions; like HKNP, it executes each plan it finds, explores when it finds none, and
-updates the same knowledge base. \textbf{Contingent} knows which contents are possible but not the actual ones,
-and computes, before acting, a policy that reaches the goal in every possible world with the
-minimum worst-case number of steps, by AND/OR search. \textbf{Optimal} knows the actual contents,
-and its number of steps is a lower bound for the other planners. The three baselines are given the
-map of the grid; HKNP is not, and builds $H$ as it moves.
+heuristic. \textbf{Flat} plans over the whole state, with a uniform-cost search over pairs
+$(x, \Pi)$ and primitive actions; like HKNP, it executes each plan it finds, explores when it finds
+none, and updates the same knowledge base. \textbf{Contingent} knows which contents are possible but
+not the actual ones, and computes, before acting, a policy that reaches the goal in every possible
+world with the minimum worst-case number of steps, by AND/OR search. \textbf{Optimal} knows the
+actual contents and follows a shortest plan to the goal, so its number of steps is a lower bound
+for the other planners. The three baselines are given the map of the grid; HKNP is not, and builds
+$H$ as it moves. Experiment~A compares HKNP and Flat, Experiment~B all four planners, and
+Experiment~C two versions of HKNP against Optimal.
 
-\paragraph{Instances and metrics.} A world is a random assignment of contents to the sources, and
-an instance pairs a world with a goal. We measure the planning effort as the number of nodes
-expanded over all the planning calls of an instance, including the navigational level of HKNP, and
-the execution cost as the number of steps until the goal is held.\footnote{All planners are
-implemented in Python~3.11, without external solvers, and run on an Intel Xeon at 2.1\,GHz with
-15\,GB of memory. In Experiments~B and~C, each run is limited to 6\,GB of memory, Contingent to
-four hours, and the agents to 50{,}000 steps in~B and 200{,}000 in~C; every run finishes within
-these limits.}
+\paragraph{Instances and metrics.} In Experiments~A and~B, an instance is a world and a goal: for
+each of the five goals, we draw 10 worlds in which the goal can be crafted, which gives 50
+instances per configuration. In Experiment~C, an instance is a world and a sequence of 20 goals,
+over 10 worlds. We measure the planning effort as the number of nodes expanded over all the
+planning calls of an instance, including the navigational level of HKNP, and the execution cost as
+the number of steps until the goal is held.\footnote{All planners are implemented in Python~3.11,
+without external solvers, and run on an Intel Xeon at 2.1\,GHz with 15\,GB of memory. In
+Experiments~B and~C, each run is limited to 6\,GB of memory, Contingent to four hours, and the
+agents to 50{,}000 steps in~B and 200{,}000 in~C; every run finishes within these limits.}
 
 \paragraph{Experiment A: when does the hierarchy pay off?} To isolate the hierarchy, we remove the
 uncertainty: every content and the whole map are known, so that HKNP and Flat solve the same
