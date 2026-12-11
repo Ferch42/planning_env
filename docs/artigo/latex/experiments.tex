@@ -9,12 +9,19 @@
 We evaluate HKNP in Forja (Figure~\ref{fig:forja}), a crafting gridworld that implements the
 running example.
 
-\paragraph{Domain.} Forja is an $L \times L$ gridworld with a workbench at its centre and $N$
-resource sources, each of which provides wood, stone, iron, fiber or nothing, drawn at random when
-the world is generated. The agent moves in four directions, collects resources at the sources,
-carries up to four items, and crafts new ones at the workbench following a recipe book. A goal is
-to hold one of five items, each of which can be crafted in several ways. The agent always knows its
-inventory, but sees the content of a source only within two cells of it.
+\paragraph{Domain.} Forja is an $L \times L$ gridworld in which the agent moves in four directions,
+starting at a corner. A workbench lies at the centre of the grid, and $N$ resource sources are spread
+over it. Each source provides one of four resources, wood, stone, iron or fiber, or nothing; when a
+world is generated, the content of each source is drawn at random, so that $N$ sources give $5^N$
+possible worlds. At a source, the agent can \emph{collect} one unit of its resource, and it can carry
+up to four items. At the workbench, it can \emph{craft} new items from the ones it carries,
+following the recipe book of Figure~\ref{fig:forja}c, or \emph{discard} them. A goal is to hold one
+of five goal items, each of which can be crafted in several ways. The agent always observes its
+inventory, but sees the content of a source only when it is within two cells of it. In the terms of
+our framework, the navigational factor is the agent's cell, and the symbolic factor holds its
+inventory and the contents of the sources, which are hidden and never change. The contact points
+are the \emph{collect} actions at the sources and the \emph{craft} and \emph{discard} actions at the
+workbench, so they lie at only $N + 1$ cells of the grid.
 
 \paragraph{Planners.} We compare HKNP ($T_{max} = 20$) with three planners, none of which uses a
 heuristic. \textbf{Flat} plans over the whole state, with a uniform-cost search over pairs $(x, \Pi)$
