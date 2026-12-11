@@ -9,38 +9,33 @@ We position HKNP with respect to three lines of research: planning with incomple
 planning over knowledge, and factored and hierarchical models of the state.
 
 \paragraph{Planning with incomplete information.} Offline contingent planners build a plan that
-covers every possible outcome of their observations \citep{hoffmann2005,albore2009}, which makes
-them complete, but the size of these plans can grow exponentially with the number of hidden facts
-\citep{komarnitsky2016}. The K-replanner \citep{bonet2011} avoids building such plans: it compiles
-the problem into a classical one over known literals, assumes convenient values for the unknown
-fluents, and replans when an observation refutes them, which scales to problems whose contingent
-plans are too large to compute. HKNP also plans and acts
-online, but makes no assumption about what it does not know. \citet{merlin2024} model task planning
-under local observability, in which objects are observed only within sensor range and, once
-observed, remain known. Their planner uses only the objects observed so far and, when it finds no
-plan, chooses an unobserved object that could make one feasible and searches for it; in a kitchen
-domain, it solves tasks with many hidden objects that an object-oriented POMDP solver cannot. HKNP
-follows the same principle, but explores by counts instead of searching for a chosen object, also
-infers facts through update rules, and builds its navigational model from experience.
+covers every possible outcome of their observations \citep{hoffmann2005,albore2009}. They are
+complete, but their plans can grow exponentially with the number of hidden facts
+\citep{komarnitsky2016}, which is the cost that HKNP avoids. Online planners avoid it as well. The
+K-replanner \citep{bonet2011} plans with a classical planner, assuming convenient values for the
+facts it does not know and replanning when an observation refutes them; like HKNP, it interleaves
+planning and acting, but it relies on assumptions where HKNP explores. \citet{merlin2024} plan only
+with the objects a robot has already observed and, when no plan exists, search for an object that
+could make one feasible, which lets them solve tasks with many hidden objects. HKNP follows the same
+principle; in addition, it infers facts through update rules, explores by counts rather than toward
+a chosen object, and learns its navigational model instead of receiving the map.
 
-\paragraph{Planning with what is known.} PKS \citep{petrick2002} plans over
-databases of facts the agent knows, updated by the effects of its actions and by domain-specific
-rules, with a sound but incomplete inference; this abstraction lets it scale better than planners
-over possible worlds on many problems. HKNP uses a similar representation, but PKS builds
-conditional plans that branch on the outcomes of sensing actions, whereas HKNP builds plans only
-with what it knows and explores when none exists.
+\paragraph{Planning with what is known.} PKS (Planning with Knowledge and Sensing)
+\citep{petrick2002} represents what the agent knows, rather than the possible states of the world,
+as databases of known facts updated by actions and by domain-specific rules, and scales better than
+planners over possible worlds on many problems. The knowledge base of HKNP follows the same idea.
+The two differ in how they use it: PKS builds conditional plans that branch on the outcomes of
+sensing actions, while HKNP plans only with what it already knows and explores when no plan exists.
 
-\paragraph{Factored and hierarchical models.} Mixed-observability MDPs \citep{ong2010} split the
-state, as our framework does, into a fully and a partially observable part, and keep beliefs only
-over the hidden part, which speeds up point-based POMDP solvers many times; they are probabilistic,
-require the full model and compute policies offline. \citet{nguyen2022} consider the subclass in
-which, as in HKNP, the observable part evolves independently of the hidden one, and learn two levels
-by reinforcement learning: a top level that chooses target poses from the history of observations,
-and a bottom level that reaches them under full observability, improving sample efficiency in
-long-horizon control tasks. In HKNP, the two levels are instead a
-planner over knowledge and a search over experienced transitions, linked at contact points, with no
-training. Belief-space task and motion planning \citep{kaelbling2013,garrett2020replan} separates a
-symbolic from a geometric level and plans over probabilistic beliefs, including observation actions
-such as opening a drawer; the geometric model is
-given, while HKNP builds its navigational model and observes as it moves.
+\paragraph{Factored and hierarchical models.} Mixed-observability Markov decision processes
+(MOMDPs) \citep{ong2010} split the state, as our framework does, into a fully and a partially
+observable part, which reduces the cost of solving partially observable problems; they are,
+however, probabilistic and solved offline with a full model. \citet{nguyen2022} study the MOMDPs in
+which, as in HKNP, the observable part evolves independently of the hidden one, and exploit this
+with two levels learned by reinforcement learning: the upper level chooses where to go, and the
+lower level gets there. HKNP shares this division of labour, but its levels are a planner over
+knowledge and a search over experienced transitions, with no training. Belief-space task and motion
+planning \citep{kaelbling2013,garrett2020replan} also separates a symbolic from a geometric level,
+as HKNP separates knowledge from navigation, but reasons over probabilistic beliefs and is given the
+geometric model.
 %% ----------------------------------------
