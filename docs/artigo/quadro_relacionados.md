@@ -50,10 +50,33 @@ it interleaves planning and acting, but it relies on assumptions where HKNP expl
 **6.** 📄 "\citet{merlin2024} plan only with the objects a robot has already observed and, when no
 plan exists, search for an object that could make one feasible, which lets them solve tasks with
 many hidden objects."
-- 📚 Algoritmo 1 (p.4): planeja com os objetos observados; se falha, escolhe um objeto-alvo e o
-  procura. Resolve o domínio de sanduíche com 15 objetos e 10 armários, que o OO-POMCP não
-  resolve (Tab. I, p.5). O mapa vem de SLAM (p.2) [lido].
-- 🔗 **Igual:** planejar só com o que já se sabe e buscar informação quando não há plano.
+- 📚 **O que propõem:** o *locally observable MDP* (LOMDP), uma subclasse de POMDP orientado a
+  objetos com quatro suposições (§III, p.2):
+  1. o sensor tem alcance limitado;
+  2. o sensor precisa de linha de visada;
+  3. o robô tem duas sub-rotinas: `observe` (resolve os objetos ao alcance) e `find` (procura no
+     ambiente);
+  4. manipular exige observar, e um objeto observado fica conhecido (mundo estático).
+
+  O mapa é dado por SLAM (p.2).
+- 📚 **Algoritmo (Algoritmo 1, p.4):** um laço de três sub-rotinas.
+  1. `MDP_plan(observados)`: planeja só com os objetos observados, com um planejador clássico
+     (PDDL + Fast Downward, reescrevendo o PDDL a cada objeto novo).
+  2. Se não há plano, `next_target`: escolhe um objeto não observado que poderia tornar o plano
+     viável. Testaram escolha aleatória, uma heurística de relevância (-H) e priors de
+     localização (-PR).
+  3. `find_observe(alvo)`: navega pelos locais possíveis do alvo até observar algum objeto novo
+     (não necessariamente o alvo) e volta ao passo 1.
+- 📚 **Resultados (Tab. I, Fig. 2, p.5):**
+  - No domínio de sanduíche (PBJ), com 15 objetos em 10 armários, o LOMDP resolve 93–98% das
+    instâncias. O OO-POMCP (solver de POMDP orientado a objetos) resolve 0%, e um planejador com
+    informação completa (MDP), 53%.
+  - O LOMDP supera até o MDP com informação completa porque só observa o que é relevante
+    ("scoping").
+  - Também demonstram o método fazendo café num robô Spot.
+  - [lido]
+- 🔗 **Igual:** planejar só com o que já se sabe e buscar informação quando não há plano; mundo
+  estático e conhecimento que só cresce (a nossa Assumption 2).
 
 **7.** 📄 "HKNP follows the same principle; in addition, it infers facts through update rules,
 explores by counts rather than toward a chosen object, and learns its navigational model instead
