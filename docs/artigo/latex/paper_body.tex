@@ -552,12 +552,9 @@ the same states, the search from each state is memoized and reused by later call
 \section{Experimental Evaluation}
 
 %% >>> MODIFICADO (condensado a partir do esboco do autor)
-We evaluate the performance of HKNP in a simulated gridworld, which we call Forja, through three
-experiments: the first isolates the value of the hierarchy, the second compares HKNP with a flat and
-a contingent planner when facts are hidden, and the third follows HKNP along a sequence of goals.
-
-\paragraph{Domain.} Forja is an $L \times L$ gridworld that implements the crafting domain of the
-running example (Figure~\ref{fig:forja}). The navigational level is the agent's position in the
+We evaluate the performance of HKNP in a simulated gridworld, which we call Forja. Forja is an
+$L \times L$ grid that implements the crafting domain of the running example (Figure~\ref{fig:forja}).
+The navigational level is the agent's position in the
 grid, and the agent has a sensor that detects the content of the resource sources within two
 cells. The symbolic level describes the materials and items the agent carries, which are combined
 following the recipe book of Figure~\ref{fig:forja}c. The agent moves in the four cardinal
@@ -583,7 +580,7 @@ these limits.}
 \textbf{Flat}, a single-level planner that searches with uniform cost over states $(x, \Pi)$ and
 primitive actions. In this setting, every transition of the environment, including the contents of
 the sources, is given to both planners, so that the problem is fully observable and each planner
-solves it with a single call (Figure~\ref{fig:expA}). Results show that, as the grid grows, the
+solves it with a single call (Figure~\ref{fig:expA}). As the grid grows, the
 effort of Flat grows faster than that of HKNP, since Flat combines every cell with every inventory,
 while HKNP considers inventories only at the contact points. As sources are added, the advantage
 shrinks, and Flat becomes cheaper once the contact points cover a few percent of the cells. The
@@ -602,19 +599,19 @@ on a $31 \times 31$ grid. Median (line) and interquartile range (shaded) over 50
 
 \paragraph{Experiment B: planning with hidden facts.} Experiment~B compares the planners in the
 partially observable setting, in which the contents of the sources are hidden
-(Figure~\ref{fig:expBC}a). HKNP starts without the map and builds $H$ as it moves. The baselines
+(Figure~\ref{fig:expBC}a), and HKNP builds $H$ as it moves. The baselines
 are Flat, which is given the map and, like HKNP, executes each plan it finds and explores when it
 finds none, and \textbf{Contingent}, which computes, before acting, a policy that reaches the goal
 in every possible world with the minimum worst-case number of steps, by AND/OR search. Results show
 that HKNP expands fewer nodes than both. The effort of Contingent grows exponentially with the
-number of sources, since it plans for every possible world, while the effort of HKNP and Flat does
+number of sources, while the effort of HKNP and Flat does
 not grow, since hidden sources do not enter their searches. The price is paid in execution:
 Contingent reaches the goal in close to the optimal number of steps, while HKNP and Flat spend
 almost all their steps exploring.
 
 \paragraph{Experiment C: a sequence of goals.} In Experiment~C, we test HKNP in the sequential
 goal setting. After solving one goal, HKNP keeps $\Pi$ and $H$ and receives a new goal, drawn at
-random among those that can be crafted in its world (Figure~\ref{fig:expBC}b). HKNP pays a high
+random among those it can craft (Figure~\ref{fig:expBC}b). HKNP pays a high
 price for the first goal, when the map and the sources are unknown, but the cost then drops: since
 the contents never change, what it learns for one goal remains true for the following ones, and
 each later goal costs a small multiple of Optimal. The remaining gap has two causes: HKNP uses the
