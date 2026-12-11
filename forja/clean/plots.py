@@ -113,14 +113,14 @@ def fig_B(rows, ax=None):
 
 
 def fig_C(rows, ax=None):
-    """Along the goal sequence: steps / optimal steps, per world and goal, with and without memory."""
+    """Along the goal sequence: steps / optimal steps, per world and goal."""
     n = len(rows[0]["goals"])
     xs = list(range(1, n + 1))
     O = [r["optimal"]["records"] for r in rows]
     own = ax is None
     if own:
         fig, ax = plt.subplots(figsize=(3.4, 2.4))
-    for m in ("hknp", "hknp-no-memory"):
+    for m in ("hknp",):
         H = [r[m]["records"] for r in rows]
         curve(ax, xs, [[h[i]["steps"] / o[i]["steps"] for h, o in zip(H, O)] for i in range(n)], m)
     ax.axhline(1, color=STYLE["oracle"][0], lw=1.2, ls="--", label="optimal")
