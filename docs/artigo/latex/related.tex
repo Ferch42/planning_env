@@ -38,8 +38,7 @@ rocks. They are, however, probabilistic, require the full model in advance and a
 over beliefs, without separating the two parts into levels. Hierarchical planning in belief space
 \citep{kaelbling2013} separates a symbolic from a geometric level and, like HKNP, plans over a
 symbolic description of what the robot knows, but this description is probabilistic and the
-geometric model is given. Task and motion planning \citep{garrett2020} also separates the two
-levels, under full observability. HKNP, in contrast, learns its navigational model from experience
+geometric model is given. HKNP, in contrast, learns its navigational model from experience
 and links the two levels only at contact points. The closest work we know is partially observable
 hierarchical RL with AI planning \citep{rozek2024}, which also plans at an abstract level over
 predicates whose values are revealed during execution, and learns the low level by reinforcement

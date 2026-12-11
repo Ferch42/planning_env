@@ -19,9 +19,9 @@ or nothing, drawn at random when the world is generated; the agent knows where t
 not what they provide, and these contents are the uncertainty of the environment. A goal is to hold
 one of five goal items, each of which can be crafted in several ways.
 
-\paragraph{Evaluation procedure.} Each configuration is run on 10 random worlds; in
-Experiments~A and~B, the worlds are drawn for each of the five goals among those in which the goal
-can be crafted, which gives 50 instances. We measure the planning effort as the number of nodes
+\paragraph{Evaluation procedure.} In Experiments~A and~B, for each of the five goals, we draw 10
+random worlds in which the goal can be crafted, which gives 50 instances per configuration; in
+Experiment~C, we draw 10 worlds, each with a sequence of 20 goals. We measure the planning effort as the number of nodes
 expanded, including the navigational level of HKNP, and the execution cost as the number of steps
 until the goal is held. As a reference for the execution cost, \textbf{Optimal} knows every content
 and follows a shortest plan to the goal. All planners are implemented in Python~3.11, without
@@ -32,45 +32,45 @@ these limits.}
 
 \paragraph{Experiment A: the value of the hierarchy.} Experiment~A compares HKNP with
 \textbf{Flat}, a single-level planner that searches with uniform cost over states $(x, \Pi)$ and
-primitive actions. In this setting, every transition of the environment, including the contents of
-the sources, is given to both planners, so that the problem is fully observable and each planner
+primitive actions. In this setting, both planners are given the whole map and the contents of the
+sources, so that the problem is fully observable and each planner
 solves it with a single call (Figure~\ref{fig:expA}). As the grid grows, the
 effort of Flat grows faster than that of HKNP, since Flat combines every cell with every inventory,
 while HKNP considers inventories only at the contact points. As sources are added, the advantage
 shrinks, and Flat becomes cheaper once the contact points cover a few percent of the cells. The
-hierarchy therefore pays off when contact points are sparse, as Assumption~1 requires, with plans
-nearly as short as those of Flat.
+hierarchy therefore pays off when contact points are sparse, as Assumption~1 requires. Its plans
+are as short as those of Flat in 75\% of the instances, and 1.12 times longer on average.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{Figures/figA.pdf}
 \caption{Experiment A: nodes expanded by a single planning call with every content and the whole
 map known (HKNP includes the navigational level). (a) Grid side
-$L \in \{13, 19, 25, 31\}$, with 6 sources. (b) Number of sources $N \in \{4, 8, 16, 32, 64, 100\}$,
+$L \in \{13, 19, 25, 31\}$, with 6 sources. (b) Number of sources $N \in \{4, 6, 8, 16, 32, 64, 100\}$,
 on a $31 \times 31$ grid. Median (line) and interquartile range (shaded) over 50 instances.}
 \label{fig:expA}
 \end{figure}
 
 \paragraph{Experiment B: planning with hidden facts.} Experiment~B compares the planners in the
 partially observable setting, in which the contents of the sources are hidden
-(Figure~\ref{fig:expBC}a), and HKNP builds $H$ as it moves. The baselines
+(Figure~\ref{fig:expBC}a). HKNP starts without the map, that is, the transitions between cells, builds $H$ as it moves, and explores for
+$T_{max} = 20$ steps whenever it finds no plan. The baselines
 are Flat, which is given the map and, like HKNP, executes each plan it finds and explores when it
 finds none, and \textbf{Contingent}, which computes, before acting, a policy that reaches the goal
 in every possible world with the minimum worst-case number of steps, by AND/OR search. Results show
 that HKNP expands fewer nodes than both. The effort of Contingent grows exponentially with the
-number of sources, while the effort of HKNP and Flat does
-not grow, since hidden sources do not enter their searches. The price is paid in execution:
+number of sources, while the effort of HKNP and Flat does not grow: hidden sources do not enter
+their searches, and so few sources add few contact points. The price is paid in execution:
 Contingent reaches the goal in close to the optimal number of steps, while HKNP and Flat spend
-almost all their steps exploring.
+almost all their steps exploring, HKNP more than Flat because it must also discover the map.
 
 \paragraph{Experiment C: a sequence of goals.} In Experiment~C, we test HKNP in the sequential
 goal setting. After solving one goal, HKNP keeps $\Pi$ and $H$ and receives a new goal, drawn at
-random among those it can craft (Figure~\ref{fig:expBC}b). HKNP pays a high
-price for the first goal, when the map and the sources are unknown, but the cost then drops: since
+random among those that can be crafted in its world (Figure~\ref{fig:expBC}b). HKNP pays a high
+price for the first goal, when the map and the contents of the sources are unknown, but the cost then drops: since
 the contents never change, what it learns for one goal remains true for the following ones, and
-each later goal costs a small multiple of Optimal. The remaining gap has two causes: HKNP uses the
-sources it knows even when an unseen one is closer, and its routes only cross the parts of the map
-it has visited.
+each later goal costs about three times Optimal. The remaining gap comes from routes restricted to the visited
+map and from known sources preferred over closer unseen ones.
 
 \begin{figure}[t]
 \centering
@@ -80,7 +80,7 @@ contents hidden, as the number of sources grows from 2 to 6 (25 to 15{,}625 poss
 50 instances per point. Median steps: Optimal 18.5--21, Contingent 20--30, Flat 234--414,
 HKNP 1{,}766--2{,}214. (b) Experiment C: steps per goal relative to Optimal along a sequence of 20
 goals, drawn at random among the achievable ones, in the same world ($31 \times 31$, 36 hidden
-sources); 10 worlds. Median (line) and interquartile range (shaded); logarithmic scales.}
+sources); 10 worlds. Median (line) and interquartile range (shaded); logarithmic y-axes.}
 \label{fig:expBC}
 \end{figure}
 %% ----------------------------------------

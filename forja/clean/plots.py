@@ -14,14 +14,15 @@ import sys
 from collections import defaultdict
 
 import matplotlib
+import matplotlib.ticker
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
 HERE = os.path.dirname(__file__)
 OUT = os.path.join(HERE, "figures")
-STYLE = {"hknp": ("#2a5bd7", "-", "HKNP"), "flat": ("#0f8a8c", ":", "flat"),
-         "contingent": ("#7a55c9", "-", "contingent"), "oracle": ("#5b6676", "--", "oracle"),
+STYLE = {"hknp": ("#2a5bd7", "-", "HKNP"), "flat": ("#0f8a8c", ":", "Flat"),
+         "contingent": ("#7a55c9", "-", "Contingent"), "oracle": ("#5b6676", "--", "oracle"),
          "hknp-no-memory": ("#d27a1f", "-", "HKNP without memory")}
 
 
@@ -60,6 +61,11 @@ def save(fig, name):
     plt.close(fig)
 
 
+def _sci(v, _):
+    e = int(math.floor(math.log10(v) + 1e-9)); m = round(v / 10 ** e)
+    return f"$10^{{{e}}}$" if m == 1 else f"${m}\\times 10^{{{e}}}$"
+
+
 def fig_A(rows):
     """(a) nodes expanded vs grid side (N = 6); (b) vs N (31 x 31)."""
     fig, ax = plt.subplots(1, 2, figsize=(7, 2.6))
@@ -75,9 +81,15 @@ def fig_A(rows):
         tidy(ax[k], xl, "nodes expanded")
         ax[k].set_xticks(xs)
     ax[1].set_xscale("log")
-    ax[1].set_xticks([4, 8, 16, 32, 64, 100])
-    ax[1].set_xticklabels(["4", "8", "16", "32", "64", "100"])
+    ax[1].set_xticks([4, 6, 8, 16, 32, 64, 100])
+    ax[1].set_xticklabels(["4", "6", "8", "16", "32", "64", "100"])
     ax[1].minorticks_off()
+    from matplotlib.ticker import LogLocator, LogFormatterSciNotation
+    for a, t in zip(ax, ("(a) grid side, N = 6", "(b) sources, 31 x 31")):
+        a.set_title(t, fontsize=8)
+        a.yaxis.set_major_locator(LogLocator(base=10, subs=(1.0, 2.0, 5.0)))
+        a.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(_sci))
+        a.yaxis.set_minor_locator(LogLocator(base=10, subs=()))
     ax[0].legend(fontsize=7, frameon=False)
     fig.subplots_adjust(wspace=0.35)
     save(fig, "figA")
@@ -123,7 +135,7 @@ def fig_C(rows, ax=None):
     for m in ("hknp",):
         H = [r[m]["records"] for r in rows]
         curve(ax, xs, [[h[i]["steps"] / o[i]["steps"] for h, o in zip(H, O)] for i in range(n)], m)
-    ax.axhline(1, color=STYLE["oracle"][0], lw=1.2, ls="--", label="optimal")
+    ax.axhline(1, color=STYLE["oracle"][0], lw=1.2, ls="--", label="Optimal")
     tidy(ax, "goal index", "steps / optimal steps", log=False)
     ax.set_yscale("log", base=2)
     top = 2 ** math.ceil(math.log2(max(max(l.get_ydata()) for l in ax.get_lines() if len(l.get_ydata()) > 2)))
