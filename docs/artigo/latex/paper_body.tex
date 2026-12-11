@@ -642,8 +642,7 @@ planning over knowledge, and factored and hierarchical models of the state.
 covers every possible outcome of their observations \citep{hoffmann2005,albore2009}. This makes them
 complete, but the size of their plans, and the effort to build them, can grow exponentially with
 the number of hidden facts \citep{komarnitsky2016}.
-The K-replanner plans over known literals, observes passively, and assumes convenient values for
-the unknown fluents, replanning when observations refute them \citep{bonet2011}. Planning under local observability \citep{merlin2024}
+The K-replanner plans over known literals and assumes convenient values for the unknown fluents, replanning when observations refute them \citep{bonet2011}. Planning under local observability \citep{merlin2024}
 is the closest to HKNP: it plans only with the objects it has already observed and, when no plan
 exists, chooses an object that could make one feasible and searches for it. HKNP also plans only with what
 it knows, but assumes nothing about the rest and explores without a target; and it builds its
