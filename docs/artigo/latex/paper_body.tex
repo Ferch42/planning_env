@@ -552,6 +552,10 @@ the same states, the search from each state is memoized and reused by later call
 \section{Experimental Evaluation}
 
 %% >>> MODIFICADO (condensado a partir do esboco do autor)
+We evaluate the performance of HKNP in a simulated gridworld, which we call Forja, through three
+experiments: the first isolates the value of the hierarchy, the second compares HKNP with a flat and
+a contingent planner when facts are hidden, and the third follows HKNP along a sequence of goals.
+
 \paragraph{Domain.} Forja is an $L \times L$ gridworld that implements the crafting domain of the
 running example (Figure~\ref{fig:forja}). The navigational level is the agent's position in the
 grid, and the agent has a sensor that detects the content of the resource sources within two
